@@ -182,11 +182,13 @@ Punkty to wejścia z mapy Igora albo obiekty z OSM (sklep, paczkomat). Obrys B22
 
 ```json
 {
-  "source": {"buildings": "…", "calibration": "…", "places": "…", "routes": "…", "estimate": "…"},
+  "source": {"buildings": "…", "calibration": "…", "places": "…", "heights": "…", "routes": "…", "estimate": "…"},
   "units": "m", "y_axis": "down", "width": 1232.8, "height": 1133.4, "walk_m_per_min": 80,
   "georef": {"origin_lat": 50.29, "origin_lon": 18.676, "offset_m": [-276.6, -572.2], "m_per_deg_lat": 110540, "m_per_deg_lon": 71122.6},
   "excluded": [{"id": "B22", "reason": "Na miejscu jest parking, budynku nie ma; da się tamtędy przejść."}],
   "buildings": [{"id": "B27", "name": "Wydział Automatyki, Elektroniki i Informatyki", "address": "ul. Akademicka 16",
+                 "height_m": 23.1, "max_height_m": 36.5, "height_source": "gugik",
+                 "parts": [{"polygon": [[x, y], …], "height_m": 36.5}, …],
                  "polygon": [[x, y], …], "holes": [[[x, y], …]],
                  "entrances": [{"id": "B27-E1", "point": [x, y], "door": [[x, y], [x, y]], "courtyard": false}]}],
   "places": [{"id": "ksero", "label": "Ksero na parterze AEiI", "description": "Punkt ksero Dokument Serwis na parterze …",
@@ -199,6 +201,11 @@ Punkty to wejścia z mapy Igora albo obiekty z OSM (sklep, paczkomat). Obrys B22
 
 - Współrzędne w metrach, `(0, 0)` w lewym górnym rogu mapy, oś y w dół: wprost jako `viewBox="0 0 width height"` w SVG.
 - `buildings[].polygon` to przeszkody: trasa nigdy nie przechodzi przez budynek. `holes` to dziedziniec (B21), wejścia z `courtyard: true` prowadzą na niego tylko przez budynek. `name`/`address: null` = brak pewnych danych.
+- Wysokości (pod widok 3D) z modeli 3D budynków GUGiK (LoD1, © GUGiK): `parts` to bryły budynku, każda z własnym obrysem
+  podstawy i wysokością `dach - grunt` w metrach (wyciągasz każdą bryłę osobno, np. wieża AEiI 36,5 m nad niższymi skrzydłami).
+  `height_m` to jedna wysokość do prostego wyciągnięcia całego `polygon` (średnia ważona powierzchnią brył), `max_height_m` najwyższa bryła.
+  `height_source`: `gugik` (bryły w obrysie), `gugik_nearest` (obrys z boardu przesunięty, najbliższa bryła do 20 m) albo `null`:
+  brak danych, wtedy `height_m`/`max_height_m` są `null`, a `parts` puste (pokaż płasko albo jako „brak danych”, bez zgadywania).
 - `places[].point` w metrach, `x`/`y` to ten sam punkt w siatce 0–100 co w `GET /api/places` (proporcje zachowane).
   Punkt z `building_id` stoi przed wejściem `entrance_id`; punkt z `osm_node` to obiekt z OpenStreetMap (wtedy `building_id: null`).
   Ksero i hol AEiI mają ten sam punkt wejścia (ksero jest na parterze tego budynku), krawędź między nimi to 1 min.
