@@ -2,7 +2,7 @@
 
 - ``demoMode``: UI musi jawnie oznaczyć dane syntetyczne (FUSION_Concept §0: seed jawnie fikcyjny),
 - ``now``: zegar aplikacji (może być zegarem demo), żeby frontend nie używał zegara przeglądarki,
-- ``llmEnabled``: czy parser może użyć LLM; bez klucza działa fallback regułowy.
+- ``llmEnabled``: czy dostępne są podpowiedzi tagów z LLM; bez klucza użytkownik wybiera tagi ręcznie.
 """
 
 from fastapi import APIRouter

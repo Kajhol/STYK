@@ -44,7 +44,7 @@ app.include_router(api_router)
 
 
 class SpaStaticFiles(StaticFiles):
-    """Pliki frontendu + fallback na index.html dla tras Reacta (np. odświeżenie /potencjal).
+    """Pliki frontendu + fallback na index.html dla tras Reacta (np. odświeżenie /radar).
 
     Nieznane ścieżki /api/* zostają zwykłym 404, żeby błąd API nie udawał strony.
     """
