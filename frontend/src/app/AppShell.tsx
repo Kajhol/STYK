@@ -68,6 +68,7 @@ export function AppShell() {
           <select
             id="demo-account"
             aria-describedby="demo-account-hint"
+            data-user-id={userId}
             className="account__select"
             value={userId}
             onChange={(e) => setUserId(e.target.value)}

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import assignmentConfirmed from '../../../contract/fixtures/assignment-confirmed.json'
 import demoReset from '../../../contract/fixtures/demo-reset.json'
@@ -124,9 +124,9 @@ describe('3.8 Klient HTTP API (contract/fixtures)', () => {
     renderApp('/ustawienia', api, 'u-tomek')
     expect(await screen.findByText(/HTTP API \(prawdziwy silnik STYK\)/)).toBeInTheDocument()
 
-    // Sprawdź automatyczne dopasowanie u-tomek → u_tomek z /api/demo/users
-    await screen.findByRole('option', { name: 'Tomek' })
+    // Sprawdź automatyczne dopasowanie stanu sesji u-tomek → u_tomek z /api/demo/users (po przemontowaniu Outlet)
     const select = screen.getByLabelText('Konto demo') as HTMLSelectElement
+    await waitFor(() => expect(select).toHaveAttribute('data-user-id', 'u_tomek'))
     expect(select.value).toBe('u_tomek')
 
     fireEvent.click(screen.getByRole('button', { name: 'Resetuj dane demo' }))
