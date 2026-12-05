@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    name: backend-tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+
+  contract-json:
+    name: contract-json
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sprawdź poprawność plików JSON w contract/
+        run: |
+          shopt -s globstar nullglob
+          for f in contract/**/*.json; do
+            python3 -m json.tool "$f" > /dev/null || { echo "Niepoprawny JSON: $f"; exit 1; }
+          done
+          echo "OK"

@@ -1,0 +1,6 @@
+# Wymusza review właściciela przy PR (po włączeniu "Require review from Code Owners").
+# TODO: wpisać loginy GitHub zamiast placeholderów i odkomentować.
+# /backend/   @login-B
+# /frontend/  @login-C
+# /contract/  @login-B @login-C
+# /docs/      @login-A
