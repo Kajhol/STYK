@@ -4,10 +4,14 @@ import type {
   FollowUpConsent,
   FollowUpSuggestion,
   Home,
+  NearMiss,
   Need,
   NeedDraft,
   NeedMatches,
+  NeedSuggestion,
+  OfferHints,
   Place,
+  PlanExplanation,
   Plan,
   PlanDraft,
   PlanMatches,
@@ -38,6 +42,17 @@ export interface StykApi {
   createPlan(userId: string, draft: PlanDraft): Promise<Plan>
   /** POST /needs */
   createNeed(userId: string, draft: NeedDraft): Promise<Need>
+  /**
+   * POST /ai/need-draft — asystent wpisu: szkic potrzeby z luźnego opisu (AI-1).
+   * Opcjonalne: atrapa go nie ma, więc UI pokazuje asystenta tylko przy prawdziwym API.
+   */
+  suggestNeed?(userId: string, text: string): Promise<NeedSuggestion>
+  /** POST /ai/plan-hints — co jeszcze gospodarz może zaoferować w planie (AI-2). */
+  suggestOffers?(userId: string, text: string, presetId: string | undefined, capabilityTags: string[]): Promise<OfferHints>
+  /** GET /ai/plans/{id}/explanation — wyjaśnienie wyniku silnika (AI-3); liczby zawsze z silnika. */
+  explainPlan?(userId: string, planId: string, budgetMinutes?: number): Promise<PlanExplanation>
+  /** GET /ai/plans/{id}/near-misses — tylko dla gospodarza; nigdy nie trafia do dopasowań. */
+  listNearMisses?(userId: string, planId: string): Promise<NearMiss[]>
   /** GET /plans/{id}/matches — opcjonalnie inny budżet (podgląd) i wybór potrzeb gospodarza. */
   getPlanMatches(planId: string, opts?: { budgetMinutes?: number; needIds?: string[]; userId?: string }): Promise<PlanMatches>
   /** GET /needs/{id}/matches */
