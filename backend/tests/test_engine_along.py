@@ -80,7 +80,7 @@ def assert_option_matches_contract(option, expected: dict) -> None:
     assert actual_steps == expected_steps
 
 
-# --- T02: 3 potrzeby, delta 6, 24 min, limit 8; niezaakceptowany punkt wykluczony -------------
+# --- T02: 3 potrzeby, delta 6, limit 8 (mapa: 14 min, schemat: 24 min); zły punkt wykluczony ----
 
 
 def test_t02_best_bundle_matches_contract_budget_8():

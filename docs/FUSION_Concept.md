@@ -217,7 +217,7 @@ Mapa jest wizualizacją rzeczywistego wyniku silnika, nie tablicą przypadkowych
 
 ### A — Along: jedna trasa, trzy potrzeby
 
-Przyjmij względny czas T=moment publikacji, aby demo nie wygasało przypadkiem. Fikcyjna trasa bazowa: publiczny punkt Akademik -> Ksero -> Sklep elektroniczny -> Wydział. Krawędzie 5 + 6 + 7 min = 18 min, a model przykładowo zakłada, że podstawowe czynności gospodarza są wliczone w bazowy harmonogram. Start T+15 min, koniec bazowy T+33 min, limit dodatkowy 8 min, accept_until=T+15 min. Pokaż wyraźnie, że wszystkie trzy punkty są już w bazowym planie; dodatkowe przystanki tylko po osobnej walidacji. Każda potrzeba ma wspólne miejsce przekazania na Wydziale, deadline >= T+41 min i zgodną dostępność. Przedmioty są już opłacone lub nie wymagają wydatków gospodarza; w demo zero prawdziwych płatności.
+Przyjmij względny czas T=moment publikacji, aby demo nie wygasało przypadkiem. Trasa bazowa na mapie kampusu (obrysy budynków, czasy pieszo z A*, szacunek): DS „Strzecha” -> Żabka przy Mrowisku -> Ksero w AEiI -> hol AEiI. Krawędzie 2 + 5 + 1 min = 8 min, a model przykładowo zakłada, że podstawowe czynności gospodarza są wliczone w bazowy harmonogram. Start T+15 min, koniec bazowy T+23 min, limit dodatkowy 8 min, accept_until=T+15 min. Pokaż wyraźnie, że wszystkie trzy punkty są już w bazowym planie; dodatkowe przystanki tylko po osobnej walidacji. Każda potrzeba ma wspólne miejsce przekazania na Wydziale, deadline >= T+41 min i zgodną dostępność. Przedmioty są już opłacone lub nie wymagają wydatków gospodarza; w demo zero prawdziwych płatności.
 
 | Potrzeba | Dodatkowa obsługa i przekazanie |
 |---|---:|
@@ -226,7 +226,7 @@ Przyjmij względny czas T=moment publikacji, aby demo nie wygasało przypadkiem.
 | Michał: przekazać przygotowaną kopertę z Akademika na Wydziale | 2 min |
 | Kasia: odbiór z dodatkowego, niezaakceptowanego punktu | niedozwolony w aktualnym planie |
 
-Po dodaniu planu silnik znajduje trzy zgodne potrzeby, delta 6 min, czas 24 min, koniec T+39 min. Nie oznacza to trzech rzeczywiście unikniętych wyjść bez deklaracji uczestników. Zmniejsz limit z 8 do 4 min: optimum to dwie potrzeby (tie-break stabilny); zwiększ ponownie do 8: wracają trzy. Pokaż, że niezgodny punkt jest odrzucony. Gospodarz wybiera paczkę, uczestnicy na kontach demo akceptują, a system nie pozwala zarezerwować tej samej potrzeby ponownie. Zademonstruj TTL na osobnym otwartym planie z krótkim czasem lub kontrolowanym zegarem testowym, nie na potwierdzonej fuzji.
+Po dodaniu planu silnik znajduje trzy zgodne potrzeby, delta 6 min, czas 14 min, koniec T+29 min. Nie oznacza to trzech rzeczywiście unikniętych wyjść bez deklaracji uczestników. Zmniejsz limit z 8 do 4 min: optimum to dwie potrzeby (tie-break stabilny); zwiększ ponownie do 8: wracają trzy. Pokaż, że niezgodny punkt jest odrzucony. Gospodarz wybiera paczkę, uczestnicy na kontach demo akceptują, a system nie pozwala zarezerwować tej samej potrzeby ponownie. Zademonstruj TTL na osobnym otwartym planie z krótkim czasem lub kontrolowanym zegarem testowym, nie na potwierdzonej fuzji.
 
 ### B — Together: rzecz + umiejętność + kolejny kontakt
 
@@ -274,7 +274,7 @@ Proponowany stack: React/TypeScript + Tailwind, Node/TypeScript lub FastAPI/Pyth
 | ID | Test akceptacyjny |
 |---|---|
 | T01 | Potrzeba dodana przed planem otrzymuje pasujące dopasowanie po publikacji planu; błędny tag/tryb/strefa nie daje wyniku. |
-| T02 | Along fixture: 3 potrzeby, delta 6, 24 min łącznie, limit 8; niezaakceptowany punkt wykluczony. |
+| T02 | Along fixture: 3 potrzeby, delta 6, 14 min łącznie (trasa 8 min z mapy kampusu), limit 8; niezaakceptowany punkt wykluczony. |
 | T03 | Zmiana limitu Along na 4 daje 2 potrzeby; łączny koszt wyliczony dynamicznie. |
 | T04 | Wspólny punkt liczony raz w trasie, obsługa każdej potrzeby osobno; przekazanie po deadline wyklucza wynik. |
 | T05 | Together fixture: 10 + 5 = 15 min, sekwencyjne niekolidujące okna; limit 10 wyklucza paczkę dwóch. |

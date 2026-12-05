@@ -67,7 +67,7 @@ Przeczytaj odpowiednią sekcję, zanim zaczniesz. W razie sprzeczności wygrywa 
 - **Akceptacja i rezerwacja (§7):** w transakcji: weryfikacja aktora, wersji, zgody, TTL, blokad; po obu zgodach ponowna walidacja całego planu i **atomowa** rezerwacja potrzeby, czasu i budżetu. Ta sama potrzeba nie może mieć dwóch potwierdzonych przypisań. Idempotencja.
 - **Role Switch (§5):** tylko przy obustronnym opt-in po obustronnie potwierdzonym wykonaniu; te same ograniczenia co Fusion Engine; brak opt-in lub brak dopasowania = brak sugestii.
 - **Dane (§6):** daty ISO 8601 ze strefą lub UTC; **pieniądze w całkowitych groszach**; minuty nieujemne. Stany: Plan `OPEN → CLOSED_TO_JOIN → COMPLETED | CANCELLED`; Need `OPEN → RESERVED → COMPLETED | CANCELLED | EXPIRED`; Assignment `PROPOSED → PARTIALLY_ACCEPTED → CONFIRMED → COMPLETED | DECLINED | CANCELLED | EXPIRED`.
-- **Testy akceptacyjne T01–T14 (§12)** to definicja gotowości silnika. Fixtures scenariuszy demo A (Along: delta 6, 24 min, limit 8 → 3 potrzeby; limit 4 → 2) i B (Together: 10 + 5 min, limit 10 wyklucza paczkę dwóch) muszą przechodzić w testach.
+- **Testy akceptacyjne T01–T14 (§12)** to definicja gotowości silnika. Fixtures scenariuszy demo A (Along na mapie kampusu: trasa 8 min, delta 6, razem 14 min, koniec T+29, limit 8 → 3 potrzeby; limit 4 → 2) i B (Together: 10 + 5 min, limit 10 wyklucza paczkę dwóch) muszą przechodzić w testach.
 
 ## Backend: gdzie co trafia
 
