@@ -17,6 +17,7 @@
         "spots": 2,
         "weekly_hours": 3,
         "weekly_hours_estimated": true,
+        "place_id": "kuchnia",
         "place": {
           "id": "kuchnia",
           "label": "DS „Sezam”, kuchnia wspólna",
@@ -64,6 +65,7 @@
         "spots": 1,
         "weekly_hours": 2,
         "weekly_hours_estimated": true,
+        "place_id": "pracownia",
         "place": {
           "id": "pracownia",
           "label": "DS „Elektron”, pracownia wspólna",
@@ -95,6 +97,7 @@
         "spots": 1,
         "weekly_hours": 2,
         "weekly_hours_estimated": true,
+        "place_id": "pracownia",
         "place": {
           "id": "pracownia",
           "label": "DS „Elektron”, pracownia wspólna",
