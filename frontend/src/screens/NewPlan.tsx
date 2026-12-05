@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import type { Mode, Preset, PresetId } from '../api/types.ts'
+import type { Mode, Place, Preset, PresetId } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { ModePicker } from '../components/domain/ModePicker.tsx'
+import { RouteEditor } from '../components/domain/RouteEditor.tsx'
 import { Button, CheckboxField, ErrorState, Icon, LoadingState, Notice, SelectField, TextField } from '../components/ui/index.ts'
 import './screens.css'
 
@@ -17,7 +18,7 @@ const CONDITIONS = [
   'Bez dokumentów poufnych, kodów i haseł',
 ]
 
-function PlanForm({ presets, places, initial }: { presets: Preset[]; places: { id: string; label: string }[]; initial?: Preset }) {
+function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Place[]; initial?: Preset }) {
   const api = useApi()
   const { userId } = useSession()
   const navigate = useNavigate()
@@ -32,7 +33,8 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: { i
   const [caps, setCaps] = useState<string[]>(initial?.capabilities.map((c) => c.tag) ?? [])
   const [conditions, setConditions] = useState<string[]>(CONDITIONS)
   const [placeId, setPlaceId] = useState(initial?.placeIds[0] ?? places[0].id)
-  const [errors, setErrors] = useState<{ title?: string; budget?: string }>({})
+  const [route, setRoute] = useState<string[]>(initial?.mode === 'ALONG' ? initial.placeIds : ['akademik', 'wydzial'])
+  const [errors, setErrors] = useState<{ title?: string; budget?: string; route?: string }>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
 
@@ -43,7 +45,8 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: { i
     setMode(p.mode)
     setTitle(p.title)
     setCaps(p.capabilities.map((c) => c.tag))
-    setPlaceId(p.placeIds[0])
+    if (p.mode === 'ALONG') setRoute(p.placeIds)
+    else setPlaceId(p.placeIds[0])
   }
 
   async function submit(e: FormEvent) {
@@ -51,9 +54,10 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: { i
     const next = {
       title: title.trim() ? undefined : 'Napisz, co i tak robisz.',
       budget: budget >= 0 && budget <= 60 ? undefined : 'Limit od 0 do 60 minut.',
+      route: mode === 'ALONG' && route.length < 2 ? 'Trasa potrzebuje co najmniej dwóch punktów.' : undefined,
     }
     setErrors(next)
-    if (next.title || next.budget) return
+    if (next.title || next.budget || next.route) return
     setBusy(true)
     setError(undefined)
     try {
@@ -63,7 +67,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: { i
         presetId: presetId || undefined,
         title,
         startAt,
-        placeIds: mode === 'ALONG' && preset?.mode === 'ALONG' ? preset.placeIds : [placeId],
+        placeIds: mode === 'ALONG' ? route : [placeId],
         capabilityTags: caps,
         extraBudgetMinutes: budget,
         ttlMinutes: ttl,
@@ -94,16 +98,8 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: { i
       <ModePicker value={mode} onChange={setMode} />
       <TextField label="Co robisz?" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} required />
 
-      {mode === 'ALONG' && preset?.mode === 'ALONG' ? (
-        <div className="stack">
-          <p className="field__label">Trasa</p>
-          <ol className="route-preview">
-            {preset.placeIds.map((id) => (
-              <li key={id}>{places.find((p) => p.id === id)?.label}</li>
-            ))}
-          </ol>
-          <p className="field__hint">Dodatkowe przystanki tylko po osobnej walidacji. Punkty spoza trasy nie będą proponowane.</p>
-        </div>
+      {mode === 'ALONG' ? (
+        <RouteEditor places={places} value={route} onChange={setRoute} error={errors.route} />
       ) : (
         <SelectField label="Miejsce (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
           {places.map((p) => (
@@ -170,7 +166,7 @@ export function NewPlan() {
   return (
     <div className="page">
       <Link to="/" className="back-link">
-        <Icon name="back" size={18} /> Start
+        <Icon name="back" size={18} /> Twój dzień
       </Link>
       <header className="page-head">
         <h1>Co i tak robisz?</h1>
