@@ -111,19 +111,6 @@ Każde odrzucenie ma też `reason` po polsku. Tekst `reason` i `explanation` gen
 | `POST /api/assignments/{id}/follow-up` | tak (strona, po `COMPLETED`) | `{opt_in: true\|false}` | `follow-up-consent-ola.json` |
 | `GET /api/follow-ups` | tak | — | `follow-ups-mutual.json` przy obustronnej zgodzie i realnym dopasowaniu; `follow-ups-one-sided.json` w każdym innym przypadku |
 
-### `POST /api/plans`: zasady pól
-
-- `base_end_at`, czyli do której gospodarz robi swoje:
-  - **Together: wymagane**, po `start_at`, najwyżej 12 godz. później. Bez niego `400 VALIDATION` z `details.base_end_at = "Podaj, do której robisz swoje."`. Kolejne osoby dołączają sekwencyjnie od tej chwili (§4.2).
-  - **Along: pomijane**, koniec trasy bazowej liczy serwer z grafu kampusu (`start_at` + suma krawędzi trasy).
-- `allowed_detour_place_ids[]` (opcjonalne, domyślnie `[]`): dodatkowe publiczne punkty, przez które gospodarz zgadza się zboczyć.
-- `capability_tags[]`: co najmniej jeden tag z katalogu zdolności presetów (`GET /api/presets`, `capabilities[].tag`), także przy planie bez presetu (`preset_id` pominięte). Pusta lista albo nieznany tag: `400` przy polu `capability_tags`.
-- `extra_budget_minutes`: 0–60. Gdy `preset_id` jest podane, jego `mode` musi się zgadzać z `mode` planu.
-
-### Rezerwacja (`reservation` w odpowiedzi na `accept`)
-
-`id, plan_id, need_id, assignment_id, start_at, end_at, extra_minutes, cost_grosz, status`. `status`: `CONFIRMED` (aktywna) albo `RELEASED` (zwolniona po anulowaniu).
-
 ### Odpowiedź `matches` (najważniejsza dla Radaru)
 
 ```json
@@ -145,6 +132,19 @@ Każde odrzucenie ma też `reason` po polsku. Tekst `reason` i `explanation` gen
 - `alternatives` = każda potrzeba wykonalna osobno (także te z `best`).
 - `rejected` = (1) potrzeby, które same są wykonalne (są w `alternatives`), ale nie mieszczą się w `best` razem z pozostałymi, z kodem mówiącym dlaczego (np. `OVER_BUDGET` przy limicie 4); potem (2) potrzeby niewykonalne nawet osobno (np. `PLACE_NOT_ALLOWED`).
 - Ranking paczek: więcej różnych potrzeb → niższa delta → najbliższy deadline → stabilne ID.
+
+### `POST /api/plans`: zasady pól
+
+- `base_end_at`, czyli do której gospodarz robi swoje:
+  - **Together: wymagane**, po `start_at`, najwyżej 12 godz. później. Bez niego `400 VALIDATION` z `details.base_end_at = "Podaj, do której robisz swoje."`. Kolejne osoby dołączają sekwencyjnie od tej chwili (§4.2).
+  - **Along: pomijane**, koniec trasy bazowej liczy serwer z grafu kampusu (`start_at` + suma krawędzi trasy).
+- `allowed_detour_place_ids[]` (opcjonalne, domyślnie `[]`): dodatkowe publiczne punkty, przez które gospodarz zgadza się zboczyć.
+- `capability_tags[]`: co najmniej jeden tag z katalogu zdolności presetów (`GET /api/presets`, `capabilities[].tag`), także przy planie bez presetu (`preset_id` pominięte). Pusta lista albo nieznany tag: `400` przy polu `capability_tags`.
+- `extra_budget_minutes`: 0–60. Gdy `preset_id` jest podane, jego `mode` musi się zgadzać z `mode` planu.
+
+### Rezerwacja (`reservation` w odpowiedzi na `accept`)
+
+`id, plan_id, need_id, assignment_id, start_at, end_at, extra_minutes, cost_grosz, status`. `status`: `CONFIRMED` (aktywna) albo `RELEASED` (zwolniona po anulowaniu).
 
 ## Prywatność w odpowiedziach
 
