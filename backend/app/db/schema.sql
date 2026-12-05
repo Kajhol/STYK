@@ -204,3 +204,37 @@ CREATE TABLE IF NOT EXISTS auth_sessions (
     created_at TEXT NOT NULL,
     expires_at TEXT NOT NULL
 );
+
+-- Projekty (P1, §3.4): szukanie ludzi do projektów technicznych. Poza silnikiem: bez delty, tras i TTL.
+-- Status FULL nie jest zapisywany: wynika z liczby przyjętych zgłoszeń (members >= spots), więc nie może się rozjechać.
+CREATE TABLE IF NOT EXISTS projects (
+    id            TEXT PRIMARY KEY,
+    owner_id      TEXT NOT NULL REFERENCES users (id),
+    community_id  TEXT NOT NULL,
+    category      TEXT NOT NULL CHECK (category IN ('cad', 'programowanie', 'elektronika')),
+    title         TEXT NOT NULL,
+    description   TEXT NOT NULL,
+    looking_for   TEXT NOT NULL,  -- JSON: lista umiejętności, których autor szuka
+    spots         INTEGER NOT NULL CHECK (spots BETWEEN 1 AND 10),
+    weekly_hours  INTEGER NOT NULL CHECK (weekly_hours BETWEEN 1 AND 40),  -- szacunek autora, nie pomiar
+    place_id      TEXT NOT NULL REFERENCES places (id),
+    status        TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'CLOSED')),
+    created_at    TEXT NOT NULL
+);
+
+-- Zgłoszenie widzi tylko autor projektu i osoba zgłaszająca. Odmowa bez konsekwencji.
+CREATE TABLE IF NOT EXISTS project_requests (
+    id          TEXT PRIMARY KEY,
+    project_id  TEXT NOT NULL REFERENCES projects (id),
+    user_id     TEXT NOT NULL REFERENCES users (id),
+    message     TEXT NOT NULL DEFAULT '',
+    skills      TEXT NOT NULL,  -- JSON: podzbiór looking_for projektu
+    status      TEXT NOT NULL CHECK (status IN ('PENDING', 'ACCEPTED', 'DECLINED', 'WITHDRAWN')),
+    created_at  TEXT NOT NULL,
+    decided_at  TEXT
+);
+
+-- Ponowne kliknięcie „Zgłaszam się” nie tworzy duplikatu: jedna aktywna prośba na osobę i projekt.
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_request_per_person
+    ON project_requests (project_id, user_id) WHERE status IN ('PENDING', 'ACCEPTED');
+CREATE INDEX IF NOT EXISTS projects_by_community ON projects (community_id, created_at);
