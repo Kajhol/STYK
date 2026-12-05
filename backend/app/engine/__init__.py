@@ -1,20 +1,25 @@
-"""Silnik STYK: czyste funkcje, bez bazy, HTTP i LLM (STYK_FINAL §8, §11).
+"""Silnik FUSION: czyste funkcje, bez bazy, HTTP i LLM (docs/FUSION_Concept.md §4–§7, §12).
 
-Wejście: niezmienny stan (dataclasses) zbudowany przez warstwę db. Wyjście: wyniki + kody przyczyn.
-Dzięki temu silnik testujemy w izolacji, a symulator może uruchomić go na kopii stanu
-bez ryzyka zapisu (STYK_FINAL §5.5).
+Wejście: niezmienny stan (dataclasses) zbudowany przez warstwę db + aktualny czas z ``clock.now()``.
+Wyjście: propozycje (paczka + alternatywy), delta, harmonogram, wyjaśnienia i kody przyczyn odrzucenia.
+Dzięki temu silnik testujemy w izolacji na fixtures scenariuszy demo A (Along) i B (Together).
 
 Planowane moduły (każdy w osobnym pliku, osobny task):
-- ``model.py``        — typy domenowe: User, Preference, Window, Need, Resource, Template, Opportunity
-- ``tags.py``         — słownik tagów, synonimy, normalizacja
-- ``templates.py``    — szablony scenariuszy T01–T05 (role, warianty form kontaktu)
-- ``candidates.py``   — generateCandidates: przypisanie potrzeb i zasobów do ról (Fusion)
-- ``constraints.py``  — evaluateConstraints: twarde ograniczenia, kody przyczyn
-                         (RESOURCE_UNCONFIRMED, TIME_BUDGET, NO_OVERLAP, MODE_NOT_ALLOWED, BLOCKED, ...)
-- ``rank.py``         — score = .30N + .25R + .20E + .15T + .10C + wyjaśnienia
-- ``build.py``        — buildOpportunities: kandydaci → ograniczenia → ranking → grupowanie po kluczu
-- ``simulate.py``     — Potential Simulator: różnica zbiorów kluczy, Missing Piece
-- ``baseline.py``     — prosty matcher jawnych ofert (do porównania „zwykły matcher vs STYK”)
+- ``model.py``        — typy domenowe: Place, Edge, Plan, PlanStop, Capability, Need, Assignment, Reservation
+- ``graph.py``        — schematyczny graf kampusu, najkrótsze czasy (Dijkstra); bez linii prostych jako tras
+- ``constraints.py``  — twarde ograniczenia §4.4 z kodami przyczyn
+                         (MODE_MISMATCH, TAG_MISMATCH, PLACE_NOT_ALLOWED, TIME_WINDOW, OVER_BUDGET,
+                          OVER_COST, CAPACITY, PLAN_EXPIRED, NEED_RESERVED, BLOCKED, ...)
+- ``along.py``        — Fusion Along: wstawianie przystanków/przekazań, delta = trasa z fuzją − trasa bazowa
+                         + obsługa; wspólny punkt liczony raz
+- ``together.py``     — Fusion Together: sekwencyjne okna po bazowej czynności, delta = suma minut obsługi
+- ``cluster.py``      — pula ≤ 8 kandydatów, podzbiory ≤ 256, ranking
+                         (-liczba potrzeb, delta, najbliższy deadline, stabilne ID) + alternatywy indywidualne
+- ``ttl.py``          — accept_until = min(created_at + ttl, departure_at); TTL dotyczy dołączania
+- ``role_switch.py``  — kolejna fuzja tylko przy obustronnym opt-in, preferencja odwrócenia ról
+
+Akceptacja i atomowa rezerwacja (§7 on_accept) należą do warstwy db/api, w transakcji;
+silnik dostarcza tylko funkcję ponownej walidacji harmonogramu względem bieżących rezerwacji.
 
 Twarda zasada (pilnuje jej tests/test_architecture.py): pliki w tym pakiecie nie importują
 fastapi, sqlite3, app.db, app.api, httpx ani anthropic.

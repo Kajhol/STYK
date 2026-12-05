@@ -3,7 +3,7 @@
 - ``connect()`` otwiera połączenie z włączonymi kluczami obcymi i wierszami jak słowniki.
 - ``init_db()`` wykonuje ``schema.sql`` (idempotentnie: używaj ``CREATE TABLE IF NOT EXISTS``).
 - Transakcje przy akceptacji/rezerwacji: ``with transaction(conn): ...`` (BEGIN IMMEDIATE),
-  żeby dwie osoby nie zarezerwowały ostatniego zasobu (STYK_FINAL §9, AT10).
+  żeby ta sama potrzeba nie dostała dwóch potwierdzonych przypisań (FUSION_Concept §6, T09).
 
 Tabele dodaje task 2.1. Silnik (app/engine) NIE importuje tego modułu.
 """
