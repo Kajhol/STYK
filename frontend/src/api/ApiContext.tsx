@@ -5,7 +5,7 @@ import type { StykApi } from './services.ts'
 const ApiContext = createContext<StykApi | null>(null)
 
 /** Metody asystenta AI; przy wyłączonym asystencie ekrany ich nie widzą, więc nie ma przycisków ani zapytań. */
-const AI_METHODS = ['suggestNeed', 'suggestOffers', 'explainPlan', 'listNearMisses'] as const
+const AI_METHODS = ['suggestNeed', 'suggestOffers', 'explainPlan', 'listNearMisses', 'listHabits'] as const
 
 function withoutAi(api: StykApi): StykApi {
   const copy = { ...api }

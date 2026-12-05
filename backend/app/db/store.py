@@ -10,6 +10,7 @@ import json
 import sqlite3
 from collections.abc import Iterable
 from dataclasses import replace
+from datetime import datetime
 
 from app import clock
 from app.engine.graph import CampusGraph
@@ -310,6 +311,26 @@ def list_needs(
         (community_id, *statuses),
     ).fetchall()
     return [_need(row) for row in rows]
+
+
+def list_own_needs_since(
+    conn: sqlite3.Connection, requester_id: str, since: datetime
+) -> list[tuple[Need, datetime]]:
+    """Potrzeby jednej osoby dodane od ``since`` (z chwilą dodania), od najnowszej. Do nawyków."""
+    rows = conn.execute(
+        "SELECT * FROM needs WHERE requester_id = ? AND created_at >= ? ORDER BY created_at DESC, id",
+        (requester_id, clock.to_iso(since)),
+    ).fetchall()
+    return [(_need(row), clock.parse_iso(row["created_at"])) for row in rows]
+
+
+def list_own_plans_since(conn: sqlite3.Connection, host_id: str, since: datetime) -> list[Plan]:
+    """Plany jednej osoby utworzone od ``since``, od najnowszego. Do podpowiedzi z nawyków."""
+    rows = conn.execute(
+        "SELECT * FROM plans WHERE host_id = ? AND created_at >= ? ORDER BY created_at DESC, id",
+        (host_id, clock.to_iso(since)),
+    ).fetchall()
+    return _plans(conn, rows)
 
 
 def insert_need(conn: sqlite3.Connection, need: Need) -> None:

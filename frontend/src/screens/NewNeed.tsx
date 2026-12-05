@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { MODE_LABEL, MODE_TONE } from '../api/format.ts'
-import type { Mode, NeedSuggestion, Place, Preset, SuggestionField } from '../api/types.ts'
+import type { Mode, Need, NeedSuggestion, Place, Preset, SuggestionField } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
@@ -79,15 +79,23 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   const api = useApi()
   const { userId } = useSession()
   const navigate = useNavigate()
-  const [title, setTitle] = useState('')
-  const [chosenTags, setChosenTags] = useState<string[]>([])
+  // Skrót „Znowu: …” ze Startu: formularz jak ostatnio (te same pola, dzisiejszy termin). Nic nie jest wysyłane.
+  const template = (useLocation().state as { template?: Need } | null)?.template
+  const [title, setTitle] = useState(template?.title ?? '')
+  const [chosenTags, setChosenTags] = useState<string[]>(template?.requiredTags ?? [])
   const tags = [...new Set([...presets.flatMap((p) => p.tags), ...chosenTags])]
-  const [modes, setModes] = useState<Mode[]>(['ALONG', 'TOGETHER'])
-  const [placeId, setPlaceId] = useState(places[0].id)
-  const [from, setFrom] = useState(() => nowPlus(0))
-  const [to, setTo] = useState(() => nowPlus(180))
+  const [modes, setModes] = useState<Mode[]>(template?.allowedModes ?? ['ALONG', 'TOGETHER'])
+  const [placeId, setPlaceId] = useState(() => places.find((p) => p.id === template?.servicePlace?.id)?.id ?? places[0].id)
+  const [from, setFrom] = useState(() => {
+    const start = template ? splitIso(template.earliestAt).hhmm : ''
+    return start > nowPlus(0) ? start : nowPlus(0)
+  })
+  const [to, setTo] = useState(() => {
+    const end = template ? splitIso(template.deadlineAt).hhmm : ''
+    return end > nowPlus(0) ? end : nowPlus(180)
+  })
   const [day, setDay] = useState(0)
-  const [service, setService] = useState(10)
+  const [service, setService] = useState(template?.serviceMinutes ?? 10)
   const [cost, setCost] = useState('0')
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
@@ -99,7 +107,8 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   // A/B/C. Nic nie jest wypełniane, dopóki użytkownik nie kliknie; „×” odrzuca je dla tego opisu.
   useEffect(() => {
     const text = title.trim()
-    if (!suggestNeed || text.length < ASSIST_MIN_CHARS) return
+    // Opis ze skrótu „jak ostatnio” jest już rozpisany na pola: nie dokładamy do niego propozycji.
+    if (!suggestNeed || text.length < ASSIST_MIN_CHARS || text === template?.title.trim()) return
     let active = true
     const timer = window.setTimeout(() => {
       suggestNeed(userId, text).then(
@@ -111,7 +120,7 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
       active = false
       window.clearTimeout(timer)
     }
-  }, [title, suggestNeed, userId])
+  }, [title, suggestNeed, userId, template])
 
   /** Wypełnia pola wybraną propozycją. Nic nie wysyła; opis użytkownika zostaje bez zmian. */
   function applySuggestion(result: NeedSuggestion) {
@@ -174,6 +183,11 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
         {error ? (
           <Notice tone="error" title="Nie udało się dodać potrzeby">
             {error}
+          </Notice>
+        ) : null}
+        {template ? (
+          <Notice tone="info" title="Wypełniono jak ostatnio">
+            Te same pola co w „{template.title}”, termin na dziś. Sprawdź i zmień, co trzeba; nic nie zostało jeszcze wysłane.
           </Notice>
         ) : null}
         <TextAreaField

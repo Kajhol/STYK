@@ -5,7 +5,7 @@ także celowo błędną, żeby sprawdzić, że do szkicu trafiają tylko wartoś
 """
 
 import ast
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -15,10 +15,11 @@ from app.ai import llm
 from app.ai.catalog import build_catalog
 from app.ai.draft import draft_need, draft_variants
 from app.ai.explain import explain, validate
+from app.ai.habits import habits
 from app.ai.near import RELATED, similar
 from app.ai.offers import offer_hints
 from app.db import seed
-from app.engine.model import Capability, CapabilityType, Mode, Place
+from app.engine.model import Capability, CapabilityType, Mode, Need, Place, Plan, PlanStop
 from tests.conftest import as_user
 
 NOW = clock.parse_iso("2026-12-06T10:00:00+01:00")
@@ -395,3 +396,74 @@ def test_llm_variants_are_validated_and_padded_by_rules(catalog):
 def test_llm_failure_gives_rule_variants(catalog):
     variants = draft_variants("Wydrukuj mi notatki na ksero", catalog, NOW, answer(None))
     assert variants and all(v.source == "rules" for v in variants)
+
+
+# --- Nawyki: „znowu wydruk?” (rada mentora) -----------------------------------------------------
+
+
+def _print_need(demo, headers, title="Wydruk notatek na ksero"):
+    need = {
+        "title": title,
+        "required_tags": ["wydruk"],
+        "allowed_modes": ["ALONG"],
+        "service_place_id": "ksero",
+        "handover_place_id": "wydzial",
+        "earliest_at": "2026-12-06T10:00:00+01:00",
+        "deadline_at": "2026-12-06T11:30:00+01:00",
+        "service_minutes": 3,
+    }
+    response = demo.post("/api/needs", json=need, headers=headers)
+    assert response.status_code == 201, response.json()
+
+
+def test_habit_appears_after_three_similar_needs_and_only_for_their_author(demo):
+    for _ in range(2):
+        _print_need(demo, JULIA)
+    assert demo.get("/api/ai/habits", headers=JULIA).json()["habits"] == []
+    _print_need(demo, JULIA, "Wydruk slajdów")
+    body = demo.get("/api/ai/habits", headers=JULIA).json()
+    assert body["window_days"] == 7
+    [habit] = body["habits"]
+    assert habit["kind"] == "need" and habit["count"] == 3 and habit["plan"] is None
+    assert habit["need"]["required_tags"] == ["wydruk"] and habit["need"]["service_place_id"] == "ksero"
+    assert demo.get("/api/ai/habits", headers=TOMEK).json()["habits"] == []
+    assert demo.get("/api/ai/habits").status_code == 401
+
+
+def test_habits_count_only_recent_entries_and_plans_by_activity():
+    def need(i: int, tags=("wydruk",)) -> Need:
+        return Need(
+            f"n{i}",
+            "u_julia",
+            seed.COMMUNITY,
+            "x",
+            frozenset(tags),
+            frozenset({Mode.ALONG}),
+            "ksero",
+            NOW,
+            NOW,
+            3,
+        )
+
+    old = NOW - timedelta(days=8)
+    needs = [
+        (need(1), NOW),
+        (need(2), NOW),
+        (need(3), old),
+        (need(4, ()), NOW),
+        (need(5, ()), NOW),
+        (need(6, ()), NOW),
+    ]
+    assert habits(needs, [], NOW) == []  # stary wpis i potrzeby bez tagów się nie liczą
+
+    def plan(i: int) -> Plan:
+        return Plan(
+            id=f"p{i}", host_id="u_tomek", community_id=seed.COMMUNITY, mode=Mode.ALONG, action_tag="ksero",
+            title=f"Ksero {i}", created_at=NOW - timedelta(hours=i), start_at=NOW, base_end_at=NOW,
+            accept_until=NOW, extra_budget_minutes=5, max_requests=1, max_cost_grosz=0,
+            stops=(PlanStop("ksero", 0),),
+        )  # fmt: skip
+
+    [habit] = habits(needs, [plan(1), plan(2), plan(3)], NOW)
+    assert (habit.kind, habit.key, habit.count) == ("plan", ("ksero",), 3)
+    assert habit.plan.title == "Ksero 1"  # wzorem jest najnowszy plan

@@ -215,3 +215,42 @@ describe('Przełącznik asystenta AI (rada mentora)', () => {
     window.localStorage.clear()
   })
 })
+
+describe('Nawyki: „Znowu to samo?” (rada mentora)', () => {
+  it('Start pokazuje skrót, a skrót otwiera formularz wypełniony jak ostatnio, bez wysyłania', async () => {
+    const api = createFixtureApi({ delayMs: 0 })
+    const places = await api.listPlaces()
+    const last: Need = {
+      id: 'n-wydruk',
+      requesterId: 'u-julia',
+      requesterName: 'Julia',
+      title: 'Wydruk notatek na ksero',
+      requiredTags: ['wydruk'],
+      allowedModes: ['ALONG'],
+      servicePlace: places.find((p) => p.id === 'ksero') ?? null,
+      handoverPlace: null,
+      earliestAt: tomorrowAt(23, 50),
+      deadlineAt: tomorrowAt(23, 58),
+      serviceMinutes: 3,
+      estimatedCostGrosz: 0,
+      status: 'OPEN',
+      version: 1,
+    }
+    const listHabits = vi.fn(async () => [{ kind: 'need' as const, count: 3, need: last }])
+    const suggestNeed = vi.fn(async () => [SUGGESTION])
+    const createNeed = vi.spyOn(api, 'createNeed')
+    renderApp('/', { ...api, listHabits, suggestNeed } as StykApi, 'u-julia')
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Znowu: Wydruk notatek na ksero (3× w 7 dni)' }))
+    expect(await screen.findByText('Wypełniono jak ostatnio')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Czego potrzebujesz/)).toHaveValue('Wydruk notatek na ksero')
+    expect(screen.getByRole('button', { name: 'wydruk' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Razem' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByLabelText('Gdzie (publiczny punkt)')).toHaveValue('ksero')
+    expect(screen.getByLabelText('Ile to zajmie (min)')).toHaveValue(3)
+    await new Promise((r) => setTimeout(r, 700))
+    expect(suggestNeed).not.toHaveBeenCalled() // opis z nawyku nie odpala propozycji A/B/C
+    expect(createNeed).not.toHaveBeenCalled()
+    expect(listHabits).toHaveBeenCalledWith('u-julia')
+  })
+})
