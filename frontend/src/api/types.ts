@@ -42,6 +42,8 @@ export type Plan = {
   id: string
   hostId: string
   hostName: string
+  /** Konto Polsl gospodarza (tag „zweryfikowany”); null/brak = bez logowania uczelnianego. */
+  hostAffiliation?: Affiliation | null
   mode: Mode
   actionTag: string
   title: string
@@ -83,6 +85,8 @@ export type Need = {
   id: string
   requesterId: string
   requesterName: string
+  /** Konto Polsl osoby potrzebującej (tag „zweryfikowany”). */
+  requesterAffiliation?: Affiliation | null
   title: string
   requiredTags: string[]
   allowedModes: Mode[]
@@ -247,6 +251,7 @@ export type Project = {
   id: string
   ownerId: string
   ownerName: string
+  ownerAffiliation?: Affiliation | null
   category: ProjectCategory
   title: string
   description: string
@@ -273,6 +278,7 @@ export type JoinRequest = {
   projectId: string
   userId: string
   userName: string
+  userAffiliation?: Affiliation | null
   message: string
   skills: string[]
   status: JoinRequestStatus
@@ -285,4 +291,16 @@ export type ProjectView = {
   myRequest: JoinRequest | null
   /** Zgłoszenia do projektu: tylko dla autora, inaczej pusta lista. */
   requests: JoinRequest[]
+}
+
+/* ===== Mapa kampusu (GET /api/map): metry, (0,0) w lewym górnym rogu, oś y w dół ===== */
+export type MapPoint = [number, number]
+export type CampusMapData = {
+  width: number
+  height: number
+  /** Atrybucje źródeł (OSM itd.) do pokazania pod mapą. */
+  attribution: string
+  buildings: { id: string; name: string | null; address: string | null; polygon: MapPoint[]; holes: MapPoint[][] }[]
+  places: { id: string; label: string; point: MapPoint; buildingId: string | null }[]
+  routes: { from: string; to: string; minutes: number; path: MapPoint[] }[]
 }

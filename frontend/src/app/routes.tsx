@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router'
 import type { RouteObject } from 'react-router'
 import { AppShell } from './AppShell.tsx'
 import { FusionDetail } from '../screens/FusionDetail.tsx'
@@ -29,7 +30,9 @@ export const routes: RouteObject[] = [
       { path: 'radar/potrzeba/:id', element: <NeedRadar /> },
       { path: 'fuzje', element: <Fusions /> },
       { path: 'fuzje/:id', element: <FusionDetail /> },
-      { path: 'kolejna', element: <NextFusion /> },
+      { path: 'powtorka', element: <NextFusion /> },
+      // Stary adres z wcześniejszych wersji i nagrań demo prowadzi na Powtórkę.
+      { path: 'kolejna', element: <Navigate to="/powtorka" replace /> },
       { path: 'projekty', element: <Projects /> },
       { path: 'projekty/nowy', element: <NewProject /> },
       { path: 'projekty/:id', element: <ProjectDetail /> },

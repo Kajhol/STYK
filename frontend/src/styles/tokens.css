@@ -50,6 +50,8 @@
   --map-ground: #e6ebe9;
   --map-grid: #d2dad8;
   --map-point: #8d999a;
+  --map-building: #d3dbd8; /* bryły budynków na mapie kampusu */
+  --map-building-edge: #bcc7c4;
 
   /* odcienie kafli czynności i projektów */
   --tint-ksero: #d2e7d9;
@@ -92,8 +94,8 @@
   --t-md: 1.0625rem; /* 17: treść */
   --t-lg: 1.3125rem; /* 21 */
   --t-xl: 1.75rem; /* 28 */
-  --t-2xl: clamp(2.25rem, 3vw + 1.5rem, 3.5rem); /* 36–56: tytuł ekranu */
-  --t-hero: clamp(3rem, 5vw + 1.25rem, 5.5rem); /* 48–88: tylko Twój dzień */
+  --t-2xl: clamp(2rem, 1.6vw + 1.4rem, 2.75rem); /* 32–44: tytuł ekranu (pas nagłówka odchudzony) */
+  --t-hero: clamp(2.5rem, 3vw + 1.5rem, 4rem); /* 40–64: tylko Twój dzień */
   --t-time: clamp(1.75rem, 2vw + 1.25rem, 2.25rem);
   --t-big: clamp(3rem, 5vw + 1.5rem, 4.5rem);
   --lh-text: 1.55;
@@ -124,7 +126,25 @@
   --m-out: 120ms;
   --m-press: 80ms;
   --m-draw: 1100ms;
-  --m-aura: 9s; /* powolne „oddychanie” aury na Twój dzień; wyłączone przy reduced motion */
+  /* Szkło w stylu iOS: półprzezroczyste tło, rozmycie z podbitym nasyceniem, jasna krawędź (odblask) u góry, miękki cień.
+     Jasne szkło z ciemnym tekstem (alfa 0,72 trzyma kontrast AA nad każdym tłem), ciemne szkło z białym tekstem. */
+  --glass-blur: blur(18px) saturate(170%);
+  --glass-light: rgb(255 255 255 / 0.72);
+  --glass-light-hover: rgb(255 255 255 / 0.86);
+  --glass-light-strong: rgb(255 255 255 / 0.97); /* jasne szkło po najechaniu */
+  --glass-dark: color-mix(in srgb, var(--band) 84%, transparent); /* biały tekst ≥ 4,5:1 nawet nad jasną treścią */
+  --glass-ink: rgb(15 26 28 / 0.84);
+  --glass-tint: rgb(255 255 255 / 0.12); /* szkło na ciemnym pasie (przyciski w menu) */
+  --glass-tint-hover: rgb(255 255 255 / 0.2); /* to samo szkło po najechaniu: jaśniejsze, nie pełny kolor */
+  --glass-edge-hover: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  --glass-edge-dark: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  --glass-shadow: 0 10px 30px -14px rgb(15 26 28 / 0.45);
+  --aura-d: min(760px, 130vw); /* średnica koła aury w pasie nagłówka */
+  --m-aura-in: 1400ms; /* wejście: koła aury „stykają się” do proporcji z logo */
+  --m-aura-drift: 8s; /* zbliżanie i oddalanie kół */
+  --m-aura-sway: 6s; /* kołysanie w przeciwfazie */
+  --m-aura-wander: 11s; /* wędrowanie pary w poziomie (inne okresy: układ ciągle się zmienia) */
 
   /* rozmiary */
   --tap: 48px;

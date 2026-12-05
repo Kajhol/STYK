@@ -29,17 +29,136 @@
 }
 /* Link powrotu i nagłówek: jeden pas bez szczeliny */
 .page > .back-link::before {
-  bottom: calc(-1 * (var(--s-7) - var(--s-6)) - 1px);
+  bottom: calc(-1 * var(--s-7));
 }
+/* Link powrotu i nagłówek bliżej siebie: niższy pas na ekranach szczegółów */
+.page > .back-link + .page-head {
+  margin-top: calc(-1 * var(--s-5));
+}
+
+/* Aura na każdym ekranie: dwa koła światła w kolorach znaku STYK (zielony Po drodze, niebieski Razem),
+   ułożone jak kręgi w logo (środki rozsunięte o 1,25 promienia, 12 i 24 na 36 w znaku).
+   Osobna warstwa (::after, szerokość ekranu) nad pasem (::before). Ruch opowiada nazwę: przy wejściu koła się
+   „stykają” (zjeżdżają do proporcji z logo), potem bardzo wolno zbliżają się i oddalają oraz kołyszą w przeciwfazie.
+   Animowane są tylko zarejestrowane zmienne (@property). Przy reduced motion: statyczny układ jak w logo. */
+@property --aura-gap {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.3125;
+}
+@property --aura-tilt {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --aura-shift {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.page-head {
+  --band-up: 0px; /* o ile pas sięga w górę ponad nagłówek (pod menu albo pod link „← wróć”) */
+}
+.page > .page-head:first-child {
+  --band-up: calc(var(--s-5) + var(--chrome-h));
+}
+.page > .back-link + .page-head {
+  --band-up: calc(var(--chrome-h) + var(--tap) + var(--s-7));
+}
+.page > .page-head::before {
+  top: calc(-1 * var(--band-up));
+}
+.page-head::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--band-up));
+  bottom: 0;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  pointer-events: none;
+  --aura-y: calc(50% + var(--band-up) / 2);
+  background:
+    radial-gradient(
+      circle calc(var(--aura-d) / 2) at calc(50% + var(--aura-shift) - var(--aura-d) * var(--aura-gap)) calc(var(--aura-y) + var(--aura-tilt)),
+      color-mix(in srgb, var(--along) 70%, transparent),
+      color-mix(in srgb, var(--along) 30%, transparent) 55%,
+      transparent
+    ),
+    radial-gradient(
+      circle calc(var(--aura-d) / 2) at calc(50% + var(--aura-shift) + var(--aura-d) * var(--aura-gap)) calc(var(--aura-y) - var(--aura-tilt)),
+      color-mix(in srgb, var(--together) 75%, transparent),
+      color-mix(in srgb, var(--together) 32%, transparent) 55%,
+      transparent
+    );
+  background-blend-mode: screen;
+  mix-blend-mode: screen;
+  animation:
+    aura-meet var(--m-aura-in) var(--ease) both,
+    aura-drift var(--m-aura-drift) ease-in-out var(--m-aura-in) infinite alternate,
+    aura-sway var(--m-aura-sway) ease-in-out infinite alternate,
+    aura-wander var(--m-aura-wander) ease-in-out infinite alternate;
+}
+@keyframes aura-meet {
+  from {
+    --aura-gap: 0.62;
+    opacity: 0;
+  }
+  to {
+    --aura-gap: 0.3125;
+    opacity: 1;
+  }
+}
+/* Ciągły ruch: koła zbliżają się i oddalają, kołyszą w przeciwfazie, cała para wędruje w poziomie.
+   Różne okresy (8 s, 6 s, 11 s), więc układ ciągle się zmienia. */
+@keyframes aura-drift {
+  from {
+    --aura-gap: 0.3125;
+  }
+  to {
+    --aura-gap: 0.19;
+  }
+}
+@keyframes aura-sway {
+  from {
+    --aura-tilt: -40px;
+  }
+  to {
+    --aura-tilt: 40px;
+  }
+}
+@keyframes aura-wander {
+  from {
+    --aura-shift: min(-90px, -6vw);
+  }
+  to {
+    --aura-shift: max(90px, 6vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-head::after {
+    animation: none;
+  }
+}
+/* Ekrany z linkiem „← wróć”: jeden pas z jedną aurą. Pas nagłówka sięga w górę pod link, a link (nad nim) traci własne tło. */
+.page > .back-link:has(+ .page-head) {
+  z-index: 1;
+}
+.page > .back-link:has(+ .page-head)::before {
+  content: none;
+}
+/* Pas nagłówka odchudzony: mniejsze odstępy, tytuł i lead. Te same proporcje na wszystkich ekranach. */
 .page-head {
   display: grid;
   justify-items: center;
-  gap: var(--s-3);
-  padding: var(--s-4) 0 var(--s-6);
+  gap: var(--s-2);
+  padding: var(--s-2) 0 var(--s-5);
   text-align: center;
 }
 /* Miniatura czynności w nagłówku: oznacza, czego dotyczy ekran */
 .page-head > .thumb {
+  width: 52px;
+  height: 52px;
   outline: 3px solid rgb(255 255 255 / 0.9);
 }
 .page-head > * {
@@ -53,9 +172,9 @@
 }
 .page-head__lead,
 .page-head .muted {
-  font-size: var(--t-lg);
-  line-height: 1.4;
-  max-width: 52ch;
+  font-size: var(--t-md);
+  line-height: 1.45;
+  max-width: 60ch;
   color: var(--on-band-muted);
 }
 .page > .back-link {
@@ -171,63 +290,16 @@
   gap: var(--s-7);
 }
 .start__head {
-  gap: var(--s-3);
+  gap: var(--s-2);
   padding-bottom: 0;
 }
 /* Pas kończy się w połowie paska akcji: pasek „siedzi” na granicy dwóch kolorów, jak wyszukiwarka */
-.page > .start__head::before {
+.page > .start__head::before,
+.page > .start__head::after {
   bottom: 44px;
-}
-/* Aura: ciemny pas, na którym szeroko świecą kolory dwóch kręgów znaku STYK (zielony i niebieski). Przycięta do pasa. */
-.start__aura {
-  position: absolute;
-  z-index: -1;
-  top: calc(-1 * (var(--s-5) + var(--chrome-h)));
-  bottom: 44px;
-  left: calc(50% - 50vw);
-  right: calc(50% - 50vw);
-  overflow: hidden;
-  max-width: none; /* .page-head > * ogranicza szerokość dzieci */
-  pointer-events: none;
-}
-/* Dwa koła światła ułożone jak kręgi w znaku STYK: środki rozsunięte o 1,25 promienia (12 i 24 na 36 w logo), więc nakładają się za tytułem */
-.start__aura {
-  --aura-d: min(760px, 130vw);
-}
-.aura {
-  position: absolute;
-  top: calc(50% + var(--chrome-h) / 2);
-  width: var(--aura-d);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  translate: -50% -50%;
-  mix-blend-mode: screen;
-  animation: aura-breathe var(--m-aura) ease-in-out infinite alternate;
-}
-.aura--along {
-  left: calc(50% - var(--aura-d) * 0.3125);
-  background: radial-gradient(circle closest-side, color-mix(in srgb, var(--along) 70%, transparent), color-mix(in srgb, var(--along) 30%, transparent) 55%, transparent);
-}
-.aura--together {
-  left: calc(50% + var(--aura-d) * 0.3125);
-  background: radial-gradient(circle closest-side, color-mix(in srgb, var(--together) 75%, transparent), color-mix(in srgb, var(--together) 32%, transparent) 55%, transparent);
-  animation-delay: calc(var(--m-aura) / -2);
-}
-@keyframes aura-breathe {
-  from {
-    scale: 0.94;
-  }
-  to {
-    scale: 1.04;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .aura {
-    animation: none;
-  }
 }
 .start__date {
-  font: 500 var(--t-lg) / 1.2 var(--font-sign);
+  font: 500 var(--t-md) / 1.2 var(--font-sign);
   color: var(--on-band-muted);
 }
 .start__date::first-letter {
@@ -251,7 +323,7 @@
 .quickbar {
   display: grid;
   width: 100%;
-  margin-top: var(--s-5);
+  margin-top: var(--s-4);
   padding: var(--s-2);
   border-radius: var(--r-lg);
   background: var(--paper);
@@ -1246,4 +1318,40 @@ kbd {
   font-family: inherit;
   font-size: var(--t-xs);
   font-weight: 600;
+}
+
+/* ===== Szkło w stylu iOS: pasek akcji na „Twój dzień”, okrągłe przyciski półki, filtry ===== */
+/* Pasek akcji leży na granicy pasa: górna połowa przepuszcza aurę jak szkło */
+.quickbar {
+  background: var(--glass-light-hover);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), 0 18px 40px -24px rgb(15 26 28 / 0.55);
+}
+@media (hover: hover) and (pointer: fine) {
+  .quickbar__item:hover {
+    background: rgb(255 255 255 / 0.7);
+  }
+}
+.round-btn,
+.filter__chip {
+  background: var(--glass-light);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge), 0 6px 16px -12px rgb(15 26 28 / 0.4);
+}
+.round-btn {
+  border-color: rgb(15 26 28 / 0.55);
+}
+.filter__chip {
+  border-color: rgb(15 26 28 / 0.12);
+}
+.filter__chip[aria-pressed='true'] {
+  background: var(--glass-ink);
+  box-shadow: var(--glass-edge-dark);
+}
+@media (hover: hover) and (pointer: fine) {
+  .round-btn:hover {
+    background: var(--glass-ink);
+  }
 }

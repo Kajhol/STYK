@@ -7,6 +7,7 @@ import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
+import { PersonName } from '../components/domain/Polsl.tsx'
 import './screens.css'
 
 function plansCount(n: number) {
@@ -34,7 +35,7 @@ function NeedAnswer({ m }: { m?: NeedMatches }) {
   const best = [...m.plans].sort((a, b) => a.option.deltaMinutes - b.option.deltaMinutes)[0]
   return (
     <span className="rcard__answer">
-      Pasuje <strong>{plansCount(m.plans.length)}</strong>, najbliżej: {best.plan.hostName}, „{best.plan.title}”
+      Pasuje <strong>{plansCount(m.plans.length)}</strong>, najbliżej: <PersonName name={best.plan.hostName} affiliation={best.plan.hostAffiliation} />, „{best.plan.title}”
     </span>
   )
 }

@@ -92,7 +92,7 @@
     color: var(--on-band);
   }
 }
-@media (max-width: 1120px) {
+@media (max-width: 1500px) {
   .topbar-settings__label {
     position: absolute;
     width: 1px;
@@ -288,5 +288,236 @@
   }
   .main {
     padding-bottom: var(--s-9);
+  }
+}
+
+/* ===== Logowanie kontem Polsl w menu ===== */
+.topbar-login {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 var(--t-sm) / 1.1 var(--font-sign);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--m-out) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .topbar-login:hover {
+    background: var(--ground);
+  }
+}
+.topbar-login:focus-visible {
+  outline: 3px solid var(--on-band);
+  outline-offset: 2px;
+}
+/* Zalogowany: znaczek „Polsl” i e-mail na pasie, link do Ustawień (szczegóły, wylogowanie) */
+.topbar-login--in {
+  padding-left: var(--s-1);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--on-band);
+}
+@media (hover: hover) and (pointer: fine) {
+  .topbar-login--in:hover {
+    background: var(--band-2);
+  }
+}
+.topbar-login--in .topbar-login__text {
+  display: grid;
+  text-align: left;
+  line-height: 1.15;
+}
+.topbar-login__label {
+  font: 500 var(--t-xs) / 1.1 var(--font-text);
+  color: var(--on-band-muted);
+}
+.topbar-login__email {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 600 var(--t-xs) / 1.2 var(--font-text);
+}
+/* Wąski ekran: krótki przycisk „Zaloguj” i sam znaczek po zalogowaniu (pełna treść zostaje dla czytnika).
+   Telefon: przy logowaniu samo logo Microsoft, żeby menu zostało w jednym rzędzie. */
+@media (max-width: 1120px) {
+  .topbar-login__more,
+  .topbar-login--in .topbar-login__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .topbar-login--in {
+    padding-right: var(--s-1);
+  }
+}
+@media (max-width: 600px) {
+  .topbar-login:not(.topbar-login--in) {
+    min-width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .topbar-login:not(.topbar-login--in) .topbar-login__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* Komunikat po powrocie z logowania Microsoft */
+.login-notice {
+  position: relative;
+  z-index: 1; /* nad pasem nagłówka, który sięga pod menu */
+  display: flex;
+  align-items: start;
+  gap: var(--s-2);
+  max-width: var(--wrap);
+  margin: 0 auto var(--s-3);
+  padding-inline: var(--gut);
+}
+@media (min-width: 1240px) {
+  .login-notice {
+    padding-inline: 0;
+  }
+}
+.login-notice .notice {
+  flex: 1;
+}
+.login-notice__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: var(--r-md);
+  background: rgb(255 255 255 / 0.12);
+  color: var(--on-band);
+  cursor: pointer;
+}
+.login-notice__close svg {
+  rotate: 45deg;
+}
+.login-notice__close:focus-visible {
+  outline: 3px solid var(--on-band);
+  outline-offset: 2px;
+}
+
+/* ===== Szkło w stylu iOS: paski i przyciski w menu ===== */
+/* Pasek menu po przewinięciu: szkło na osobnej warstwie (::before). backdrop-filter na samym .topbar
+   zrobiłby z niego blok zawierający dla position: fixed i dolna nawigacja na telefonie skakałaby na górę. */
+.topbar {
+  isolation: isolate;
+}
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: var(--glass-dark);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.1), var(--glass-shadow);
+  transition: opacity var(--m-in) var(--ease);
+}
+.topbar[data-scrolled='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+.topbar[data-scrolled='true']::before {
+  opacity: 1;
+}
+/* Dolna nawigacja (telefon): ciemne szkło, aktywna zakładka jako jasna kropla szkła */
+.tabbar {
+  background: var(--glass-dark);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 0;
+  box-shadow: var(--glass-edge-dark), 0 16px 40px -12px rgb(0 0 0 / 0.45);
+}
+.tabbar__link[aria-current='page'] {
+  background: var(--glass-light-hover);
+  box-shadow: var(--glass-edge), 0 4px 12px -6px rgb(0 0 0 / 0.35);
+}
+@media (min-width: 900px) {
+  /* Pigułki w menu na desktopie: delikatne szkło na pasie */
+  .tabbar {
+    background: var(--glass-tint);
+    box-shadow: var(--glass-edge-dark);
+  }
+}
+.topbar-settings,
+.topbar-login--in {
+  background: var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge-dark);
+}
+.topbar-login:not(.topbar-login--in),
+.account__select {
+  background-color: var(--glass-light-hover);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+}
+@media (hover: hover) and (pointer: fine) {
+  .topbar-login:not(.topbar-login--in):hover,
+  .account__select:hover {
+    background-color: var(--paper);
+  }
+}
+
+/* Hovery w menu w języku szkła: element jaśnieje i mocniej łapie światło (odblask), zamiast zamieniać się
+   w pełny prostokąt koloru. Przyciski z własnym tłem dodatkowo unoszą się o 1 px, jak główny przycisk. */
+@media (hover: hover) and (pointer: fine) {
+  .tabbar__link:not([aria-current='page']):hover {
+    background: var(--glass-tint-hover);
+    box-shadow: var(--glass-edge-hover);
+    color: var(--on-band);
+  }
+  .topbar-settings:not([aria-current='page']):hover,
+  .topbar-login--in:hover {
+    background: var(--glass-tint-hover);
+    box-shadow: var(--glass-edge-hover), 0 6px 16px -10px rgb(0 0 0 / 0.5);
+    color: var(--on-band);
+    transform: translateY(-1px);
+  }
+  .topbar-login:not(.topbar-login--in):hover,
+  .account__select:hover {
+    background-color: var(--glass-light-strong);
+    box-shadow: var(--glass-edge), 0 8px 20px -8px rgb(0 0 0 / 0.6);
+    transform: translateY(-1px);
+  }
+}
+.topbar-settings,
+.topbar-login,
+.account__select {
+  transition:
+    background-color var(--m-out) var(--ease),
+    box-shadow var(--m-out) var(--ease),
+    color var(--m-out) var(--ease),
+    transform var(--m-out) var(--ease);
+}
+.tabbar__link {
+  transition:
+    background-color var(--m-out) var(--ease),
+    box-shadow var(--m-out) var(--ease),
+    color var(--m-out) var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar-settings:hover,
+  .topbar-login:hover,
+  .account__select:hover {
+    transform: none !important;
   }
 }

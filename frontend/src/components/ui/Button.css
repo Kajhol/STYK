@@ -16,7 +16,11 @@
   transition:
     background-color var(--m-out) var(--ease),
     color var(--m-out) var(--ease),
-    border-color var(--m-out) var(--ease);
+    border-color var(--m-out) var(--ease),
+    box-shadow var(--m-out) var(--ease),
+    transform var(--m-out) var(--ease),
+    text-decoration-thickness var(--m-out) var(--ease),
+    text-underline-offset var(--m-out) var(--ease);
 }
 .btn--block {
   display: flex;
@@ -39,15 +43,29 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
+/* Hover: wyraźny i ten sam język dla wszystkich przycisków.
+   Główny unosi się z cieniem, drugi wypełnia się tuszem, tekstowy pogrubia podkreślenie. */
 @media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover {
+    transition-duration: var(--m-in);
+  }
   .btn--primary:not(:disabled):hover {
     background: var(--ink-2);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -10px rgb(15 26 28 / 0.7);
   }
   .btn--secondary:not(:disabled):hover {
-    background: var(--ground);
+    background: var(--ink);
+    color: var(--on-color);
   }
   .btn--ghost:not(:disabled):hover {
-    text-decoration-color: var(--muted);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn--primary:not(:disabled):hover {
+    transform: none;
   }
 }
 .btn:not(:disabled):active {
@@ -70,4 +88,41 @@
 }
 .btn--primary[aria-invalid='true'] {
   background: var(--error);
+}
+/* Przycisk z logo dostawcy logowania (Microsoft): logo przed tekstem */
+.ms-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* ===== Szkło w stylu iOS ===== */
+/* Główny: ciemne szkło (tusz) z odblaskiem u góry. Drugi: jasne szkło z cienką krawędzią. Hover jak wyżej (unosi się / wypełnia). */
+.btn--primary {
+  background: var(--glass-ink);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge-dark), 0 6px 16px -10px rgb(15 26 28 / 0.6);
+}
+.btn--secondary {
+  background: var(--glass-light);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-color: rgb(15 26 28 / 0.55);
+  box-shadow: var(--glass-edge), 0 6px 16px -12px rgb(15 26 28 / 0.4);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:not(:disabled):hover {
+    background: var(--ink-2);
+    box-shadow: var(--glass-edge-dark), 0 10px 22px -10px rgb(15 26 28 / 0.7);
+  }
+  .btn--secondary:not(:disabled):hover {
+    background: var(--glass-ink);
+    border-color: transparent;
+  }
+}
+.btn:disabled {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
 }

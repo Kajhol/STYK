@@ -21,7 +21,7 @@ async function completeScenarioB() {
 describe('3.6 Kolejna fuzja — Role Switch (T12)', () => {
   it('bez zgody jednej strony nic nie pokazuje i niczego nie zdradza; po obustronnej zgodzie pokazuje Role Switch z linkiem do Radaru, a wycofanie ją chowa', async () => {
     const api = await completeScenarioB()
-    renderApp('/kolejna', api, 'u-ola')
+    renderApp('/powtorka', api, 'u-ola')
 
     // Stan początkowy: brak zgód, brak sugestii, brak zakazanego słownictwa
     const olaBox = await screen.findByLabelText('Chętnie spotkam się ponownie z: Julia')
@@ -55,5 +55,12 @@ describe('3.6 Kolejna fuzja — Role Switch (T12)', () => {
     fireEvent.click(screen.getByLabelText('Chętnie spotkam się ponownie z: Ola'))
     expect(await screen.findByText(/Zgoda została wycofana/)).toBeInTheDocument()
     expect(await screen.findByText('Na razie brak sugestii')).toBeInTheDocument()
+  })
+})
+
+describe('Powtórka: adres', () => {
+  it('stary adres /kolejna prowadzi na Powtórkę', async () => {
+    renderApp('/kolejna')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Powtórka' })).toBeInTheDocument()
   })
 })

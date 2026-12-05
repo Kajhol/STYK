@@ -117,3 +117,13 @@
   object-fit: contain;
   transform: translateY(6%);
 }
+/* Duża miniatura w karcie (Powtórka, plany w Radarze potrzeby): na szerokim ekranie nie może zjadać pół strony */
+.card .thumb--lg {
+  max-height: 220px;
+}
+.card .thumb--lg .thumb__img {
+  height: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  transform: none;
+}

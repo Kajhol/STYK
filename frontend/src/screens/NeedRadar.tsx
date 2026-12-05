@@ -6,6 +6,7 @@ import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { Card, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
 import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
+import { PersonName } from '../components/domain/Polsl.tsx'
 import './screens.css'
 
 /** Radar osoby potrzebującej: pasujące plany albo czytelny stan oczekiwania (§4.1). */
@@ -54,7 +55,7 @@ export function NeedRadar() {
                     <PresetThumb tag={plan.actionTag} mode={plan.mode} size="lg" />
                     <Tag tone={MODE_TONE[plan.mode]}>{MODE_LABEL[plan.mode]}</Tag>
                     <h2>
-                      {plan.hostName}: {plan.title}
+                      <PersonName name={plan.hostName} affiliation={plan.hostAffiliation} />: {plan.title}
                     </h2>
                     <p>{option.explanation}</p>
                     <p className="muted">

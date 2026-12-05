@@ -9,6 +9,7 @@ import { usePageTitle } from '../app/usePageTitle.ts'
 import { ProjectThumb } from '../components/domain/ProjectThumb.tsx'
 import { PROJECT_LABEL, peopleCount, projectStatus } from '../components/domain/projectArt.ts'
 import { Button, Card, CheckboxField, ErrorState, Icon, LoadingState, Notice, Tag, TextAreaField } from '../components/ui/index.ts'
+import { PersonName } from '../components/domain/Polsl.tsx'
 import './screens.css'
 
 const REQUEST_LABEL: Record<JoinRequest['status'], string> = {
@@ -27,7 +28,7 @@ function Requests({ v, busy, onDecide }: { v: ProjectView; busy: boolean; onDeci
       {v.requests.map((r) => (
         <li key={r.id} className="request">
           <p className="request__who">
-            <strong>{r.userName}</strong> <span className="muted">· {dayTime(r.createdAt)}</span>
+            <PersonName strong name={r.userName} affiliation={r.userAffiliation} /> <span className="muted">· {dayTime(r.createdAt)}</span>
           </p>
           {r.skills.length ? (
             <p className="pcard__skills">
@@ -162,7 +163,10 @@ export function ProjectDetail() {
               {status ? <Tag tone={status.tone}>{status.label}</Tag> : null}
             </div>
             <h1>{v.project.title}</h1>
-            <p className="page-head__lead">Autor: {v.project.ownerName}{owner ? ' (Ty)' : ''}</p>
+            <p className="page-head__lead">
+              Autor: <PersonName name={v.project.ownerName} affiliation={v.project.ownerAffiliation} />
+              {owner ? ' (Ty)' : ''}
+            </p>
           </header>
           {created ? <Notice tone="success" title="Projekt dodany">Osoby z kampusu zobaczą go w zakładce Projekty.</Notice> : null}
 

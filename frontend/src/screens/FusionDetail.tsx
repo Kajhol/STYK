@@ -23,6 +23,7 @@ import { PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { StatusIcon } from '../components/domain/StatusIcon.tsx'
 import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
 import { Button, ButtonLink, Card, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
+import { PersonName } from '../components/domain/Polsl.tsx'
 import './screens.css'
 
 type Feedback = {
@@ -144,14 +145,14 @@ export function FusionDetail() {
                 <div>
                   <dt>Gospodarz</dt>
                   <dd>
-                    {a.plan.hostName}
+                    <PersonName name={a.plan.hostName} affiliation={a.plan.hostAffiliation} />
                     {host ? ' (Ty)' : ''}
                   </dd>
                 </div>
                 <div>
                   <dt>Potrzebuje</dt>
                   <dd>
-                    {a.need.requesterName}
+                    <PersonName name={a.need.requesterName} affiliation={a.need.requesterAffiliation} />
                     {!host && party ? ' (Ty)' : ''}
                   </dd>
                 </div>
@@ -194,13 +195,13 @@ export function FusionDetail() {
                   <li className="decisions__item" data-decision={a.hostDecision}>
                     <Icon name={DECISION_ICON[a.hostDecision]} size={16} />
                     <span>
-                      <strong>{a.plan.hostName}</strong>: {DECISION_LABEL[a.hostDecision]}
+                      <PersonName strong name={a.plan.hostName} affiliation={a.plan.hostAffiliation} />: {DECISION_LABEL[a.hostDecision]}
                     </span>
                   </li>
                   <li className="decisions__item" data-decision={a.requesterDecision}>
                     <Icon name={DECISION_ICON[a.requesterDecision]} size={16} />
                     <span>
-                      <strong>{a.need.requesterName}</strong>: {DECISION_LABEL[a.requesterDecision]}
+                      <PersonName strong name={a.need.requesterName} affiliation={a.need.requesterAffiliation} />: {DECISION_LABEL[a.requesterDecision]}
                     </span>
                   </li>
                 </ul>
@@ -342,8 +343,8 @@ export function FusionDetail() {
                 ) : null}
 
                 {party && a.status === 'COMPLETED' ? (
-                  <ButtonLink to="/kolejna" variant="secondary">
-                    Przejdź do kolejnej fuzji
+                  <ButtonLink to="/powtorka" variant="secondary">
+                    Przejdź do powtórki
                   </ButtonLink>
                 ) : null}
                 <p className="muted">Odmowa i anulowanie nie mają konsekwencji. Nie ma długu przysługi.</p>

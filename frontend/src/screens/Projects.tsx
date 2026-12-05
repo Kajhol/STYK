@@ -9,6 +9,7 @@ import { usePageTitle } from '../app/usePageTitle.ts'
 import { ProjectThumb } from '../components/domain/ProjectThumb.tsx'
 import { PROJECT_CATEGORIES, PROJECT_LABEL } from '../components/domain/projectArt.ts'
 import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
+import { PersonName } from '../components/domain/Polsl.tsx'
 import './screens.css'
 
 function ProjectCard({ v, userId }: { v: ProjectView; userId: string }) {
@@ -25,7 +26,7 @@ function ProjectCard({ v, userId }: { v: ProjectView; userId: string }) {
         </span>
         <span className="pcard__title">{p.title}</span>
         <span className="pcard__meta">
-          {p.ownerName} szuka: {free ? peopleCount(free) : 'nikogo więcej'}, ok. {p.weeklyHours} h tygodniowo (szacunek)
+          <PersonName name={p.ownerName} affiliation={p.ownerAffiliation} /> szuka: {free ? peopleCount(free) : 'nikogo więcej'}, ok. {p.weeklyHours} h tygodniowo (szacunek)
         </span>
         <span className="pcard__skills">
           {p.lookingFor.map((s) => (

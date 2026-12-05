@@ -1,5 +1,6 @@
 import type {
   Assignment,
+  CampusMapData,
   AuthProviders,
   DemoUser,
   FollowUpConsent,
@@ -49,6 +50,8 @@ export interface StykApi {
   logout?(): Promise<void>
   /** GET /places */
   listPlaces(): Promise<Place[]>
+  /** GET /map — prawdziwa mapa kampusu (budynki, trasy A*). Tylko HTTP API; bez niej UI rysuje schemat. */
+  getCampusMap?(): Promise<CampusMapData>
   /** GET /presets */
   listPresets(): Promise<Preset[]>
   getHome(userId: string): Promise<Home>
