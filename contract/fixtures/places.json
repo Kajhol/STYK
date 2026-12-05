@@ -4,74 +4,159 @@
       "id": "akademik",
       "label": "Akademik, wejście główne",
       "public_zone": true,
-      "x": 10,
-      "y": 72
+      "x": 35.7,
+      "y": 78.3
     },
     {
       "id": "ksero",
       "label": "Ksero przy bibliotece",
       "public_zone": true,
-      "x": 36,
-      "y": 38
+      "x": 46.4,
+      "y": 35.8
     },
     {
       "id": "sklep",
       "label": "Sklep elektroniczny",
       "public_zone": true,
-      "x": 62,
-      "y": 60
+      "x": 49.2,
+      "y": 43.1
     },
     {
       "id": "wydzial",
       "label": "Wydział, hol",
       "public_zone": true,
-      "x": 90,
-      "y": 24
+      "x": 33.1,
+      "y": 57.2
     },
     {
       "id": "paczkomat",
       "label": "Punkt odbioru paczek",
       "public_zone": true,
-      "x": 70,
-      "y": 90
+      "x": 35.1,
+      "y": 89
     },
     {
       "id": "pracownia",
       "label": "Akademik, pracownia wspólna",
       "public_zone": true,
-      "x": 18,
-      "y": 50
+      "x": 39,
+      "y": 79.6
     },
     {
       "id": "kuchnia",
       "label": "Akademik, kuchnia wspólna",
       "public_zone": true,
-      "x": 24,
-      "y": 86
+      "x": 40.3,
+      "y": 84.6
     }
   ],
   "edges": [
     {
       "from_place_id": "akademik",
       "to_place_id": "ksero",
-      "travel_minutes": 5
+      "travel_minutes": 7
     },
     {
-      "from_place_id": "ksero",
+      "from_place_id": "akademik",
       "to_place_id": "sklep",
       "travel_minutes": 6
     },
     {
+      "from_place_id": "akademik",
+      "to_place_id": "wydzial",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "paczkomat",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "pracownia",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "kuchnia",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "sklep",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "wydzial",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "paczkomat",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "pracownia",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "kuchnia",
+      "travel_minutes": 8
+    },
+    {
       "from_place_id": "sklep",
       "to_place_id": "wydzial",
-      "travel_minutes": 7
+      "travel_minutes": 3
     },
     {
       "from_place_id": "sklep",
       "to_place_id": "paczkomat",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "pracownia",
       "travel_minutes": 6
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "kuchnia",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "paczkomat",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "pracownia",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "kuchnia",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "pracownia",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "kuchnia",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "kuchnia",
+      "travel_minutes": 1
     }
   ],
   "schematic": true,
-  "note": "Fikcyjny schemat kampusu; czasy szacunkowe, nie pomiar."
+  "note": "Punkty publiczne kampusu w siatce 0–100, z mapy budynków (skala z OpenStreetMap). Czasy szacunkowe: trasa wokół budynków, 80 m na minutę."
 }

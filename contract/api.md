@@ -16,7 +16,7 @@ Zmiana kontraktu = osobny PR tylko w `contract/`, zatwierdzony przez B i C.
 | Minuty | Liczby całkowite ≥ 0. Szacunki oznaczone `"estimated": true`. |
 | Tryb | `mode`: `ALONG` \| `TOGETHER`; `allowed_modes`: jedna lub obie wartości. |
 | Wersje | `version` na planie, potrzebie i przypisaniu. Decyzja wysyła wersję, którą widział użytkownik; inna wersja → `409 VERSION_CONFLICT`. |
-| Dane demo | Fikcyjne. Odpowiedzi nie zawierają pokoi, adresów prywatnych ani lokalizacji na żywo; `places` to publiczne punkty ze schematu (x/y 0–100, nie GPS). |
+| Dane demo | Fikcyjne. Odpowiedzi nie zawierają pokoi, adresów prywatnych ani lokalizacji na żywo; `places` to publiczne punkty (wejścia budynków) z mapy kampusu, x/y w siatce 0–100, nie GPS. |
 
 ### Konto demo (zamiast logowania w MVP)
 
@@ -101,7 +101,8 @@ Każde odrzucenie ma też `reason` po polsku. Tekst `reason` i `explanation` gen
 |---|---|---|---|
 | `GET /api/demo/users` | nie | — | `demo-users.json` |
 | `POST /api/demo/reset` | nie | — | `demo-reset.json`: przywraca seed scenariuszy A i B |
-| `GET /api/places` | nie | — | `places.json` (punkty + krawędzie schematu) |
+| `GET /api/places` | nie | — | `places.json` (punkty + krawędzie: minuty pieszo z mapy kampusu) |
+| `GET /api/map` | nie | — | Geometria mapy kampusu w metrach: budynki, wejścia, punkty, trasy A* (opis niżej) |
 | `GET /api/presets` | nie | — | `presets.json` |
 | `GET /api/auth/providers` | nie | — | `{microsoft: bool, demo: bool}`: czy pokazać przycisk „Zaloguj przez Microsoft” |
 | `GET /api/auth/microsoft/login` | nie | — | `302` do Microsoftu (nawigacja przeglądarki); `404 AUTH_DISABLED` bez konfiguracji |
@@ -173,6 +174,30 @@ Błędy jak w reszcie API: `401` bez `X-Demo-User`, `400 VALIDATION` dla pustego
 - `capability_tags[]`: co najmniej jeden tag z katalogu zdolności presetów (`GET /api/presets`, `capabilities[].tag`), także przy planie bez presetu (`preset_id` pominięte). Pusta lista albo nieznany tag: `400` przy polu `capability_tags`.
 - `extra_budget_minutes`: 0–60. Gdy `preset_id` jest podane, jego `mode` musi się zgadzać z `mode` planu.
 
+### Mapa kampusu (`GET /api/map`)
+
+Źródło: obrysy budynków i wejścia narysowane przez Igora, skala i nazwy budynków dopasowane do OpenStreetMap
+(© OpenStreetMap contributors, ODbL), trasy liczone offline A* wokół budynków (`backend/scripts/campus_map.py`).
+
+```json
+{
+  "source": {"buildings": "…", "calibration": "…", "routes": "…", "estimate": "…"},
+  "units": "m", "y_axis": "down", "width": 1232.8, "height": 1133.4, "walk_m_per_min": 80,
+  "georef": {"origin_lat": 50.29, "origin_lon": 18.676, "offset_m": [-276.6, -572.2], "m_per_deg_lat": 110540, "m_per_deg_lon": 71122.6},
+  "buildings": [{"id": "B19", "name": "Biblioteka Główna Politechniki Śląskiej", "polygon": [[x, y], …], "holes": [[[x, y], …]],
+                 "entrances": [{"id": "B19-E2", "point": [x, y], "door": [[x, y], [x, y]], "courtyard": false}]}],
+  "places": [{"id": "ksero", "label": "Ksero przy bibliotece", "building_id": "B19", "entrance_id": "B19-E2",
+              "point": [x, y], "x": 46.4, "y": 35.8}],
+  "routes": [{"from_place_id": "akademik", "to_place_id": "ksero", "meters": 540, "travel_minutes": 7, "path": [[x, y], …]}]
+}
+```
+
+- Współrzędne w metrach, `(0, 0)` w lewym górnym rogu mapy, oś y w dół: wprost jako `viewBox="0 0 width height"` w SVG.
+- `buildings[].polygon` to przeszkody: trasa nigdy nie przechodzi przez budynek. `holes` to dziedziniec (B21), wejścia z `courtyard: true` prowadzą na niego tylko przez budynek. `name: null` = brak pewnej nazwy.
+- `places[].point` w metrach, `x`/`y` to ten sam punkt w siatce 0–100 co w `GET /api/places` (proporcje zachowane).
+- `routes` są dla każdej pary punktów, w jedną stronę (droga powrotna to `path` od końca). `travel_minutes = max(1, round(meters / 80))` to dokładnie krawędzie grafu, po których liczy silnik.
+- Trasa planu Along w UI: kolejne odcinki `routes` między przystankami z `steps[]`. Minuty to szacunek (marsz 80 m/min, bez świateł i schodów).
+
 ### Rezerwacja (`reservation` w odpowiedzi na `accept`)
 
 `id, plan_id, need_id, assignment_id, start_at, end_at, extra_minutes, cost_grosz, status`. `status`: `CONFIRMED` (aktywna) albo `RELEASED` (zwolniona po anulowaniu).
@@ -185,8 +210,8 @@ Błędy jak w reszcie API: `401` bez `X-Demo-User`, `400 VALIDATION` dla pustego
 
 ## Scenariusze w fixtures (§9)
 
-- **A (Along):** `T = 2026-12-06T10:00+01:00`. Trasa Akademik → Ksero → Sklep → Wydział (5 + 6 + 7 = 18 min), start T+15, limit 8.
-  Budżet 8: 3 potrzeby, +6 min, 24 min, koniec T+39. Budżet 4: 2 potrzeby (`battery_01`, `handover_01`, remis rozstrzyga stabilne ID), +4 min.
+- **A (Along):** `T = 2026-12-06T10:00+01:00`. Trasa Akademik → Ksero → Sklep → Wydział (7 + 1 + 3 = 11 min pieszo z mapy kampusu), start T+15, limit 8.
+  Budżet 8: 3 potrzeby, +6 min, 17 min, koniec T+32. Budżet 4: 2 potrzeby (`battery_01`, `handover_01`, remis rozstrzyga stabilne ID), +4 min.
   Kasia (`parcel_01`): `PLACE_NOT_ALLOWED`.
 - **B (Together):** szycie Oli 18:00–18:45, limit 15 (do 19:00), max 2. Julia 10 min od 18:45, Adam 5 min od 18:55.
   Limit 15: obie potrzeby, sekwencyjnie 18:45–18:55 i 18:55–19:00. Limit 10: tylko Julia, Adam `TIME_WINDOW`.
