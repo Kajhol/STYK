@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import type { Mode, Place, Preset, PresetId } from '../api/types.ts'
+import type { Capability, Mode, OfferHints, Place, Preset, PresetId } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
@@ -40,9 +40,35 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
   const [errors, setErrors] = useState<{ title?: string; budget?: string; route?: string }>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
+  /** Zasoby dodane z podpowiedzi asystenta (AI-2); każdy zatwierdził gospodarz. */
+  const [extraCaps, setExtraCaps] = useState<(Capability & { reason: string })[]>([])
+  const [hints, setHints] = useState<{ busy?: boolean; result?: OfferHints; error?: string }>({})
+
+  /** Ukryte zasoby (AI-2): podpowiedzi tylko do decyzji gospodarza, nic nie dodaje się samo. */
+  async function askForHints() {
+    if (!api.suggestOffers || !title.trim()) return
+    setHints({ busy: true })
+    try {
+      const result = await api.suggestOffers(userId, title, presetId || undefined, caps)
+      setHints({ result })
+    } catch (err) {
+      setHints({ error: (err as Error).message })
+    }
+  }
+  function decideHint(tag: string, add: boolean) {
+    const hint = hints.result?.hints.find((h) => h.tag === tag)
+    if (!hint || !hints.result) return
+    if (add) {
+      setExtraCaps([...extraCaps, hint])
+      setCaps([...caps, hint.tag])
+    }
+    setHints({ result: { ...hints.result, hints: hints.result.hints.filter((h) => h.tag !== tag) } })
+  }
 
   function applyPreset(id: PresetId | '') {
     setPresetId(id)
+    setExtraCaps([])
+    setHints({})
     const p = presets.find((x) => x.id === id)
     if (!p) return
     setMode(p.mode)
@@ -114,6 +140,47 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
         </SelectField>
         <ModePicker value={mode} onChange={setMode} />
         <TextField label="Co robisz?" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} required />
+        {api.suggestOffers ? (
+          <section className="stack" aria-labelledby="hints-title">
+            <h2 id="hints-title" className="visually-hidden">
+              Podpowiedzi zasobów
+            </h2>
+            <div className="actions">
+              <Button variant="secondary" onClick={askForHints} disabled={hints.busy || !title.trim()}>
+                {hints.busy ? 'Szukam…' : 'Co jeszcze mogę zaoferować?'}
+              </Button>
+            </div>
+            {hints.result && hints.result.hints.length === 0 ? (
+              <Notice tone="info" title="Brak nowych podpowiedzi">
+                Twój plan ma już wszystko, co pasuje do opisu.
+              </Notice>
+            ) : null}
+            {hints.result?.hints.map((h) => (
+              <Notice
+                key={h.tag}
+                tone="info"
+                title={`${h.label} (podpowiedź ${hints.result?.source === 'llm' ? 'AI' : 'z reguł'})`}
+                action={
+                  <div className="cluster">
+                    <Button variant="secondary" onClick={() => decideHint(h.tag, true)} aria-label={`Dodaj: ${h.label}`}>
+                      Dodaj
+                    </Button>
+                    <Button variant="ghost" onClick={() => decideHint(h.tag, false)} aria-label={`Pomiń: ${h.label}`}>
+                      Pomiń
+                    </Button>
+                  </div>
+                }
+              >
+                {h.reason}
+              </Notice>
+            ))}
+            {hints.error ? (
+              <Notice tone="warning" title="Asystent nie odpowiedział">
+                {hints.error}
+              </Notice>
+            ) : null}
+          </section>
+        ) : null}
 
         {mode === 'ALONG' ? (
           <RouteEditor places={places} value={route} onChange={setRoute} error={errors.route} />
@@ -127,10 +194,10 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
           </SelectField>
         )}
 
-        {preset && preset.capabilities.length ? (
+        {(preset && preset.capabilities.length) || extraCaps.length ? (
           <fieldset className="plain-fieldset">
             <legend className="field__label">Czym się dzielisz</legend>
-            {preset.capabilities.map((c) => (
+            {[...(preset?.capabilities ?? []), ...extraCaps].map((c) => (
               <CheckboxField
                 key={c.tag}
                 label={c.label}

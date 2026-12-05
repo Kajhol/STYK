@@ -7,6 +7,8 @@ import type {
   Need,
   NeedDraft,
   NeedMatches,
+  NeedSuggestion,
+  OfferHints,
   Place,
   Plan,
   PlanDraft,
@@ -38,6 +40,13 @@ export interface StykApi {
   createPlan(userId: string, draft: PlanDraft): Promise<Plan>
   /** POST /needs */
   createNeed(userId: string, draft: NeedDraft): Promise<Need>
+  /**
+   * POST /ai/need-draft — asystent wpisu: szkic potrzeby z luźnego opisu (AI-1).
+   * Opcjonalne: atrapa go nie ma, więc UI pokazuje asystenta tylko przy prawdziwym API.
+   */
+  suggestNeed?(userId: string, text: string): Promise<NeedSuggestion>
+  /** POST /ai/plan-hints — co jeszcze gospodarz może zaoferować w planie (AI-2). */
+  suggestOffers?(userId: string, text: string, presetId: string | undefined, capabilityTags: string[]): Promise<OfferHints>
   /** GET /plans/{id}/matches — opcjonalnie inny budżet (podgląd) i wybór potrzeb gospodarza. */
   getPlanMatches(planId: string, opts?: { budgetMinutes?: number; needIds?: string[]; userId?: string }): Promise<PlanMatches>
   /** GET /needs/{id}/matches */

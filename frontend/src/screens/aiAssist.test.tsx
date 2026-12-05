@@ -1,0 +1,135 @@
+import { fireEvent, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { createFixtureApi } from '../api/fixtureApi.ts'
+import { createHttpApi } from '../api/httpApi.ts'
+import type { StykApi } from '../api/services.ts'
+import type { NeedSuggestion, OfferHints } from '../api/types.ts'
+import { renderApp } from '../test/renderApp.tsx'
+
+/** Atrapa z asystentem: odpowiedzi są stałe, bo tu sprawdzamy UI, nie reguły ani LLM (te testuje backend). */
+function apiWithAssistant(suggestion: NeedSuggestion, offers: OfferHints) {
+  const api: StykApi = createFixtureApi({ delayMs: 0 })
+  const suggestNeed = vi.fn(async () => suggestion)
+  const suggestOffers = vi.fn(async () => offers)
+  return { api: { ...api, suggestNeed, suggestOffers } as StykApi, suggestNeed, suggestOffers }
+}
+
+const tomorrowAt = (h: number, m = 0) => {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  d.setHours(h, m, 0, 0)
+  return d.toISOString()
+}
+
+const SUGGESTION: NeedSuggestion = {
+  draft: {
+    title: 'Naprawa spodni',
+    requiredTags: ['naprawa_odziezy'],
+    allowedModes: ['TOGETHER'],
+    placeId: 'pracownia',
+    earliestAt: tomorrowAt(18),
+    deadlineAt: tomorrowAt(21),
+    serviceMinutes: 15,
+    maxCostGrosz: 0,
+  },
+  suggested: ['requiredTags', 'allowedModes', 'placeId', 'earliestAt', 'serviceMinutes'],
+  source: 'rules',
+}
+
+const OFFERS: OfferHints = {
+  hints: [{ tag: 'zakup', type: 'TASK', label: 'Drobny zakup w zaakceptowanym sklepie', reason: 'Mijasz sklep po drodze.' }],
+  source: 'llm',
+}
+
+describe('Asystent wpisu (AI-1)', () => {
+  it('uzupełnia pola z opisu, ale nic nie wysyła i mówi, skąd jest podpowiedź', async () => {
+    const { api, suggestNeed } = apiWithAssistant(SUGGESTION, OFFERS)
+    const createNeed = vi.spyOn(api, 'createNeed')
+    renderApp('/potrzeba/nowa', api, 'u-julia')
+
+    const text = await screen.findByLabelText(/Czego potrzebujesz/)
+    fireEvent.change(text, { target: { value: 'Rozdarły mi się spodnie, jutro od 18' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Uzupełnij pola z opisu' }))
+
+    expect(await screen.findByText('Uzupełniono pola z opisu')).toBeInTheDocument()
+    expect(screen.getByText(/Podpowiedź z reguł \(bez AI\): rodzaj pomocy, tryb, miejsce, od kiedy, czas obsługi/)).toBeInTheDocument()
+    expect(suggestNeed).toHaveBeenCalledWith('u-julia', 'Rozdarły mi się spodnie, jutro od 18')
+    expect(screen.getByRole('button', { name: 'naprawa ubrań' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Po drodze' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByLabelText('Gdzie (publiczny punkt)')).toHaveValue('pracownia')
+    expect(screen.getByLabelText('Dzień')).toHaveValue('1')
+    expect(screen.getByLabelText('Najwcześniej (jutro)')).toHaveValue('18:00')
+    expect(screen.getByLabelText('Ile to zajmie (min)')).toHaveValue(15)
+    expect(text).toHaveValue('Rozdarły mi się spodnie, jutro od 18') // opis użytkownika zostaje
+    expect(createNeed).not.toHaveBeenCalled()
+  })
+
+  it('bez asystenta w API (atrapa) przycisk się nie pojawia', async () => {
+    renderApp('/potrzeba/nowa', createFixtureApi({ delayMs: 0 }), 'u-julia')
+    await screen.findByLabelText(/Czego potrzebujesz/)
+    expect(screen.queryByRole('button', { name: 'Uzupełnij pola z opisu' })).not.toBeInTheDocument()
+  })
+})
+
+describe('Ukryte zasoby (AI-2)', () => {
+  it('podpowiedź trafia do planu dopiero po kliknięciu „Dodaj”', async () => {
+    const { api, suggestOffers } = apiWithAssistant(SUGGESTION, OFFERS)
+    const createPlan = vi.spyOn(api, 'createPlan')
+    renderApp('/plan/nowy?preset=ksero', api)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Co jeszcze mogę zaoferować?' }))
+    expect(await screen.findByText('Mijasz sklep po drodze.')).toBeInTheDocument()
+    expect(suggestOffers).toHaveBeenCalledWith('u-tomek', 'Idę na ksero, potem na wydział', 'ksero', ['odbior'])
+    expect(screen.queryByRole('checkbox', { name: 'Drobny zakup w zaakceptowanym sklepie' })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dodaj: Drobny zakup w zaakceptowanym sklepie' }))
+    expect(screen.getByRole('checkbox', { name: 'Drobny zakup w zaakceptowanym sklepie' })).toBeChecked()
+    expect(screen.queryByText('Mijasz sklep po drodze.')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Opublikuj plan' }))
+    await screen.findByRole('heading', { level: 1, name: 'Idę na ksero, potem na wydział' })
+    expect(createPlan.mock.calls[0][1].capabilityTags).toEqual(['odbior', 'zakup'])
+  })
+
+  it('„Pomiń” usuwa podpowiedź bez zmiany planu', async () => {
+    const { api } = apiWithAssistant(SUGGESTION, OFFERS)
+    renderApp('/plan/nowy?preset=ksero', api)
+    fireEvent.click(await screen.findByRole('button', { name: 'Co jeszcze mogę zaoferować?' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Pomiń: Drobny zakup w zaakceptowanym sklepie' }))
+    expect(screen.queryByText('Mijasz sklep po drodze.')).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Drobny zakup w zaakceptowanym sklepie' })).not.toBeInTheDocument()
+  })
+})
+
+describe('Klient HTTP asystenta', () => {
+  it('mapuje /api/ai/need-draft i pomija pola domyślne', async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(
+        JSON.stringify({
+          draft: {
+            title: 'Wydruk',
+            required_tags: ['wydruk'],
+            allowed_modes: ['ALONG'],
+            service_place_id: 'ksero',
+            handover_place_id: null,
+            earliest_at: '2026-12-06T10:00:00+01:00',
+            deadline_at: '2026-12-06T11:30:00+01:00',
+            service_minutes: 10,
+            max_cost_grosz: 0,
+          },
+          filled_by: { required_tags: 'rules', service_place_id: 'llm', service_minutes: 'default', handover_place_id: 'rules' },
+          source: 'llm',
+          confirm_required: true,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    )
+    const api = createHttpApi({ fetchImpl: fetchImpl as unknown as typeof fetch })
+    const result = await api.suggestNeed!('u_julia', 'wydruk na ksero')
+    expect(result.suggested).toEqual(['requiredTags', 'placeId'])
+    expect(result.draft.placeId).toBe('ksero')
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('/api/ai/need-draft')
+    expect(new Headers(init.headers).get('X-Demo-User')).toBe('u_julia')
+  })
+})
