@@ -1,5 +1,6 @@
 import type {
   Assignment,
+  AuthProviders,
   DemoUser,
   FollowUpConsent,
   FollowUpSuggestion,
@@ -20,6 +21,7 @@ import type {
   ProjectDraft,
   ProjectView,
   JoinRequest,
+  Me,
 } from './types.ts'
 
 /**
@@ -33,6 +35,17 @@ export interface StykApi {
   listDemoUsers(): Promise<DemoUser[]>
   /** POST /demo/reset — przywraca początkowe dane scenariuszy demo A i B. */
   resetDemo?(): Promise<void>
+  /**
+   * Logowanie kontem Polsl (Microsoft). Tylko w HTTP API; atrapa ich nie ma, więc UI pokazuje same konta demo.
+   * GET /auth/providers — czy serwer ma skonfigurowane logowanie.
+   */
+  getAuthProviders?(): Promise<AuthProviders>
+  /** GET /me — konto z sesji Polsl albo aktywne konto demo. */
+  getMe?(): Promise<Me>
+  /** Adres startu logowania (pełna nawigacja przeglądarki, nie fetch): GET /auth/microsoft/login. */
+  readonly microsoftLoginUrl?: string
+  /** POST /auth/logout */
+  logout?(): Promise<void>
   /** GET /places */
   listPlaces(): Promise<Place[]>
   /** GET /presets */

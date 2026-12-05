@@ -8,6 +8,13 @@ export type Mode = 'ALONG' | 'TOGETHER'
 
 export type DemoUser = { id: string; displayName: string }
 
+/** Logowanie kontem Polsl (contract/api.md „Logowanie kontem Polsl”). Odznaka = konto uczelniane, nie USOS. */
+export type Affiliation = 'student' | 'staff'
+export type Verification = { provider: 'microsoft'; email: string; affiliation: Affiliation; verifiedAt: IsoDateTime }
+/** GET /api/me: konto z sesji Polsl albo konto demo (`verification: null`). */
+export type Me = { id: string; displayName: string; verification: Verification | null }
+export type AuthProviders = { microsoft: boolean }
+
 /** Publiczny punkt kampusu. x/y to współrzędne schematu (0–100), nie GPS. */
 export type Place = { id: string; label: string; x: number; y: number }
 

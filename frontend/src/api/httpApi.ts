@@ -1,6 +1,7 @@
 import { ApiError, type StykApi } from './services.ts'
 import type {
   Assignment,
+  AuthProviders,
   AssignmentStatus,
   Capability,
   Decision,
@@ -9,6 +10,7 @@ import type {
   FollowUpSuggestion,
   Home,
   JoinRequest,
+  Me,
   MatchOption,
   Mode,
   NearMiss,
@@ -167,6 +169,11 @@ type RawFollowUp = {
   option: RawOption
   explanation: string
 }
+type RawMe = {
+  id: string
+  display_name: string
+  verification: { provider: 'microsoft'; email: string; affiliation: 'student' | 'staff'; verified_at: string } | null
+}
 type RawError = { error?: { status?: number; code?: string; message?: string; details?: Record<string, unknown> } }
 
 export type HttpApiOptions = {
@@ -312,6 +319,29 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
     async listDemoUsers(): Promise<DemoUser[]> {
       const data = await request<{ users: RawUser[] }>('/api/demo/users')
       return data.users.map((u) => ({ id: u.id, displayName: u.display_name }))
+    },
+
+    microsoftLoginUrl: `${baseUrl}/api/auth/microsoft/login`,
+
+    async getAuthProviders(): Promise<AuthProviders> {
+      const data = await request<{ microsoft: boolean }>('/api/auth/providers')
+      return { microsoft: data.microsoft }
+    },
+
+    async getMe(): Promise<Me> {
+      const me = await request<RawMe>('/api/me')
+      const v = me.verification
+      return {
+        id: me.id,
+        displayName: me.display_name,
+        verification: v
+          ? { provider: v.provider, email: v.email, affiliation: v.affiliation, verifiedAt: v.verified_at }
+          : null,
+      }
+    },
+
+    async logout(): Promise<void> {
+      await request('/api/auth/logout', { method: 'POST' })
     },
 
     async resetDemo(): Promise<void> {

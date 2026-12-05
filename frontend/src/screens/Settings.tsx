@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApi } from '../api/ApiContext.tsx'
 import { usePreferences, type FontSize } from '../app/preferences.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
+import { UniversityAccount } from '../components/domain/UniversityAccount.tsx'
 import { Button, Card, Icon, Notice, Tag } from '../components/ui/index.ts'
 import './screens.css'
 
@@ -119,6 +120,8 @@ export function Settings() {
           </li>
         </ul>
       </Card>
+
+      <UniversityAccount />
 
       <Card className="stack">
         <h2>Źródło danych i reset demo</h2>
