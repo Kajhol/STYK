@@ -262,3 +262,26 @@
   outline: 2px dashed var(--muted);
   outline-offset: -2px;
 }
+
+/* ===== Prawdziwa mapa kampusu (GET /api/map) ===== */
+.cmap__building {
+  fill: var(--map-building);
+  stroke: var(--map-building-edge);
+  stroke-width: 0.25;
+  stroke-linejoin: round;
+}
+/* Na mapie linie są cieńsze niż na schemacie: między budynkami jest mniej miejsca */
+.cmap--geo .cmap__casing {
+  stroke-width: 2.6;
+}
+.cmap--geo .cmap__line {
+  stroke-width: 1.5;
+}
+.cmap--geo .cmap__line--base {
+  stroke-width: 0.8;
+}
+.cmap__credit {
+  margin-top: var(--s-2);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}

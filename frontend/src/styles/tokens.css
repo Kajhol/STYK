@@ -50,6 +50,8 @@
   --map-ground: #e6ebe9;
   --map-grid: #d2dad8;
   --map-point: #8d999a;
+  --map-building: #d3dbd8; /* bryły budynków na mapie kampusu */
+  --map-building-edge: #bcc7c4;
 
   /* odcienie kafli czynności i projektów */
   --tint-ksero: #d2e7d9;

@@ -292,3 +292,15 @@ export type ProjectView = {
   /** Zgłoszenia do projektu: tylko dla autora, inaczej pusta lista. */
   requests: JoinRequest[]
 }
+
+/* ===== Mapa kampusu (GET /api/map): metry, (0,0) w lewym górnym rogu, oś y w dół ===== */
+export type MapPoint = [number, number]
+export type CampusMapData = {
+  width: number
+  height: number
+  /** Atrybucje źródeł (OSM itd.) do pokazania pod mapą. */
+  attribution: string
+  buildings: { id: string; name: string | null; polygon: MapPoint[]; holes: MapPoint[][] }[]
+  places: { id: string; label: string; point: MapPoint }[]
+  routes: { from: string; to: string; minutes: number; path: MapPoint[] }[]
+}

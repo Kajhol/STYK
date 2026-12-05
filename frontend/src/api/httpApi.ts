@@ -1,6 +1,8 @@
 import { ApiError, type StykApi } from './services.ts'
 import type {
   Assignment,
+  CampusMapData,
+  MapPoint,
   AuthProviders,
   AssignmentStatus,
   Capability,
@@ -30,6 +32,7 @@ import type {
   Preset,
   PresetId,
   Project,
+  ProjectCategory,
   ProjectDraft,
   ProjectView,
   RejectedNeed,
@@ -91,6 +94,70 @@ function mapNeedVariant(data: RawNeedVariant): NeedSuggestion {
 
 /** `affiliation` przy osobie: propozycja do contract/ (tag „zweryfikowany”); dopóki backend go nie zwraca, brak tagu. */
 type RawUser = { id: string; display_name: string; affiliation?: 'student' | 'staff' | null }
+/* Projekty: snake_case jak reszta API (propozycja do contract/, endpointy do dopisania w backendzie). */
+type RawProject = {
+  id: string
+  owner: RawUser
+  category: ProjectCategory
+  title: string
+  description: string
+  looking_for: string[]
+  spots: number
+  weekly_hours: number
+  place_id: string
+  members: RawUser[]
+  status: Project['status']
+  created_at: string
+}
+type RawJoinRequest = {
+  id: string
+  project_id: string
+  user: RawUser
+  message: string
+  skills: string[]
+  status: JoinRequest['status']
+  created_at: string
+}
+type RawProjectView = { project: RawProject; my_request: RawJoinRequest | null; requests: RawJoinRequest[] }
+
+function mapJoinRequest(r: RawJoinRequest): JoinRequest {
+  return {
+    id: r.id,
+    projectId: r.project_id,
+    userId: r.user.id,
+    userName: r.user.display_name,
+    userAffiliation: r.user.affiliation ?? null,
+    message: r.message,
+    skills: r.skills,
+    status: r.status,
+    createdAt: r.created_at,
+  }
+}
+function mapProject(p: RawProject, places: Map<string, Place>): Project {
+  return {
+    id: p.id,
+    ownerId: p.owner.id,
+    ownerName: p.owner.display_name,
+    ownerAffiliation: p.owner.affiliation ?? null,
+    category: p.category,
+    title: p.title,
+    description: p.description,
+    lookingFor: p.looking_for,
+    spots: p.spots,
+    weeklyHours: p.weekly_hours,
+    place: places.get(p.place_id) ?? { id: p.place_id, label: p.place_id, x: 50, y: 50 },
+    members: p.members.map((m) => ({ userId: m.id, name: m.display_name })),
+    status: p.status,
+    createdAt: p.created_at,
+  }
+}
+function mapProjectView(v: RawProjectView, places: Map<string, Place>): ProjectView {
+  return {
+    project: mapProject(v.project, places),
+    myRequest: v.my_request ? mapJoinRequest(v.my_request) : null,
+    requests: v.requests.map(mapJoinRequest),
+  }
+}
 type RawPlace = { id: string; label: string; x: number; y: number }
 type RawCapability = { tag: string; type: 'TASK' | 'ITEM' | 'SKILL'; label: string; conditions?: string }
 type RawPreset = {
@@ -378,6 +445,26 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
     async listPlaces(): Promise<Place[]> {
       const places = await ensurePlaces()
       return Array.from(places.values())
+    },
+
+    async getCampusMap(): Promise<CampusMapData> {
+      type RawMap = {
+        width: number
+        height: number
+        source?: Record<string, string>
+        buildings: { id: string; name: string | null; polygon: MapPoint[]; holes?: MapPoint[][] }[]
+        places: { id: string; label: string; point: MapPoint }[]
+        routes: { from_place_id: string; to_place_id: string; travel_minutes: number; path: MapPoint[] }[]
+      }
+      const m = await request<RawMap>('/api/map')
+      return {
+        width: m.width,
+        height: m.height,
+        attribution: '© OpenStreetMap contributors (ODbL); obrysy budynków: zespół STYK',
+        buildings: m.buildings.map((b) => ({ id: b.id, name: b.name, polygon: b.polygon, holes: b.holes ?? [] })),
+        places: m.places.map((p) => ({ id: p.id, label: p.label, point: p.point })),
+        routes: m.routes.map((r) => ({ from: r.from_place_id, to: r.to_place_id, minutes: r.travel_minutes, path: r.path })),
+      }
     },
 
     async listPresets(): Promise<Preset[]> {
@@ -668,49 +755,66 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
 
     /* Projekty (P1, §3.4) — endpointy HTTP do uzgodnienia w contract/ osobnym PR */
     async listProjects(userId: string): Promise<ProjectView[]> {
-      const data = await request<{ projects: ProjectView[] }>('/api/projects', {}, userId)
-      return data.projects
+      const [places, data] = await Promise.all([ensurePlaces(), request<{ projects: RawProjectView[] }>('/api/projects', {}, userId)])
+      return data.projects.map((v) => mapProjectView(v, places))
     },
 
     async getProject(userId: string, id: string): Promise<ProjectView> {
-      const data = await request<{ project: ProjectView }>(`/api/projects/${encodeURIComponent(id)}`, {}, userId)
-      return data.project
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ project: RawProjectView }>(`/api/projects/${encodeURIComponent(id)}`, {}, userId),
+      ])
+      return mapProjectView(data.project, places)
     },
 
     async createProject(userId: string, draft: ProjectDraft): Promise<Project> {
-      const data = await request<{ project: Project }>(
-        '/api/projects',
-        { method: 'POST', body: JSON.stringify(draft) },
-        userId,
-      )
-      return data.project
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ project: RawProject }>(
+          '/api/projects',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              category: draft.category,
+              title: draft.title,
+              description: draft.description,
+              looking_for: draft.lookingFor,
+              spots: draft.spots,
+              weekly_hours: draft.weeklyHours,
+              place_id: draft.placeId,
+            }),
+          },
+          userId,
+        ),
+      ])
+      return mapProject(data.project, places)
     },
 
     async requestToJoin(userId: string, projectId: string, message: string, skills: string[]): Promise<JoinRequest> {
-      const data = await request<{ request: JoinRequest }>(
+      const data = await request<{ request: RawJoinRequest }>(
         `/api/projects/${encodeURIComponent(projectId)}/requests`,
         { method: 'POST', body: JSON.stringify({ message, skills }) },
         userId,
       )
-      return data.request
+      return mapJoinRequest(data.request)
     },
 
     async withdrawRequest(userId: string, requestId: string): Promise<JoinRequest> {
-      const data = await request<{ request: JoinRequest }>(
+      const data = await request<{ request: RawJoinRequest }>(
         `/api/project-requests/${encodeURIComponent(requestId)}/withdraw`,
         { method: 'POST' },
         userId,
       )
-      return data.request
+      return mapJoinRequest(data.request)
     },
 
     async decideRequest(userId: string, requestId: string, action: 'accept' | 'decline'): Promise<JoinRequest> {
-      const data = await request<{ request: JoinRequest }>(
+      const data = await request<{ request: RawJoinRequest }>(
         `/api/project-requests/${encodeURIComponent(requestId)}/${action}`,
         { method: 'POST' },
         userId,
       )
-      return data.request
+      return mapJoinRequest(data.request)
     },
   }
 }

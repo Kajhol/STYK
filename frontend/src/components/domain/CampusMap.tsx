@@ -1,5 +1,6 @@
-import { useId } from 'react'
-import type { Mode, Place } from '../../api/types.ts'
+import { useEffect, useId, useState } from 'react'
+import { useApi } from '../../api/ApiContext.tsx'
+import type { CampusMapData, MapPoint, Mode, Place } from '../../api/types.ts'
 import './CampusMap.css'
 
 /**
@@ -39,6 +40,64 @@ function uniqueStops(stops: Place[]) {
   return stops.filter((p, i) => i === 0 || p.id !== stops[i - 1].id)
 }
 
+/* ===== Prawdziwa mapa kampusu (GET /api/map) =====
+   Geometria w metrach przeliczona do tego samego układu 100 × 72 co schemat, więc znaczniki, podpisy,
+   linie, animacja i CSS działają bez zmian. Wycinek = okolica punktów (z marginesem) w proporcjach płótna. */
+const geoCache = new WeakMap<object, Promise<CampusMapData | null>>()
+
+/** Mapa z API, pobrana raz na całą aplikację; null w trybie atrapy albo przy błędzie (wtedy schemat). */
+function useCampusGeo(): CampusMapData | null {
+  const api = useApi()
+  const [geo, setGeo] = useState<CampusMapData | null>(null)
+  useEffect(() => {
+    if (!api.getCampusMap) return
+    let p = geoCache.get(api)
+    if (!p) {
+      p = api.getCampusMap().catch(() => null)
+      geoCache.set(api, p)
+    }
+    let active = true
+    void p.then((g) => active && setGeo(g))
+    return () => {
+      active = false
+    }
+  }, [api])
+  return geo
+}
+
+type Projection = { proj: (pt: MapPoint) => MapPoint; point: (id: string) => MapPoint | undefined; route: (a: string, b: string) => MapPoint[] | undefined }
+
+function projection(geo: CampusMapData): Projection {
+  const pts: MapPoint[] = [...geo.places.map((p) => p.point), ...geo.routes.flatMap((r) => r.path)]
+  const pad = 40
+  let x0 = Math.min(...pts.map((p) => p[0])) - pad
+  let x1 = Math.max(...pts.map((p) => p[0])) + pad
+  let y0 = Math.min(...pts.map((p) => p[1])) - pad
+  let y1 = Math.max(...pts.map((p) => p[1])) + pad
+  // Dopasuj wycinek do proporcji płótna (100 × 72), rozszerzając krótszy bok symetrycznie.
+  const want = W / H
+  if ((x1 - x0) / (y1 - y0) > want) {
+    const h = (x1 - x0) / want
+    const c = (y0 + y1) / 2
+    y0 = c - h / 2
+    y1 = c + h / 2
+  } else {
+    const w = (y1 - y0) * want
+    const c = (x0 + x1) / 2
+    x0 = c - w / 2
+    x1 = c + w / 2
+  }
+  const k = W / (x1 - x0)
+  const proj = ([x, y]: MapPoint): MapPoint => [(x - x0) * k, (y - y0) * k]
+  const byId = new Map(geo.places.map((p) => [p.id, p.point]))
+  const routes = new Map(geo.routes.map((r) => [`${r.from}>${r.to}`, r.path]))
+  return {
+    proj,
+    point: (id) => byId.get(id),
+    route: (a, b) => routes.get(`${a}>${b}`) ?? routes.get(`${b}>${a}`)?.slice().reverse(),
+  }
+}
+
 const RANK: Record<MapMarkerKind, number> = { outside: 0, need: 1, together: 2, stop: 3, extra: 4 }
 
 export function CampusMap({
@@ -73,9 +132,34 @@ export function CampusMap({
   const background = places.filter((p) => !byPlace.has(p.id))
   const empty = lines.length === 0 && shown.length === 0
   const gridId = `cmap-grid-${useId().replace(/:/g, '')}`
+  const geo = useCampusGeo()
+  const g = geo ? projection(geo) : null
+  /** Pozycja punktu w układzie 100 × 72: z prawdziwej mapy, a gdy jej brak, ze schematu. */
+  const pos = (p: Place): MapPoint => {
+    const pt = g?.point(p.id)
+    return pt ? g!.proj(pt) : [X(p), Y(p)]
+  }
+  const left = (p: Place) => `${(pos(p)[0] / W) * 100}%`
+  const top = (p: Place) => `${(pos(p)[1] / H) * 100}%`
+  /** Linia trasy: na mapie odcinki A* wokół budynków, na schemacie odcinki 45°/90°. */
+  const linePath = (stops: Place[]) => {
+    const u = uniqueStops(stops)
+    if (!g) return path(u)
+    const out: MapPoint[] = []
+    for (let i = 0; i < u.length; i++) {
+      if (i === 0) {
+        out.push(pos(u[0]))
+        continue
+      }
+      const seg = g.route(u[i - 1].id, u[i].id)
+      if (seg) out.push(...seg.map(g.proj))
+      else out.push(pos(u[i]))
+    }
+    return out.map(([x, y], i) => `${i ? 'L' : 'M'} ${x.toFixed(2)} ${y.toFixed(2)}`).join(' ')
+  }
 
   return (
-    <figure className="cmap">
+    <figure className={`cmap${g ? ' cmap--geo' : ''}`}>
       <p className="visually-hidden">{summary}</p>
       <div className="cmap__canvas" aria-hidden="true">
         <svg className="cmap__svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" focusable="false">
@@ -84,18 +168,32 @@ export function CampusMap({
               <circle cx="2" cy="2" r="0.32" className="cmap__grid-dot" />
             </pattern>
           </defs>
-          <rect width={W} height={H} fill={`url(#${gridId})`} />
+          {g && geo ? (
+            // Budynki z mapy kampusu (dziedzińce jako otwory). Trasy omijają je, więc linie biegną między nimi.
+            geo.buildings.map((b) => (
+              <path
+                key={b.id}
+                className="cmap__building"
+                fillRule="evenodd"
+                d={[b.polygon, ...b.holes]
+                  .map((ring) => ring.map(g.proj).map(([x, y], i) => `${i ? 'L' : 'M'} ${x.toFixed(2)} ${y.toFixed(2)}`).join(' ') + ' Z')
+                  .join(' ')}
+              />
+            ))
+          ) : (
+            <rect width={W} height={H} fill={`url(#${gridId})`} />
+          )}
           {lines
             .filter((l) => l.variant === 'base')
             .map((l, i) => (
-              <path key={`b${i}`} d={path(uniqueStops(l.stops))} className="cmap__line cmap__line--base" pathLength={1} />
+              <path key={`b${i}`} d={linePath(l.stops)} className="cmap__line cmap__line--base" pathLength={1} />
             ))}
           {lines
             .filter((l) => l.variant !== 'base')
             .map((l, i) => (
               <g key={`r${i}`} className={`cmap__route cmap__route--${l.mode.toLowerCase()}`}>
-                <path d={path(uniqueStops(l.stops))} className="cmap__casing" />
-                <path d={path(uniqueStops(l.stops))} className="cmap__line" pathLength={1} style={{ animationDelay: `${i * 180}ms` }} />
+                <path d={linePath(l.stops)} className="cmap__casing" />
+                <path d={linePath(l.stops)} className="cmap__line" pathLength={1} style={{ animationDelay: `${i * 180}ms` }} />
               </g>
             ))}
         </svg>
@@ -105,29 +203,36 @@ export function CampusMap({
           empty ? (
             <span
               key={p.id}
-              className={`cmap__marker cmap__marker--place ${X(p) > 52 ? 'cmap__marker--flip' : ''}`}
-              style={{ left: `${(X(p) / W) * 100}%`, top: `${(Y(p) / H) * 100}%` }}
+              className={`cmap__marker cmap__marker--place ${pos(p)[0] > 52 ? 'cmap__marker--flip' : ''}`}
+              style={{ left: left(p), top: top(p) }}
             >
               <span className="cmap__dot" />
               <span className="cmap__label">{p.label}</span>
             </span>
           ) : (
-            <span key={p.id} className="cmap__point" style={{ left: `${(X(p) / W) * 100}%`, top: `${(Y(p) / H) * 100}%` }} title={p.label} />
+            <span key={p.id} className="cmap__point" style={{ left: left(p), top: top(p) }} title={p.label} />
           ),
         )}
 
         {shown.map((m) => {
-          const right = X(m.place) > 52
+          // Punkty w tym samym miejscu (np. ksero na parterze AEiI i hol AEiI) jako jeden znacznik z jednym podpisem.
+          const here = pos(m.place)
+          const same = shown.filter((o) => Math.hypot(pos(o.place)[0] - here[0], pos(o.place)[1] - here[1]) < 0.6)
+          // Rysuje tylko najważniejszy znacznik z grupy (przy remisie pierwszy).
+          const lead = same.reduce((a, b) => (RANK[b.kind] > RANK[a.kind] ? b : a))
+          if (lead !== m) return null
+          const label = same.map((o) => o.place.label).join(', ')
+          const right = here[0] > 52
           return (
             <span
               key={m.place.id}
               className={`cmap__marker cmap__marker--${m.kind} ${right ? 'cmap__marker--flip' : ''}`}
-              style={{ left: `${(X(m.place) / W) * 100}%`, top: `${(Y(m.place) / H) * 100}%` }}
+              style={{ left: left(m.place), top: top(m.place) }}
             >
               <span className="cmap__dot">
                 <span className="cmap__num">{num(m.place.id)}</span>
               </span>
-              <span className="cmap__label">{m.place.label}</span>
+              <span className="cmap__label">{label}</span>
             </span>
           )
         })}
@@ -143,6 +248,7 @@ export function CampusMap({
           ))}
         </ol>
       ) : null}
+      {geo ? <figcaption className="cmap__credit">Mapa: {geo.attribution}. Minuty to szacunek (marsz 80 m/min).</figcaption> : null}
     </figure>
   )
 }
