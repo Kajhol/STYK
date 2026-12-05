@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { MODE_LABEL, MODE_TONE } from '../api/format.ts'
@@ -38,8 +38,11 @@ const FIELD_LABEL: Record<SuggestionField, string> = {
   serviceMinutes: 'czas obsługi',
   maxCostGrosz: 'koszt',
 }
+/** „HH:MM” za `min` minut, ale najpóźniej 23:59 dziś: wieczorem domyślne okno nie może przejść przez północ. */
 function nowPlus(min: number): string {
-  const d = new Date(Date.now() + min * 60_000)
+  const now = new Date()
+  const d = new Date(now.getTime() + min * 60_000)
+  if (d.getDate() !== now.getDate()) return '23:59'
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
@@ -56,6 +59,21 @@ const TAG_LABEL: Record<string, string> = {
 }
 
 type Errors = { title?: string; modes?: string; window?: string; cost?: string }
+
+/** Ile ms po ostatniej literze pytamy asystenta i od ilu znaków (żeby nie strzelać przy każdym klawiszu). */
+const ASSIST_DELAY_MS = 600
+const ASSIST_MIN_CHARS = 8
+const LETTERS = ['A', 'B', 'C']
+
+/** Krótki opis propozycji z jej pól (nie z tekstu LLM): rodzaj pomocy, tryb, miejsce, termin. */
+function describe(s: NeedSuggestion, places: Place[]): string {
+  const d = s.draft
+  const what = d.requiredTags.length ? d.requiredTags.map((t) => TAG_LABEL[t] ?? t).join(' + ') : 'bez kategorii'
+  const how = d.allowedModes.length === 1 ? MODE_LABEL[d.allowedModes[0]].toLowerCase() : 'po drodze lub razem'
+  const where = places.find((p) => p.id === d.placeId)?.label
+  const end = splitIso(d.deadlineAt)
+  return [what, how, where, `do ${end.hhmm} ${DAY_LABEL[end.day]}`].filter(Boolean).join(' · ')
+}
 
 function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   const api = useApi()
@@ -74,33 +92,46 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
-  const [assist, setAssist] = useState<{ busy?: boolean; result?: NeedSuggestion; error?: string }>({})
+  const [assist, setAssist] = useState<{ text?: string; variants?: NeedSuggestion[]; result?: NeedSuggestion; dismissed?: boolean; error?: string }>({})
+  const suggestNeed = api.suggestNeed
 
-  /** Asystent wpisu (AI-1): uzupełnia pola z opisu. Nic nie wysyła; użytkownik sprawdza i dodaje sam. */
-  async function fillFromText() {
-    if (!api.suggestNeed || !title.trim()) return
-    setAssist({ busy: true })
-    try {
-      const result = await api.suggestNeed(userId, title)
-      const d = result.draft
-      const set = new Set(result.suggested)
-      if (set.has('requiredTags')) setChosenTags(d.requiredTags)
-      if (set.has('allowedModes')) setModes(d.allowedModes)
-      if (set.has('placeId') && d.placeId && places.some((p) => p.id === d.placeId)) setPlaceId(d.placeId)
-      if (set.has('earliestAt') || set.has('deadlineAt')) {
-        const start = splitIso(d.earliestAt)
-        const end = splitIso(d.deadlineAt)
-        setDay(end.day)
-        setFrom(start.day === end.day ? start.hhmm : '06:00')
-        setTo(end.hhmm)
-      }
-      if (set.has('serviceMinutes')) setService(d.serviceMinutes)
-      if (set.has('maxCostGrosz')) setCost(String(d.maxCostGrosz / 100).replace('.', ','))
-      setAssist({ result })
-    } catch (err) {
-      setAssist({ error: (err as Error).message })
+  // Asystent wpisu (AI-1, rada mentora): po chwili bez pisania pod polem pojawiają się do 3 propozycji
+  // A/B/C. Nic nie jest wypełniane, dopóki użytkownik nie kliknie; „×” odrzuca je dla tego opisu.
+  useEffect(() => {
+    const text = title.trim()
+    if (!suggestNeed || text.length < ASSIST_MIN_CHARS) return
+    let active = true
+    const timer = window.setTimeout(() => {
+      suggestNeed(userId, text).then(
+        (variants) => active && setAssist({ text, variants }),
+        (err: Error) => active && setAssist({ text, error: err.message }),
+      )
+    }, ASSIST_DELAY_MS)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
     }
+  }, [title, suggestNeed, userId])
+
+  /** Wypełnia pola wybraną propozycją. Nic nie wysyła; opis użytkownika zostaje bez zmian. */
+  function applySuggestion(result: NeedSuggestion) {
+    // Propozycja jest kompletna: ustawiamy wszystkie pola, żeby wybór B po A nie zostawił resztek A.
+    const d = result.draft
+    setChosenTags(d.requiredTags)
+    setModes(d.allowedModes)
+    if (d.placeId && places.some((p) => p.id === d.placeId)) setPlaceId(d.placeId)
+    const start = splitIso(d.earliestAt)
+    const end = splitIso(d.deadlineAt)
+    setDay(end.day)
+    setFrom(start.day === end.day ? start.hhmm : '06:00')
+    setTo(end.hhmm)
+    setService(d.serviceMinutes)
+    setCost(String(d.maxCostGrosz / 100).replace('.', ','))
+    setAssist((prev) => ({ ...prev, result }))
   }
+
+  const current = assist.text === title.trim()
+  const showVariants = current && assist.variants?.length && !assist.result && !assist.dismissed
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -153,14 +184,27 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
           error={errors.title}
           required
         />
-        {api.suggestNeed ? (
-          <div className="stack">
-            <div className="actions">
-              <Button variant="secondary" onClick={fillFromText} disabled={assist.busy || !title.trim()}>
-                {assist.busy ? 'Czytam opis…' : 'Uzupełnij pola z opisu'}
-              </Button>
-            </div>
-            {assist.result ? (
+        {suggestNeed ? (
+          <div className="stack" aria-live="polite">
+            {showVariants ? (
+              <div className="stack">
+                <p className="field__hint">
+                  {assist.variants![0].source === 'llm' ? 'Propozycje AI' : 'Propozycje z reguł (bez AI)'}: wybierz jedną, żeby wypełnić pola, albo
+                  odrzuć.
+                </p>
+                <div className="cluster">
+                  {assist.variants!.map((v, i) => (
+                    <Button key={LETTERS[i]} variant="secondary" onClick={() => applySuggestion(v)}>
+                      {LETTERS[i]}: {describe(v, places)}
+                    </Button>
+                  ))}
+                  <Button variant="ghost" onClick={() => setAssist((prev) => ({ ...prev, dismissed: true }))} aria-label="Odrzuć propozycje">
+                    <Icon name="cancel" size={16} /> Odrzuć
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+            {current && assist.result ? (
               <Notice tone="success" title={assist.result.suggested.length ? 'Uzupełniono pola z opisu' : 'Nie znalazłem nic do uzupełnienia'}>
                 {assist.result.suggested.length
                   ? `Podpowiedź ${assist.result.source === 'llm' ? 'AI' : 'z reguł (bez AI)'}: ${assist.result.suggested
@@ -170,7 +214,7 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
                   : 'Wybierz pola ręcznie poniżej.'}
               </Notice>
             ) : null}
-            {assist.error ? (
+            {current && assist.error ? (
               <Notice tone="warning" title="Asystent nie odpowiedział">
                 {assist.error} Wypełnij pola ręcznie.
               </Notice>

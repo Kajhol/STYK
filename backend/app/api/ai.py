@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from app import clock
 from app.ai import llm
 from app.ai.catalog import Catalog, build_catalog
-from app.ai.draft import draft_need
+from app.ai.draft import NeedDraft, draft_variants
 from app.ai.explain import explain
 from app.ai.near import near_misses
 from app.ai.offers import offer_hints
@@ -57,26 +57,36 @@ def _completer() -> llm.JsonCompleter | None:
     return llm.complete_json if llm.enabled() else None
 
 
+def _draft_json(draft: NeedDraft) -> dict:
+    return {
+        "title": draft.title,
+        "required_tags": list(draft.required_tags),
+        "allowed_modes": [mode.value for mode in draft.allowed_modes],
+        "service_place_id": draft.service_place_id,
+        "handover_place_id": draft.handover_place_id,
+        "earliest_at": serialize.iso(draft.earliest_at),
+        "deadline_at": serialize.iso(draft.deadline_at),
+        "service_minutes": draft.service_minutes,
+        "max_cost_grosz": draft.max_cost_grosz,
+    }
+
+
 @router.post("/need-draft")
 def need_draft(body: NeedDraftRequest, actor: Actor, conn: Conn) -> dict:
+    """Do 3 propozycji (A/B/C) do wyboru; pierwsza jest też w ``draft`` dla zgodności wstecz."""
     fields = Fields()
     text = fields.text("text", body.text, "Opisz, czego potrzebujesz.", max_length=TEXT_LENGTH)
     fields.raise_if_any()
-    draft = draft_need(text, _catalog(conn, actor.community_id), clock.now(), _completer())
+    drafts = draft_variants(text, _catalog(conn, actor.community_id), clock.now(), _completer())
+    best = drafts[0]
     return {
-        "draft": {
-            "title": draft.title,
-            "required_tags": list(draft.required_tags),
-            "allowed_modes": [mode.value for mode in draft.allowed_modes],
-            "service_place_id": draft.service_place_id,
-            "handover_place_id": draft.handover_place_id,
-            "earliest_at": serialize.iso(draft.earliest_at),
-            "deadline_at": serialize.iso(draft.deadline_at),
-            "service_minutes": draft.service_minutes,
-            "max_cost_grosz": draft.max_cost_grosz,
-        },
-        "filled_by": draft.filled_by,
-        "source": draft.source,
+        "draft": _draft_json(best),
+        "filled_by": best.filled_by,
+        "source": best.source,
+        "variants": [
+            {"draft": _draft_json(draft), "filled_by": draft.filled_by, "source": draft.source}
+            for draft in drafts
+        ],
         "confirm_required": True,
     }
 

@@ -13,7 +13,7 @@ import pytest
 from app import clock, config
 from app.ai import llm
 from app.ai.catalog import build_catalog
-from app.ai.draft import draft_need
+from app.ai.draft import draft_need, draft_variants
 from app.ai.explain import explain, validate
 from app.ai.near import RELATED, similar
 from app.ai.offers import offer_hints
@@ -222,9 +222,10 @@ def test_api_need_draft_works_without_key(demo, monkeypatch):
 
 def test_api_need_draft_uses_llm_when_enabled(demo, monkeypatch):
     monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "test-key")
-    monkeypatch.setattr(llm, "complete_json", answer(LLM_OK))
+    monkeypatch.setattr(llm, "complete_json", answer({"variants": [LLM_OK]}))
     body = demo.post("/api/ai/need-draft", json={"text": "wydruk"}, headers=JULIA).json()
     assert body["source"] == "llm" and body["draft"]["title"] == "Odbiór wydruku z ksero"
+    assert body["variants"][0]["draft"] == body["draft"] and body["variants"][0]["source"] == "llm"
 
 
 def test_api_plan_hints(demo, monkeypatch):
@@ -348,3 +349,49 @@ def test_seed_has_no_near_misses_and_unrelated_tags_stay_hidden(demo):
 def test_near_misses_only_for_plan_host(demo):
     assert demo.get("/api/ai/plans/along_01/near-misses", headers=JULIA).status_code == 403
     assert demo.get("/api/ai/plans/nope/near-misses", headers=TOMEK).status_code == 404
+
+
+# --- Propozycje A/B/C (rada mentora) -------------------------------------------------------------
+
+
+def _keys(drafts):
+    return {
+        (d.required_tags, d.allowed_modes, d.service_place_id, d.earliest_at, d.deadline_at) for d in drafts
+    }
+
+
+def test_rule_variants_are_distinct_and_first_matches_single_draft(catalog):
+    text = "Muszę wydrukować notatki na ksero i oddać na wydziale przed 11:30, 5 min"
+    variants = draft_variants(text, catalog, NOW)
+    assert 1 < len(variants) <= 3 and len(_keys(variants)) == len(variants)
+    assert variants[0] == draft_need(text, catalog, NOW)
+    assert all(
+        v.source == "rules" and v.earliest_at < v.deadline_at and v.deadline_at > NOW for v in variants
+    )
+    # Opis ma dwa rodzaje pomocy: warianty B i C biorą po jednym; termin z opisu („przed 11:30”) zostaje.
+    assert [v.required_tags for v in variants] == [("przekazanie", "wydruk"), ("przekazanie",), ("wydruk",)]
+    assert len({v.deadline_at for v in variants}) == 1
+
+
+def test_explicit_day_is_kept_and_only_open_fields_vary(catalog):
+    variants = draft_variants("Rozdarły mi się spodnie, chcę je zaszyć jutro od 18", catalog, NOW)
+    assert {local(v.earliest_at) for v in variants} == {"2026-12-07 18:00"}
+    assert [local(v.deadline_at) for v in variants] == ["2026-12-07 21:00", "2026-12-07 19:00"]
+
+
+def test_unknown_text_variants_offer_each_mode(catalog):
+    modes = [v.allowed_modes for v in draft_variants("hej", catalog, NOW)]
+    assert modes[0] == (Mode.ALONG, Mode.TOGETHER) and len(modes) == 3
+
+
+def test_llm_variants_are_validated_and_padded_by_rules(catalog):
+    invented = dict(LLM_OK, required_tags=["teleportacja"], service_place_id="pokoj_212")
+    variants = draft_variants("wydruk", catalog, NOW, answer({"variants": [LLM_OK, invented, LLM_OK]}))
+    assert variants[0].source == "llm" and variants[0].service_place_id == "ksero"
+    assert variants[1].required_tags == ("wydruk",) and variants[1].service_place_id in (None, "ksero")
+    assert len(_keys(variants)) == len(variants) <= 3
+
+
+def test_llm_failure_gives_rule_variants(catalog):
+    variants = draft_variants("Wydrukuj mi notatki na ksero", catalog, NOW, answer(None))
+    assert variants and all(v.source == "rules" for v in variants)
