@@ -9,7 +9,8 @@ import { renderApp } from '../test/renderApp.tsx'
 /** Atrapa z asystentem: odpowiedzi są stałe, bo tu sprawdzamy UI, nie reguły ani LLM (te testuje backend). */
 function apiWithAssistant(suggestion: NeedSuggestion, offers: OfferHints) {
   const api: StykApi = createFixtureApi({ delayMs: 0 })
-  const suggestNeed = vi.fn(async () => suggestion)
+  const alternative: NeedSuggestion = { ...suggestion, draft: { ...suggestion.draft, deadlineAt: tomorrowAt(19), serviceMinutes: 20 } }
+  const suggestNeed = vi.fn(async () => [suggestion, alternative])
   const suggestOffers = vi.fn(async () => offers)
   return { api: { ...api, suggestNeed, suggestOffers } as StykApi, suggestNeed, suggestOffers }
 }
@@ -41,19 +42,25 @@ const OFFERS: OfferHints = {
   source: 'llm',
 }
 
-describe('Asystent wpisu (AI-1)', () => {
-  it('uzupełnia pola z opisu, ale nic nie wysyła i mówi, skąd jest podpowiedź', async () => {
+describe('Asystent wpisu (AI-1): propozycje A/B/C pod opisem', () => {
+  it('po chwili pokazuje propozycje; wybór wypełnia pola, ale nic nie wysyła', async () => {
     const { api, suggestNeed } = apiWithAssistant(SUGGESTION, OFFERS)
     const createNeed = vi.spyOn(api, 'createNeed')
     renderApp('/potrzeba/nowa', api, 'u-julia')
 
     const text = await screen.findByLabelText(/Czego potrzebujesz/)
     fireEvent.change(text, { target: { value: 'Rozdarły mi się spodnie, jutro od 18' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Uzupełnij pola z opisu' }))
-
-    expect(await screen.findByText('Uzupełniono pola z opisu')).toBeInTheDocument()
-    expect(screen.getByText(/Podpowiedź z reguł \(bez AI\): rodzaj pomocy, tryb, miejsce, od kiedy, czas obsługi/)).toBeInTheDocument()
+    const first = await screen.findByRole('button', { name: /^A: naprawa ubrań · razem · .* · do 21:00 jutro$/ })
+    expect(screen.getByRole('button', { name: /^B: .*do 19:00 jutro$/ })).toBeInTheDocument()
+    expect(screen.getByText(/Propozycje z reguł \(bez AI\)/)).toBeInTheDocument()
+    expect(suggestNeed).toHaveBeenCalledTimes(1)
     expect(suggestNeed).toHaveBeenCalledWith('u-julia', 'Rozdarły mi się spodnie, jutro od 18')
+    // Dopóki nic nie wybrano, formularz jest nietknięty.
+    expect(screen.getByRole('button', { name: 'naprawa ubrań' })).toHaveAttribute('aria-pressed', 'false')
+
+    fireEvent.click(first)
+    expect(await screen.findByText('Uzupełniono pola z opisu')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^B:/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'naprawa ubrań' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Po drodze' })).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByLabelText('Gdzie (publiczny punkt)')).toHaveValue('pracownia')
@@ -64,10 +71,20 @@ describe('Asystent wpisu (AI-1)', () => {
     expect(createNeed).not.toHaveBeenCalled()
   })
 
-  it('bez asystenta w API (atrapa) przycisk się nie pojawia', async () => {
+  it('„Odrzuć” chowa propozycje i nie zmienia formularza', async () => {
+    const { api } = apiWithAssistant(SUGGESTION, OFFERS)
+    renderApp('/potrzeba/nowa', api, 'u-julia')
+    fireEvent.change(await screen.findByLabelText(/Czego potrzebujesz/), { target: { value: 'Rozdarły mi się spodnie' } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Odrzuć propozycje' }))
+    expect(screen.queryByRole('button', { name: /^A:/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'naprawa ubrań' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('bez asystenta w API (atrapa) nic się nie pojawia', async () => {
     renderApp('/potrzeba/nowa', createFixtureApi({ delayMs: 0 }), 'u-julia')
-    await screen.findByLabelText(/Czego potrzebujesz/)
-    expect(screen.queryByRole('button', { name: 'Uzupełnij pola z opisu' })).not.toBeInTheDocument()
+    fireEvent.change(await screen.findByLabelText(/Czego potrzebujesz/), { target: { value: 'Rozdarły mi się spodnie' } })
+    await new Promise((r) => setTimeout(r, 700))
+    expect(screen.queryByRole('button', { name: 'Odrzuć propozycje' })).not.toBeInTheDocument()
   })
 })
 
@@ -125,7 +142,7 @@ describe('Klient HTTP asystenta', () => {
       ),
     )
     const api = createHttpApi({ fetchImpl: fetchImpl as unknown as typeof fetch })
-    const result = await api.suggestNeed!('u_julia', 'wydruk na ksero')
+    const [result] = await api.suggestNeed!('u_julia', 'wydruk na ksero')
     expect(result.suggested).toEqual(['requiredTags', 'placeId'])
     expect(result.draft.placeId).toBe('ksero')
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]

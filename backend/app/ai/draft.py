@@ -158,24 +158,9 @@ def _from_rules(guess: rules.RuleGuess, catalog: Catalog) -> dict:
     return found
 
 
-def draft_need(
-    text: str, catalog: Catalog, now: datetime, complete: llm.JsonCompleter | None = None
-) -> NeedDraft:
-    cleaned = " ".join(text.split())
-    values: dict = {}
-    filled_by: dict[str, str] = {}
-    for name, value in _from_rules(rules.guess(cleaned, catalog, now), catalog).items():
-        values[name], filled_by[name] = value, "rules"
-
-    source = "rules"
-    answer = complete(SYSTEM, prompt(cleaned, catalog, now), schema(catalog)) if complete else None
-    if answer is not None:
-        source = "llm"
-        for name, value in _from_llm(answer, catalog, now).items():
-            values[name], filled_by[name] = value, "llm"
-
-    if "title" not in values:
-        values["title"], filled_by["title"] = cleaned[:TITLE_LENGTH], "rules"
+def _finish(values: dict, filled_by: dict[str, str], source: str, now: datetime) -> NeedDraft:
+    """Uzupełnia brakujące pola wartościami domyślnymi i pilnuje, żeby okno czasu miało sens."""
+    values, filled_by = dict(values), dict(filled_by)
     defaults = {
         "title": "",
         "required_tags": (),
@@ -203,3 +188,119 @@ def draft_need(
     for name in defaults:
         filled_by.setdefault(name, "default")
     return NeedDraft(**merged, source=source, filled_by=dict(sorted(filled_by.items())))
+
+
+def _rule_values(cleaned: str, catalog: Catalog, now: datetime) -> tuple[dict, dict[str, str]]:
+    values = _from_rules(rules.guess(cleaned, catalog, now), catalog)
+    values.setdefault("title", cleaned[:TITLE_LENGTH])
+    return values, {name: "rules" for name in values}
+
+
+def draft_need(
+    text: str, catalog: Catalog, now: datetime, complete: llm.JsonCompleter | None = None
+) -> NeedDraft:
+    cleaned = " ".join(text.split())
+    values, filled_by = _rule_values(cleaned, catalog, now)
+
+    source = "rules"
+    answer = complete(SYSTEM, prompt(cleaned, catalog, now), schema(catalog)) if complete else None
+    if answer is not None:
+        source = "llm"
+        for name, value in _from_llm(answer, catalog, now).items():
+            values[name], filled_by[name] = value, "llm"
+    return _finish(values, filled_by, source, now)
+
+
+# --- Trzy propozycje do wyboru (rada mentora: A/B/C pod polem opisu, każdą można odrzucić) -----------
+
+MAX_VARIANTS = 3
+SYSTEM_VARIANTS = (
+    SYSTEM + " Podaj od 1 do 3 różnych, sensownych interpretacji tego samego opisu (np. inny rodzaj pomocy,"
+    " inny tryb albo inny termin). Nie wymyślaj interpretacji na siłę:"
+    " jeśli opis jest jednoznaczny, podaj jedną."
+)
+SHORT_WINDOW = timedelta(hours=1)
+
+
+def variants_schema(catalog: Catalog) -> dict:
+    return {
+        "type": "object",
+        "properties": {"variants": {"type": "array", "items": schema(catalog)}},
+        "required": ["variants"],
+        "additionalProperties": False,
+    }
+
+
+def _key(draft: NeedDraft) -> tuple:
+    return (
+        draft.required_tags,
+        draft.allowed_modes,
+        draft.service_place_id,
+        draft.handover_place_id,
+        draft.earliest_at,
+        draft.deadline_at,
+        draft.service_minutes,
+        draft.max_cost_grosz,
+    )
+
+
+def _changed(draft: NeedDraft, now: datetime, **changes: object) -> NeedDraft:
+    """Wariant regułowy: te same pola, kilka zmienionych deterministycznie (oznaczonych jako ``rules``)."""
+    values = {name: getattr(draft, name) for name in draft.filled_by} | changes
+    filled_by = draft.filled_by | {name: "rules" for name in changes}
+    return _finish(values, filled_by, draft.source if draft.source == "llm" else "rules", now)
+
+
+def _rule_alternatives(base: NeedDraft, now: datetime) -> list[NeedDraft]:
+    """Inne odczytania tego samego opisu. Zmieniamy tylko to, czego opis nie przesądził.
+
+    Kolejność: jeden rodzaj pomocy zamiast kilku, jeden tryb zamiast dwóch, a gdy termin nie padł
+    w opisie: jutro zamiast dziś albo krótsze okno (godzina). Pola wpisane w opisie zostają.
+    """
+    found = []
+    if len(base.required_tags) > 1:
+        found.extend(_changed(base, now, required_tags=(tag,)) for tag in base.required_tags)
+    if len(base.allowed_modes) > 1:
+        found.extend(_changed(base, now, allowed_modes=(mode,)) for mode in base.allowed_modes)
+    guessed = {name for name, how in base.filled_by.items() if how != "default"}
+    if not guessed & {"earliest_at", "deadline_at"}:
+        day = timedelta(days=1)
+        tomorrow = {"earliest_at": base.earliest_at + day, "deadline_at": base.deadline_at + day}
+        found.append(_changed(base, now, **tomorrow))
+    if "deadline_at" not in guessed and base.deadline_at - base.earliest_at > SHORT_WINDOW:
+        found.append(_changed(base, now, deadline_at=base.earliest_at + SHORT_WINDOW))
+    return found
+
+
+def draft_variants(
+    text: str, catalog: Catalog, now: datetime, complete: llm.JsonCompleter | None = None
+) -> list[NeedDraft]:
+    """Do 3 różnych szkiców tego samego opisu. Pierwszy to najlepsze odczytanie (jak ``draft_need``).
+
+    Każdy wariant LLM przechodzi tę samą walidację co pojedynczy szkic i jest scalany z regułami.
+    Brakujące miejsca dopełniają deterministyczne warianty regułowe. Duplikaty są usuwane.
+    """
+    cleaned = " ".join(text.split())
+    rule_values, rule_filled = _rule_values(cleaned, catalog, now)
+    drafts: list[NeedDraft] = []
+
+    answer = None
+    if complete is not None:
+        answer = complete(SYSTEM_VARIANTS, prompt(cleaned, catalog, now), variants_schema(catalog))
+    for item in (answer or {}).get("variants") or ():
+        if not isinstance(item, dict):
+            continue
+        valid = _from_llm(item, catalog, now)
+        filled = rule_filled | {name: "llm" for name in valid}
+        drafts.append(_finish(rule_values | valid, filled, "llm", now))
+    if not drafts:
+        drafts.append(_finish(rule_values, rule_filled, "rules", now))
+    drafts.extend(_rule_alternatives(drafts[0], now))
+
+    unique: list[NeedDraft] = []
+    seen = set()
+    for draft in drafts:
+        if _key(draft) not in seen:
+            seen.add(_key(draft))
+            unique.append(draft)
+    return unique[:MAX_VARIANTS]
