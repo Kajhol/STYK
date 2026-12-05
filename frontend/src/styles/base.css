@@ -92,17 +92,6 @@ time {
   box-shadow: 0 0 0 6px var(--signal); /* podwójny pierścień: widoczny na każdym tle */
 }
 
-:root[data-theme='contrast'] :focus-visible {
-  outline-width: 3px;
-  outline-offset: 3px;
-}
-:root[data-theme='contrast'] .card,
-:root[data-theme='contrast'] .tile,
-:root[data-theme='contrast'] .chip--static,
-:root[data-theme='contrast'] .btn--secondary {
-  border: 2px solid var(--c-field-border);
-}
-
 .visually-hidden {
   position: absolute !important;
   width: 1px;

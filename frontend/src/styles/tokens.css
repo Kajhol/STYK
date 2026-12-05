@@ -8,16 +8,15 @@
  *   czerwony  = tylko błędy
  * Bez fioletu, bez gradientów, bez rozmycia.
  *
- * Trzy motywy (3.7 / T14): jasny (:root), ciemny (data-theme="dark"), wysoki kontrast (data-theme="contrast").
- * Kontrast (WCAG 2.1, zweryfikowany we wszystkich 3 motywach):
- *   Jasny:    ink/paper 17.6, muted/paper 6.3, along/paper 4.9, together/paper 5.6, on-signal/signal 11.9, field/paper 3.5
- *   Ciemny:   ink/paper 14.9, muted/paper 8.1, along/paper 7.4, together/paper 5.7, on-signal/signal 12.1, field/paper 4.1
- *   Kontrast: ink/paper 19.8, muted/paper 15.7, along/paper 15.3, together/paper 10.2, on-signal/signal 16.6, field/paper 19.8
+ * Kontrast (WCAG 2.1, motyw jasny):
+ *   ink/paper 17.6, ink/ground 16.0, muted/paper 6.3, muted/ground 5.7,
+ *   along/paper 4.9, along-ink/along-soft 7.4, together/paper 5.6, together-ink/together-soft 8.4,
+ *   on-signal/signal 11.9, error/paper 5.6, field/paper 3.5 (UI wymaga 3:1).
  */
 :root {
   color-scheme: light;
 
-  /* kolory — motyw jasny */
+  /* kolory */
   --ground: #f1f3f2;
   --paper: #ffffff;
   --ink: #0f1a1c;
@@ -51,14 +50,6 @@
   --map-ground: #e6ebe9;
   --map-grid: #d2dad8;
   --map-point: #8d999a;
-
-  /* próbki motywów w Ustawieniach */
-  --swatch-light-bg: #f1f3f2;
-  --swatch-light-fg: #12393a;
-  --swatch-dark-bg: #0f1618;
-  --swatch-dark-fg: #32c48d;
-  --swatch-contrast-bg: #000000;
-  --swatch-contrast-fg: #ffe600;
 
   /* odcienie kafli czynności i projektów */
   --tint-ksero: #d2e7d9;
@@ -140,100 +131,6 @@
   --gut: 16px;
   --nav-h: 64px;
   --head-h: 72px;
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
-
-  --ground: #0f1618;
-  --paper: #162023;
-  --ink: #eef4f5;
-  --ink-2: #d3e1e4;
-  --muted: #a9b8bc;
-  --rule: #2a393e;
-  --field: #6f8187;
-  --along: #32c48d;
-  --along-ink: #6ee7b7;
-  --along-soft: #123328;
-  --together: #6094ff;
-  --together-ink: #9ec0ff;
-  --together-soft: #162647;
-  --signal: #ffd043;
-  --signal-soft: #382c0e;
-  --on-signal: #0f1a1c;
-  --error: #ff8a80;
-  --error-soft: #3d1715;
-  --on-color: #0b1416;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23eef4f5' stroke-width='2'/%3E%3C/svg%3E");
-
-  --band: #0c2728;
-  --band-2: #153c3e;
-  --on-band: #ffffff;
-  --on-band-muted: rgb(255 255 255 / 0.8);
-  --along-on-band: #46d39a;
-  --together-on-band: #8fb3ff;
-
-  --map-ground: #131e21;
-  --map-grid: #253439;
-  --map-point: #6f8187;
-
-  --tint-ksero: #143227;
-  --tint-zakupy: #123829;
-  --tint-wydzial: #143230;
-  --tint-szycie: #162645;
-  --tint-gotowanie: #19294d;
-  --tint-nauka: #1a2d4c;
-  --tint-cad: #1d292e;
-  --tint-programowanie: #202c32;
-  --tint-elektronika: #1c2a2c;
-  --tile-go-bg: rgb(15 22 24 / 0.78);
-}
-
-:root[data-theme='contrast'] {
-  color-scheme: dark;
-
-  --ground: #000000;
-  --paper: #0a0a0a;
-  --ink: #ffffff;
-  --ink-2: #e5e5e5;
-  --muted: #e5e5e5;
-  --rule: #ffffff;
-  --field: #ffffff;
-  --along: #52ffa8;
-  --along-ink: #52ffa8;
-  --along-soft: #002b18;
-  --together: #80bfff;
-  --together-ink: #80bfff;
-  --together-soft: #001e40;
-  --signal: #ffe600;
-  --signal-soft: #332600;
-  --on-signal: #000000;
-  --error: #ff8080;
-  --error-soft: #3d0000;
-  --on-color: #000000;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E");
-
-  --band: #000000;
-  --band-2: #1a1a1a;
-  --on-band: #ffffff;
-  --on-band-muted: #e5e5e5;
-  --along-on-band: #52ffa8;
-  --together-on-band: #80bfff;
-
-  --map-ground: #0a0a0a;
-  --map-grid: #404040;
-  --map-point: #e5e5e5;
-
-  --tint-ksero: #002b18;
-  --tint-zakupy: #002b18;
-  --tint-wydzial: #002b18;
-  --tint-szycie: #001e40;
-  --tint-gotowanie: #001e40;
-  --tint-nauka: #001e40;
-  --tint-cad: #121212;
-  --tint-programowanie: #121212;
-  --tint-elektronika: #121212;
-  --tile-go-bg: #000000;
 }
 
 /* Rozmiar czcionki — 3 stopnie w rem (3.7 / T14) */

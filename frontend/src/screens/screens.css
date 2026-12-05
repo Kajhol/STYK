@@ -1198,22 +1198,6 @@
   opacity: 0;
   pointer-events: none;
 }
-.choice-card__swatch {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid var(--c-field-border);
-}
-.choice-card__swatch[data-swatch='light'] {
-  background: linear-gradient(135deg, var(--swatch-light-bg) 50%, var(--swatch-light-fg) 50%);
-}
-.choice-card__swatch[data-swatch='dark'] {
-  background: linear-gradient(135deg, var(--swatch-dark-bg) 50%, var(--swatch-dark-fg) 50%);
-}
-.choice-card__swatch[data-swatch='contrast'] {
-  background: linear-gradient(135deg, var(--swatch-contrast-bg) 50%, var(--swatch-contrast-fg) 50%);
-}
 .choice-card__body {
   display: grid;
   gap: 2px;
