@@ -40,7 +40,7 @@ import type {
 
 // ---------- typy odpowiedzi HTTP wg contract/api.md (snake_case) ----------
 
-type RawNeedSuggestion = {
+type RawNeedVariant = {
   draft: {
     title: string
     required_tags: string[]
@@ -55,6 +55,7 @@ type RawNeedSuggestion = {
   filled_by: Record<string, 'llm' | 'rules' | 'default'>
   source: SuggestionSource
 }
+type RawNeedSuggestion = RawNeedVariant & { variants?: RawNeedVariant[] }
 const SUGGESTION_FIELD: Record<string, SuggestionField> = {
   title: 'title',
   required_tags: 'requiredTags',
@@ -64,6 +65,27 @@ const SUGGESTION_FIELD: Record<string, SuggestionField> = {
   deadline_at: 'deadlineAt',
   service_minutes: 'serviceMinutes',
   max_cost_grosz: 'maxCostGrosz',
+}
+
+function mapNeedVariant(data: RawNeedVariant): NeedSuggestion {
+  const d = data.draft
+  return {
+    draft: {
+      title: d.title,
+      requiredTags: d.required_tags,
+      allowedModes: d.allowed_modes,
+      placeId: d.service_place_id,
+      earliestAt: d.earliest_at,
+      deadlineAt: d.deadline_at,
+      serviceMinutes: d.service_minutes,
+      maxCostGrosz: d.max_cost_grosz,
+    },
+    suggested: Object.entries(data.filled_by)
+      .filter(([, by]) => by !== 'default')
+      .map(([field]) => SUGGESTION_FIELD[field])
+      .filter((field): field is SuggestionField => Boolean(field)),
+    source: data.source,
+  }
 }
 
 type RawUser = { id: string; display_name: string }
@@ -434,26 +456,9 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
       return mapNeed(data.need, places)
     },
 
-    async suggestNeed(userId: string, text: string): Promise<NeedSuggestion> {
+    async suggestNeed(userId: string, text: string): Promise<NeedSuggestion[]> {
       const data = await request<RawNeedSuggestion>('/api/ai/need-draft', { method: 'POST', body: JSON.stringify({ text }) }, userId)
-      const d = data.draft
-      return {
-        draft: {
-          title: d.title,
-          requiredTags: d.required_tags,
-          allowedModes: d.allowed_modes,
-          placeId: d.service_place_id,
-          earliestAt: d.earliest_at,
-          deadlineAt: d.deadline_at,
-          serviceMinutes: d.service_minutes,
-          maxCostGrosz: d.max_cost_grosz,
-        },
-        suggested: Object.entries(data.filled_by)
-          .filter(([, by]) => by !== 'default')
-          .map(([field]) => SUGGESTION_FIELD[field])
-          .filter((field): field is SuggestionField => Boolean(field)),
-        source: data.source,
-      }
+      return (data.variants ?? [data]).map(mapNeedVariant)
     },
 
     async suggestOffers(userId: string, text: string, presetId: string | undefined, capabilityTags: string[]): Promise<OfferHints> {
