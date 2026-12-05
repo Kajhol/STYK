@@ -1,0 +1,189 @@
+import { useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useApi } from '../api/ApiContext.tsx'
+import { MODE_LABEL, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
+import type { MatchOption, PlanMatches } from '../api/types.ts'
+import { useAsync } from '../api/useAsync.ts'
+import { useSession } from '../app/session.tsx'
+import { usePageTitle } from '../app/usePageTitle.ts'
+import { RouteView } from '../components/domain/RouteView.tsx'
+import { TimelineView } from '../components/domain/TimelineView.tsx'
+import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
+import { Button, Card, CheckboxField, EmptyState, ErrorState, Icon, LoadingState, Notice, Tag, TextField } from '../components/ui/index.ts'
+import './screens.css'
+
+function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption; overBudget: boolean }) {
+  return (
+    <div className="bundle">
+      <div className="bundle__numbers" aria-live="polite">
+        <p className="bundle__delta">
+          +{minutes(option.deltaMinutes)}
+          <span className="bundle__est">szacunek</span>
+        </p>
+        <p className="muted">
+          {needsCount(option.needs.length)} · {m.plan.mode === 'ALONG' ? `trasa ${option.proposedMinutes} min zamiast ${option.baselineMinutes}` : `do ${time(option.schedule[option.schedule.length - 1].endAt)}`}
+        </p>
+        {overBudget ? (
+          <p className="field__error" role="alert">
+            <span aria-hidden="true">! </span>Ten wybór przekracza limit {minutes(m.budgetMinutes)}.
+          </p>
+        ) : null}
+      </div>
+      <p>{option.explanation}</p>
+      {m.plan.mode === 'ALONG' ? (
+        <RouteView schedule={option.schedule} outside={m.rejected.filter((r) => r.code === 'PLACE_NOT_ALLOWED').map((r) => r.need.servicePlace!).filter(Boolean)} />
+      ) : (
+        <TimelineView schedule={option.schedule} windowEnd={new Date(new Date(m.plan.baseEndAt).getTime() + m.budgetMinutes * 60_000).toISOString()} />
+      )}
+    </div>
+  )
+}
+
+export function PlanRadar() {
+  const { id = '' } = useParams()
+  const api = useApi()
+  const { userId } = useSession()
+  const navigate = useNavigate()
+  const created = Boolean((useLocation().state as { created?: boolean } | null)?.created)
+  const [budget, setBudget] = useState<number>()
+  const [chosen, setChosen] = useState<string[]>()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const res = useAsync(() => api.getPlanMatches(id, { budgetMinutes: budget, needIds: chosen }), `${id}|${budget}|${chosen?.join(',')}`)
+  const m = res.status === 'success' ? res.data : undefined
+  usePageTitle(m ? `Radar: ${m.plan.title}` : 'Fusion Radar')
+
+  const isHost = m?.plan.hostId === userId
+  const candidates = m ? m.alternatives.flatMap((o) => o.needs) : []
+  const selected = chosen ?? m?.best?.needs.map((n) => n.id) ?? []
+  const overBudget = Boolean(m?.best && m.best.deltaMinutes > m.budgetMinutes)
+
+  async function propose() {
+    if (!m) return
+    setBusy(true)
+    setError(undefined)
+    try {
+      await api.proposeFusion(userId, m.plan.id, selected, m.budgetMinutes)
+      navigate('/fuzje', { state: { proposed: selected.length } })
+    } catch (err) {
+      setError((err as Error).message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="page">
+      <Link to="/radar" className="back-link">
+        <Icon name="back" size={18} /> Radar
+      </Link>
+      {res.status === 'loading' && !m ? (
+        <>
+          <h1 className="visually-hidden">Fusion Radar</h1>
+          <LoadingState label="Szukam dopasowań…" lines={5} />
+        </>
+      ) : null}
+      {res.status === 'error' ? (
+        <>
+          <h1>Fusion Radar</h1>
+          <ErrorState onRetry={res.reload}>{res.error.message}</ErrorState>
+        </>
+      ) : null}
+      {m ? (
+        <>
+          {created ? <Notice tone="success" title="Plan opublikowany">Szukamy potrzeb, które pasują do tego, co i tak robisz.</Notice> : null}
+          <header className="page-head">
+            <div className="cluster">
+              <Tag tone="green">{MODE_LABEL[m.plan.mode]}</Tag>
+              <Tag>{m.plan.hostName}</Tag>
+            </div>
+            <h1>{m.plan.title}</h1>
+            <p className="muted">
+              {time(m.plan.startAt)}–{time(m.plan.baseEndAt)} · {m.plan.places.map((p) => p.label).join(' → ')}
+            </p>
+            <TtlCountdown acceptUntil={m.plan.acceptUntil} />
+          </header>
+
+          <div className="radar">
+            <div className="stack radar__main">
+              <Card className="stack">
+                <div className="radar__head">
+                  <h2>Najlepsza paczka</h2>
+                  <Tag tone="amber">Dane przykładowe</Tag>
+                </div>
+                {m.best ? <Bundle m={m} option={m.best} overBudget={overBudget} /> : (
+                  <EmptyState title="Na razie nic nie pasuje">Plan czeka. Gdy pojawi się pasująca potrzeba, zobaczysz ją tutaj.</EmptyState>
+                )}
+                <p className="muted radar__searched">
+                  Przeszukano {m.searchedCandidates} kandydatów i {m.searchedSubsets} zestawów. To najlepszy wynik w tej puli, nie globalne optimum.
+                </p>
+              </Card>
+            </div>
+
+            <aside className="stack radar__side" aria-label="Wybór gospodarza">
+              {isHost ? (
+                <Card className="stack">
+                  <h2>Twój wybór</h2>
+                  <TextField
+                    label="Limit dodatkowego czasu (min)"
+                    hint="Zmień, a paczka przeliczy się na nowo."
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={60}
+                    value={budget ?? m.budgetMinutes}
+                    onChange={(e) => {
+                      const v = e.target.valueAsNumber
+                      if (!Number.isNaN(v)) {
+                        setBudget(Math.max(0, Math.min(60, v)))
+                        setChosen(undefined)
+                      }
+                    }}
+                  />
+                  {candidates.length ? (
+                    <fieldset className="plain-fieldset">
+                      <legend className="field__label">Potrzeby, które bierzesz</legend>
+                      {candidates.map((n) => (
+                        <CheckboxField
+                          key={n.id}
+                          label={`${n.requesterName}: ${n.title}`}
+                          hint={`+${minutes(n.serviceMinutes)}`}
+                          checked={selected.includes(n.id)}
+                          onChange={() => setChosen(selected.includes(n.id) ? selected.filter((x) => x !== n.id) : [...selected, n.id])}
+                        />
+                      ))}
+                    </fieldset>
+                  ) : null}
+                  {error ? <Notice tone="error">{error}</Notice> : null}
+                  <Button onClick={() => void propose()} disabled={busy || selected.length === 0 || overBudget} block>
+                    {busy ? 'Wysyłam…' : `Zaproponuj fuzję (${needsCount(selected.length)})`}
+                  </Button>
+                  <p className="muted">Każda osoba musi się zgodzić. Nie musisz przyjmować żadnej potrzeby.</p>
+                </Card>
+              ) : (
+                <Notice tone="info">Ten plan należy do: {m.plan.hostName}. Wybór potrzeb należy do gospodarza.</Notice>
+              )}
+
+              {m.rejected.length ? (
+                <Card className="stack">
+                  <h2>Nie pasuje teraz</h2>
+                  <ul role="list" className="rejected">
+                    {m.rejected.map((r) => (
+                      <li key={r.need.id}>
+                        <p className="rejected__title">
+                          {r.need.requesterName}: {r.need.title}
+                        </p>
+                        <p>
+                          <Tag>{REJECTION_LABEL[r.code]}</Tag> <span className="muted">{r.reason}</span>
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              ) : null}
+            </aside>
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}

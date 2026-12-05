@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { usePageTitle } from '../app/usePageTitle.ts'
-import { ConfirmMinutes } from '../components/wow/ConfirmMinutes.tsx'
-import { MatcherComparison } from '../components/wow/MatcherComparison.tsx'
-import { PotentialSlider } from '../components/wow/PotentialSlider.tsx'
-import { comparison, parsedLenaPlan, simulationByMinutes } from '../fixtures/demo.ts'
+import { ModePicker } from '../components/domain/ModePicker.tsx'
+import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
+import type { Mode, ScheduleItem } from '../api/types.ts'
+import { RouteView } from '../components/domain/RouteView.tsx'
+import { TimelineView } from '../components/domain/TimelineView.tsx'
+import { place } from '../fixtures/demo.ts'
 import {
   Button,
   Card,
@@ -20,12 +22,27 @@ import {
 } from '../components/ui/index.ts'
 import './screens.css'
 
+// Przykładowe terminy TTL do podglądu (liczone raz przy wczytaniu modułu).
+const LOADED_AT = Date.now()
+const SAMPLE_OPEN = new Date(LOADED_AT + 14 * 60_000).toISOString()
+const SAMPLE_CLOSED = new Date(LOADED_AT - 60_000).toISOString()
+const iso = (min: number) => new Date(LOADED_AT + min * 60_000).toISOString()
+const SAMPLE_ROUTE: ScheduleItem[] = [
+  { kind: 'EXTRA', startAt: iso(15), endAt: iso(17), place: place('akademik'), label: 'Odbiór dla: Michał' },
+  { kind: 'EXTRA', startAt: iso(22), endAt: iso(24), place: place('ksero'), label: 'Odbiór dla: Julia' },
+  { kind: 'BASE', startAt: iso(30), endAt: iso(30), place: place('sklep'), label: 'Przejście' },
+  { kind: 'BASE', startAt: iso(37), endAt: iso(37), place: place('wydzial'), label: 'Przekazanie: Michał, Julia' },
+]
+const SAMPLE_TIMELINE: ScheduleItem[] = [
+  { kind: 'BASE', startAt: iso(0), endAt: iso(45), place: place('pracownia'), label: 'Ola: przerabiam ubrania' },
+  { kind: 'EXTRA', startAt: iso(45), endAt: iso(55), place: place('pracownia'), label: 'Julia: naprawa spodni' },
+]
+
 /** Przegląd komponentów we wszystkich stanach. Hover i focus: najedź myszą albo przejdź klawiszem Tab. */
 export function UiKit() {
   usePageTitle('Kit UI')
   const [pressed, setPressed] = useState(true)
-  const [minutesValue, setMinutesValue] = useState(10)
-  const resource = parsedLenaPlan.potentialResources[0]
+  const [mode, setMode] = useState<Mode>('ALONG')
   return (
     <div className="page kit">
       <header className="page-head">
@@ -36,9 +53,9 @@ export function UiKit() {
       <section className="section" aria-labelledby="k-buttons">
         <h2 id="k-buttons">Przyciski</h2>
         <div className="cluster">
-          <Button>Akceptuję propozycję</Button>
+          <Button>Akceptuję</Button>
           <Button variant="secondary">Nie teraz</Button>
-          <Button variant="ghost">Zmień zakres</Button>
+          <Button variant="ghost">Pokaż szczegóły</Button>
           <Button disabled>Zapisz (disabled)</Button>
           <Button invalid aria-describedby="btn-err">
             Spróbuj ponownie
@@ -52,14 +69,14 @@ export function UiKit() {
       <section className="section" aria-labelledby="k-fields">
         <h2 id="k-fields">Pola</h2>
         <div className="kit__grid">
-          <TextField label="Pole (domyślne)" placeholder="np. biblioteka" />
-          <TextField label="Pole z podpowiedzią" hint="Podpowiedź pod etykietą." defaultValue="9:00" />
+          <TextField label="Pole (domyślne)" placeholder="np. ksero" />
+          <TextField label="Pole z podpowiedzią" hint="Limit dodatkowego czasu, w minutach." defaultValue="15" />
           <TextField label="Pole (disabled)" disabled defaultValue="Nie do edycji" />
-          <TextField label="Pole (błąd)" error="Podaj liczbę minut od 0 do 120." defaultValue="-5" />
-          <TextAreaField label="Opis" placeholder="Będę w bibliotece 9–10 i uczę się C++" />
+          <TextField label="Pole (błąd)" error="Limit od 0 do 60 minut." defaultValue="-5" />
+          <TextAreaField label="Opis" placeholder="Chcę naprawić spodnie" />
           <SelectField label="Miejsce">
-            <option>Biblioteka główna</option>
-            <option>Akademik A</option>
+            <option>Akademik, pracownia wspólna</option>
+            <option>Ksero przy bibliotece</option>
           </SelectField>
           <CheckboxField label="Pole wyboru" defaultChecked />
           <CheckboxField label="Pole wyboru (błąd)" error="To pole jest wymagane." />
@@ -70,11 +87,11 @@ export function UiKit() {
         <h2 id="k-chips">Chipy</h2>
         <div className="cluster">
           <ToggleChip pressed={pressed} onClick={() => setPressed(!pressed)}>
-            Tekstem
+            Po drodze
           </ToggleChip>
-          <ToggleChip pressed={false}>Krótka rozmowa</ToggleChip>
+          <ToggleChip pressed={false}>Razem</ToggleChip>
           <ToggleChip pressed={false} disabled>
-            W grupie (disabled)
+            Oba (disabled)
           </ToggleChip>
           <ToggleChip pressed={false} invalid>
             Błąd
@@ -82,9 +99,9 @@ export function UiKit() {
         </div>
         <div className="cluster">
           <Tag>Neutralny</Tag>
-          <Tag tone="green">Przyjęta</Tag>
-          <Tag tone="blue">Zakończona</Tag>
-          <Tag tone="amber">Czeka na zgody</Tag>
+          <Tag tone="green">Potwierdzona</Tag>
+          <Tag tone="blue">Wykonana</Tag>
+          <Tag tone="amber">Czeka na drugą zgodę</Tag>
           <Tag tone="error">Konflikt</Tag>
         </div>
       </section>
@@ -95,49 +112,38 @@ export function UiKit() {
           <Card>Karta domyślna</Card>
           <Card tone="green">Karta zielona</Card>
           <Card disabled>Karta nieaktywna (wygasła)</Card>
-          <Card invalid>Karta w stanie błędu: propozycja się zmieniła.</Card>
+          <Card invalid>Karta w stanie błędu: ten wybór przekracza limit.</Card>
         </div>
       </section>
 
       <section className="section" aria-labelledby="k-notices">
         <h2 id="k-notices">Komunikaty</h2>
         <div className="kit__grid">
-          <Notice tone="info" title="Informacja">Interpretacja z prostych reguł.</Notice>
-          <Notice tone="success" title="Gotowe">Granice zapisane.</Notice>
-          <Notice tone="warning" title="Uwaga">1 propozycja czeka na decyzję.</Notice>
-          <Notice tone="error" title="Błąd">Nie udało się zapisać decyzji.</Notice>
+          <Notice tone="info" title="Informacja">Szacowane minuty to szacunek, nie pomiar.</Notice>
+          <Notice tone="success" title="Gotowe">Fuzja potwierdzona.</Notice>
+          <Notice tone="warning" title="Uwaga">Dołączanie zamyka się za 3 min.</Notice>
+          <Notice tone="error" title="Błąd">Czas na dołączenie minął.</Notice>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="k-wow">
-        <h2 id="k-wow">Momenty WOW (props z fixtures)</h2>
-        <ConfirmMinutes
-          question={resource.confirmationQuestion}
-          reason={resource.reason}
-          minutes={resource.extraMinutes}
-          onYes={() => undefined}
-          onNo={() => undefined}
-          onEdit={() => undefined}
-        />
+      <section className="section" aria-labelledby="k-domain">
+        <h2 id="k-domain">Elementy domenowe</h2>
+        <ModePicker value={mode} onChange={setMode} />
+        <div className="cluster">
+          <TtlCountdown acceptUntil={SAMPLE_OPEN} />
+          <TtlCountdown acceptUntil={SAMPLE_CLOSED} />
+        </div>
         <div className="kit__grid">
-          <PotentialSlider
-            savedMinutes={0}
-            value={minutesValue}
-            max={15}
-            step={5}
-            onChange={setMinutesValue}
-            result={simulationByMinutes[minutesValue] ?? null}
-            onApply={() => undefined}
-          />
-          <MatcherComparison {...comparison} />
+          <RouteView schedule={SAMPLE_ROUTE} outside={[place('paczkomat')]} />
+          <TimelineView schedule={SAMPLE_TIMELINE} windowEnd={iso(60)} />
         </div>
       </section>
 
       <section className="section" aria-labelledby="k-states">
         <h2 id="k-states">Stany</h2>
         <div className="kit__grid">
-          <EmptyState title="Na razie brak propozycji" action={<Button variant="secondary">Dodaj plan na dziś</Button>}>
-            Dodaj plan, a silnik poszuka dopasowań.
+          <EmptyState title="Czekamy na pasujący plan" action={<Button variant="secondary">Dodaj plan</Button>}>
+            Nie pokazujemy sztucznych dopasowań.
           </EmptyState>
           <ErrorState onRetry={() => undefined}>Serwer nie odpowiada.</ErrorState>
           <LoadingState label="Wczytuję propozycje…" />
