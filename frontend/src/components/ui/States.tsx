@@ -57,8 +57,8 @@ export function LoadingState({ label = 'Wczytuję…', lines = 3 }: { label?: st
 export function Circles({ size = 72 }: { size?: number }) {
   return (
     <svg className="circles" width={size} height={size * 0.62} viewBox="0 0 116 72" aria-hidden="true">
-      <circle cx="36" cy="36" r="34" fill="var(--c-soft-green)" />
-      <circle cx="80" cy="36" r="34" fill="var(--c-soft-blue)" style={{ mixBlendMode: 'multiply' }} />
+      <circle cx="36" cy="36" r="34" className="circles__first" />
+      <circle cx="80" cy="36" r="34" className="circles__second" />
     </svg>
   )
 }

@@ -1,21 +1,31 @@
 /*
  * Design tokens STYK — jedno źródło kolorów, typografii, odstępów, promieni, cieni i ruchu.
- * Kolory wg STYK_FINAL §7 (spokojna zieleń, ciepłe tło); „soft purple” z §7 zamieniony na jasny niebieski.
- * Krój: Onest (polskie znaki, lokalnie przez @fontsource, działa offline).
- * Nowy kolor dopisujesz TUTAJ, nie w komponencie. Bez fioletu.
+ * Trzy motywy (3.7 / T14): jasny (:root / data-theme="light"), ciemny (data-theme="dark"),
+ * wysoki kontrast (data-theme="contrast"). Bez fioletu.
  *
- * Kontrast (WCAG 2.x, policzony):
+ * Kontrast (WCAG 2.1, zweryfikowany skryptem dla wszystkich 3 motywów):
+ * Jasny (AA/AAA):
  *   ink #172720 na bg 14.27:1, na surface 15.58:1
  *   muted #55625B na bg 5.85:1, na surface 6.39:1
- *   primary #397A60 jako tekst na bg 4.66:1, na surface 5.09:1
- *   tekst #FFFFFF na primary 5.09:1, na primary-dark 9.77:1
- *   primary-dark na soft-green 7.80:1, blue-ink na soft-blue 9.30:1, amber-ink na soft-amber 7.58:1
- *   error #B42318 na surface 6.57:1, na bg 6.02:1
- *   obramowanie pola #8A948E na surface 3.13:1 (elementy UI wymagają 3:1)
+ *   primary #397A60 na surface 5.09:1, on-primary #FFFFFF na primary 5.09:1
+ *   error #B42318 na surface 6.57:1, field-border #8A948E na surface 3.13:1
+ * Ciemny (AAA):
+ *   ink #EEF4F0 na bg 16.16:1, na surface 14.30:1; muted #B0BEB6 na surface 8.27:1
+ *   primary #4DB886 na surface 6.47:1; on-primary #0B1611 na primary 7.49:1
+ *   primary-dark #7CE0AE na surface 9.97:1, na soft-green 8.30:1
+ *   blue-ink #9CC9F5 na soft-blue 8.31:1; amber-ink #F5CF7D na soft-amber 9.51:1
+ *   error #FF948A na surface 7.48:1, na soft-error 7.30:1; field-border #72877D na surface 4.16:1
+ * Wysoki kontrast (AAA):
+ *   ink #FFFFFF na bg #000000 21.00:1, na surface #0A0A0A 19.80:1
+ *   primary / primary-dark #FFE600 na bg 16.57:1, on-primary #000000 na primary 16.57:1
+ *   error #FF8080 na soft-error 7.22:1, field-border #FFFFFF na surface 19.80:1
  */
 :root {
-  /* paleta */
+  color-scheme: light;
+
+  /* paleta — motyw jasny */
   --c-bg: #f6f5ef;
+  --c-topbar-bg: rgb(246 245 239 / 0.92);
   --c-surface: #ffffff;
   --c-ink: #172720;
   --c-muted: #55625b;
@@ -31,8 +41,19 @@
   --c-soft-error: #fbe9e7;
   --c-line: #e3e2da; /* dekoracyjne linie i karty (nie niesie informacji) */
   --c-field-border: #8a948e; /* obramowanie pól: 3:1 */
+  --c-focus-ring: rgb(57 122 96 / 0.35);
+  --c-error-ring: rgb(180 35 24 / 0.25);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23172720' stroke-width='1.6'/%3E%3C/svg%3E");
 
-  /* typografia */
+  /* próbki motywów w Ustawieniach */
+  --swatch-light-bg: #f6f5ef;
+  --swatch-light-fg: #397a60;
+  --swatch-dark-bg: #111815;
+  --swatch-dark-fg: #4db886;
+  --swatch-contrast-bg: #000000;
+  --swatch-contrast-fg: #ffe600;
+
+  /* typografia (rem — skaluje się z rozmiarem czcionki w Ustawieniach) */
   --font-text: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: var(--font-text);
   --display-weight: 500;
@@ -82,6 +103,73 @@
   --gut: 20px;
   --nav-h: 64px; /* dolna nawigacja na mobile */
   --side-w: 240px; /* boczna nawigacja od 1024 px */
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --c-bg: #111815;
+  --c-topbar-bg: rgb(17 24 21 / 0.92);
+  --c-surface: #1a2420;
+  --c-ink: #eef4f0;
+  --c-muted: #b0beb6;
+  --c-primary: #4db886;
+  --c-primary-dark: #7ce0ae;
+  --c-on-primary: #0b1611;
+  --c-soft-green: #193529;
+  --c-soft-blue: #192b3d;
+  --c-blue-ink: #9cc9f5;
+  --c-soft-amber: #362912;
+  --c-amber-ink: #f5cf7d;
+  --c-error: #ff948a;
+  --c-soft-error: #3d1918;
+  --c-line: #2d3c35;
+  --c-field-border: #72877d;
+  --c-focus-ring: rgb(124 224 174 / 0.35);
+  --c-error-ring: rgb(255 148 138 / 0.3);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23eef4f0' stroke-width='1.6'/%3E%3C/svg%3E");
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);
+}
+
+:root[data-theme='contrast'] {
+  color-scheme: dark;
+
+  --c-bg: #000000;
+  --c-topbar-bg: #000000;
+  --c-surface: #0a0a0a;
+  --c-ink: #ffffff;
+  --c-muted: #e5e5e5;
+  --c-primary: #ffe600;
+  --c-primary-dark: #ffe600;
+  --c-on-primary: #000000;
+  --c-soft-green: #002b1a;
+  --c-soft-blue: #002140;
+  --c-blue-ink: #8cd3ff;
+  --c-soft-amber: #332600;
+  --c-amber-ink: #ffe600;
+  --c-error: #ff8080;
+  --c-soft-error: #3d0000;
+  --c-line: #ffffff;
+  --c-field-border: #ffffff;
+  --c-focus-ring: rgb(255 230 0 / 0.5);
+  --c-error-ring: rgb(255 128 128 / 0.45);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E");
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+}
+
+/* Rozmiar czcionki — 3 stopnie w rem (3.7 / T14) */
+:root[data-font-size='md'] {
+  font-size: 100%;
+}
+:root[data-font-size='lg'] {
+  font-size: 112.5%;
+}
+:root[data-font-size='xl'] {
+  font-size: 125%;
 }
 
 @media (min-width: 640px) {
