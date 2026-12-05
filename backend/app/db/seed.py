@@ -77,7 +77,7 @@ PRESETS = (
         "mode": "ALONG",
         "title": "Idę na ksero, potem na wydział",
         "tags": ["odbior", "wydruk", "przekazanie"],
-        "place_ids": ["akademik", "ksero", "sklep", "wydzial"],
+        "place_ids": ["akademik", "sklep", "ksero", "wydzial"],
         "capabilities": [ODBIOR],
     },
     {
@@ -166,7 +166,7 @@ PLANS = (
         "ttl": 15,
         "extra_budget_minutes": 8,
         "max_requests": 3,
-        "place_ids": ["akademik", "ksero", "sklep", "wydzial"],
+        "place_ids": ["akademik", "sklep", "ksero", "wydzial"],
         "capabilities": [ODBIOR],
         "conditions": [
             "Spotkanie tylko w miejscu publicznym",

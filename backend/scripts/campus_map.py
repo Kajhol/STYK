@@ -8,7 +8,7 @@ na Miro (piksele boardu). Skrypt:
 
 1. przelicza piksele na metry kalibracją dopasowaną do obrysów budynków z OpenStreetMap
    (``scripts/calibrate_osm.py``, wynik wpisany niżej w ``CALIBRATION``);
-2. przypina punkty STYK (ksero, sklep, wydział...) do wejść konkretnych budynków (``PINS``);
+2. przypina punkty STYK do wejść budynków albo do obiektów z OpenStreetMap (``PINS``);
 3. buduje graf widoczności wokół budynków i liczy A* między każdą parą punktów;
 4. zapisuje trasy (metry, minuty, linia łamana) i geometrię budynków do ``app/campus/campus_map.json``.
 
@@ -31,7 +31,6 @@ sys.path.insert(0, str(BACKEND))
 from app.campus.routing import (  # noqa: E402
     Obstacle,
     astar,
-    nearest_outline_point,
     offset_vertices,
     outward_point,
     point_in_polygon,
@@ -70,9 +69,9 @@ NAMES = {
     "B12": "Wydział Mechaniczny Technologiczny",
     "B16": "Centrum Edukacyjno-Kongresowe",
     "B18": "Wydział Chemiczny",
-    "B19": "Biblioteka Główna Politechniki Śląskiej",
+    # Kaszubska 23: Biblioteka Główna i Wydział Matematyki Stosowanej (dobudowa z 2014 r.).
+    "B19": "Wydział Matematyki Stosowanej i Biblioteka Główna",
     "B21": "Wydział Górnictwa, Inżynierii Bezpieczeństwa i Automatyki Przemysłowej",
-    "B22": "Pawilon handlowy",
     "B23": "Wydział Budownictwa",
     "B25": "Hala „Nowa”, Ośrodek Sportu",
     "B26": "Wydział Elektryczny, budynek B",
@@ -91,18 +90,105 @@ NAMES = {
     "B41": "Centrum Kultury Studenckiej „Mrowisko”",
 }
 
-# Punkty STYK (id i etykiety jak w seedzie) przypięte do wejść budynków. Przypisanie jest
-# przykładowe (dane demo są fikcyjne), ale budynki i odległości między nimi są prawdziwe.
-# Budynek bez znanego wejścia: najbliższy punkt obrysu względem punktu ``toward`` (README Igora).
+# Adresy z OpenStreetMap (pierwszy adres budynku OSM, który pokrywa się z obrysem Igora).
+ADDRESSES = {
+    "B02": "ul. Konarskiego 22",
+    "B05": "ul. Konarskiego 20",
+    "B08": "ul. Konarskiego 22b",
+    "B09": "ul. Zimnej Wody 9",
+    "B12": "ul. Konarskiego 18a",
+    "B16": "ul. Konarskiego 18c",
+    "B19": "ul. Kaszubska 23",
+    "B21": "ul. Akademicka 2",
+    "B23": "ul. Akademicka 5",
+    "B26": "ul. Akademicka 10",
+    "B27": "ul. Akademicka 16",
+    "B28": "ul. Łużycka 24",
+    "B30": "ul. Łużycka 28",
+    "B33": "ul. Akademicka 26",
+    "B35": "ul. Kujawska 4",
+    "B36": "ul. Kujawska 6",
+    "B39": "ul. Pszczyńska 89A",
+    "B40": "ul. Kujawska 10",
+    "B41": "ul. Pszczyńska 85",
+}
+
+# Obrysy z boardu, których nie traktujemy jak budynek (zgłoszone przez zespół, 5.12.2026).
+EXCLUDED = {
+    "B22": "Na miejscu jest parking, budynku nie ma; da się tamtędy przejść.",
+}
+
+# Punkty STYK (id jak w seedzie). Budynki, wejścia i sklepy są prawdziwe; aktywności w akademikach
+# (pracownia, kuchnia) są przykładowe, jak całe dane demo. Punkt to albo wejście z mapy Igora
+# (``building_id`` + ``entrance_id``), albo obiekt z OpenStreetMap (``osm_node`` + ``lat``/``lon``).
 PINS = (
-    ("akademik", "Akademik, wejście główne", "B35", "B35-E1", None),
-    ("ksero", "Ksero przy bibliotece", "B19", "B19-E2", None),
-    ("sklep", "Sklep elektroniczny", "B22", None, "ksero"),
-    ("wydzial", "Wydział, hol", "B27", "B27-E1", None),
-    ("paczkomat", "Punkt odbioru paczek", "B41", "B41-E1", None),
-    ("pracownia", "Akademik, pracownia wspólna", "B36", "B36-E1", None),
-    ("kuchnia", "Akademik, kuchnia wspólna", "B39", "B39-E1", None),
+    {
+        "id": "akademik",
+        "label": "DS „Strzecha”, wejście",
+        "description": "Dom Studencki „Strzecha”, ul. Kujawska 4. Punkt przed wejściem.",
+        "building_id": "B35",
+        "entrance_id": "B35-E1",
+    },
+    {
+        "id": "ksero",
+        "label": "Ksero na parterze AEiI",
+        "description": (
+            "Punkt ksero Dokument Serwis na parterze Wydziału AEiI, ul. Akademicka 16 "
+            "(OpenStreetMap). Ten sam punkt wejścia co hol: dalej idzie się wewnątrz budynku."
+        ),
+        "building_id": "B27",
+        "entrance_id": "B27-E1",
+    },
+    {
+        "id": "sklep",
+        "label": "Żabka przy Mrowisku",
+        "description": "Sklep spożywczy obok CKS „Mrowisko”, ul. Pszczyńska (OpenStreetMap).",
+        "osm_node": 11345970770,
+        "lat": 50.2853947,
+        "lon": 18.6765115,
+    },
+    {
+        "id": "wydzial",
+        "label": "Wydział AEiI, hol",
+        "description": "Wydział AEiI, ul. Akademicka 16. Punkt przed wejściem, hol na parterze.",
+        "building_id": "B27",
+        "entrance_id": "B27-E1",
+    },
+    {
+        "id": "paczkomat",
+        "label": "Paczkomat InPost GLI13A",
+        "description": "Paczkomat przy Wydziale Górnictwa, ul. Akademicka 2 (OpenStreetMap).",
+        "osm_node": 8395443016,
+        "lat": 50.2909249,
+        "lon": 18.6723843,
+    },
+    {
+        "id": "pracownia",
+        "label": "DS „Elektron”, pracownia wspólna",
+        "description": "Dom Studencki „Elektron”, ul. Kujawska 6. Pracownia przykładowa (dane demo).",
+        "building_id": "B36",
+        "entrance_id": "B36-E1",
+    },
+    {
+        "id": "kuchnia",
+        "label": "DS „Sezam”, kuchnia wspólna",
+        "description": "Dom Studencki „Sezam”, ul. Pszczyńska 89A. Kuchnia przykładowa (dane demo).",
+        "building_id": "B39",
+        "entrance_id": "B39-E1",
+    },
 )
+
+
+M_PER_DEG_LAT = 110540
+M_PER_DEG_LON = 111320 * math.cos(math.radians(CALIBRATION["origin_lat"]))
+
+
+def from_lat_lon(lat: float, lon: float) -> tuple[float, float]:
+    """Stopnie -> lokalny układ OSM w metrach (ten sam, do którego kalibrujemy piksele)."""
+    return (
+        (lon - CALIBRATION["origin_lon"]) * M_PER_DEG_LON,
+        -(lat - CALIBRATION["origin_lat"]) * M_PER_DEG_LAT,
+    )
 
 
 def to_meters(point: list[float]) -> tuple[float, float]:
@@ -134,6 +220,7 @@ def build() -> dict:
             ],
         }
         for b in raw
+        if b["id"] not in EXCLUDED
     ]
     xs = [x for b in converted for x, _ in b["polygon"]]
     ys = [y for b in converted for _, y in b["polygon"]]
@@ -154,24 +241,18 @@ def build() -> dict:
     obstacles = [Obstacle.of(b["polygon"]) for b in converted]
 
     pins: dict[str, dict] = {}
-    for place_id, label, building_id, entrance_id, toward in PINS:
-        building = by_id[building_id]
-        if entrance_id is not None:
-            entrance = next(e for e in building["entrances"] if e["id"] == entrance_id)
-            assert not entrance["courtyard"], entrance_id
-            point = entrance["point"]
+    for pin in PINS:
+        if "osm_node" in pin:
+            point = shift(from_lat_lon(pin["lat"], pin["lon"]))
+            # Obiekt spoza mapy Igora: musi stać na zewnątrz budynków i w granicach mapy.
+            assert 0 <= point[0] <= width and 0 <= point[1] <= height, pin["id"]
         else:
-            target = pins[toward]["point"]
-            _, edge = nearest_outline_point(building["polygon"], target)
-            point = outward_point(edge, building["polygon"], NODE_OFFSET_M)
-            # Środek najbliższej ściany, nie róg: tam realnie są drzwi małego pawilonu.
-        assert not any(point_in_polygon(point, o.polygon) for o in obstacles), place_id
-        pins[place_id] = {
-            "label": label,
-            "building_id": building_id,
-            "entrance_id": entrance_id,
-            "point": point,
-        }
+            building = by_id[pin["building_id"]]
+            entrance = next(e for e in building["entrances"] if e["id"] == pin["entrance_id"])
+            assert not entrance["courtyard"], pin["entrance_id"]
+            point = entrance["point"]
+        assert not any(point_in_polygon(point, o.polygon) for o in obstacles), pin["id"]
+        pins[pin["id"]] = {**pin, "point": point}
 
     corners = [
         p
@@ -209,6 +290,7 @@ def build() -> dict:
             "calibration": (
                 "Skala i nazwy budynków dopasowane do OpenStreetMap; © OpenStreetMap contributors (ODbL)."
             ),
+            "places": "Punkty: wejścia z mapy Igora albo obiekty z OpenStreetMap (osm_node).",
             "routes": "A* na grafie widoczności wokół budynków (scripts/campus_map.py).",
             "estimate": "Minuty to szacunek: długość trasy / 80 m na minutę.",
         },
@@ -225,13 +307,15 @@ def build() -> dict:
             "origin_lat": s["origin_lat"],
             "origin_lon": s["origin_lon"],
             "offset_m": r1((ox, oy)),
-            "m_per_deg_lat": 110540,
-            "m_per_deg_lon": round(111320 * math.cos(math.radians(s["origin_lat"])), 1),
+            "m_per_deg_lat": M_PER_DEG_LAT,
+            "m_per_deg_lon": round(M_PER_DEG_LON, 1),
         },
+        "excluded": [{"id": bid, "reason": reason} for bid, reason in EXCLUDED.items()],
         "buildings": [
             {
                 "id": b["id"],
                 "name": NAMES.get(b["id"]),
+                "address": ADDRESSES.get(b["id"]),
                 "polygon": [r1(p) for p in b["polygon"]],
                 "holes": [[r1(p) for p in hole] for hole in b["holes"]],
                 "entrances": [
@@ -250,8 +334,10 @@ def build() -> dict:
             {
                 "id": pid,
                 "label": pin["label"],
-                "building_id": pin["building_id"],
-                "entrance_id": pin["entrance_id"],
+                "description": pin["description"],
+                "building_id": pin.get("building_id"),
+                "entrance_id": pin.get("entrance_id"),
+                "osm_node": pin.get("osm_node"),
                 "point": r1(pin["point"]),
                 # Ten sam punkt w siatce 0–100 (proporcje zachowane), jak dotąd w /api/places.
                 "x": round(pin["point"][0] / span * 100, 1),

@@ -2,6 +2,7 @@
  "source": {
   "buildings": "Obrysy i wejścia: Igor (zespół STYK), board Miro, wersja z 5.12.2026.",
   "calibration": "Skala i nazwy budynków dopasowane do OpenStreetMap; © OpenStreetMap contributors (ODbL).",
+  "places": "Punkty: wejścia z mapy Igora albo obiekty z OpenStreetMap (osm_node).",
   "routes": "A* na grafie widoczności wokół budynków (scripts/campus_map.py).",
   "estimate": "Minuty to szacunek: długość trasy / 80 m na minutę."
  },
@@ -21,10 +22,17 @@
   "m_per_deg_lat": 110540,
   "m_per_deg_lon": 71122.6
  },
+ "excluded": [
+  {
+   "id": "B22",
+   "reason": "Na miejscu jest parking, budynku nie ma; da się tamtędy przejść."
+  }
+ ],
  "buildings": [
   {
    "id": "B01",
    "name": null,
+   "address": null,
    "polygon": [
     [
      1159.7,
@@ -49,6 +57,7 @@
   {
    "id": "B02",
    "name": "Wydział Inżynierii Środowiska i Energetyki, budynek C",
+   "address": "ul. Konarskiego 22",
    "polygon": [
     [
      688.8,
@@ -118,6 +127,7 @@
   {
    "id": "B03",
    "name": "„Szara chemia”",
+   "address": null,
    "polygon": [
     [
      67.4,
@@ -169,6 +179,7 @@
   {
    "id": "B04",
    "name": null,
+   "address": null,
    "polygon": [
     [
      154.0,
@@ -217,6 +228,7 @@
   {
    "id": "B05",
    "name": "Wydział Inżynierii Środowiska i Energetyki, budynek B",
+   "address": "ul. Konarskiego 20",
    "polygon": [
     [
      580.5,
@@ -260,6 +272,7 @@
   {
    "id": "B06",
    "name": "Laboratorium cieplnych procesów wysokotemperaturowych",
+   "address": null,
    "polygon": [
     [
      645.2,
@@ -284,6 +297,7 @@
   {
    "id": "B07",
    "name": "Wydział Inżynierii Środowiska i Energetyki, budynek A",
+   "address": null,
    "polygon": [
     [
      581.4,
@@ -327,6 +341,7 @@
   {
    "id": "B08",
    "name": "Centrum Nowych Technologii",
+   "address": "ul. Konarskiego 22b",
    "polygon": [
     [
      710.4,
@@ -414,6 +429,7 @@
   {
    "id": "B09",
    "name": "Hala Maszyn Cieplnych",
+   "address": "ul. Zimnej Wody 9",
    "polygon": [
     [
      639.7,
@@ -457,6 +473,7 @@
   {
    "id": "B10",
    "name": "„Czerwona chemia”",
+   "address": null,
    "polygon": [
     [
      122.5,
@@ -500,6 +517,7 @@
   {
    "id": "B11",
    "name": "Wydział Architektury",
+   "address": null,
    "polygon": [
     [
      80.4,
@@ -543,6 +561,7 @@
   {
    "id": "B12",
    "name": "Wydział Mechaniczny Technologiczny",
+   "address": "ul. Konarskiego 18a",
    "polygon": [
     [
      589.2,
@@ -586,6 +605,7 @@
   {
    "id": "B13",
    "name": null,
+   "address": null,
    "polygon": [
     [
      334.7,
@@ -629,6 +649,7 @@
   {
    "id": "B14",
    "name": null,
+   "address": null,
    "polygon": [
     [
      839.2,
@@ -653,6 +674,7 @@
   {
    "id": "B15",
    "name": null,
+   "address": null,
    "polygon": [
     [
      370.7,
@@ -696,6 +718,7 @@
   {
    "id": "B16",
    "name": "Centrum Edukacyjno-Kongresowe",
+   "address": "ul. Konarskiego 18c",
    "polygon": [
     [
      769.2,
@@ -739,6 +762,7 @@
   {
    "id": "B17",
    "name": null,
+   "address": null,
    "polygon": [
     [
      374.9,
@@ -790,6 +814,7 @@
   {
    "id": "B18",
    "name": "Wydział Chemiczny",
+   "address": null,
    "polygon": [
     [
      421.3,
@@ -882,7 +907,8 @@
   },
   {
    "id": "B19",
-   "name": "Biblioteka Główna Politechniki Śląskiej",
+   "name": "Wydział Matematyki Stosowanej i Biblioteka Główna",
+   "address": "ul. Kaszubska 23",
    "polygon": [
     [
      556.1,
@@ -944,6 +970,7 @@
   {
    "id": "B20",
    "name": null,
+   "address": null,
    "polygon": [
     [
      331.7,
@@ -968,6 +995,7 @@
   {
    "id": "B21",
    "name": "Wydział Górnictwa, Inżynierii Bezpieczeństwa i Automatyki Przemysłowej",
+   "address": "ul. Akademicka 2",
    "polygon": [
     [
      262.3,
@@ -1106,32 +1134,9 @@
    ]
   },
   {
-   "id": "B22",
-   "name": "Pawilon handlowy",
-   "polygon": [
-    [
-     593.1,
-     553.4
-    ],
-    [
-     610.5,
-     539.5
-    ],
-    [
-     599.2,
-     525.3
-    ],
-    [
-     581.8,
-     539.3
-    ]
-   ],
-   "holes": [],
-   "entrances": []
-  },
-  {
    "id": "B23",
    "name": "Wydział Budownictwa",
+   "address": "ul. Akademicka 5",
    "polygon": [
     [
      428.0,
@@ -1253,6 +1258,7 @@
   {
    "id": "B24",
    "name": null,
+   "address": null,
    "polygon": [
     [
      607.6,
@@ -1296,6 +1302,7 @@
   {
    "id": "B25",
    "name": "Hala „Nowa”, Ośrodek Sportu",
+   "address": null,
    "polygon": [
     [
      563.5,
@@ -1339,6 +1346,7 @@
   {
    "id": "B26",
    "name": "Wydział Elektryczny, budynek B",
+   "address": "ul. Akademicka 10",
    "polygon": [
     [
      290.4,
@@ -1424,6 +1432,7 @@
   {
    "id": "B27",
    "name": "Wydział Automatyki, Elektroniki i Informatyki",
+   "address": "ul. Akademicka 16",
    "polygon": [
     [
      374.6,
@@ -1543,6 +1552,7 @@
   {
    "id": "B28",
    "name": "Stołówka „Na Łużyckiej”",
+   "address": "ul. Łużycka 24",
    "polygon": [
     [
      138.5,
@@ -1586,6 +1596,7 @@
   {
    "id": "B29",
    "name": null,
+   "address": null,
    "polygon": [
     [
      268.9,
@@ -1629,6 +1640,7 @@
   {
    "id": "B30",
    "name": "Domy studenckie przy ul. Łużyckiej",
+   "address": "ul. Łużycka 28",
    "polygon": [
     [
      207.4,
@@ -1740,6 +1752,7 @@
   {
    "id": "B31",
    "name": "Lodowisko „Tafla”",
+   "address": null,
    "polygon": [
     [
      1003.7,
@@ -1783,6 +1796,7 @@
   {
    "id": "B32",
    "name": "Dom Studencki „Barbara”",
+   "address": null,
    "polygon": [
     [
      278.1,
@@ -1826,6 +1840,7 @@
   {
    "id": "B33",
    "name": "Ośrodek Sportu Politechniki Śląskiej",
+   "address": "ul. Akademicka 26",
    "polygon": [
     [
      790.1,
@@ -1869,6 +1884,7 @@
   {
    "id": "B34",
    "name": "Dom Studencki „Ondraszek”",
+   "address": null,
    "polygon": [
     [
      427.2,
@@ -1912,6 +1928,7 @@
   {
    "id": "B35",
    "name": "Dom Studencki „Strzecha”",
+   "address": "ul. Kujawska 4",
    "polygon": [
     [
      450.0,
@@ -1955,6 +1972,7 @@
   {
    "id": "B36",
    "name": "Dom Studencki „Elektron”",
+   "address": "ul. Kujawska 6",
    "polygon": [
     [
      492.4,
@@ -1998,6 +2016,7 @@
   {
    "id": "B37",
    "name": "Dom Studencki „Karolinka”",
+   "address": null,
    "polygon": [
     [
      534.6,
@@ -2041,6 +2060,7 @@
   {
    "id": "B38",
    "name": null,
+   "address": null,
    "polygon": [
     [
      428.9,
@@ -2065,6 +2085,7 @@
   {
    "id": "B39",
    "name": "Dom Studencki „Sezam”",
+   "address": "ul. Pszczyńska 89A",
    "polygon": [
     [
      515.5,
@@ -2108,6 +2129,7 @@
   {
    "id": "B40",
    "name": "Dom Studencki „Karlik”",
+   "address": "ul. Kujawska 10",
    "polygon": [
     [
      562.8,
@@ -2155,6 +2177,7 @@
   {
    "id": "B41",
    "name": "Centrum Kultury Studenckiej „Mrowisko”",
+   "address": "ul. Pszczyńska 85",
    "polygon": [
     [
      384.1,
@@ -2199,9 +2222,11 @@
  "places": [
   {
    "id": "akademik",
-   "label": "Akademik, wejście główne",
+   "label": "DS „Strzecha”, wejście",
+   "description": "Dom Studencki „Strzecha”, ul. Kujawska 4. Punkt przed wejściem.",
    "building_id": "B35",
    "entrance_id": "B35-E1",
+   "osm_node": null,
    "point": [
     440.1,
     965.1
@@ -2211,33 +2236,39 @@
   },
   {
    "id": "ksero",
-   "label": "Ksero przy bibliotece",
-   "building_id": "B19",
-   "entrance_id": "B19-E2",
+   "label": "Ksero na parterze AEiI",
+   "description": "Punkt ksero Dokument Serwis na parterze Wydziału AEiI, ul. Akademicka 16 (OpenStreetMap). Ten sam punkt wejścia co hol: dalej idzie się wewnątrz budynku.",
+   "building_id": "B27",
+   "entrance_id": "B27-E1",
+   "osm_node": null,
    "point": [
-    571.5,
-    441.7
+    408.0,
+    705.3
    ],
-   "x": 46.4,
-   "y": 35.8
+   "x": 33.1,
+   "y": 57.2
   },
   {
    "id": "sklep",
-   "label": "Sklep elektroniczny",
-   "building_id": "B22",
+   "label": "Żabka przy Mrowisku",
+   "description": "Sklep spożywczy obok CKS „Mrowisko”, ul. Pszczyńska (OpenStreetMap).",
+   "building_id": null,
    "entrance_id": null,
+   "osm_node": 11345970770,
    "point": [
-    606.0,
-    531.5
+    313.0,
+    1081.2
    ],
-   "x": 49.2,
-   "y": 43.1
+   "x": 25.4,
+   "y": 87.7
   },
   {
    "id": "wydzial",
-   "label": "Wydział, hol",
+   "label": "Wydział AEiI, hol",
+   "description": "Wydział AEiI, ul. Akademicka 16. Punkt przed wejściem, hol na parterze.",
    "building_id": "B27",
    "entrance_id": "B27-E1",
+   "osm_node": null,
    "point": [
     408.0,
     705.3
@@ -2247,21 +2278,25 @@
   },
   {
    "id": "paczkomat",
-   "label": "Punkt odbioru paczek",
-   "building_id": "B41",
-   "entrance_id": "B41-E1",
+   "label": "Paczkomat InPost GLI13A",
+   "description": "Paczkomat przy Wydziale Górnictwa, ul. Akademicka 2 (OpenStreetMap).",
+   "building_id": null,
+   "entrance_id": null,
+   "osm_node": 8395443016,
    "point": [
-    432.3,
-    1097.4
+    19.4,
+    469.9
    ],
-   "x": 35.1,
-   "y": 89.0
+   "x": 1.6,
+   "y": 38.1
   },
   {
    "id": "pracownia",
-   "label": "Akademik, pracownia wspólna",
+   "label": "DS „Elektron”, pracownia wspólna",
+   "description": "Dom Studencki „Elektron”, ul. Kujawska 6. Pracownia przykładowa (dane demo).",
    "building_id": "B36",
    "entrance_id": "B36-E1",
+   "osm_node": null,
    "point": [
     481.4,
     980.9
@@ -2271,9 +2306,11 @@
   },
   {
    "id": "kuchnia",
-   "label": "Akademik, kuchnia wspólna",
+   "label": "DS „Sezam”, kuchnia wspólna",
+   "description": "Dom Studencki „Sezam”, ul. Pszczyńska 89A. Kuchnia przykładowa (dane demo).",
    "building_id": "B39",
    "entrance_id": "B39-E1",
+   "osm_node": null,
    "point": [
     497.4,
     1043.0
@@ -2286,44 +2323,44 @@
   {
    "from_place_id": "akademik",
    "to_place_id": "ksero",
-   "meters": 540,
-   "travel_minutes": 7,
+   "meters": 282,
+   "travel_minutes": 4,
    "path": [
     [
      440.1,
      965.1
     ],
     [
-     539.6,
-     584.0
+     444.6,
+     933.6
     ],
     [
-     571.5,
-     441.7
+     442.6,
+     723.4
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     408.0,
+     705.3
     ]
    ]
   },
   {
    "from_place_id": "akademik",
    "to_place_id": "sklep",
-   "meters": 479,
-   "travel_minutes": 6,
+   "meters": 172,
+   "travel_minutes": 2,
    "path": [
     [
      440.1,
      965.1
     ],
     [
-     532.3,
-     631.1
-    ],
-    [
-     612.6,
-     539.8
-    ],
-    [
-     606.0,
-     531.5
+     313.0,
+     1081.2
     ]
    ]
   },
@@ -2358,24 +2395,24 @@
   {
    "from_place_id": "akademik",
    "to_place_id": "paczkomat",
-   "meters": 159,
-   "travel_minutes": 2,
+   "meters": 661,
+   "travel_minutes": 8,
    "path": [
     [
      440.1,
      965.1
     ],
     [
-     430.4,
-     987.9
+     444.6,
+     933.6
     ],
     [
-     470.3,
-     1042.4
+     314.9,
+     774.1
     ],
     [
-     432.3,
-     1097.4
+     19.4,
+     469.9
     ]
    ]
   },
@@ -2426,32 +2463,36 @@
   {
    "from_place_id": "ksero",
    "to_place_id": "sklep",
-   "meters": 96,
+   "meters": 420,
+   "travel_minutes": 5,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     313.0,
+     1081.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "wydzial",
+   "meters": 0,
    "travel_minutes": 1,
    "path": [
     [
-     571.5,
-     441.7
-    ],
-    [
-     606.0,
-     531.5
-    ]
-   ]
-  },
-  {
-   "from_place_id": "ksero",
-   "to_place_id": "wydzial",
-   "meters": 325,
-   "travel_minutes": 4,
-   "path": [
-    [
-     571.5,
-     441.7
-    ],
-    [
-     539.6,
-     584.0
+     408.0,
+     705.3
     ],
     [
      408.0,
@@ -2462,144 +2503,44 @@
   {
    "from_place_id": "ksero",
    "to_place_id": "paczkomat",
-   "meters": 677,
-   "travel_minutes": 8,
-   "path": [
-    [
-     571.5,
-     441.7
-    ],
-    [
-     532.3,
-     631.1
-    ],
-    [
-     469.2,
-     1004.6
-    ],
-    [
-     470.3,
-     1042.4
-    ],
-    [
-     432.3,
-     1097.4
-    ]
-   ]
-  },
-  {
-   "from_place_id": "ksero",
-   "to_place_id": "pracownia",
-   "meters": 547,
-   "travel_minutes": 7,
-   "path": [
-    [
-     571.5,
-     441.7
-    ],
-    [
-     532.3,
-     631.1
-    ],
-    [
-     481.4,
-     980.9
-    ]
-   ]
-  },
-  {
-   "from_place_id": "ksero",
-   "to_place_id": "kuchnia",
-   "meters": 608,
-   "travel_minutes": 8,
-   "path": [
-    [
-     571.5,
-     441.7
-    ],
-    [
-     532.3,
-     631.1
-    ],
-    [
-     515.0,
-     972.8
-    ],
-    [
-     497.4,
-     1043.0
-    ]
-   ]
-  },
-  {
-   "from_place_id": "sklep",
-   "to_place_id": "wydzial",
-   "meters": 274,
-   "travel_minutes": 3,
-   "path": [
-    [
-     606.0,
-     531.5
-    ],
-    [
-     612.6,
-     539.8
-    ],
-    [
-     408.0,
-     705.3
-    ]
-   ]
-  },
-  {
-   "from_place_id": "sklep",
-   "to_place_id": "paczkomat",
-   "meters": 611,
-   "travel_minutes": 8,
-   "path": [
-    [
-     606.0,
-     531.5
-    ],
-    [
-     612.6,
-     539.8
-    ],
-    [
-     623.1,
-     626.0
-    ],
-    [
-     515.0,
-     972.8
-    ],
-    [
-     492.5,
-     1016.6
-    ],
-    [
-     432.3,
-     1097.4
-    ]
-   ]
-  },
-  {
-   "from_place_id": "sklep",
-   "to_place_id": "pracownia",
-   "meters": 480,
+   "meters": 498,
    "travel_minutes": 6,
    "path": [
     [
-     606.0,
-     531.5
+     408.0,
+     705.3
     ],
     [
-     612.6,
-     539.8
+     303.8,
+     581.0
     ],
     [
-     623.1,
-     626.0
+     168.4,
+     601.2
+    ],
+    [
+     19.4,
+     469.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "pracownia",
+   "meters": 300,
+   "travel_minutes": 4,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
     ],
     [
      481.4,
@@ -2608,33 +2549,9 @@
    ]
   },
   {
-   "from_place_id": "sklep",
+   "from_place_id": "ksero",
    "to_place_id": "kuchnia",
-   "meters": 533,
-   "travel_minutes": 7,
-   "path": [
-    [
-     606.0,
-     531.5
-    ],
-    [
-     612.6,
-     539.8
-    ],
-    [
-     623.1,
-     626.0
-    ],
-    [
-     497.4,
-     1043.0
-    ]
-   ]
-  },
-  {
-   "from_place_id": "wydzial",
-   "to_place_id": "paczkomat",
-   "meters": 427,
+   "meters": 370,
    "travel_minutes": 5,
    "path": [
     [
@@ -2654,12 +2571,120 @@
      951.1
     ],
     [
-     470.3,
-     1042.4
+     469.2,
+     1004.6
     ],
     [
-     432.3,
-     1097.4
+     497.4,
+     1043.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "wydzial",
+   "meters": 420,
+   "travel_minutes": 5,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     408.0,
+     705.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "paczkomat",
+   "meters": 679,
+   "travel_minutes": 8,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     136.3,
+     757.3
+    ],
+    [
+     19.4,
+     469.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "pracownia",
+   "meters": 196,
+   "travel_minutes": 2,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     481.4,
+     980.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "kuchnia",
+   "meters": 204,
+   "travel_minutes": 3,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     405.5,
+     1052.6
+    ],
+    [
+     445.3,
+     1075.7
+    ],
+    [
+     497.4,
+     1043.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "paczkomat",
+   "meters": 498,
+   "travel_minutes": 6,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     303.8,
+     581.0
+    ],
+    [
+     168.4,
+     601.2
+    ],
+    [
+     19.4,
+     469.9
     ]
    ]
   },
@@ -2722,20 +2747,20 @@
   {
    "from_place_id": "paczkomat",
    "to_place_id": "pracownia",
-   "meters": 131,
-   "travel_minutes": 2,
+   "meters": 690,
+   "travel_minutes": 9,
    "path": [
     [
-     432.3,
-     1097.4
+     19.4,
+     469.9
     ],
     [
-     470.3,
-     1042.4
+     314.9,
+     774.1
     ],
     [
-     469.2,
-     1004.6
+     466.9,
+     951.1
     ],
     [
      481.4,
@@ -2746,12 +2771,20 @@
   {
    "from_place_id": "paczkomat",
    "to_place_id": "kuchnia",
-   "meters": 85,
-   "travel_minutes": 1,
+   "meters": 753,
+   "travel_minutes": 9,
    "path": [
     [
-     432.3,
-     1097.4
+     19.4,
+     469.9
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     400.0,
+     978.9
     ],
     [
      497.4,

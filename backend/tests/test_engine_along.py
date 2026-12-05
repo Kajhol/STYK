@@ -21,6 +21,7 @@ from tests.engine_fixtures import (
     BATTERY,
     EDGES,
     HANDOVER,
+    MAP_ALONG_STOPS,
     MAP_EDGES,
     NOW_A,
     PARCEL,
@@ -36,8 +37,10 @@ NEEDS_A = [PRINT, BATTERY, HANDOVER, PARCEL]
 
 # Kontrakt (i seed) liczą na prawdziwej mapie kampusu; koniec trasy bazowej wynika z grafu.
 MAP_GRAPH = CampusGraph(MAP_EDGES)
-MAP_BASELINE = MAP_GRAPH.route_minutes([s.place_id for s in PLAN_ALONG.stops])
-PLAN_ALONG_MAP = replace(PLAN_ALONG, base_end_at=PLAN_ALONG.start_at + timedelta(minutes=MAP_BASELINE))
+MAP_BASELINE = MAP_GRAPH.route_minutes([s.place_id for s in MAP_ALONG_STOPS])
+PLAN_ALONG_MAP = replace(
+    PLAN_ALONG, stops=MAP_ALONG_STOPS, base_end_at=PLAN_ALONG.start_at + timedelta(minutes=MAP_BASELINE)
+)
 
 
 def map_matches(**kwargs):

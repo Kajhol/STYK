@@ -57,6 +57,8 @@ EDGES = (
 # Krawędzie z mapy kampusu (A* wokół budynków, scripts/campus_map.py): te same co w seedzie i w
 # contract/fixtures. Testy porównujące silnik z kontraktem liczą na nich.
 MAP_EDGES = tuple(Edge(a, b, minutes) for a, b, minutes in seed.EDGES)
+# Kolejność przystanków planu Tomka w seedzie (na prawdziwej mapie: Akademik -> Żabka -> Ksero -> Wydział).
+MAP_ALONG_STOPS = tuple(PlanStop(place, i) for i, place in enumerate(seed.PLANS[0]["place_ids"]))
 
 USERS = {
     user.id: user
