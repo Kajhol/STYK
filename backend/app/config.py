@@ -68,4 +68,4 @@ MS_REDIRECT_URI = os.getenv(
     "STYK_MS_REDIRECT_URI", "http://localhost:8000/api/auth/microsoft/callback"
 ).strip()
 # Dokąd wraca przeglądarka po logowaniu (dev: Vite; demo z jednego serwera: http://localhost:8000/).
-APP_URL = os.getenv("STYK_APP_URL", "http://localhost:5173/").strip()
+APP_URL = os.getenv("STYK_APP_URL", "http://localhost:5173/ustawienia").strip()
