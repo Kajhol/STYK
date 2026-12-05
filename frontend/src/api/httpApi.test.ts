@@ -57,7 +57,7 @@ describe('3.8 Klient HTTP API (contract/fixtures)', () => {
     expect(m.plan.hostName).toBe('Tomek')
     expect(m.plan.places.map((p) => p.id)).toEqual(['akademik', 'ksero', 'sklep', 'wydzial'])
     expect(m.best?.deltaMinutes).toBe(6)
-    expect(m.best?.proposedMinutes).toBe(24)
+    expect(m.best?.proposedMinutes).toBe(matchesAlong.best.proposed_minutes) // z mapy kampusu: 11 + 6
     expect(m.best?.needs).toHaveLength(3)
     expect(m.best?.schedule[0].place.label).toBe('Akademik, wejście główne')
     expect(m.rejected[0].code).toBe('PLACE_NOT_ALLOWED')
