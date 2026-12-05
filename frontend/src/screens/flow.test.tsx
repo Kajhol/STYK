@@ -19,12 +19,13 @@ async function openFusionAs(name: string, needTitle: RegExp) {
 }
 
 describe('Start', () => {
-  it('pokazuje dwa wezwania, presety i baner demo', async () => {
+  it('Twój dzień: presety jako główne wejście, potrzeba obok, baner demo', async () => {
     renderApp('/')
-    expect(screen.getByRole('heading', { level: 1, name: 'Co dziś łączymy?' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Co i tak robisz\?/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Twój dzień' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Co i tak dziś robisz?' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Czego potrzebujesz\?/ })).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: /Ksero/ })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Ksero.*po drodze/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Opisz inny plan' })).toBeInTheDocument()
     expect(screen.getByRole('note')).toHaveTextContent('Tryb demo')
   })
 })
@@ -110,11 +111,29 @@ describe('TTL (T07)', () => {
   })
 })
 
+describe('Formularz planu', () => {
+  it('trasę Along składa się z publicznych punktów; mniej niż 2 punkty to błąd przy polu', async () => {
+    renderApp('/plan/nowy?preset=wydzial')
+    const remove = await screen.findByRole('button', { name: 'Usuń Wydział, hol z trasy' })
+    fireEvent.click(remove)
+    fireEvent.click(screen.getByRole('button', { name: 'Opublikuj plan' }))
+    expect(await screen.findByText('Trasa potrzebuje co najmniej dwóch punktów.')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Dodaj punkt'), { target: { value: 'ksero' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Dodaj do trasy' }))
+    expect(screen.getByRole('button', { name: 'Przesuń Ksero przy bibliotece wyżej' })).toBeInTheDocument()
+  })
+})
+
 describe('Potrzeba', () => {
   it('walidacja pustego opisu i czytelny stan oczekiwania zamiast sztucznego dopasowania', async () => {
     renderApp('/potrzeba/nowa', createFixtureApi({ delayMs: 0 }), 'u-kasia')
     fireEvent.click(await screen.findByRole('button', { name: 'Dodaj potrzebę' }))
     expect(await screen.findByText('Opisz, czego potrzebujesz.')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(/Koszt zakupu/), { target: { value: 'dużo' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Dodaj potrzebę' }))
+    expect(await screen.findByText('Podaj kwotę od 0 do 300 zł.')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(/Koszt zakupu/), { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: 'naprawa ubrań' }))
     fireEvent.change(screen.getByLabelText(/Czego potrzebujesz\?/), { target: { value: 'Pożyczyć lutownicę' } })
     fireEvent.click(screen.getByRole('button', { name: 'Dodaj potrzebę' }))
     expect(await screen.findByText('Czekamy na pasujący plan')).toBeInTheDocument()
