@@ -61,12 +61,12 @@
         "version": 1
       }
     ],
-    "baseline_minutes": 18,
-    "proposed_minutes": 22,
+    "baseline_minutes": 8,
+    "proposed_minutes": 12,
     "delta_minutes": 4,
     "estimated": true,
     "start_at": "2026-12-06T10:15:00+01:00",
-    "end_at": "2026-12-06T10:37:00+01:00",
+    "end_at": "2026-12-06T10:27:00+01:00",
     "steps": [
       {
         "kind": "EXTRA",
@@ -79,28 +79,28 @@
         ]
       },
       {
-        "kind": "BASE",
-        "place_id": "ksero",
-        "start_at": "2026-12-06T10:22:00+01:00",
-        "end_at": "2026-12-06T10:22:00+01:00",
-        "label": "Przejście",
-        "need_ids": []
-      },
-      {
         "kind": "EXTRA",
         "place_id": "sklep",
-        "start_at": "2026-12-06T10:28:00+01:00",
-        "end_at": "2026-12-06T10:30:00+01:00",
+        "start_at": "2026-12-06T10:19:00+01:00",
+        "end_at": "2026-12-06T10:21:00+01:00",
         "label": "Odbiór dla: Adam",
         "need_ids": [
           "battery_01"
         ]
       },
       {
+        "kind": "BASE",
+        "place_id": "ksero",
+        "start_at": "2026-12-06T10:26:00+01:00",
+        "end_at": "2026-12-06T10:26:00+01:00",
+        "label": "Przejście",
+        "need_ids": []
+      },
+      {
         "kind": "EXTRA",
         "place_id": "wydzial",
-        "start_at": "2026-12-06T10:37:00+01:00",
-        "end_at": "2026-12-06T10:37:00+01:00",
+        "start_at": "2026-12-06T10:27:00+01:00",
+        "end_at": "2026-12-06T10:27:00+01:00",
         "label": "Przekazanie: Adam, Michał",
         "need_ids": [
           "battery_01",
@@ -108,7 +108,7 @@
         ]
       }
     ],
-    "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowy czas to obsługa i przekazania na Wydziale."
+    "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowe +4 min (szacunek) to obsługa i przekazania."
   },
   "alternatives": [
     {
@@ -142,12 +142,12 @@
           "version": 1
         }
       ],
-      "baseline_minutes": 18,
-      "proposed_minutes": 20,
+      "baseline_minutes": 8,
+      "proposed_minutes": 10,
       "delta_minutes": 2,
       "estimated": true,
       "start_at": "2026-12-06T10:15:00+01:00",
-      "end_at": "2026-12-06T10:35:00+01:00",
+      "end_at": "2026-12-06T10:25:00+01:00",
       "steps": [
         {
           "kind": "BASE",
@@ -158,35 +158,35 @@
           "need_ids": []
         },
         {
-          "kind": "BASE",
-          "place_id": "ksero",
-          "start_at": "2026-12-06T10:20:00+01:00",
-          "end_at": "2026-12-06T10:20:00+01:00",
-          "label": "Przejście",
-          "need_ids": []
-        },
-        {
           "kind": "EXTRA",
           "place_id": "sklep",
-          "start_at": "2026-12-06T10:26:00+01:00",
-          "end_at": "2026-12-06T10:28:00+01:00",
+          "start_at": "2026-12-06T10:17:00+01:00",
+          "end_at": "2026-12-06T10:19:00+01:00",
           "label": "Odbiór dla: Adam",
           "need_ids": [
             "battery_01"
           ]
         },
         {
+          "kind": "BASE",
+          "place_id": "ksero",
+          "start_at": "2026-12-06T10:24:00+01:00",
+          "end_at": "2026-12-06T10:24:00+01:00",
+          "label": "Przejście",
+          "need_ids": []
+        },
+        {
           "kind": "EXTRA",
           "place_id": "wydzial",
-          "start_at": "2026-12-06T10:35:00+01:00",
-          "end_at": "2026-12-06T10:35:00+01:00",
+          "start_at": "2026-12-06T10:25:00+01:00",
+          "end_at": "2026-12-06T10:25:00+01:00",
           "label": "Przekazanie: Adam",
           "need_ids": [
             "battery_01"
           ]
         }
       ],
-      "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowy czas to obsługa i przekazania na Wydziale."
+      "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowe +2 min (szacunek) to obsługa i przekazania."
     },
     {
       "need_ids": [
@@ -219,12 +219,12 @@
           "version": 1
         }
       ],
-      "baseline_minutes": 18,
-      "proposed_minutes": 20,
+      "baseline_minutes": 8,
+      "proposed_minutes": 10,
       "delta_minutes": 2,
       "estimated": true,
       "start_at": "2026-12-06T10:15:00+01:00",
-      "end_at": "2026-12-06T10:35:00+01:00",
+      "end_at": "2026-12-06T10:25:00+01:00",
       "steps": [
         {
           "kind": "EXTRA",
@@ -238,32 +238,32 @@
         },
         {
           "kind": "BASE",
-          "place_id": "ksero",
-          "start_at": "2026-12-06T10:22:00+01:00",
-          "end_at": "2026-12-06T10:22:00+01:00",
+          "place_id": "sklep",
+          "start_at": "2026-12-06T10:19:00+01:00",
+          "end_at": "2026-12-06T10:19:00+01:00",
           "label": "Przejście",
           "need_ids": []
         },
         {
           "kind": "BASE",
-          "place_id": "sklep",
-          "start_at": "2026-12-06T10:28:00+01:00",
-          "end_at": "2026-12-06T10:28:00+01:00",
+          "place_id": "ksero",
+          "start_at": "2026-12-06T10:24:00+01:00",
+          "end_at": "2026-12-06T10:24:00+01:00",
           "label": "Przejście",
           "need_ids": []
         },
         {
           "kind": "EXTRA",
           "place_id": "wydzial",
-          "start_at": "2026-12-06T10:35:00+01:00",
-          "end_at": "2026-12-06T10:35:00+01:00",
+          "start_at": "2026-12-06T10:25:00+01:00",
+          "end_at": "2026-12-06T10:25:00+01:00",
           "label": "Przekazanie: Michał",
           "need_ids": [
             "handover_01"
           ]
         }
       ],
-      "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowy czas to obsługa i przekazania na Wydziale."
+      "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowe +2 min (szacunek) to obsługa i przekazania."
     },
     {
       "need_ids": [
@@ -297,12 +297,12 @@
           "version": 1
         }
       ],
-      "baseline_minutes": 18,
-      "proposed_minutes": 20,
+      "baseline_minutes": 8,
+      "proposed_minutes": 10,
       "delta_minutes": 2,
       "estimated": true,
       "start_at": "2026-12-06T10:15:00+01:00",
-      "end_at": "2026-12-06T10:35:00+01:00",
+      "end_at": "2026-12-06T10:25:00+01:00",
       "steps": [
         {
           "kind": "BASE",
@@ -313,35 +313,35 @@
           "need_ids": []
         },
         {
+          "kind": "BASE",
+          "place_id": "sklep",
+          "start_at": "2026-12-06T10:17:00+01:00",
+          "end_at": "2026-12-06T10:17:00+01:00",
+          "label": "Przejście",
+          "need_ids": []
+        },
+        {
           "kind": "EXTRA",
           "place_id": "ksero",
-          "start_at": "2026-12-06T10:20:00+01:00",
-          "end_at": "2026-12-06T10:22:00+01:00",
+          "start_at": "2026-12-06T10:22:00+01:00",
+          "end_at": "2026-12-06T10:24:00+01:00",
           "label": "Odbiór dla: Julia",
           "need_ids": [
             "print_01"
           ]
         },
         {
-          "kind": "BASE",
-          "place_id": "sklep",
-          "start_at": "2026-12-06T10:28:00+01:00",
-          "end_at": "2026-12-06T10:28:00+01:00",
-          "label": "Przejście",
-          "need_ids": []
-        },
-        {
           "kind": "EXTRA",
           "place_id": "wydzial",
-          "start_at": "2026-12-06T10:35:00+01:00",
-          "end_at": "2026-12-06T10:35:00+01:00",
+          "start_at": "2026-12-06T10:25:00+01:00",
+          "end_at": "2026-12-06T10:25:00+01:00",
           "label": "Przekazanie: Julia",
           "need_ids": [
             "print_01"
           ]
         }
       ],
-      "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowy czas to obsługa i przekazania na Wydziale."
+      "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowe +2 min (szacunek) to obsługa i przekazania."
     }
   ],
   "rejected": [
@@ -373,7 +373,7 @@
         "version": 1
       },
       "code": "OVER_BUDGET",
-      "reason": "Przy limicie 4 min mieszczą się dwie potrzeby; przy remisie wygrywa stabilna kolejność ID."
+      "reason": "Razem z najlepszą paczką byłoby +6 min, a limit to 4 min. Możesz wybrać tę potrzebę osobno."
     },
     {
       "need": {
@@ -402,7 +402,7 @@
         "version": 1
       },
       "code": "PLACE_NOT_ALLOWED",
-      "reason": "Punkt odbioru paczek jest poza Twoją trasą i nie został dopuszczony jako dodatkowy przystanek."
+      "reason": "Paczkomat InPost GLI13A jest poza Twoją trasą i nie został dopuszczony jako dodatkowy przystanek."
     }
   ],
   "searched": {

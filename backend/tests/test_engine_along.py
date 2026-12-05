@@ -6,6 +6,7 @@ Liczby nie są wpisane w silnik: testy porównują wynik obliczeń z kontraktem
 
 import json
 from dataclasses import replace
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -16,11 +17,34 @@ from app.engine.cluster import builder_for, evaluate, find_matches
 from app.engine.constraints import ReasonCode
 from app.engine.graph import CampusGraph
 from app.engine.model import Edge, StepKind
-from tests.engine_fixtures import BATTERY, EDGES, HANDOVER, NOW_A, PARCEL, PLAN_ALONG, PRINT, at, world
+from tests.engine_fixtures import (
+    BATTERY,
+    EDGES,
+    HANDOVER,
+    MAP_ALONG_STOPS,
+    MAP_EDGES,
+    NOW_A,
+    PARCEL,
+    PLAN_ALONG,
+    PRINT,
+    at,
+    world,
+)
 
 CONTRACT = Path(__file__).resolve().parents[2] / "contract" / "fixtures"
 GRAPH = CampusGraph(EDGES)
 NEEDS_A = [PRINT, BATTERY, HANDOVER, PARCEL]
+
+# Kontrakt (i seed) liczą na prawdziwej mapie kampusu; koniec trasy bazowej wynika z grafu.
+MAP_GRAPH = CampusGraph(MAP_EDGES)
+MAP_BASELINE = MAP_GRAPH.route_minutes([s.place_id for s in MAP_ALONG_STOPS])
+PLAN_ALONG_MAP = replace(
+    PLAN_ALONG, stops=MAP_ALONG_STOPS, base_end_at=PLAN_ALONG.start_at + timedelta(minutes=MAP_BASELINE)
+)
+
+
+def map_matches(**kwargs):
+    return matches(plan=PLAN_ALONG_MAP, graph=MAP_GRAPH, **kwargs)
 
 
 def matches(plan=PLAN_ALONG, needs=NEEDS_A, w=None, now=NOW_A, graph=GRAPH, **kwargs):
@@ -60,16 +84,23 @@ def assert_option_matches_contract(option, expected: dict) -> None:
 
 
 def test_t02_best_bundle_matches_contract_budget_8():
-    result = matches()
+    result = map_matches()
     expected = contract("matches-along_01-budget8.json")
     assert_option_matches_contract(result.best, expected["best"])
     assert result.best.delta_minutes == 6
-    assert result.best.proposed_minutes == 24
-    assert result.best.end_at == at("10:39")
+    assert result.best.proposed_minutes == MAP_BASELINE + 6
+    assert result.best.end_at == PLAN_ALONG.start_at + timedelta(minutes=MAP_BASELINE + 6)
+
+
+def test_t02_schematic_graph_gives_24_minutes():
+    # Ten sam algorytm na małym schemacie: trasa 18 min + 6 min dodatku.
+    best = matches().best
+    assert (best.baseline_minutes, best.proposed_minutes, best.delta_minutes) == (18, 24, 6)
+    assert best.end_at == at("10:39")
 
 
 def test_t02_individual_alternatives_match_contract():
-    result = matches()
+    result = map_matches()
     expected = contract("matches-along_01-budget8.json")["alternatives"]
     assert len(result.alternatives) == len(expected)
     for option, exp in zip(result.alternatives, expected, strict=True):
@@ -94,7 +125,7 @@ def test_t02_search_is_reported_honestly():
 
 
 def test_t03_budget_4_gives_two_needs_with_stable_tie_break():
-    result = matches(budget_minutes=4)
+    result = map_matches(budget_minutes=4)
     assert_option_matches_contract(result.best, contract("matches-along_01-budget4.json")["best"])
     assert result.best.need_ids == ("battery_01", "handover_01")  # remis 3 par: wygrywa stabilne ID
     assert result.extra_budget_minutes == 4
@@ -175,7 +206,7 @@ def test_t04_need_late_in_bundle_but_feasible_alone_stays_an_alternative():
 
 def test_t03_slider_shows_who_dropped_out_and_why():
     # Limit 4: Julia (print_01) wypada z paczki, ale zostaje jako opcja osobna. Tak jak w kontrakcie.
-    result = matches(budget_minutes=4)
+    result = map_matches(budget_minutes=4)
     expected = contract("matches-along_01-budget4.json")["rejected"]
     assert [(r.need.id, r.violation.code.value) for r in result.rejected] == [
         (r["need"]["id"], r["code"]) for r in expected

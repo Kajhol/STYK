@@ -47,8 +47,8 @@ def test_t01_need_waits_then_plan_published_later_finds_it(demo):
     created = demo.post("/api/plans", json=NEW_PLAN, headers=TOMEK)
     assert created.status_code == 201
     plan = created.json()["plan"]
-    # Ksero -> Wydział idzie przez Sklep: 5 + 6 + 7 = 18 min z grafu, nie od użytkownika.
-    assert plan["base_end_at"] == "2026-12-06T10:48:00+01:00"
+    # Akademik -> Ksero (AEiI) -> hol AEiI: 4 + 1 min z mapy kampusu (A* wokół budynków), nie od użytkownika.
+    assert plan["base_end_at"] == "2026-12-06T10:35:00+01:00"
     assert plan["accept_until"] == "2026-12-06T10:10:00+01:00"  # min(T + ttl 10, start)
 
     matches = demo.get(f"/api/plans/{plan['id']}/matches", headers=TOMEK).json()

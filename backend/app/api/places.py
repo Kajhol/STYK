@@ -1,14 +1,18 @@
-"""Publiczne punkty kampusu, krawędzie schematu i gotowe czynności (GET /api/places, GET /api/presets)."""
+"""Punkty kampusu, mapa budynków i gotowe czynności (GET /api/places, GET /api/map, GET /api/presets)."""
 
 from fastapi import APIRouter
 
 from app.api import serialize
 from app.api.deps import Conn
+from app.campus.data import CAMPUS_MAP
 from app.db import store
 
 router = APIRouter(tags=["places"])
 
-SCHEMATIC_NOTE = "Fikcyjny schemat kampusu; czasy szacunkowe, nie pomiar."
+SCHEMATIC_NOTE = (
+    "Punkty publiczne kampusu w siatce 0–100, z mapy budynków (skala z OpenStreetMap). "
+    "Czasy szacunkowe: trasa wokół budynków, 80 m na minutę."
+)
 
 
 @router.get("/places")
@@ -32,3 +36,12 @@ def places(conn: Conn) -> dict:
 @router.get("/presets")
 def presets(conn: Conn) -> dict:
     return {"presets": store.list_presets(conn)}
+
+
+@router.get("/map")
+def campus_map() -> dict:
+    """Geometria do narysowania mapy: budynki (przeszkody), wejścia, punkty i trasy A* w metrach.
+
+    Minuty tras są tymi samymi liczbami, które silnik dostaje jako krawędzie grafu (seed).
+    """
+    return CAMPUS_MAP

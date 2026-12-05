@@ -64,7 +64,7 @@ def test_bundle_delta_is_split_so_whole_plan_budget_adds_up(demo):
     assignments = by_need(propose(demo, "along_01", ["print_01", "battery_01", "handover_01"], TOMEK))
     assert sum(a["extra_minutes"] for a in assignments.values()) == 6
     assert assignments["handover_01"]["proposed_start_at"] == at("10:15")  # odbiór w Akademiku
-    assert assignments["handover_01"]["proposed_end_at"] == at("10:39")  # przekazanie na Wydziale
+    assert assignments["handover_01"]["proposed_end_at"] == at("10:29")  # Wydział: trasa 8 + 6 min
 
 
 def test_only_host_chooses_and_only_parties_see(demo):
@@ -94,7 +94,7 @@ def test_choice_over_limit_is_refused_or_raises_limit_explicitly(demo):
 def test_infeasible_choice_is_validation_error(demo):
     response = propose(demo, "along_01", ["parcel_01"], TOMEK)
     assert response.status_code == 400
-    assert "Punkt odbioru paczek" in response.json()["error"]["details"]["fields"]["need_ids"]
+    assert "Paczkomat InPost GLI13A" in response.json()["error"]["details"]["fields"]["need_ids"]
 
 
 # --- T08: jednostronna zgoda nie potwierdza; powtórzenie nie tworzy duplikatu ---------------
