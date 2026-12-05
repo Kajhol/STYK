@@ -323,8 +323,7 @@ def test_near_miss_is_listed_but_never_counts_as_match(demo):
     need_id = _shopping_need(demo)
     body = demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()
     assert body["requires_agreement"] is True and body["counts_as_match"] is False
-    [item] = body["near_misses"]
-    assert item["need"]["id"] == need_id
+    [item] = [item for item in body["near_misses"] if item["need"]["id"] == need_id]
     assert item["missing_tags"] == ["zakupy"] and item["similar_tags"] == ["odbior"]
     assert "kto płaci" in item["reasons"][0]
 
@@ -340,9 +339,12 @@ def test_near_miss_is_listed_but_never_counts_as_match(demo):
         assert need_id not in [need["id"] for option in options for need in option["needs"]]
 
 
-def test_seed_has_no_near_misses_and_unrelated_tags_stay_hidden(demo):
+def test_seed_near_miss_is_only_michals_purchase_and_unrelated_tags_stay_hidden(demo):
+    # Michał chce kupić, Tomek tylko odbiera opłacone: „wymaga uzgodnienia”, nie dopasowanie.
+    near = demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()["near_misses"]
+    assert [item["need"]["id"] for item in near] == ["buy_01"]
+    assert "buy_01" not in [item["need"]["id"] for item in _matches(demo)["rejected"]]
     # Lutownica Kasi nie jest „prawie” szyciem: nie pokazujemy jej Oli ani jako uzgodnienia.
-    assert demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()["near_misses"] == []
     ola = as_user("u_ola")
     assert demo.get("/api/ai/plans/together_01/near-misses", headers=ola).json()["near_misses"] == []
 
@@ -454,7 +456,7 @@ def test_seed_history_gives_each_person_their_own_shortcuts(demo):
     assert keys("u_adam") == {("Odebrać opłaconą baterię 9V ze sklepu", 3)}  # szycie tylko 2 razy
     assert keys("u_michal") == {("Przekazać kopertę z Akademika na Wydział", 3)}  # nauka tylko 2 razy
     assert keys("u_kasia") == {("gotowanie", 3), ("Pożyczyć lutownicę na 30 min", 3)}
-    assert demo.post("/api/demo/reset").json()["needs_open"] == 7  # historia nie jest otwarta
+    assert demo.post("/api/demo/reset").json()["needs_open"] == 8  # historia nie jest otwarta
 
 
 def test_habits_count_only_recent_entries_and_plans_by_activity():
