@@ -366,3 +366,120 @@ def update_need(conn: sqlite3.Connection, need: Need, expected_version: int) -> 
 
 def count(conn: sqlite3.Connection, table: str, where: str = "1 = 1") -> int:
     return conn.execute(f"SELECT COUNT(*) FROM {table} WHERE {where}").fetchone()[0]  # noqa: S608 - stałe z kodu
+
+
+# --- Fuzje, przypisania, rezerwacje (§6, §7 on_accept) --------------------------------------
+
+PENDING_ASSIGNMENT_STATUSES = ("PROPOSED", "PARTIALLY_ACCEPTED")
+
+
+def insert_fusion(conn: sqlite3.Connection, fusion: dict) -> None:
+    conn.execute(
+        "INSERT INTO fusions (id, plan_id, plan_version, delta_minutes, proposed_schedule, status,"
+        " created_at)"
+        " VALUES (:id, :plan_id, :plan_version, :delta_minutes, :proposed_schedule, :status, :created_at)",
+        fusion,
+    )
+
+
+def get_fusion(conn: sqlite3.Connection, fusion_id: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM fusions WHERE id = ?", (fusion_id,)).fetchone()
+
+
+def insert_assignment(conn: sqlite3.Connection, assignment: dict) -> None:
+    conn.execute(
+        "INSERT INTO assignments (id, fusion_id, plan_id, need_id, need_version, status, host_decision,"
+        " requester_decision, proposed_start_at, proposed_end_at, extra_minutes, estimated_cost_grosz,"
+        " version)"
+        " VALUES (:id, :fusion_id, :plan_id, :need_id, :need_version, :status, :host_decision,"
+        " :requester_decision, :proposed_start_at, :proposed_end_at, :extra_minutes, :estimated_cost_grosz,"
+        " :version)",
+        assignment,
+    )
+
+
+def get_assignment(conn: sqlite3.Connection, assignment_id: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM assignments WHERE id = ?", (assignment_id,)).fetchone()
+
+
+def list_assignments_for_user(conn: sqlite3.Connection, user_id: str) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT a.* FROM assignments a JOIN plans p ON p.id = a.plan_id JOIN needs n ON n.id = a.need_id"
+        " WHERE p.host_id = ? OR n.requester_id = ? ORDER BY a.proposed_start_at, a.id",
+        (user_id, user_id),
+    ).fetchall()
+
+
+def list_fusion_assignments(conn: sqlite3.Connection, fusion_id: str) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT * FROM assignments WHERE fusion_id = ? ORDER BY proposed_start_at, id", (fusion_id,)
+    ).fetchall()
+
+
+def update_assignment(conn: sqlite3.Connection, assignment_id: str, expected_version: int, **fields) -> None:
+    """Zmienia pola przypisania i podbija wersję; inna wersja w bazie = konflikt (T10)."""
+    columns = ", ".join(f"{name} = :{name}" for name in fields)
+    cursor = conn.execute(
+        f"UPDATE assignments SET {columns}, version = version + 1 WHERE id = :id AND version = :expected",
+        {**fields, "id": assignment_id, "expected": expected_version},
+    )
+    if cursor.rowcount != 1:
+        current = get_assignment(conn, assignment_id)
+        raise VersionConflict(current["version"] if current else 0)
+
+
+def expire_pending_assignments(
+    conn: sqlite3.Connection, *, need_id: str, plan_id: str | None = None, except_id: str | None = None
+) -> None:
+    """Niepotwierdzone propozycje dla tej potrzeby przestają obowiązywać (zastąpione albo zajęte)."""
+    sql = (
+        "UPDATE assignments SET status = 'EXPIRED', version = version + 1"
+        f" WHERE need_id = ? AND status IN {PENDING_ASSIGNMENT_STATUSES} AND id IS NOT ?"
+    )
+    params: list = [need_id, except_id]
+    if plan_id is not None:
+        sql += " AND plan_id = ?"
+        params.append(plan_id)
+    conn.execute(sql, params)
+
+
+def set_fusion_status(conn: sqlite3.Connection, fusion_id: str) -> str:
+    """Status fuzji to agregat przypisań, nie źródło prawdy (§6)."""
+    statuses = {row["status"] for row in list_fusion_assignments(conn, fusion_id)}
+    if statuses & set(PENDING_ASSIGNMENT_STATUSES):
+        status = "PROPOSED"
+    elif "CONFIRMED" in statuses:
+        status = "CONFIRMED"
+    elif "COMPLETED" in statuses:
+        status = "COMPLETED"
+    else:
+        status = "CLOSED"
+    conn.execute("UPDATE fusions SET status = ? WHERE id = ?", (status, fusion_id))
+    return status
+
+
+def insert_reservation(conn: sqlite3.Connection, reservation: dict) -> None:
+    conn.execute(
+        "INSERT INTO reservations (id, plan_id, need_id, assignment_id, start_at, end_at, extra_minutes,"
+        " cost_grosz, status) VALUES (:id, :plan_id, :need_id, :assignment_id, :start_at, :end_at,"
+        " :extra_minutes, :cost_grosz, 'ACTIVE')",
+        reservation,
+    )
+
+
+def get_reservation_for_assignment(conn: sqlite3.Connection, assignment_id: str) -> sqlite3.Row | None:
+    return conn.execute(
+        "SELECT * FROM reservations WHERE assignment_id = ? ORDER BY rowid DESC", (assignment_id,)
+    ).fetchone()
+
+
+def release_reservation(conn: sqlite3.Connection, assignment_id: str) -> None:
+    conn.execute(
+        "UPDATE reservations SET status = 'RELEASED' WHERE assignment_id = ? AND status = 'ACTIVE'",
+        (assignment_id,),
+    )
+
+
+def set_need_status(conn: sqlite3.Connection, need_id: str, status: str) -> None:
+    """Zmiana stanu przez system (rezerwacja/zwolnienie), nie edycja autora: wersja bez zmian."""
+    conn.execute("UPDATE needs SET status = ? WHERE id = ?", (status, need_id))

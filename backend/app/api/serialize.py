@@ -152,3 +152,62 @@ def place_json(place: Place) -> dict:
         "x": _number(place.x),
         "y": _number(place.y),
     }
+
+
+PENDING = ("PROPOSED", "PARTIALLY_ACCEPTED")
+
+
+def assignment_status(row, plan: Plan, now: datetime) -> str:
+    """Niepotwierdzona propozycja po TTL planu już nie obowiązuje (T07), nawet zanim ktoś ją ruszy."""
+    if row["status"] in PENDING and (plan.status is not PlanStatus.OPEN or now >= plan.accept_until):
+        return "EXPIRED"
+    return row["status"]
+
+
+def _optional_iso(value: str | None) -> str | None:
+    return iso(clock.parse_iso(value)) if value else None
+
+
+def assignment_json(row, plan: Plan, need: Need, world: World, now: datetime) -> dict:
+    return {
+        "id": row["id"],
+        "fusion_id": row["fusion_id"],
+        "plan": plan_json(plan, world, now),
+        "need": need_json(need, world, now),
+        "need_version": row["need_version"],
+        "proposed_start_at": iso(clock.parse_iso(row["proposed_start_at"])),
+        "proposed_end_at": iso(clock.parse_iso(row["proposed_end_at"])),
+        "extra_minutes": row["extra_minutes"],
+        "estimated_cost_grosz": row["estimated_cost_grosz"],
+        "host_confirmed_at": _optional_iso(row["host_confirmed_at"]),
+        "requester_confirmed_at": _optional_iso(row["requester_confirmed_at"]),
+        "version": row["version"],
+        "status": assignment_status(row, plan, now),
+        "host_decision": row["host_decision"],
+        "requester_decision": row["requester_decision"],
+    }
+
+
+def reservation_json(row) -> dict:
+    return {
+        "id": row["id"],
+        "plan_id": row["plan_id"],
+        "need_id": row["need_id"],
+        "assignment_id": row["assignment_id"],
+        "start_at": iso(clock.parse_iso(row["start_at"])),
+        "end_at": iso(clock.parse_iso(row["end_at"])),
+        "extra_minutes": row["extra_minutes"],
+        "cost_grosz": row["cost_grosz"],
+        "status": "CONFIRMED" if row["status"] == "ACTIVE" else row["status"],
+    }
+
+
+def fusion_json(row) -> dict:
+    return {
+        "id": row["id"],
+        "plan_id": row["plan_id"],
+        "plan_version": row["plan_version"],
+        "delta_minutes": row["delta_minutes"],
+        "status": row["status"],
+        "created_at": iso(clock.parse_iso(row["created_at"])),
+    }
