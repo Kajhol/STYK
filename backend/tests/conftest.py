@@ -31,3 +31,18 @@ def conn():
 def client() -> Iterator[TestClient]:
     with TestClient(app) as test_client:  # uruchamia lifespan (init_db) na bazie testowej
         yield test_client
+
+
+DEMO_T = "2026-12-06T10:00:00+01:00"  # T scenariusza A z contract/fixtures
+
+
+@pytest.fixture
+def demo(client, monkeypatch) -> TestClient:
+    """Klient na świeżym seedzie z zegarem demo ustawionym na T (jak w kontrakcie)."""
+    monkeypatch.setattr(config, "NOW_OVERRIDE", DEMO_T)
+    assert client.post("/api/demo/reset").status_code == 200
+    return client
+
+
+def as_user(user_id: str) -> dict[str, str]:
+    return {"X-Demo-User": user_id}

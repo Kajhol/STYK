@@ -14,8 +14,8 @@ def test_meta_exposes_demo_mode_and_app_clock(client, monkeypatch):
     assert body["name"] == "STYK"
     assert body["now"] == "2026-12-06T07:00:00+00:00"
     assert body["timezone"] == "Europe/Warsaw"
-    assert isinstance(body["demoMode"], bool)
-    assert isinstance(body["llmEnabled"], bool)
+    assert isinstance(body["demo_mode"], bool)
+    assert isinstance(body["llm_enabled"], bool)
 
 
 def test_unknown_api_route_is_json_404_not_frontend(client):
