@@ -71,3 +71,7 @@
 .chip--invalid {
   border-color: var(--error);
 }
+/* W kartach układanych w kolumnę (.stack) etykieta ma szerokość treści, nie całej karty */
+.stack > .chip {
+  justify-self: start;
+}
