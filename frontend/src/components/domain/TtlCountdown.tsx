@@ -6,7 +6,8 @@ import './domain.css'
 
 /**
  * Licznik TTL (§4.5): tylko wizualizacja, akceptację sprawdza serwer.
- * Odświeża się co 15 s, bez aria-live: czytnik nie dostaje ciągłych komunikatów (§8).
+ * Odświeża się co 15 s. Sam licznik nie jest w aria-live (czytnik nie dostaje komunikatu co 15 s, §8);
+ * osobny region ogłasza tylko zmianę stanu: zamknięcie dołączania.
  */
 export function TtlCountdown({ acceptUntil, now = () => new Date() }: { acceptUntil: IsoDateTime; now?: () => Date }) {
   const [current, setCurrent] = useState(now)
@@ -17,6 +18,7 @@ export function TtlCountdown({ acceptUntil, now = () => new Date() }: { acceptUn
   const left = Math.ceil((new Date(acceptUntil).getTime() - current.getTime()) / 60_000)
   const open = left > 0
   return (
+    <>
     <p className="ttl" data-open={open || undefined}>
       <Icon name="clock" size={18} />
       {open ? (
@@ -27,5 +29,9 @@ export function TtlCountdown({ acceptUntil, now = () => new Date() }: { acceptUn
         <span>Dołączanie zamknięte o {time(acceptUntil)}</span>
       )}
     </p>
+    <span className="visually-hidden" aria-live="polite">
+      {open ? '' : 'Dołączanie do tego planu jest już zamknięte.'}
+    </span>
+    </>
   )
 }

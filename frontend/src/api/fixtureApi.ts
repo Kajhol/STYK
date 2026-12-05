@@ -136,7 +136,7 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
         best: bestIds.length ? optionA(plan, bestIds) : null,
         alternatives: budget >= 2 ? ranked.map((id) => optionA(plan, [id])) : [],
         rejected: [
-          ...overBudget.map((id) => ({ need: findNeed(id), code: 'OVER_BUDGET' as const, reason: `Przy limicie ${budget} min nie mieści się w paczce razem z pozostałymi.` })),
+          ...overBudget.map((id) => ({ need: findNeed(id), code: 'OVER_BUDGET' as const, reason: `Przy limicie ${budget} min nie mieści się razem z pozostałymi. Zwiększ limit albo wybierz ją zamiast innej.` })),
           ...demo.scenarioA.rejected.map((r) => ({ need: findNeed(r.needId), code: r.code, reason: r.reason })),
         ],
         searchedCandidates: ranked.length + 1,

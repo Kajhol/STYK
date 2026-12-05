@@ -154,7 +154,7 @@ export const scenarioA = {
   routePlaceIds: ['akademik', 'ksero', 'sklep', 'wydzial'],
   baselineMinutes: 18,
   rankedNeedIds: ['battery_01', 'handover_01', 'print_01'],
-  rejected: [{ needId: 'parcel_01', code: 'PLACE_NOT_ALLOWED' as const, reason: 'Punkt odbioru paczek nie leży na trasie i nie jest dopuszczony w tym planie.' }],
+  rejected: [{ needId: 'parcel_01', code: 'PLACE_NOT_ALLOWED' as const, reason: 'Punkt poza Twoją trasą: odbiór paczek nie jest dopuszczony jako dodatkowy przystanek.' }],
 }
 
 // ---------- scenariusz B: Together, rzecz + umiejętność ----------

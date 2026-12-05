@@ -233,3 +233,89 @@
 .page-head .ttl {
   justify-self: start;
 }
+
+/* Suwak limitu (3.3) */
+.budget {
+  display: grid;
+  gap: var(--s-1);
+}
+.budget__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.budget__value {
+  font-size: var(--t-xl);
+  font-weight: 600;
+  color: var(--c-primary-dark);
+  font-variant-numeric: tabular-nums;
+}
+.budget__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.budget__range {
+  flex: 1;
+  min-height: var(--tap);
+  accent-color: var(--c-primary-dark);
+  cursor: pointer;
+}
+.budget__num {
+  width: 80px;
+  margin-top: 0;
+}
+
+/* Paczka i alternatywy (3.3) */
+.bundle-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .bundle-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.bundle-facts dt {
+  font-size: var(--t-xs);
+  color: var(--c-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+.bundle-facts dd {
+  margin: 0;
+  font-size: var(--t-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.alts {
+  display: grid;
+  gap: var(--s-2);
+}
+.alt {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+}
+.alt__delta {
+  font-weight: 600;
+  color: var(--c-primary-dark);
+  white-space: nowrap;
+}
+
+.budget__value {
+  white-space: nowrap;
+}
+.bundle-facts__sub {
+  display: block;
+  font-size: var(--t-xs);
+  font-weight: 500;
+  color: var(--c-muted);
+}
