@@ -51,5 +51,6 @@ NOW_OVERRIDE = os.getenv("STYK_NOW", "").strip()
 # Strefa wyświetlania. Przechowujemy UTC, wyświetlamy Europe/Warsaw (FUSION_Concept §6).
 DISPLAY_TIMEZONE = "Europe/Warsaw"
 
-# Opcjonalny klucz LLM. Aplikacja MUSI działać bez niego (fallback regułowy).
+# Opcjonalny klucz LLM (tylko podpowiadanie tagów z opisu).
+# Aplikacja MUSI działać bez niego (fallback ręczny, T13).
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()

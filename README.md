@@ -64,7 +64,7 @@ npm install
 npm run dev
 ```
 
-Otwórz <http://localhost:5173>. Strona powinna pokazać „Status API: Działa”.
+Otwórz <http://localhost:5173>. Zobaczysz ekran Start z kontami demo (dane fikcyjne; do czasu podpięcia API front działa na fixtures).
 Vite przekazuje `/api` i `/health` do backendu na `:8000`, więc nic nie trzeba konfigurować.
 
 ### Jeden serwer (np. na demo)

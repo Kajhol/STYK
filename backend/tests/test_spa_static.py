@@ -15,7 +15,7 @@ def _client(tmp_path) -> TestClient:
 
 
 def test_client_side_route_falls_back_to_index(tmp_path):
-    response = _client(tmp_path).get("/potencjal")
+    response = _client(tmp_path).get("/radar")
     assert response.status_code == 200
     assert "STYK" in response.text
 

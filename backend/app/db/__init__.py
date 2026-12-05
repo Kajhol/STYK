@@ -5,7 +5,7 @@
 - Transakcje przy akceptacji/rezerwacji: ``with transaction(conn): ...`` (BEGIN IMMEDIATE),
   żeby ta sama potrzeba nie dostała dwóch potwierdzonych przypisań (FUSION_Concept §6, T09).
 
-Tabele dodaje task 2.1. Silnik (app/engine) NIE importuje tego modułu.
+Tabele dodaje task 2.4. Silnik (app/engine) NIE importuje tego modułu.
 """
 
 import sqlite3
