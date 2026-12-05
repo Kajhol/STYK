@@ -25,7 +25,7 @@ def contract(name: str) -> dict:
 
 
 def view(demo, project_id: str, user: dict) -> dict:
-    return demo.get(f"/api/projects/{project_id}", headers=user).json()
+    return demo.get(f"/api/projects/{project_id}", headers=user).json()["project"]
 
 
 def join(demo, project_id: str, user: dict, skills: list[str], message: str = ""):

@@ -91,6 +91,7 @@ def _project_json(conn: sqlite3.Connection, row: sqlite3.Row, world: World) -> d
         "spots": row["spots"],
         "weekly_hours": row["weekly_hours"],
         "weekly_hours_estimated": True,
+        "place_id": row["place_id"],
         "place": serialize.place_json(world.places[row["place_id"]]),
         "members": [serialize.person(r["user_id"], world) for r in accepted],
         "status": _status(row, len(accepted)),
@@ -148,7 +149,7 @@ def list_projects(actor: Actor, conn: Conn, category: Category | None = None) ->
 @router.get("/projects/{project_id}")
 def get_project(project_id: str, actor: Actor, conn: Conn) -> dict:
     world = store.load_world(conn, actor.community_id)
-    return _view(conn, _load_project(conn, project_id, actor), actor, world)
+    return {"project": _view(conn, _load_project(conn, project_id, actor), actor, world)}
 
 
 @router.post("/projects", status_code=201)
