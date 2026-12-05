@@ -361,6 +361,7 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
               preset_id: d.presetId,
               title: d.title,
               start_at: d.startAt,
+              base_end_at: d.mode === 'TOGETHER' ? d.baseEndAt : undefined,
               place_ids: d.placeIds,
               capability_tags: d.capabilityTags,
               extra_budget_minutes: d.extraBudgetMinutes,

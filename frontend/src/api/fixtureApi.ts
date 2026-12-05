@@ -221,6 +221,9 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
 
     createPlan: (userId, d) => {
       if (!d.title.trim()) return fail(400, 'Podaj, co robisz.')
+      // Te same reguły co POST /api/plans (contract/api.md), żeby tryb fixture nie przepuszczał tego, co odrzuci backend.
+      if (!d.capabilityTags.length) return fail(400, 'Wybierz, w czym możesz pomóc.', 'VALIDATION')
+      if (d.mode === 'TOGETHER' && !d.baseEndAt) return fail(400, 'Podaj, do której robisz swoje.', 'VALIDATION')
       const user = demo.users.find((u) => u.id === userId)!
       const created = now().toISOString()
       const plan: Plan = {
@@ -232,7 +235,7 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
         title: d.title,
         createdAt: created,
         startAt: d.startAt,
-        baseEndAt: plus(d.startAt, d.mode === 'ALONG' ? 18 : 45),
+        baseEndAt: d.mode === 'TOGETHER' && d.baseEndAt ? d.baseEndAt : plus(d.startAt, d.mode === 'ALONG' ? 18 : 45),
         acceptUntil: new Date(Math.min(new Date(created).getTime() + d.ttlMinutes * MIN, new Date(d.startAt).getTime())).toISOString(),
         extraBudgetMinutes: d.extraBudgetMinutes,
         maxRequests: d.maxRequests,

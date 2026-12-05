@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
+import { ApiError } from '../api/services.ts'
 import type { Capability, Mode, OfferHints, Place, Preset, PresetId } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
@@ -14,6 +15,33 @@ import { MODE_LABEL, MODE_TONE } from '../api/format.ts'
 import './screens.css'
 
 const minutesFromNow = (n: number) => new Date(Date.now() + n * 60_000).toISOString()
+const addMinutes = (iso: string, n: number) => new Date(new Date(iso).getTime() + n * 60_000).toISOString()
+
+/** Together: ile trwa bazowa czynność gospodarza (backend: koniec po starcie, najwyżej 12 godz.). */
+const DURATION_MIN = 5
+const DURATION_MAX = 720
+
+type FormErrors = { title?: string; budget?: string; route?: string; duration?: string; caps?: string }
+
+/** Pola z 400 VALIDATION (`details.fields`) → pola formularza. */
+const SERVER_FIELDS: Record<string, keyof FormErrors> = {
+  title: 'title',
+  extra_budget_minutes: 'budget',
+  place_ids: 'route',
+  base_end_at: 'duration',
+  capability_tags: 'caps',
+}
+
+/** Zdolności do wyboru: z wybranego presetu, a bez szablonu z presetów w tym samym trybie (katalog serwera). */
+function offeredCapabilities(presets: Preset[], preset: Preset | undefined, mode: Mode): Capability[] {
+  if (preset) return preset.capabilities
+  const seen = new Map<string, Capability>()
+  for (const p of presets) {
+    if (p.mode !== mode) continue
+    for (const c of p.capabilities) if (!seen.has(c.tag)) seen.set(c.tag, c)
+  }
+  return [...seen.values()]
+}
 
 const CONDITIONS = [
   'Spotkanie tylko w miejscu publicznym',
@@ -32,12 +60,13 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
   const [inMinutes, setInMinutes] = useState(15)
   const [budget, setBudget] = useState(8)
   const [ttl, setTtl] = useState(15)
+  const [duration, setDuration] = useState(45)
   const [maxRequests, setMaxRequests] = useState(3)
   const [caps, setCaps] = useState<string[]>(initial?.capabilities.map((c) => c.tag) ?? [])
   const [conditions, setConditions] = useState<string[]>(CONDITIONS)
   const [placeId, setPlaceId] = useState(initial?.placeIds[0] ?? places[0].id)
   const [route, setRoute] = useState<string[]>(initial?.mode === 'ALONG' ? initial.placeIds : ['akademik', 'wydzial'])
-  const [errors, setErrors] = useState<{ title?: string; budget?: string; route?: string }>({})
+  const [errors, setErrors] = useState<FormErrors>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   /** Zasoby dodane z podpowiedzi asystenta (AI-2); każdy zatwierdził gospodarz. */
@@ -78,15 +107,33 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
     else setPlaceId(p.placeIds[0])
   }
 
+  function changeMode(next: Mode) {
+    setMode(next)
+    // Gotowa czynność ma swój tryb; po zmianie trybu plan staje się planem bez szablonu.
+    if (preset && preset.mode !== next) setPresetId('')
+  }
+
+  // Do wyboru: zdolności presetu (albo presetów tego trybu) plus zatwierdzone podpowiedzi asystenta (AI-2).
+  const offered = [
+    ...offeredCapabilities(presets, preset, mode),
+    ...extraCaps,
+  ].filter((c, i, all) => all.findIndex((x) => x.tag === c.tag) === i)
+  const chosenCaps = caps.filter((tag) => offered.some((c) => c.tag === tag))
+
   async function submit(e: FormEvent) {
     e.preventDefault()
-    const next = {
+    const next: FormErrors = {
       title: title.trim() ? undefined : 'Napisz, co i tak robisz.',
       budget: budget >= 0 && budget <= 60 ? undefined : 'Limit od 0 do 60 minut.',
       route: mode === 'ALONG' && route.length < 2 ? 'Trasa potrzebuje co najmniej dwóch punktów.' : undefined,
+      duration:
+        mode === 'TOGETHER' && !(duration >= DURATION_MIN && duration <= DURATION_MAX)
+          ? `Od ${DURATION_MIN} do ${DURATION_MAX} minut.`
+          : undefined,
+      caps: chosenCaps.length ? undefined : 'Wybierz, w czym możesz pomóc.',
     }
     setErrors(next)
-    if (next.title || next.budget || next.route) return
+    if (Object.values(next).some(Boolean)) return
     setBusy(true)
     setError(undefined)
     try {
@@ -96,8 +143,9 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
         presetId: presetId || undefined,
         title,
         startAt,
+        baseEndAt: mode === 'TOGETHER' ? addMinutes(startAt, duration) : undefined,
         placeIds: mode === 'ALONG' ? route : [placeId],
-        capabilityTags: caps,
+        capabilityTags: chosenCaps,
         extraBudgetMinutes: budget,
         ttlMinutes: ttl,
         maxRequests,
@@ -106,6 +154,15 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
       })
       navigate(`/radar/plan/${plan.id}`, { state: { created: true } })
     } catch (err) {
+      const fields = err instanceof ApiError ? (err.details?.fields as Record<string, string> | undefined) : undefined
+      if (fields) {
+        const mapped: FormErrors = {}
+        for (const [name, message] of Object.entries(fields)) {
+          const key = SERVER_FIELDS[name]
+          if (key) mapped[key] = message
+        }
+        setErrors(mapped)
+      }
       setError((err as Error).message)
       setBusy(false)
     }
@@ -138,7 +195,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
             </option>
           ))}
         </SelectField>
-        <ModePicker value={mode} onChange={setMode} />
+        <ModePicker value={mode} onChange={changeMode} />
         <TextField label="Co robisz?" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} required />
         {api.suggestOffers ? (
           <section className="stack" aria-labelledby="hints-title">
@@ -194,10 +251,10 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
           </SelectField>
         )}
 
-        {(preset && preset.capabilities.length) || extraCaps.length ? (
-          <fieldset className="plain-fieldset">
+        {offered.length ? (
+          <fieldset className="plain-fieldset" aria-describedby={errors.caps ? 'caps-error' : undefined}>
             <legend className="field__label">Czym się dzielisz</legend>
-            {[...(preset?.capabilities ?? []), ...extraCaps].map((c) => (
+            {offered.map((c) => (
               <CheckboxField
                 key={c.tag}
                 label={c.label}
@@ -206,6 +263,12 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
                 onChange={() => setCaps(toggle(caps, c.tag))}
               />
             ))}
+            {errors.caps ? (
+              <p id="caps-error" className="field__error" role="alert">
+                <span aria-hidden="true">! </span>
+                {errors.caps}
+              </p>
+            ) : null}
           </fieldset>
         ) : null}
 
@@ -219,6 +282,20 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
             value={inMinutes}
             onChange={(e) => setInMinutes(e.target.valueAsNumber || 0)}
           />
+          {mode === 'TOGETHER' ? (
+            <TextField
+              label="Ile potrwa Twoja czynność (min)"
+              hint="Kolejne osoby dołączają po jej końcu, jedna po drugiej."
+              type="number"
+              inputMode="numeric"
+              min={DURATION_MIN}
+              max={DURATION_MAX}
+              step={5}
+              value={duration}
+              error={errors.duration}
+              onChange={(e) => setDuration(e.target.valueAsNumber)}
+            />
+          ) : null}
           <TextField
             label="Limit dodatkowego czasu"
             hint="Twardy limit, w minutach."
@@ -295,6 +372,12 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
             <dt>Start</dt>
             <dd>za {inMinutes} min</dd>
           </div>
+          {mode === 'TOGETHER' ? (
+            <div>
+              <dt>Twoja czynność</dt>
+              <dd>{Number.isFinite(duration) ? duration : 0} min</dd>
+            </div>
+          ) : null}
           <div>
             <dt>Limit</dt>
             <dd>

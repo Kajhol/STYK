@@ -59,6 +59,8 @@ export type PlanDraft = {
   presetId?: PresetId
   title: string
   startAt: IsoDateTime
+  /** Together: do której gospodarz robi swoje (wymagane). Along: pomijane, koniec liczy serwer z grafu. */
+  baseEndAt?: IsoDateTime
   placeIds: string[]
   capabilityTags: string[]
   extraBudgetMinutes: number
