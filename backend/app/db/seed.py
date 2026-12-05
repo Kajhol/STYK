@@ -15,6 +15,9 @@ import sqlite3
 from datetime import datetime, timedelta
 
 from app import clock
+from app.campus.data import CAMPUS_MAP
+from app.engine.graph import CampusGraph
+from app.engine.model import Edge
 
 COMMUNITY = "kampus_demo"
 
@@ -27,24 +30,13 @@ USERS = (
     ("u_ola", "Ola"),
 )
 
-# Fikcyjny schemat kampusu (x/y 0–100), tylko punkty publiczne. Do podmiany na mapę Igora.
-PLACES = (
-    ("akademik", "Akademik, wejście główne", 10, 72),
-    ("ksero", "Ksero przy bibliotece", 36, 38),
-    ("sklep", "Sklep elektroniczny", 62, 60),
-    ("wydzial", "Wydział, hol", 90, 24),
-    ("paczkomat", "Punkt odbioru paczek", 70, 90),
-    ("pracownia", "Akademik, pracownia wspólna", 18, 50),
-    ("kuchnia", "Akademik, kuchnia wspólna", 24, 86),
-)
+# Punkty i piesze czasy przejść z mapy kampusu (scripts/campus_map.py: obrysy Igora, skala z OSM, A*).
+# Punkty są publiczne (wejścia budynków); ich przypisanie do budynków jest przykładowe, odległości prawdziwe.
 
-# Szacowane minuty pieszo między sąsiednimi punktami (schemat, nie pomiar).
-EDGES = (
-    ("akademik", "ksero", 5),
-    ("ksero", "sklep", 6),
-    ("sklep", "wydzial", 7),
-    ("sklep", "paczkomat", 6),
-)
+PLACES = tuple((p["id"], p["label"], p["x"], p["y"]) for p in CAMPUS_MAP["places"])
+
+# Minuty pieszo między punktami: długość trasy A* wokół budynków / 80 m na minutę (szacunek, nie pomiar).
+EDGES = tuple((r["from_place_id"], r["to_place_id"], r["travel_minutes"]) for r in CAMPUS_MAP["routes"])
 
 # Tag rezultatu -> zdolność planu, która go umożliwia (§3.2).
 TAG_REQUIREMENTS = (
@@ -170,7 +162,7 @@ PLANS = (
         "action_tag": "ksero",
         "title": "Idę na ksero, potem na wydział",
         "start": 15,
-        "base_end": 33,
+        "base_end": None,  # Along: start + trasa bazowa z grafu kampusu, jak przy POST /api/plans
         "ttl": 15,
         "extra_budget_minutes": 8,
         "max_requests": 3,
@@ -302,7 +294,11 @@ def reset(conn: sqlite3.Connection, t: datetime) -> None:
             for index, p in enumerate(PRESETS)
         ],
     )
+    graph = CampusGraph(Edge(a, b, minutes) for a, b, minutes in EDGES)
     for plan in PLANS:
+        base_end = plan["base_end"]
+        if base_end is None:
+            base_end = plan["start"] + graph.route_minutes(plan["place_ids"])
         conn.execute(
             "INSERT INTO plans (id, host_id, community_id, mode, action_tag, title, created_at, start_at,"
             " base_end_at, accept_until, extra_budget_minutes, max_requests, max_cost_grosz, conditions)"
@@ -316,7 +312,7 @@ def reset(conn: sqlite3.Connection, t: datetime) -> None:
                 plan["title"],
                 at(0),
                 at(plan["start"]),
-                at(plan["base_end"]),
+                at(base_end),
                 at(min(plan["ttl"], plan["start"])),
                 plan["extra_budget_minutes"],
                 plan["max_requests"],

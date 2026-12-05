@@ -10,6 +10,7 @@ from dataclasses import replace
 from datetime import datetime
 
 from app.clock import parse_iso
+from app.db import seed
 from app.engine.model import (
     Capability,
     CapabilityType,
@@ -45,12 +46,17 @@ PLACES = {
     )
 }
 
+# Mały, schematyczny graf do testów samego algorytmu (punkty pośrednie, brak krawędzi, itp.).
 EDGES = (
     Edge("akademik", "ksero", 5),
     Edge("ksero", "sklep", 6),
     Edge("sklep", "wydzial", 7),
     Edge("sklep", "paczkomat", 6),
 )
+
+# Krawędzie z mapy kampusu (A* wokół budynków, scripts/campus_map.py): te same co w seedzie i w
+# contract/fixtures. Testy porównujące silnik z kontraktem liczą na nich.
+MAP_EDGES = tuple(Edge(a, b, minutes) for a, b, minutes in seed.EDGES)
 
 USERS = {
     user.id: user
