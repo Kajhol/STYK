@@ -1,0 +1,6 @@
+# Lint backendu. Uruchom: ruff check .   (auto-poprawki: ruff check . --fix)
+target-version = "py311"
+line-length = 110
+
+[lint]
+select = ["E", "F", "I", "UP", "B"]
