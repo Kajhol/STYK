@@ -124,6 +124,7 @@
   --m-out: 120ms;
   --m-press: 80ms;
   --m-draw: 1100ms;
+  --m-aura: 9s; /* powolne „oddychanie” aury na Twój dzień; wyłączone przy reduced motion */
 
   /* rozmiary */
   --tap: 48px;
@@ -131,6 +132,7 @@
   --gut: 16px;
   --nav-h: 64px;
   --head-h: 72px;
+  --chrome-h: 200px; /* zapas: o tyle pas nagłówka ekranu sięga w górę pod menu i baner demo */
 }
 
 /* Rozmiar czcionki — 3 stopnie w rem (3.7 / T14) */
