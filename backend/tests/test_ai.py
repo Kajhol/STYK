@@ -416,18 +416,45 @@ def _print_need(demo, headers, title="Wydruk notatek na ksero"):
     assert response.status_code == 201, response.json()
 
 
+def _need_habits(demo, headers) -> list[dict]:
+    return [
+        habit
+        for habit in demo.get("/api/ai/habits", headers=headers).json()["habits"]
+        if habit["kind"] == "need"
+    ]
+
+
 def test_habit_appears_after_three_similar_needs_and_only_for_their_author(demo):
+    ola = as_user("u_ola")  # w seedzie Ola ma historię planów, ale żadnych potrzeb
     for _ in range(2):
-        _print_need(demo, JULIA)
-    assert demo.get("/api/ai/habits", headers=JULIA).json()["habits"] == []
-    _print_need(demo, JULIA, "Wydruk slajdów")
-    body = demo.get("/api/ai/habits", headers=JULIA).json()
-    assert body["window_days"] == 7
-    [habit] = body["habits"]
-    assert habit["kind"] == "need" and habit["count"] == 3 and habit["plan"] is None
+        _print_need(demo, ola)
+    assert _need_habits(demo, ola) == []
+    _print_need(demo, ola, "Wydruk slajdów")
+    assert demo.get("/api/ai/habits", headers=ola).json()["window_days"] == 7
+    [habit] = _need_habits(demo, ola)
+    assert habit["count"] == 3 and habit["plan"] is None
     assert habit["need"]["required_tags"] == ["wydruk"] and habit["need"]["service_place_id"] == "ksero"
-    assert demo.get("/api/ai/habits", headers=TOMEK).json()["habits"] == []
+    assert all(habit["need"]["requester"]["id"] == "u_julia" for habit in _need_habits(demo, JULIA))
     assert demo.get("/api/ai/habits").status_code == 401
+
+
+def test_seed_history_gives_each_person_their_own_shortcuts(demo):
+    """Historia seeda (zakończone wpisy) daje skróty liczone na żywo; progi i okno nadal działają."""
+
+    def keys(user: str) -> set[tuple[str, int]]:
+        found = demo.get("/api/ai/habits", headers=as_user(user)).json()["habits"]
+        return {
+            (habit["need"]["title"] if habit["need"] else habit["plan"]["action_tag"], habit["count"])
+            for habit in found
+        }
+
+    assert keys("u_julia") == {("Odebrać gotowy, niepoufny wydruk z ksera", 3)}  # wpis sprzed 8 dni pominięty
+    assert keys("u_tomek") == {("ksero", 3)}
+    assert keys("u_ola") == {("szycie", 3)}
+    assert keys("u_adam") == {("Odebrać opłaconą baterię 9V ze sklepu", 3)}  # szycie tylko 2 razy
+    assert keys("u_michal") == {("Przekazać kopertę z Akademika na Wydział", 3)}  # nauka tylko 2 razy
+    assert keys("u_kasia") == {("gotowanie", 3), ("Pożyczyć lutownicę na 30 min", 3)}
+    assert demo.post("/api/demo/reset").json()["needs_open"] == 7  # historia nie jest otwarta
 
 
 def test_habits_count_only_recent_entries_and_plans_by_activity():
