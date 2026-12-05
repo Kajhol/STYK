@@ -1,0 +1,48 @@
+{
+  "project": {
+    "project": {
+      "id": "proj_prog_01",
+      "owner": {
+        "id": "u_kasia",
+        "display_name": "Kasia"
+      },
+      "category": "programowanie",
+      "title": "Grafik pralni w akademiku",
+      "description": "Prosta strona, na której widać wolne pralki i można zapisać się na godzinę. Mam szkic ekranów, brakuje mi osoby od frontu i kogoś do testów.",
+      "looking_for": [
+        "React lub HTML/CSS",
+        "Testowanie"
+      ],
+      "spots": 2,
+      "weekly_hours": 3,
+      "weekly_hours_estimated": true,
+      "place_id": "kuchnia",
+      "place": {
+        "id": "kuchnia",
+        "label": "DS „Sezam”, kuchnia wspólna",
+        "public_zone": true,
+        "x": 40.3,
+        "y": 84.6
+      },
+      "members": [],
+      "status": "OPEN",
+      "created_at": "2026-12-06T05:00:00+01:00"
+    },
+    "my_request": {
+      "id": "req_01",
+      "project_id": "proj_prog_01",
+      "user": {
+        "id": "u_julia",
+        "display_name": "Julia"
+      },
+      "message": "Robiłam strony na zajęciach, chętnie wezmę ekran zapisu.",
+      "skills": [
+        "React lub HTML/CSS"
+      ],
+      "status": "PENDING",
+      "created_at": "2026-12-06T08:30:00+01:00",
+      "decided_at": null
+    },
+    "requests": []
+  }
+}

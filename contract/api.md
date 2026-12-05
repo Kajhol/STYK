@@ -53,6 +53,9 @@ Zawsze ten sam kształt ([`fixtures/errors.json`](fixtures/errors.json)):
 | 409 | `NEED_RESERVED` | Potrzeba ma już potwierdzone przypisanie (T09) |
 | 409 | `VERSION_CONFLICT` | Plan/potrzeba/przypisanie zmieniły się od odczytu (T10) |
 | 409 | `OVER_BUDGET` | Wybór gospodarza przekracza limit dodatkowego czasu |
+| 409 | `OWN_PROJECT` | Autor zgłasza się do własnego projektu (Projekty) |
+| 409 | `PROJECT_FULL` | Projekt ma komplet osób: nowe zgłoszenie albo przyjęcie ponad `spots` (Projekty) |
+| 409 | `NOT_PENDING` | Zgłoszenie do projektu jest już rozpatrzone albo wycofane (Projekty) |
 
 `message` jest po polsku i nadaje się do pokazania użytkownikowi.
 
@@ -143,6 +146,31 @@ Zasada: **AI proponuje, silnik weryfikuje.** Nic nie jest zapisywane, nic nie zm
 
 Błędy jak w reszcie API: `401` bez `X-Demo-User`, `400 VALIDATION` dla pustego lub za długiego tekstu, `403` dla nie-gospodarza, `404` dla nieznanego planu.
 
+### Projekty (`/api/projects`, P1, §3.4)
+
+Zakładka obok silnika: **bez delty, tras, TTL i rankingów**, nic tu nie zmienia dopasowań Fusion Engine. Wszystkie endpointy wymagają `X-Demo-User` (inaczej `401`).
+
+| Metoda i ścieżka | Kto | Request | Odpowiedź |
+|---|---|---|---|
+| `GET /api/projects?category=cad\|programowanie\|elektronika` | każdy | filtr opcjonalny | `{projects: [ProjectView]}`, najnowsze pierwsze (`projects-list-kasia.json`) |
+| `GET /api/projects/{id}` | każdy | — | `{project: ProjectView}` (`project-proj_prog_01-julia.json`) |
+| `POST /api/projects` | każdy (zostaje autorem) | `{category, title, description, looking_for[], spots, weekly_hours, place_id}` | `201 {project}` (`project-created.json`) |
+| `POST /api/projects/{id}/requests` | nie-autor | `{message, skills[]}` | `201 {request}` (`project-request-created.json`); ponowne kliknięcie przy aktywnym zgłoszeniu: `200` i **to samo** zgłoszenie, bez zmiany treści |
+| `POST /api/project-requests/{id}/withdraw` | osoba zgłaszająca | — | `{request}` `WITHDRAWN`; tylko z `PENDING` (inaczej `409 NOT_PENDING`), drugi raz bez zmian |
+| `POST /api/project-requests/{id}/accept` | autor | — | `{request}` `ACCEPTED` (`project-request-accepted.json`); ponad `spots` → `409 PROJECT_FULL` |
+| `POST /api/project-requests/{id}/decline` | autor | — | `{request}` `DECLINED`; ta sama decyzja drugi raz bez zmian, inna → `409 NOT_PENDING` |
+
+**Obiekty**
+
+- `Project`: `id, owner {id, display_name}, category, title, description, looking_for[], spots, weekly_hours, weekly_hours_estimated: true, place_id, place (jak w GET /api/places), members [{id, display_name}], status, created_at`.
+  `status`: `OPEN` → `FULL` (liczba przyjętych ≥ `spots`, wyliczane, nie zapisywane) | `CLOSED` (zarezerwowane, brak endpointu w P1).
+- `JoinRequest`: `id, project_id, user {id, display_name}, message, skills[], status (PENDING|ACCEPTED|DECLINED|WITHDRAWN), created_at, decided_at|null`.
+- `ProjectView`: `{project, my_request, requests}`. `my_request`: ostatnie niewycofane zgłoszenie aktora (`null` dla autora). `requests`: niewycofane zgłoszenia, **tylko dla autora**, innym zawsze `[]`.
+
+**Walidacja** (`400 VALIDATION`, `details.fields`): `title` 1–120 znaków, `description` do 1000, `looking_for` 1–8 pozycji po 60 znaków (duplikaty i puste usuwane), `spots` 1–10, `weekly_hours` 1–40 (szacunek autora, nie pomiar), `place_id` z publicznych punktów kampusu, `category` z trzech wartości. Zgłoszenie: `skills` niepuste i tylko z `looking_for` projektu, `message` do 300 znaków i **bez e-maila i numeru telefonu** (kontakt przez punkt spotkań po przyjęciu).
+
+**Dla frontendu:** pola są w snake_case jak w całym API (`owner.id` zamiast `ownerId`, `looking_for`, `weekly_hours`, `place_id`, `user.display_name` w zgłoszeniu). Kształt zgadza się z mapperami `mapProjectView`/`mapProject`/`mapJoinRequest` z PR #45. `owner` i `user` mają na razie tylko `id` i `display_name` (`affiliation` to osobna propozycja z #45).
+
 ### Odpowiedź `matches` (najważniejsza dla Radaru)
 
 ```json
@@ -221,6 +249,7 @@ Punkty to wejścia z mapy Igora albo obiekty z OSM (sklep, paczkomat). Obrys B22
 - `GET /api/follow-ups` przy zgodzie tylko jednej strony zwraca **dokładnie** to samo co przy braku zgody (`follow-ups-one-sided.json`). Zgoda drugiej osoby nigdy nie jest zwracana (T12).
 - Odmowa nie jest pokazywana drugiej stronie jako ocena; `host_decision`/`requester_decision` widzą tylko strony przypisania.
 - Blokady wykluczają dopasowania (T13), bez ujawniania, kto zablokował.
+- Projekty: zgłoszenia widzą tylko autor i osoba zgłaszająca; dla innych cudze zgłoszenie to `404`. Odmowy nie widać w liście projektów ani w `members` (brak publicznych list „kto odmówił”).
 
 ## Scenariusze w fixtures (§9)
 

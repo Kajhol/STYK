@@ -16,6 +16,7 @@ from datetime import datetime, timedelta
 
 from app import clock
 from app.campus.data import CAMPUS_MAP
+from app.db import projects
 from app.engine.graph import CampusGraph
 from app.engine.model import Edge
 
@@ -338,8 +339,65 @@ HISTORY_PLANS = (
     _past_plan("h_michal_2", "u_michal", "nauka", 2, 16, 90),
 )
 
+# Projekty (P1, §3.4): trzy kategorie na start, punkty spotkań tylko publiczne. ``created`` w minutach od T.
+PROJECTS = (
+    {
+        "id": "proj_cad_01",
+        "owner_id": "u_adam",
+        "category": "cad",
+        "title": "Uchwyt na telefon do roweru, druk 3D",
+        "description": "Mam pierwszy model w FreeCAD, ale mocowanie pęka na zakrętach. Szukam kogoś, kto"
+        " pomoże poprawić konstrukcję i ustawienia druku.",
+        "looking_for": ["FreeCAD lub Fusion 360", "Druk 3D"],
+        "spots": 1,
+        "weekly_hours": 2,
+        "place_id": "pracownia",
+        "created": -26 * 60,
+    },
+    {
+        "id": "proj_prog_01",
+        "owner_id": "u_kasia",
+        "category": "programowanie",
+        "title": "Grafik pralni w akademiku",
+        "description": "Prosta strona, na której widać wolne pralki i można zapisać się na godzinę. Mam szkic"
+        " ekranów, brakuje mi osoby od frontu i kogoś do testów.",
+        "looking_for": ["React lub HTML/CSS", "Testowanie"],
+        "spots": 2,
+        "weekly_hours": 3,
+        "place_id": "kuchnia",
+        "created": -5 * 60,
+    },
+    {
+        "id": "proj_elek_01",
+        "owner_id": "u_michal",
+        "category": "elektronika",
+        "title": "Czujnik wilgotności do kwiatów na Arduino",
+        "description": "Płytka i czujnik już są. Chcę, żeby dioda świeciła, gdy ziemia jest sucha. Szukam"
+        " kogoś, kto pokaże lutowanie i pomoże z kodem.",
+        "looking_for": ["Lutowanie", "Arduino / C++"],
+        "spots": 1,
+        "weekly_hours": 2,
+        "place_id": "pracownia",
+        "created": -50 * 60,
+    },
+)
+
+# Julia zgłosiła się do projektu Kasi, żeby autorka miała co rozpatrzyć na demo.
+PROJECT_REQUESTS = (
+    {
+        "id": "req_01",
+        "project_id": "proj_prog_01",
+        "user_id": "u_julia",
+        "message": "Robiłam strony na zajęciach, chętnie wezmę ekran zapisu.",
+        "skills": ["React lub HTML/CSS"],
+        "created": -90,
+    },
+)
+
 # Kolejność kasowania: najpierw tabele zależne.
 TABLES = (
+    "project_requests",
+    "projects",
     "auth_sessions",
     "auth_identities",
     "follow_up_consents",
@@ -463,6 +521,10 @@ def reset(conn: sqlite3.Connection, t: datetime) -> None:
             for n in (*NEEDS, *HISTORY_NEEDS)
         ],
     )
+    for project in PROJECTS:
+        projects.insert(conn, {**project, "community_id": COMMUNITY, "created_at": at(project["created"])})
+    for request in PROJECT_REQUESTS:
+        projects.insert_request(conn, {**request, "created_at": at(request["created"])})
 
 
 def is_empty(conn: sqlite3.Connection) -> bool:
