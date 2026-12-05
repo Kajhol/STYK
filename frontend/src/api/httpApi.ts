@@ -452,8 +452,8 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
         width: number
         height: number
         source?: Record<string, string>
-        buildings: { id: string; name: string | null; polygon: MapPoint[]; holes?: MapPoint[][] }[]
-        places: { id: string; label: string; point: MapPoint }[]
+        buildings: { id: string; name: string | null; address?: string | null; polygon: MapPoint[]; holes?: MapPoint[][] }[]
+        places: { id: string; label: string; point: MapPoint; building_id?: string | null }[]
         routes: { from_place_id: string; to_place_id: string; travel_minutes: number; path: MapPoint[] }[]
       }
       const m = await request<RawMap>('/api/map')
@@ -461,8 +461,8 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
         width: m.width,
         height: m.height,
         attribution: '© OpenStreetMap contributors (ODbL); obrysy budynków: zespół STYK',
-        buildings: m.buildings.map((b) => ({ id: b.id, name: b.name, polygon: b.polygon, holes: b.holes ?? [] })),
-        places: m.places.map((p) => ({ id: p.id, label: p.label, point: p.point })),
+        buildings: m.buildings.map((b) => ({ id: b.id, name: b.name, address: b.address ?? null, polygon: b.polygon, holes: b.holes ?? [] })),
+        places: m.places.map((p) => ({ id: p.id, label: p.label, point: p.point, buildingId: p.building_id ?? null })),
         routes: m.routes.map((r) => ({ from: r.from_place_id, to: r.to_place_id, minutes: r.travel_minutes, path: r.path })),
       }
     },

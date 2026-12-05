@@ -300,7 +300,7 @@ export type CampusMapData = {
   height: number
   /** Atrybucje źródeł (OSM itd.) do pokazania pod mapą. */
   attribution: string
-  buildings: { id: string; name: string | null; polygon: MapPoint[]; holes: MapPoint[][] }[]
-  places: { id: string; label: string; point: MapPoint }[]
+  buildings: { id: string; name: string | null; address: string | null; polygon: MapPoint[]; holes: MapPoint[][] }[]
+  places: { id: string; label: string; point: MapPoint; buildingId: string | null }[]
   routes: { from: string; to: string; minutes: number; path: MapPoint[] }[]
 }
