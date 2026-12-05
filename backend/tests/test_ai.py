@@ -194,6 +194,35 @@ def test_llm_disabled_without_key(monkeypatch):
     assert llm.complete_json("system", "tekst", {"type": "object"}) is None
 
 
+def test_llm_timeout_falls_back_to_rules_without_retrying(monkeypatch):
+    """Wolna sieć na scenie: jedna próba z krótkim limitem, potem ``None`` (reguły), bez wyjątku."""
+    import sys
+    import types
+
+    calls: dict = {}
+
+    class APIError(Exception):
+        pass
+
+    class Messages:
+        def create(self, **kwargs):
+            calls["requests"] = calls.get("requests", 0) + 1
+            raise APIError("timeout")
+
+    class Anthropic:
+        def __init__(self, **kwargs):
+            calls["client"] = kwargs
+            self.messages = Messages()
+
+    fake = types.SimpleNamespace(Anthropic=Anthropic, APIError=APIError)
+    monkeypatch.setitem(sys.modules, "anthropic", fake)
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "test-key")
+    assert llm.complete_json("system", "tekst", {"type": "object"}) is None
+    assert calls["client"]["timeout"] == config.LLM_TIMEOUT_SECONDS <= 6
+    assert calls["client"]["max_retries"] == config.LLM_MAX_RETRIES == 0
+    assert calls["requests"] == 1
+
+
 def test_ai_package_does_not_touch_database_or_http():
     ai_dir = Path(__file__).resolve().parents[1] / "app" / "ai"
     for path in ai_dir.rglob("*.py"):
