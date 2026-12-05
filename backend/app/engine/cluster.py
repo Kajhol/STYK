@@ -18,9 +18,10 @@ from datetime import datetime
 from itertools import combinations
 
 from app.engine.along import build_along_option
-from app.engine.constraints import Violation, check_bundle, check_need
+from app.engine.constraints import ReasonCode, Violation, check_bundle, check_need
 from app.engine.graph import CampusGraph
 from app.engine.model import Mode, Need, Option, Plan, World
+from app.engine.together import build_together_option
 
 MAX_CANDIDATES = 8
 
@@ -66,7 +67,7 @@ class Evaluation:
 def builder_for(plan: Plan, graph: CampusGraph) -> Builder:
     if plan.mode is Mode.ALONG:
         return lambda p, needs, w: build_along_option(p, needs, w, graph)
-    raise NotImplementedError("Together dochodzi w tasku 2.3")
+    return build_together_option
 
 
 def rank_key(option: Option) -> tuple:
@@ -140,12 +141,36 @@ def find_matches(
     alternatives = tuple(
         sorted(singles.values(), key=lambda o: (o.delta_minutes, o.earliest_deadline_at, o.need_ids))
     )
+    best = min(feasible, key=rank_key) if feasible else None
+
+    # Wykonalna osobno, ale poza najlepszą paczką: mówimy wprost, czemu nie weszła (efekt suwaka).
+    left_out = []
+    if best is not None:
+        by_id = {need.id: need for need in pool}
+        best_needs = [by_id[need_id] for need_id in best.need_ids]
+        for need_id in sorted(set(singles) - set(best.need_ids)):
+            need = by_id[need_id]
+            together = evaluate(plan, [*best_needs, need], world, builder, budget_minutes=budget)
+            if together.violations:
+                left_out.append(Rejection(need, _left_out_reason(together, budget)))
+
     return MatchResult(
         plan_id=plan.id,
         mode=plan.mode,
         extra_budget_minutes=budget,
-        best=min(feasible, key=rank_key) if feasible else None,
+        best=best,
         alternatives=alternatives,
-        rejected=tuple(rejected[need_id] for need_id in sorted(rejected)),
+        rejected=(*left_out, *(rejected[need_id] for need_id in sorted(rejected))),
         searched=Searched(len(pool), subsets, tuple(n.id for n in overflow)),
     )
+
+
+def _left_out_reason(evaluation: Evaluation, budget: int) -> Violation:
+    violation = evaluation.violations[0]
+    if violation.code is ReasonCode.OVER_BUDGET and evaluation.option is not None:
+        return Violation(
+            ReasonCode.OVER_BUDGET,
+            f"Razem z najlepszą paczką byłoby +{evaluation.option.delta_minutes} min, "
+            f"a limit to {budget} min. Możesz wybrać tę potrzebę osobno.",
+        )
+    return Violation(violation.code, f"Nie mieści się w paczce razem z pozostałymi: {violation.reason}")

@@ -166,7 +166,25 @@ def test_t04_need_late_in_bundle_but_feasible_alone_stays_an_alternative():
     result = matches(needs=[PRINT, tight, HANDOVER])
     assert "battery_01" not in result.best.need_ids
     assert "battery_01" in [o.need_ids[0] for o in result.alternatives]
-    assert result.rejected == ()
+    # Jest też w rejected: wykonalna osobno, ale razem z paczką przekazanie byłoby po terminie.
+    assert [(r.need.id, r.violation.code) for r in result.rejected] == [
+        ("battery_01", ReasonCode.TIME_WINDOW)
+    ]
+    assert result.rejected[0].violation.reason.startswith("Nie mieści się w paczce razem z pozostałymi")
+
+
+def test_t03_slider_shows_who_dropped_out_and_why():
+    # Limit 4: Julia (print_01) wypada z paczki, ale zostaje jako opcja osobna. Tak jak w kontrakcie.
+    result = matches(budget_minutes=4)
+    expected = contract("matches-along_01-budget4.json")["rejected"]
+    assert [(r.need.id, r.violation.code.value) for r in result.rejected] == [
+        (r["need"]["id"], r["code"]) for r in expected
+    ]
+    assert (
+        "+6 min" in result.rejected[0].violation.reason
+        and "limit to 4 min" in result.rejected[0].violation.reason
+    )
+    assert "print_01" in [o.need_ids[0] for o in result.alternatives]
 
 
 # --- Trasa: wstawki, czekanie, kolejność odbiór → przekazanie ------------------------------
