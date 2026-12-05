@@ -194,6 +194,35 @@ def test_llm_disabled_without_key(monkeypatch):
     assert llm.complete_json("system", "tekst", {"type": "object"}) is None
 
 
+def test_llm_timeout_falls_back_to_rules_without_retrying(monkeypatch):
+    """Wolna sieć na scenie: jedna próba z krótkim limitem, potem ``None`` (reguły), bez wyjątku."""
+    import sys
+    import types
+
+    calls: dict = {}
+
+    class APIError(Exception):
+        pass
+
+    class Messages:
+        def create(self, **kwargs):
+            calls["requests"] = calls.get("requests", 0) + 1
+            raise APIError("timeout")
+
+    class Anthropic:
+        def __init__(self, **kwargs):
+            calls["client"] = kwargs
+            self.messages = Messages()
+
+    fake = types.SimpleNamespace(Anthropic=Anthropic, APIError=APIError)
+    monkeypatch.setitem(sys.modules, "anthropic", fake)
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "test-key")
+    assert llm.complete_json("system", "tekst", {"type": "object"}) is None
+    assert calls["client"]["timeout"] == config.LLM_TIMEOUT_SECONDS <= 6
+    assert calls["client"]["max_retries"] == config.LLM_MAX_RETRIES == 0
+    assert calls["requests"] == 1
+
+
 def test_ai_package_does_not_touch_database_or_http():
     ai_dir = Path(__file__).resolve().parents[1] / "app" / "ai"
     for path in ai_dir.rglob("*.py"):
@@ -323,8 +352,7 @@ def test_near_miss_is_listed_but_never_counts_as_match(demo):
     need_id = _shopping_need(demo)
     body = demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()
     assert body["requires_agreement"] is True and body["counts_as_match"] is False
-    [item] = body["near_misses"]
-    assert item["need"]["id"] == need_id
+    [item] = [item for item in body["near_misses"] if item["need"]["id"] == need_id]
     assert item["missing_tags"] == ["zakupy"] and item["similar_tags"] == ["odbior"]
     assert "kto płaci" in item["reasons"][0]
 
@@ -340,9 +368,12 @@ def test_near_miss_is_listed_but_never_counts_as_match(demo):
         assert need_id not in [need["id"] for option in options for need in option["needs"]]
 
 
-def test_seed_has_no_near_misses_and_unrelated_tags_stay_hidden(demo):
+def test_seed_near_miss_is_only_michals_purchase_and_unrelated_tags_stay_hidden(demo):
+    # Michał chce kupić, Tomek tylko odbiera opłacone: „wymaga uzgodnienia”, nie dopasowanie.
+    near = demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()["near_misses"]
+    assert [item["need"]["id"] for item in near] == ["buy_01"]
+    assert "buy_01" not in [item["need"]["id"] for item in _matches(demo)["rejected"]]
     # Lutownica Kasi nie jest „prawie” szyciem: nie pokazujemy jej Oli ani jako uzgodnienia.
-    assert demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()["near_misses"] == []
     ola = as_user("u_ola")
     assert demo.get("/api/ai/plans/together_01/near-misses", headers=ola).json()["near_misses"] == []
 
@@ -416,18 +447,45 @@ def _print_need(demo, headers, title="Wydruk notatek na ksero"):
     assert response.status_code == 201, response.json()
 
 
+def _need_habits(demo, headers) -> list[dict]:
+    return [
+        habit
+        for habit in demo.get("/api/ai/habits", headers=headers).json()["habits"]
+        if habit["kind"] == "need"
+    ]
+
+
 def test_habit_appears_after_three_similar_needs_and_only_for_their_author(demo):
+    ola = as_user("u_ola")  # w seedzie Ola ma historię planów, ale żadnych potrzeb
     for _ in range(2):
-        _print_need(demo, JULIA)
-    assert demo.get("/api/ai/habits", headers=JULIA).json()["habits"] == []
-    _print_need(demo, JULIA, "Wydruk slajdów")
-    body = demo.get("/api/ai/habits", headers=JULIA).json()
-    assert body["window_days"] == 7
-    [habit] = body["habits"]
-    assert habit["kind"] == "need" and habit["count"] == 3 and habit["plan"] is None
+        _print_need(demo, ola)
+    assert _need_habits(demo, ola) == []
+    _print_need(demo, ola, "Wydruk slajdów")
+    assert demo.get("/api/ai/habits", headers=ola).json()["window_days"] == 7
+    [habit] = _need_habits(demo, ola)
+    assert habit["count"] == 3 and habit["plan"] is None
     assert habit["need"]["required_tags"] == ["wydruk"] and habit["need"]["service_place_id"] == "ksero"
-    assert demo.get("/api/ai/habits", headers=TOMEK).json()["habits"] == []
+    assert all(habit["need"]["requester"]["id"] == "u_julia" for habit in _need_habits(demo, JULIA))
     assert demo.get("/api/ai/habits").status_code == 401
+
+
+def test_seed_history_gives_each_person_their_own_shortcuts(demo):
+    """Historia seeda (zakończone wpisy) daje skróty liczone na żywo; progi i okno nadal działają."""
+
+    def keys(user: str) -> set[tuple[str, int]]:
+        found = demo.get("/api/ai/habits", headers=as_user(user)).json()["habits"]
+        return {
+            (habit["need"]["title"] if habit["need"] else habit["plan"]["action_tag"], habit["count"])
+            for habit in found
+        }
+
+    assert keys("u_julia") == {("Odebrać gotowy, niepoufny wydruk z ksera", 3)}  # wpis sprzed 8 dni pominięty
+    assert keys("u_tomek") == {("ksero", 3)}
+    assert keys("u_ola") == {("szycie", 3)}
+    assert keys("u_adam") == {("Odebrać opłaconą baterię 9V ze sklepu", 3)}  # szycie tylko 2 razy
+    assert keys("u_michal") == {("Przekazać kopertę z Akademika na Wydział", 3)}  # nauka tylko 2 razy
+    assert keys("u_kasia") == {("gotowanie", 3), ("Pożyczyć lutownicę na 30 min", 3)}
+    assert demo.post("/api/demo/reset").json()["needs_open"] == 8  # historia nie jest otwarta
 
 
 def test_habits_count_only_recent_entries_and_plans_by_activity():
