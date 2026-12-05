@@ -176,25 +176,32 @@ Błędy jak w reszcie API: `401` bez `X-Demo-User`, `400 VALIDATION` dla pustego
 
 ### Mapa kampusu (`GET /api/map`)
 
-Źródło: obrysy budynków i wejścia narysowane przez Igora, skala i nazwy budynków dopasowane do OpenStreetMap
+Źródło: obrysy budynków i wejścia narysowane przez Igora, skala, nazwy i adresy budynków dopasowane do OpenStreetMap
 (© OpenStreetMap contributors, ODbL), trasy liczone offline A* wokół budynków (`backend/scripts/campus_map.py`).
+Punkty to wejścia z mapy Igora albo obiekty z OSM (sklep, paczkomat). Obrys B22 z boardu to dziś parking, więc nie jest budynkiem.
 
 ```json
 {
-  "source": {"buildings": "…", "calibration": "…", "routes": "…", "estimate": "…"},
+  "source": {"buildings": "…", "calibration": "…", "places": "…", "routes": "…", "estimate": "…"},
   "units": "m", "y_axis": "down", "width": 1232.8, "height": 1133.4, "walk_m_per_min": 80,
   "georef": {"origin_lat": 50.29, "origin_lon": 18.676, "offset_m": [-276.6, -572.2], "m_per_deg_lat": 110540, "m_per_deg_lon": 71122.6},
-  "buildings": [{"id": "B19", "name": "Biblioteka Główna Politechniki Śląskiej", "polygon": [[x, y], …], "holes": [[[x, y], …]],
-                 "entrances": [{"id": "B19-E2", "point": [x, y], "door": [[x, y], [x, y]], "courtyard": false}]}],
-  "places": [{"id": "ksero", "label": "Ksero przy bibliotece", "building_id": "B19", "entrance_id": "B19-E2",
-              "point": [x, y], "x": 46.4, "y": 35.8}],
-  "routes": [{"from_place_id": "akademik", "to_place_id": "ksero", "meters": 540, "travel_minutes": 7, "path": [[x, y], …]}]
+  "excluded": [{"id": "B22", "reason": "Na miejscu jest parking, budynku nie ma; da się tamtędy przejść."}],
+  "buildings": [{"id": "B27", "name": "Wydział Automatyki, Elektroniki i Informatyki", "address": "ul. Akademicka 16",
+                 "polygon": [[x, y], …], "holes": [[[x, y], …]],
+                 "entrances": [{"id": "B27-E1", "point": [x, y], "door": [[x, y], [x, y]], "courtyard": false}]}],
+  "places": [{"id": "ksero", "label": "Ksero na parterze AEiI", "description": "Punkt ksero Dokument Serwis na parterze …",
+              "building_id": "B27", "entrance_id": "B27-E1", "osm_node": null, "point": [x, y], "x": 33.1, "y": 57.2},
+             {"id": "sklep", "label": "Żabka przy Mrowisku", "description": "…", "building_id": null, "entrance_id": null,
+              "osm_node": 11345970770, "point": [x, y], "x": 25.4, "y": 87.7}],
+  "routes": [{"from_place_id": "akademik", "to_place_id": "sklep", "meters": 172, "travel_minutes": 2, "path": [[x, y], …]}]
 }
 ```
 
 - Współrzędne w metrach, `(0, 0)` w lewym górnym rogu mapy, oś y w dół: wprost jako `viewBox="0 0 width height"` w SVG.
-- `buildings[].polygon` to przeszkody: trasa nigdy nie przechodzi przez budynek. `holes` to dziedziniec (B21), wejścia z `courtyard: true` prowadzą na niego tylko przez budynek. `name: null` = brak pewnej nazwy.
+- `buildings[].polygon` to przeszkody: trasa nigdy nie przechodzi przez budynek. `holes` to dziedziniec (B21), wejścia z `courtyard: true` prowadzą na niego tylko przez budynek. `name`/`address: null` = brak pewnych danych.
 - `places[].point` w metrach, `x`/`y` to ten sam punkt w siatce 0–100 co w `GET /api/places` (proporcje zachowane).
+  Punkt z `building_id` stoi przed wejściem `entrance_id`; punkt z `osm_node` to obiekt z OpenStreetMap (wtedy `building_id: null`).
+  Ksero i hol AEiI mają ten sam punkt wejścia (ksero jest na parterze tego budynku), krawędź między nimi to 1 min.
 - `routes` są dla każdej pary punktów, w jedną stronę (droga powrotna to `path` od końca). `travel_minutes = max(1, round(meters / 80))` to dokładnie krawędzie grafu, po których liczy silnik.
 - Trasa planu Along w UI: kolejne odcinki `routes` między przystankami z `steps[]`. Minuty to szacunek (marsz 80 m/min, bez świateł i schodów).
 
@@ -210,8 +217,8 @@ Błędy jak w reszcie API: `401` bez `X-Demo-User`, `400 VALIDATION` dla pustego
 
 ## Scenariusze w fixtures (§9)
 
-- **A (Along):** `T = 2026-12-06T10:00+01:00`. Trasa Akademik → Ksero → Sklep → Wydział (7 + 1 + 3 = 11 min pieszo z mapy kampusu), start T+15, limit 8.
-  Budżet 8: 3 potrzeby, +6 min, 17 min, koniec T+32. Budżet 4: 2 potrzeby (`battery_01`, `handover_01`, remis rozstrzyga stabilne ID), +4 min.
+- **A (Along):** `T = 2026-12-06T10:00+01:00`. Trasa DS Strzecha → Żabka przy Mrowisku → Ksero (AEiI) → hol AEiI (2 + 5 + 1 = 8 min pieszo z mapy kampusu), start T+15, limit 8.
+  Budżet 8: 3 potrzeby, +6 min, 14 min, koniec T+29. Budżet 4: 2 potrzeby (`battery_01`, `handover_01`, remis rozstrzyga stabilne ID), +4 min.
   Kasia (`parcel_01`): `PLACE_NOT_ALLOWED`.
 - **B (Together):** szycie Oli 18:00–18:45, limit 15 (do 19:00), max 2. Julia 10 min od 18:45, Adam 5 min od 18:55.
   Limit 15: obie potrzeby, sekwencyjnie 18:45–18:55 i 18:55–19:00. Limit 10: tylko Julia, Adam `TIME_WINDOW`.

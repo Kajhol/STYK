@@ -88,12 +88,12 @@
         "version": 1
       }
     ],
-    "baseline_minutes": 11,
-    "proposed_minutes": 17,
+    "baseline_minutes": 8,
+    "proposed_minutes": 14,
     "delta_minutes": 6,
     "estimated": true,
     "start_at": "2026-12-06T10:15:00+01:00",
-    "end_at": "2026-12-06T10:32:00+01:00",
+    "end_at": "2026-12-06T10:29:00+01:00",
     "steps": [
       {
         "kind": "EXTRA",
@@ -107,19 +107,9 @@
       },
       {
         "kind": "EXTRA",
-        "place_id": "ksero",
-        "start_at": "2026-12-06T10:24:00+01:00",
-        "end_at": "2026-12-06T10:26:00+01:00",
-        "label": "Odbiór dla: Julia",
-        "need_ids": [
-          "print_01"
-        ]
-      },
-      {
-        "kind": "EXTRA",
         "place_id": "sklep",
-        "start_at": "2026-12-06T10:27:00+01:00",
-        "end_at": "2026-12-06T10:29:00+01:00",
+        "start_at": "2026-12-06T10:19:00+01:00",
+        "end_at": "2026-12-06T10:21:00+01:00",
         "label": "Odbiór dla: Adam",
         "need_ids": [
           "battery_01"
@@ -127,9 +117,19 @@
       },
       {
         "kind": "EXTRA",
+        "place_id": "ksero",
+        "start_at": "2026-12-06T10:26:00+01:00",
+        "end_at": "2026-12-06T10:28:00+01:00",
+        "label": "Odbiór dla: Julia",
+        "need_ids": [
+          "print_01"
+        ]
+      },
+      {
+        "kind": "EXTRA",
         "place_id": "wydzial",
-        "start_at": "2026-12-06T10:32:00+01:00",
-        "end_at": "2026-12-06T10:32:00+01:00",
+        "start_at": "2026-12-06T10:29:00+01:00",
+        "end_at": "2026-12-06T10:29:00+01:00",
         "label": "Przekazanie: Adam, Michał, Julia",
         "need_ids": [
           "battery_01",
@@ -172,12 +172,12 @@
           "version": 1
         }
       ],
-      "baseline_minutes": 11,
-      "proposed_minutes": 13,
+      "baseline_minutes": 8,
+      "proposed_minutes": 10,
       "delta_minutes": 2,
       "estimated": true,
       "start_at": "2026-12-06T10:15:00+01:00",
-      "end_at": "2026-12-06T10:28:00+01:00",
+      "end_at": "2026-12-06T10:25:00+01:00",
       "steps": [
         {
           "kind": "BASE",
@@ -188,28 +188,28 @@
           "need_ids": []
         },
         {
-          "kind": "BASE",
-          "place_id": "ksero",
-          "start_at": "2026-12-06T10:22:00+01:00",
-          "end_at": "2026-12-06T10:22:00+01:00",
-          "label": "Przejście",
-          "need_ids": []
-        },
-        {
           "kind": "EXTRA",
           "place_id": "sklep",
-          "start_at": "2026-12-06T10:23:00+01:00",
-          "end_at": "2026-12-06T10:25:00+01:00",
+          "start_at": "2026-12-06T10:17:00+01:00",
+          "end_at": "2026-12-06T10:19:00+01:00",
           "label": "Odbiór dla: Adam",
           "need_ids": [
             "battery_01"
           ]
         },
         {
+          "kind": "BASE",
+          "place_id": "ksero",
+          "start_at": "2026-12-06T10:24:00+01:00",
+          "end_at": "2026-12-06T10:24:00+01:00",
+          "label": "Przejście",
+          "need_ids": []
+        },
+        {
           "kind": "EXTRA",
           "place_id": "wydzial",
-          "start_at": "2026-12-06T10:28:00+01:00",
-          "end_at": "2026-12-06T10:28:00+01:00",
+          "start_at": "2026-12-06T10:25:00+01:00",
+          "end_at": "2026-12-06T10:25:00+01:00",
           "label": "Przekazanie: Adam",
           "need_ids": [
             "battery_01"
@@ -249,12 +249,12 @@
           "version": 1
         }
       ],
-      "baseline_minutes": 11,
-      "proposed_minutes": 13,
+      "baseline_minutes": 8,
+      "proposed_minutes": 10,
       "delta_minutes": 2,
       "estimated": true,
       "start_at": "2026-12-06T10:15:00+01:00",
-      "end_at": "2026-12-06T10:28:00+01:00",
+      "end_at": "2026-12-06T10:25:00+01:00",
       "steps": [
         {
           "kind": "EXTRA",
@@ -268,6 +268,14 @@
         },
         {
           "kind": "BASE",
+          "place_id": "sklep",
+          "start_at": "2026-12-06T10:19:00+01:00",
+          "end_at": "2026-12-06T10:19:00+01:00",
+          "label": "Przejście",
+          "need_ids": []
+        },
+        {
+          "kind": "BASE",
           "place_id": "ksero",
           "start_at": "2026-12-06T10:24:00+01:00",
           "end_at": "2026-12-06T10:24:00+01:00",
@@ -275,18 +283,10 @@
           "need_ids": []
         },
         {
-          "kind": "BASE",
-          "place_id": "sklep",
-          "start_at": "2026-12-06T10:25:00+01:00",
-          "end_at": "2026-12-06T10:25:00+01:00",
-          "label": "Przejście",
-          "need_ids": []
-        },
-        {
           "kind": "EXTRA",
           "place_id": "wydzial",
-          "start_at": "2026-12-06T10:28:00+01:00",
-          "end_at": "2026-12-06T10:28:00+01:00",
+          "start_at": "2026-12-06T10:25:00+01:00",
+          "end_at": "2026-12-06T10:25:00+01:00",
           "label": "Przekazanie: Michał",
           "need_ids": [
             "handover_01"
@@ -327,12 +327,12 @@
           "version": 1
         }
       ],
-      "baseline_minutes": 11,
-      "proposed_minutes": 13,
+      "baseline_minutes": 8,
+      "proposed_minutes": 10,
       "delta_minutes": 2,
       "estimated": true,
       "start_at": "2026-12-06T10:15:00+01:00",
-      "end_at": "2026-12-06T10:28:00+01:00",
+      "end_at": "2026-12-06T10:25:00+01:00",
       "steps": [
         {
           "kind": "BASE",
@@ -340,6 +340,14 @@
           "start_at": "2026-12-06T10:15:00+01:00",
           "end_at": "2026-12-06T10:15:00+01:00",
           "label": "Start",
+          "need_ids": []
+        },
+        {
+          "kind": "BASE",
+          "place_id": "sklep",
+          "start_at": "2026-12-06T10:17:00+01:00",
+          "end_at": "2026-12-06T10:17:00+01:00",
+          "label": "Przejście",
           "need_ids": []
         },
         {
@@ -353,18 +361,10 @@
           ]
         },
         {
-          "kind": "BASE",
-          "place_id": "sklep",
-          "start_at": "2026-12-06T10:25:00+01:00",
-          "end_at": "2026-12-06T10:25:00+01:00",
-          "label": "Przejście",
-          "need_ids": []
-        },
-        {
           "kind": "EXTRA",
           "place_id": "wydzial",
-          "start_at": "2026-12-06T10:28:00+01:00",
-          "end_at": "2026-12-06T10:28:00+01:00",
+          "start_at": "2026-12-06T10:25:00+01:00",
+          "end_at": "2026-12-06T10:25:00+01:00",
           "label": "Przekazanie: Julia",
           "need_ids": [
             "print_01"
@@ -402,7 +402,7 @@
         "version": 1
       },
       "code": "PLACE_NOT_ALLOWED",
-      "reason": "Punkt odbioru paczek jest poza Twoją trasą i nie został dopuszczony jako dodatkowy przystanek."
+      "reason": "Paczkomat InPost GLI13A jest poza Twoją trasą i nie został dopuszczony jako dodatkowy przystanek."
     }
   ],
   "searched": {

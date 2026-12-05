@@ -55,11 +55,11 @@ describe('3.8 Klient HTTP API (contract/fixtures)', () => {
 
     const m = await api.getPlanMatches('along_01', { budgetMinutes: 8, userId: 'u_tomek' })
     expect(m.plan.hostName).toBe('Tomek')
-    expect(m.plan.places.map((p) => p.id)).toEqual(['akademik', 'ksero', 'sklep', 'wydzial'])
+    expect(m.plan.places.map((p) => p.id)).toEqual(planAlong.plan.place_ids) // kolejność z mapy kampusu
     expect(m.best?.deltaMinutes).toBe(6)
-    expect(m.best?.proposedMinutes).toBe(matchesAlong.best.proposed_minutes) // z mapy kampusu: 11 + 6
+    expect(m.best?.proposedMinutes).toBe(matchesAlong.best.proposed_minutes) // z mapy kampusu: 8 + 6
     expect(m.best?.needs).toHaveLength(3)
-    expect(m.best?.schedule[0].place.label).toBe('Akademik, wejście główne')
+    expect(m.best?.schedule[0].place.label).toBe(placesFixture.places.find((p) => p.id === 'akademik')?.label)
     expect(m.rejected[0].code).toBe('PLACE_NOT_ALLOWED')
     expect(m.searchedCandidates).toBe(3)
     expect(m.searchedSubsets).toBe(7)
