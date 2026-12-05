@@ -1,0 +1,73 @@
+/*
+ * Design tokens STYK. Jedno źródło kolorów, kroju, odstępów, promieni i ruchu.
+ * Paleta "card-pastels" + Onest, rozdane przez design-taste-frontend (kind: software, radius: round).
+ * Zasady: jedna skala odstępów, jedna skala promieni, jeden styl przycisku i karty.
+ * Bez fioletu. Nowy kolor dopisujesz TUTAJ, nie w komponencie.
+ */
+:root {
+  /* paleta */
+  --p-bg: #f7f7f5;
+  --p-surface: #ebebe8;
+  --p-ink: #000000;
+  --p-muted: #666662;
+  --p-accent: #d0106f;
+  --p-accent-ink: #ffffff;
+  --p-action: #d0106f;
+  --p-action-ink: #ffffff;
+  --p-line: color-mix(in srgb, var(--p-ink) 12%, transparent);
+  --p-ok: #1f7a4d;
+  --p-error: #b42318;
+
+  /* krój */
+  --font-display: 'Onest Variable', system-ui, sans-serif;
+  --font-text: 'Onest Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+
+  /* skala typografii (px przy 16px root) */
+  --t-xs: 0.8125rem;
+  --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: 1.25rem;
+  --t-xl: 1.75rem;
+  --t-2xl: clamp(2.25rem, 4vw + 1rem, 3.5rem);
+
+  /* odstępy: 4 8 12 16 24 32 48 64 96 128 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+
+  /* promienie (round: aplikacja konsumencka) */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-btn: 999px;
+
+  /* ruch */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --m-card-in: 180ms;
+
+  /* układ */
+  --wrap: 1280px;
+  --gut: 24px;
+  --nav: 64px;
+  --btn-h: 44px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gut: 48px;
+    --nav: 72px;
+  }
+}

@@ -18,27 +18,35 @@ Koncept i specyfikacja: [docs/STYK_FINAL.md](docs/STYK_FINAL.md). Przeczytaj odp
 2. **Nie zmieniaj `contract/` w tym samym PR co kod.** Zmiana kontraktu to osobny PR.
 3. **Zakaz hardkodowania wyników** (liczników, dopasowań, odpowiedzi API pod demo). Wyniki liczy prawdziwy silnik na danych z bazy. Seed demo jest jawnie oznaczony jako syntetyczny.
 4. **Żadnych sekretów w repo.** Konfiguracja przez zmienne środowiskowe, wzór w `.env.example`. Aplikacja działa bez klucza LLM.
-5. Minimalne zależności. Nową zależność dopisz do `backend/requirements.txt` i wspomnij w opisie PR.
-6. Frontend **bez kroku budowania** (czysty HTML/CSS/JS, moduły ES). Nie dodawaj Node.js, npm ani bundlera.
-7. Nie twierdź, że coś działa, dopóki tego nie uruchomisz i nie przetestujesz.
+5. Minimalne zależności. Nową zależność dopisz do `backend/requirements.txt` albo `frontend/package.json` i wspomnij w opisie PR.
+6. Frontend: kolory, odstępy, promienie i ruch **tylko z tokenów** w `frontend/src/styles/tokens.css`. Jeden styl przycisku (`.btn`) i karty (`.card`) w `base.css`. Nie dodawaj drugiej biblioteki UI ani CSS-frameworka bez zgody C. Bez fioletu.
+7. Zespół pracuje na macOS i Windows: komendy i skrypty muszą działać na obu (skrypty npm/Python zamiast bash, ścieżki przez `pathlib`/`path`).
+8. Nie twierdź, że coś działa, dopóki tego nie uruchomisz i nie przetestujesz.
 
 ## Stack
 
 - Backend: Python 3.11+, FastAPI, SQLite, pytest. Kod w `backend/app/`, testy w `backend/tests/`.
-- Frontend: statyczne pliki w `frontend/`, serwowane przez backend pod `/` (albo osobno na porcie 5173).
+- Frontend: Vite + React + TypeScript w `frontend/`, testy Vitest + Testing Library. Wywołania API tylko przez `frontend/src/api/`. Dev na :5173 z proxy do backendu; `npm run build` tworzy `frontend/dist`, który backend serwuje pod `/`.
 - Silnik (Fusion, ograniczenia, ranking, symulator) to czyste funkcje w `backend/app/engine/`, testowane niezależnie od API.
 
 ## Uruchomienie i testy
 
 ```bash
+# backend
 cd backend
-python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python3 -m venv .venv && source .venv/bin/activate   # Windows: py -m venv .venv; .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 pytest                                  # testy
-uvicorn app.main:app --reload           # http://localhost:8000 (API + frontend)
+uvicorn app.main:app --reload           # http://localhost:8000
+
+# frontend
+cd frontend
+npm install
+npm run lint && npm test                # lint + testy
+npm run dev                             # http://localhost:5173
 ```
 
-Przed PR-em: `pytest` musi przejść lokalnie. CI uruchamia te same testy na każdym PR.
+Przed PR-em testy folderu, który zmieniasz, muszą przejść lokalnie. CI uruchamia wszystkie na każdym PR.
 
 ## Git
 

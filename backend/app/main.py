@@ -21,7 +21,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-# Frontend (statyczne pliki, bez kroku budowania) serwowany pod "/".
+# Zbudowany frontend (frontend/dist) serwowany pod "/", jeśli istnieje: jeden serwer na demo.
 # Musi być zamontowany na końcu, żeby nie przykrywał tras /api i /health.
-if config.FRONTEND_DIR.is_dir():
-    app.mount("/", StaticFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")
+if config.FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=config.FRONTEND_DIST, html=True), name="frontend")
