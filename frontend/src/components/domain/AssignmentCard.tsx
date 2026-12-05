@@ -1,4 +1,4 @@
-import { MODE_LABEL, range, STATUS_LABEL, STATUS_TONE, minutes } from '../../api/format.ts'
+import { MODE_LABEL, range, STATUS_ICON, STATUS_LABEL, STATUS_TONE, minutes } from '../../api/format.ts'
 import type { Assignment } from '../../api/types.ts'
 import { CardLink, Icon, Tag } from '../ui/index.ts'
 import './domain.css'
@@ -10,7 +10,10 @@ export function AssignmentCard({ assignment: a, userId }: { assignment: Assignme
     <CardLink to={`/fuzje/${a.id}`} className="asg-card">
       <div className="asg-card__head">
         <h3 className="asg-card__title">{a.need.title}</h3>
-        <Tag tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Tag>
+        <Tag tone={STATUS_TONE[a.status]}>
+          <Icon name={STATUS_ICON[a.status]} size={14} />
+          {STATUS_LABEL[a.status]}
+        </Tag>
       </div>
       <p className="muted">
         {host ? `Pomagasz: ${a.need.requesterName}` : `Pomaga: ${a.plan.hostName}`} · {MODE_LABEL[a.plan.mode]} · „{a.plan.title}”

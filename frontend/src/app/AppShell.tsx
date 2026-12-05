@@ -47,11 +47,17 @@ export function AppShell() {
         </Link>
         <div className="account">
           <Icon name="user" />
-          <label htmlFor="demo-account" className="account__label">
-            Konto demo
-          </label>
+          <div className="account__meta">
+            <label htmlFor="demo-account" className="account__label">
+              Konto demo
+            </label>
+            <span id="demo-account-hint" className="account__hint">
+              dane fikcyjne
+            </span>
+          </div>
           <select
             id="demo-account"
+            aria-describedby="demo-account-hint"
             className="account__select"
             value={userId}
             onChange={(e) => setUserId(e.target.value)}

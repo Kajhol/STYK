@@ -1,3 +1,4 @@
+import type { IconName } from '../components/ui/Icon.tsx'
 import type { AssignmentStatus, Decision, IsoDateTime, Mode, RejectionCode } from './types.ts'
 
 const TZ = 'Europe/Warsaw'
@@ -52,13 +53,39 @@ export const STATUS_TONE: Record<AssignmentStatus, 'neutral' | 'green' | 'blue' 
   COMPLETED: 'blue',
   DECLINED: 'neutral',
   CANCELLED: 'neutral',
-  EXPIRED: 'neutral',
+  EXPIRED: 'error',
+}
+
+export const STATUS_ICON: Record<AssignmentStatus, IconName> = {
+  PROPOSED: 'hourglass',
+  PARTIALLY_ACCEPTED: 'hourglass',
+  CONFIRMED: 'check',
+  COMPLETED: 'checkDouble',
+  DECLINED: 'cancel',
+  CANCELLED: 'cancel',
+  EXPIRED: 'alert',
 }
 
 export const DECISION_LABEL: Record<Decision, string> = {
   PENDING: 'jeszcze nie zdecydował(a)',
   ACCEPTED: 'zgoda',
   DECLINED: 'odmowa',
+}
+
+export const DECISION_ICON: Record<Decision, IconName> = {
+  PENDING: 'hourglass',
+  ACCEPTED: 'check',
+  DECLINED: 'cancel',
+}
+
+export const API_ERROR_TITLE: Record<string, string> = {
+  PLAN_EXPIRED: 'Termin dołączania wygasł',
+  NEED_RESERVED: 'Potrzeba jest już zarezerwowana',
+  VERSION_CONFLICT: 'Propozycja się zmieniła',
+  OVER_BUDGET: 'Przekroczony limit czasu',
+  FORBIDDEN: 'Brak uprawnień',
+  NOT_FOUND: 'Nie znaleziono',
+  UNAUTHENTICATED: 'Wybierz konto demo',
 }
 
 export const REJECTION_LABEL: Record<RejectionCode, string> = {

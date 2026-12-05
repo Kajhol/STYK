@@ -294,7 +294,22 @@
 }
 .decisions {
   display: grid;
-  gap: var(--s-1);
+  gap: var(--s-2);
+}
+.decisions__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.decisions__item svg {
+  flex: none;
+  color: var(--c-primary-dark);
+}
+.decisions__item[data-decision='PENDING'] svg {
+  color: var(--c-amber-ink);
+}
+.decisions__item[data-decision='DECLINED'] svg {
+  color: var(--c-muted);
 }
 
 /* Radar: kolejność obszarów. Telefon: paczka → wybór → opcje → dlaczego nie. Desktop: wybór po prawej. */
