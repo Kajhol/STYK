@@ -4,6 +4,7 @@ import type {
   FollowUpConsent,
   FollowUpSuggestion,
   Home,
+  NearMiss,
   Need,
   NeedDraft,
   NeedMatches,
@@ -50,6 +51,8 @@ export interface StykApi {
   suggestOffers?(userId: string, text: string, presetId: string | undefined, capabilityTags: string[]): Promise<OfferHints>
   /** GET /ai/plans/{id}/explanation — wyjaśnienie wyniku silnika (AI-3); liczby zawsze z silnika. */
   explainPlan?(userId: string, planId: string, budgetMinutes?: number): Promise<PlanExplanation>
+  /** GET /ai/plans/{id}/near-misses — tylko dla gospodarza; nigdy nie trafia do dopasowań. */
+  listNearMisses?(userId: string, planId: string): Promise<NearMiss[]>
   /** GET /plans/{id}/matches — opcjonalnie inny budżet (podgląd) i wybór potrzeb gospodarza. */
   getPlanMatches(planId: string, opts?: { budgetMinutes?: number; needIds?: string[]; userId?: string }): Promise<PlanMatches>
   /** GET /needs/{id}/matches */

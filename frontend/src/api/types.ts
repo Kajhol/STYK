@@ -117,6 +117,12 @@ export type OfferHints = { hints: OfferHint[]; source: SuggestionSource }
 /** GET /ai/plans/{id}/explanation — wynik silnika jednym zdaniem. `engine` = opis z danych silnika (bez LLM). */
 export type PlanExplanation = { text: string; source: 'llm' | 'engine' }
 
+/**
+ * GET /ai/plans/{id}/near-misses — „prawie pasuje”: potrzeba różni się od planu tylko podobnym tagiem.
+ * To nie jest dopasowanie (silnik ją odrzuca); gospodarz może najwyżej uzgodnić i rozszerzyć plan.
+ */
+export type NearMiss = { need: Need; missingTags: string[]; similarTags: string[]; reasons: string[] }
+
 /** Krok trasy (Along) albo okno na osi czasu (Together). */
 export type ScheduleItem = {
   kind: 'BASE' | 'EXTRA'

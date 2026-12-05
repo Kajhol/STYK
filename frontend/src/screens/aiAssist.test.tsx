@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createFixtureApi } from '../api/fixtureApi.ts'
 import { createHttpApi } from '../api/httpApi.ts'
 import type { StykApi } from '../api/services.ts'
-import type { NeedSuggestion, OfferHints } from '../api/types.ts'
+import type { Need, NeedSuggestion, OfferHints } from '../api/types.ts'
 import { renderApp } from '../test/renderApp.tsx'
 
 /** Atrapa z asystentem: odpowiedzi są stałe, bo tu sprawdzamy UI, nie reguły ani LLM (te testuje backend). */
@@ -144,5 +144,38 @@ describe('Wyjaśnienie wyniku (AI-3)', () => {
     expect(await screen.findByText('W skrócie (opis silnika)')).toBeInTheDocument()
     expect(screen.getByText('Najlepsza paczka: 3 potrzeby, szacunkowo +6 min.')).toBeInTheDocument()
     expect(explainPlan).toHaveBeenCalledWith('u-tomek', expect.any(String), undefined)
+  })
+})
+
+describe('Prawie pasuje (AI-4)', () => {
+  it('pokazuje gospodarzowi osobną listę „wymaga uzgodnienia”, poza dopasowaniami', async () => {
+    const api = createFixtureApi({ delayMs: 0 })
+    const need: Need = {
+      id: 'n-zakupy',
+      requesterId: 'u-kasia',
+      requesterName: 'Kasia',
+      title: 'Kupić baterię AA',
+      requiredTags: ['zakupy'],
+      allowedModes: ['ALONG'],
+      servicePlace: null,
+      handoverPlace: null,
+      earliestAt: tomorrowAt(10),
+      deadlineAt: tomorrowAt(11),
+      serviceMinutes: 2,
+      estimatedCostGrosz: 0,
+      status: 'OPEN',
+      version: 1,
+    }
+    const reasons = ['Odbiór opłaconej rzeczy to nie zakup: ustalcie, kto płaci.']
+    const listNearMisses = vi.fn(async () => [{ need, missingTags: ['zakupy'], similarTags: ['odbior'], reasons }])
+    renderApp('/plan/nowy?preset=ksero', { ...api, listNearMisses } as StykApi)
+    fireEvent.click(await screen.findByRole('button', { name: 'Opublikuj plan' }))
+
+    const heading = await screen.findByRole('heading', { name: 'Prawie pasuje' })
+    expect(heading).toBeInTheDocument()
+    expect(screen.getByText('Kasia: Kupić baterię AA')).toBeInTheDocument()
+    expect(screen.getByText('Wymaga uzgodnienia')).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /Kupić baterię AA/ })).not.toBeInTheDocument()
+    expect(listNearMisses).toHaveBeenCalledWith('u-tomek', expect.any(String))
   })
 })

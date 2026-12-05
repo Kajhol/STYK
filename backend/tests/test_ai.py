@@ -15,6 +15,7 @@ from app.ai import llm
 from app.ai.catalog import build_catalog
 from app.ai.draft import draft_need
 from app.ai.explain import explain, validate
+from app.ai.near import RELATED, similar
 from app.ai.offers import offer_hints
 from app.db import seed
 from app.engine.model import Capability, CapabilityType, Mode, Place
@@ -287,3 +288,63 @@ def test_explanation_rejects_invented_or_dishonest_llm_text(demo, text):
 def test_explanation_only_for_plan_host(demo):
     assert demo.get("/api/ai/plans/along_01/explanation", headers=JULIA).status_code == 403
     assert demo.get("/api/ai/plans/nope/explanation", headers=TOMEK).status_code == 404
+
+
+# --- AI-4: „prawie pasuje” ---------------------------------------------------------------------
+
+KASIA = as_user("u_kasia")
+
+
+def test_similar_tags_come_from_table_or_shared_word():
+    assert similar("zakupy", {"odbior", "ksero"}) == [("odbior", RELATED[frozenset({"zakupy", "odbior"})])]
+    assert [tag for tag, _ in similar("nauka", {"nauka_razem"})] == ["nauka_razem"]
+    assert similar("lutowanie", {"maszyna_do_szycia", "szycie"}) == []
+
+
+def _shopping_need(demo) -> str:
+    need = {
+        "title": "Kupić baterię AA w sklepie",
+        "required_tags": ["zakupy"],
+        "allowed_modes": ["ALONG"],
+        "service_place_id": "sklep",
+        "handover_place_id": "wydzial",
+        "earliest_at": "2026-12-06T10:00:00+01:00",
+        "deadline_at": "2026-12-06T10:45:00+01:00",
+        "service_minutes": 2,
+    }
+    created = demo.post("/api/needs", json=need, headers=KASIA)
+    assert created.status_code == 201, created.json()
+    return created.json()["need"]["id"]
+
+
+def test_near_miss_is_listed_but_never_counts_as_match(demo):
+    need_id = _shopping_need(demo)
+    body = demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()
+    assert body["requires_agreement"] is True and body["counts_as_match"] is False
+    [item] = body["near_misses"]
+    assert item["need"]["id"] == need_id
+    assert item["missing_tags"] == ["zakupy"] and item["similar_tags"] == ["odbior"]
+    assert "kto płaci" in item["reasons"][0]
+
+    matches = _matches(demo)
+    in_options = [
+        need["id"] for option in [matches["best"], *matches["alternatives"]] for need in option["needs"]
+    ]
+    assert need_id not in in_options
+    assert need_id not in [item["need"]["id"] for item in matches["rejected"]]
+    for budget in (4, 8, 30):
+        limited = _matches(demo, budget)
+        options = [limited["best"], *limited["alternatives"]] if limited["best"] else limited["alternatives"]
+        assert need_id not in [need["id"] for option in options for need in option["needs"]]
+
+
+def test_seed_has_no_near_misses_and_unrelated_tags_stay_hidden(demo):
+    # Lutownica Kasi nie jest „prawie” szyciem: nie pokazujemy jej Oli ani jako uzgodnienia.
+    assert demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()["near_misses"] == []
+    ola = as_user("u_ola")
+    assert demo.get("/api/ai/plans/together_01/near-misses", headers=ola).json()["near_misses"] == []
+
+
+def test_near_misses_only_for_plan_host(demo):
+    assert demo.get("/api/ai/plans/along_01/near-misses", headers=JULIA).status_code == 403
+    assert demo.get("/api/ai/plans/nope/near-misses", headers=TOMEK).status_code == 404

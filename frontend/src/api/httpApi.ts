@@ -11,6 +11,7 @@ import type {
   JoinRequest,
   MatchOption,
   Mode,
+  NearMiss,
   Need,
   NeedDraft,
   NeedMatches,
@@ -437,6 +438,23 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
       const q = budgetMinutes === undefined ? '' : `?extra_budget_minutes=${budgetMinutes}`
       const data = await request<{ text: string; source: 'llm' | 'engine' }>(`/api/ai/plans/${encodeURIComponent(planId)}/explanation${q}`, {}, userId)
       return { text: data.text, source: data.source }
+    },
+
+    async listNearMisses(userId: string, planId: string): Promise<NearMiss[]> {
+      const [data, places] = await Promise.all([
+        request<{ near_misses: { need: RawNeed; missing_tags: string[]; similar_tags: string[]; reasons: string[] }[] }>(
+          `/api/ai/plans/${encodeURIComponent(planId)}/near-misses`,
+          {},
+          userId,
+        ),
+        ensurePlaces(),
+      ])
+      return data.near_misses.map((n) => ({
+        need: mapNeed(n.need, places),
+        missingTags: n.missing_tags,
+        similarTags: n.similar_tags,
+        reasons: n.reasons,
+      }))
     },
 
     async getPlanMatches(

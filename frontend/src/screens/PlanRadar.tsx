@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { MODE_LABEL, MODE_TONE, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
-import type { MatchOption, Place, PlanExplanation, PlanMatches } from '../api/types.ts'
+import type { MatchOption, NearMiss, Place, PlanExplanation, PlanMatches } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
@@ -152,6 +152,34 @@ function PlanSummary({ planId, budgetMinutes }: { planId: string; budgetMinutes?
       </Button>
       {state.error ? <Notice tone="warning">{state.error}</Notice> : null}
     </div>
+  )
+}
+
+/**
+ * „Prawie pasuje” (AI-4): potrzeby, które silnik odrzucił tylko za podobny, ale inny rodzaj pomocy.
+ * Osobna lista, bez minut i bez zaznaczania: to nie jest dopasowanie, najwyżej temat do uzgodnienia.
+ */
+function NearMisses({ planId, load }: { planId: string; load: (userId: string, planId: string) => Promise<NearMiss[]> }) {
+  const { userId } = useSession()
+  const res = useAsync(() => load(userId, planId), `near|${planId}|${userId}`)
+  if (res.status !== 'success' || res.data.length === 0) return null
+  return (
+    <Card className="stack">
+      <h2>Prawie pasuje</h2>
+      <p className="muted">Te osoby potrzebują czegoś podobnego, ale nie tego, co oferujesz. Nie są w dopasowaniach. Możesz najwyżej rozszerzyć plan albo odpuścić.</p>
+      <ul role="list" className="rejected">
+        {res.data.map((n) => (
+          <li key={n.need.id}>
+            <p className="rejected__title">
+              {n.need.requesterName}: {n.need.title}
+            </p>
+            <p>
+              <Tag tone="amber">Wymaga uzgodnienia</Tag> <span className="muted">{n.reasons.join(' ')}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Card>
   )
 }
 
@@ -318,6 +346,7 @@ export function PlanRadar() {
               ) : (
                 <Notice tone="info">Ten plan należy do: {m.plan.hostName}. Wybór potrzeb należy do gospodarza.</Notice>
               )}
+              {isHost && api.listNearMisses ? <NearMisses planId={m.plan.id} load={api.listNearMisses} /> : null}
             </aside>
           </div>
         </>

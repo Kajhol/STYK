@@ -1,4 +1,6 @@
-"""Asystent AI: szkic potrzeby (AI-1), ukryte zasoby (AI-2), wyjaśnienie wyniku (AI-3). Patrz app/ai.
+"""Asystent AI: szkic potrzeby (AI-1), ukryte zasoby (AI-2), wyjaśnienie (AI-3), „prawie pasuje” (AI-4).
+
+Patrz app/ai.
 
 - Odpowiedzi to podpowiedzi do potwierdzenia: nic nie jest zapisywane, nic nie zmienia dopasowań.
 - ``source`` mówi uczciwie, czy podpowiedź dał LLM (``llm``), czy reguły (``rules``, także bez klucza).
@@ -18,12 +20,14 @@ from app.ai import llm
 from app.ai.catalog import Catalog, build_catalog
 from app.ai.draft import draft_need
 from app.ai.explain import explain
+from app.ai.near import near_misses
 from app.ai.offers import offer_hints
 from app.api import matching, serialize
 from app.api.deps import Actor, Conn
 from app.api.errors import forbidden, not_found
 from app.api.validation import Fields
 from app.db import store
+from app.engine.model import Plan, User
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
@@ -101,6 +105,15 @@ def plan_hints(body: PlanHintsRequest, actor: Actor, conn: Conn) -> dict:
     }
 
 
+def _own_plan(conn: sqlite3.Connection, plan_id: str, actor: User) -> Plan:
+    plan = store.get_plan(conn, plan_id)
+    if plan is None or plan.community_id != actor.community_id:
+        raise not_found("Nie ma takiego planu.")
+    if plan.host_id != actor.id:
+        raise forbidden("Dopasowania planu widzi tylko jego autor.")
+    return plan
+
+
 @router.get("/plans/{plan_id}/explanation")
 def plan_explanation(
     plan_id: str,
@@ -109,11 +122,29 @@ def plan_explanation(
     extra_budget_minutes: Annotated[int | None, Query(ge=0, le=60)] = None,
 ) -> dict:
     """Wynik dopasowania jednym zdaniem. Liczby pochodzą z silnika; LLM tylko je opowiada."""
-    plan = store.get_plan(conn, plan_id)
-    if plan is None or plan.community_id != actor.community_id:
-        raise not_found("Nie ma takiego planu.")
-    if plan.host_id != actor.id:
-        raise forbidden("Dopasowania planu widzi tylko jego autor.")
+    plan = _own_plan(conn, plan_id, actor)
     matches = matching.plan_matches(conn, plan, clock.now(), budget_minutes=extra_budget_minutes)
     result = explain(matches, _completer())
     return {"text": result.text, "source": result.source, "estimated": True}
+
+
+@router.get("/plans/{plan_id}/near-misses")
+def plan_near_misses(plan_id: str, actor: Actor, conn: Conn) -> dict:
+    """Potrzeby różniące się od planu tylko podobnym tagiem. To nie są dopasowania: wymagają uzgodnienia."""
+    plan = _own_plan(conn, plan_id, actor)
+    now = clock.now()
+    world = store.load_world(conn, plan.community_id)
+    found = near_misses(plan, store.list_needs(conn, plan.community_id), world, now)
+    return {
+        "near_misses": [
+            {
+                "need": serialize.need_json(item.need, world, now),
+                "missing_tags": list(item.missing),
+                "similar_tags": list(item.similar_to),
+                "reasons": list(item.reasons),
+            }
+            for item in found
+        ],
+        "requires_agreement": True,
+        "counts_as_match": False,
+    }
