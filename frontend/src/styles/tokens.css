@@ -33,6 +33,14 @@
   --error-soft: #fbe9e7;
   --on-color: #ffffff;
 
+  /* pas nagłówka (ciemny teal z rodziny zieleni trybu): biały tekst 11.6:1 */
+  --band: #12393a;
+  --band-2: #1b4a4b; /* hover na pasie */
+  --on-band: #ffffff;
+  --on-band-muted: rgb(255 255 255 / 0.78); /* 8.2:1 */
+  --along-on-band: #46d39a;
+  --together-on-band: #8fb3ff;
+
   /* schemat kampusu */
   --map-ground: #e6ebe9;
   --map-grid: #d2dad8;

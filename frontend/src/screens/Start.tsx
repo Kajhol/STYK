@@ -165,6 +165,9 @@ function PresetRail({ presets }: { presets: AsyncState<Preset[]> & { reload: () 
             <li key={p.id}>
               <Link to={`/plan/nowy?preset=${p.id}`} className={`tile tint--${p.id} tile--${p.mode.toLowerCase()}`}>
                 <span className="tile__mode">{MODE_LABEL[p.mode]}</span>
+              <span className="tile__go" aria-hidden="true">
+                <Icon name="arrow" size={16} />
+              </span>
                 <span className="tile__title">{p.label}</span>
                 <span className="visually-hidden">, {MODE_HINT[p.mode]}</span>
                 <img src={PRESET_IMAGE[p.id]} alt="" className="tile__img" width={280} height={280} decoding="async" />
@@ -211,9 +214,39 @@ export function Start() {
 
   return (
     <div className="page start">
-      <header className="start__head">
+      <header className="page-head start__head">
         <p className="start__date">{TODAY}</p>
         <h1 className="start__title">Twój dzień</h1>
+        <p className="page-head__lead">Zacznij od tego, co i tak robisz. Silnik podpowie, komu możesz przy okazji pomóc.</p>
+        <nav className="quickbar" aria-label="Szybkie akcje">
+          <Link to="/plan/nowy" className="quickbar__item">
+            <span className="quickbar__icon quickbar__icon--along">
+              <Icon name="route" size={22} />
+            </span>
+            <span className="quickbar__text">
+              <span className="quickbar__title">Dodaj plan</span>
+              <span className="quickbar__hint">To, co i tak dziś robisz</span>
+            </span>
+          </Link>
+          <Link to="/potrzeba/nowa" className="quickbar__item">
+            <span className="quickbar__icon">
+              <Icon name="need" size={22} />
+            </span>
+            <span className="quickbar__text">
+              <span className="quickbar__title">Dodaj potrzebę</span>
+              <span className="quickbar__hint">Wydruk, zakupy, pożyczona maszyna</span>
+            </span>
+          </Link>
+          <Link to="/radar" className="quickbar__item">
+            <span className="quickbar__icon quickbar__icon--together">
+              <Icon name="radar" size={22} />
+            </span>
+            <span className="quickbar__text">
+              <span className="quickbar__title">Otwórz Radar</span>
+              <span className="quickbar__hint">Co pasuje teraz</span>
+            </span>
+          </Link>
+        </nav>
       </header>
 
       <PresetRail presets={presets} />
@@ -256,17 +289,6 @@ export function Start() {
         </div>
       </div>
 
-      <section className="need-band" aria-labelledby="need-title">
-        <div className="need-band__text">
-          <h2 id="need-title">Czego potrzebujesz?</h2>
-          <p>
-            Odbiór wydruku, drobne zakupy, pożyczona maszyna. Nie musisz niczego oferować w zamian. Potrzeba poczeka, aż pojawi się pasujący plan.
-          </p>
-        </div>
-        <Link to="/potrzeba/nowa" className="btn need-band__btn">
-          Dodaj potrzebę
-        </Link>
-      </section>
     </div>
   )
 }

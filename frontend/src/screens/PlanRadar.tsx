@@ -140,7 +140,6 @@ export function PlanRadar() {
       ) : null}
       {m ? (
         <>
-          {created ? <Notice tone="success" title="Plan opublikowany">Szukamy potrzeb, które pasują do tego, co i tak robisz.</Notice> : null}
           <header className="page-head">
             <div className="cluster">
               <Tag tone={MODE_TONE[m.plan.mode]}>{MODE_LABEL[m.plan.mode]}</Tag>
@@ -152,6 +151,7 @@ export function PlanRadar() {
             </p>
             <TtlCountdown acceptUntil={m.plan.acceptUntil} />
           </header>
+          {created ? <Notice tone="success" title="Plan opublikowany">Szukamy potrzeb, które pasują do tego, co i tak robisz.</Notice> : null}
 
           <div className="radar radar--areas">
               <Card className="stack radar__bundle">

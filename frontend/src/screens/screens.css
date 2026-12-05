@@ -4,18 +4,62 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-7);
 }
-/* Nagłówek ekranu: sam krój, bez ozdobników. */
+/* Nagłówek ekranu: na ciemnym pasie, który łączy się z menu. Tytuł wyśrodkowany. */
+.page-head,
+.page > .back-link {
+  position: relative;
+  isolation: isolate;
+  color: var(--on-band);
+}
+.page-head::before,
+.page > .back-link::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: -100vw;
+  right: -100vw; /* przycina .shell (overflow-x: clip) */
+  background: var(--band);
+}
+/* Pas zaczyna się tuż pod menu (zakrywa górny odstęp .main) */
+.page > .page-head:first-child::before,
+.page > .back-link::before {
+  top: calc(-1 * var(--s-5));
+}
+/* Link powrotu i nagłówek: jeden pas bez szczeliny */
+.page > .back-link::before {
+  bottom: calc(-1 * (var(--s-7) - var(--s-6)) - 1px);
+}
 .page-head {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: var(--s-3);
+  padding: var(--s-5) 0 var(--s-7);
+  text-align: center;
+}
+.page-head > * {
   max-width: 760px;
 }
-.page-head__lead {
+.page-head .cluster {
+  justify-content: center;
+}
+.page-head .ttl {
+  justify-self: center;
+}
+.page-head__lead,
+.page-head .muted {
   font-size: var(--t-lg);
   line-height: 1.4;
   max-width: 52ch;
-  color: var(--muted);
+  color: var(--on-band-muted);
+}
+.page > .back-link {
+  color: var(--on-band);
+}
+.page > .back-link :focus-visible,
+.page-head :focus-visible {
+  outline-color: var(--on-band);
 }
 
 .back-link {
@@ -108,12 +152,16 @@
   gap: var(--s-7);
 }
 .start__head {
-  display: grid;
-  gap: var(--s-1);
+  gap: var(--s-3);
+  padding-bottom: 0;
+}
+/* Pas kończy się w połowie paska akcji: pasek „siedzi” na krawędzi, jak wyszukiwarka */
+.page > .start__head::before {
+  bottom: 44px;
 }
 .start__date {
   font: 500 var(--t-lg) / 1.2 var(--font-sign);
-  color: var(--muted);
+  color: var(--on-band-muted);
 }
 .start__date::first-letter {
   text-transform: uppercase;
@@ -124,6 +172,99 @@
   font-stretch: 88%;
   letter-spacing: -0.02em;
   line-height: 0.95;
+}
+
+/* Pasek akcji na krawędzi pasa */
+.page-head > .quickbar {
+  max-width: 980px;
+}
+.quickbar {
+  display: grid;
+  width: 100%;
+  margin-top: var(--s-5);
+  padding: var(--s-2);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 18px 40px -24px rgb(15 26 28 / 0.55);
+}
+/* Linie podziału między akcjami: proste kreski, nie obramowanie zaokrąglonego pola */
+.quickbar__item + .quickbar__item {
+  position: relative;
+}
+.quickbar__item + .quickbar__item::before {
+  content: '';
+  position: absolute;
+  left: var(--s-4);
+  right: var(--s-4);
+  top: 0;
+  height: 1px;
+  background: var(--rule);
+}
+@media (min-width: 768px) {
+  .quickbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .quickbar__item + .quickbar__item::before {
+    left: 0;
+    right: auto;
+    top: var(--s-3);
+    bottom: var(--s-3);
+    width: 1px;
+    height: auto;
+  }
+}
+.quickbar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 64px;
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--m-out) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .quickbar__item:hover {
+    background: var(--ground);
+  }
+}
+.quickbar__item:active {
+  background: var(--rule);
+}
+.quickbar__item:focus-visible {
+  outline-color: var(--ink);
+}
+.quickbar__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  background: var(--ground);
+  color: var(--ink);
+}
+.quickbar__icon--along {
+  background: var(--along-soft);
+  color: var(--along-ink);
+}
+.quickbar__icon--together {
+  background: var(--together-soft);
+  color: var(--together-ink);
+}
+.quickbar__text {
+  display: grid;
+  gap: 2px;
+}
+.quickbar__title {
+  font: 700 var(--t-md) / 1.2 var(--font-sign);
+}
+.quickbar__hint {
+  font-size: var(--t-sm);
+  color: var(--muted);
 }
 
 /* Półka */
@@ -178,7 +319,7 @@
 .shelf__rail {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 68%;
+  grid-auto-columns: 46%;
   gap: var(--s-3);
   margin: 0 calc(-1 * var(--gut));
   padding: var(--s-2) var(--gut) var(--s-3);
@@ -190,7 +331,7 @@
 }
 @media (min-width: 640px) {
   .shelf__rail {
-    grid-auto-columns: 236px;
+    grid-auto-columns: 200px;
   }
 }
 @media (min-width: 1248px) {
@@ -212,8 +353,8 @@
   align-content: start;
   gap: var(--s-1);
   height: 100%;
-  aspect-ratio: 3 / 4;
-  padding: var(--s-4) var(--s-4) 0;
+  aspect-ratio: 4 / 5;
+  padding: var(--s-3) var(--s-3) 0;
   border-radius: var(--r-lg);
   background: var(--tint);
   color: var(--ink);
@@ -235,15 +376,15 @@
   color: var(--together-ink);
 }
 .tile__title {
-  font: 760 var(--t-xl) / 1 var(--font-sign);
+  font: 760 var(--t-lg) / 1.05 var(--font-sign);
   font-stretch: 88%;
   letter-spacing: -0.02em;
 }
 .tile__img {
   position: absolute;
   left: 50%;
-  bottom: -4%;
-  width: 92%;
+  bottom: 2%;
+  width: 74%;
   height: auto;
   transform: translateX(-50%);
   transition: transform 320ms var(--ease);
@@ -256,6 +397,27 @@
 .tile--other .tile__mode {
   background: var(--rule);
 }
+.tile__go {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--ink);
+  transition:
+    background-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover .tile__go {
+    background: var(--ink);
+    color: var(--on-color);
+  }
+}
 .tile__hint {
   color: var(--muted);
 }
@@ -265,8 +427,8 @@
   top: 60%;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: var(--ink);
   color: var(--on-color);
@@ -275,10 +437,10 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .tile:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
   }
   .tile:hover .tile__img {
-    transform: translateX(-50%) scale(1.04);
+    transform: translateX(-50%) scale(1.03);
   }
   .tile:hover .tile__plus {
     transform: translate(-50%, -50%) scale(1.06);
@@ -298,7 +460,7 @@
 }
 @media (min-width: 1000px) {
   .start__today {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     align-items: start;
   }
 }
@@ -392,50 +554,6 @@
     color: var(--ink);
     transform: translateX(3px);
   }
-}
-
-/* Ciemny pas: jedna główna akcja dla osoby z potrzebą */
-.need-band {
-  display: grid;
-  gap: var(--s-5);
-  align-items: center;
-  padding: var(--s-6) var(--s-5);
-  border-radius: var(--r-xl);
-  background: var(--ink);
-  color: var(--on-color);
-}
-@media (min-width: 768px) {
-  .need-band {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: var(--s-7);
-  }
-}
-.need-band__text {
-  display: grid;
-  gap: var(--s-2);
-}
-.need-band h2 {
-  font-size: var(--t-2xl);
-}
-.need-band p {
-  max-width: 56ch;
-  color: rgb(255 255 255 / 0.8);
-}
-.btn.need-band__btn {
-  justify-self: start;
-  min-height: 56px;
-  padding-inline: var(--s-6);
-  background: var(--paper);
-  color: var(--ink);
-  font-size: var(--t-lg);
-}
-@media (hover: hover) and (pointer: fine) {
-  .btn.need-band__btn:hover {
-    background: var(--ground);
-  }
-}
-.need-band :focus-visible {
-  outline-color: var(--on-color);
 }
 
 /* ===== Formularze ===== */

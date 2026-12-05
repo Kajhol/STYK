@@ -81,7 +81,7 @@ export function AppShell() {
       </header>
 
       {api.demo ? (
-        <aside aria-label="Tryb demo">
+        <aside aria-label="Tryb demo" className="demo-banner-wrap">
           <p className="demo-banner" role="note">
             <span className="demo-banner__mark" aria-hidden="true" />
             <span>
