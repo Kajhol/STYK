@@ -55,6 +55,10 @@ function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption
       {m.plan.mode === 'ALONG' ? (
         <RouteView
           schedule={option.schedule}
+          basePlaces={m.plan.places}
+          baselineMinutes={option.baselineMinutes}
+          proposedMinutes={option.proposedMinutes}
+          deltaMinutes={option.deltaMinutes}
           outside={m.rejected.filter((r) => r.code === 'PLACE_NOT_ALLOWED').flatMap((r) => (r.need.servicePlace ? [r.need.servicePlace] : []))}
         />
       ) : (
