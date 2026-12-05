@@ -1,12 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
-export type Theme = 'light' | 'dark' | 'contrast'
 export type FontSize = 'md' | 'lg' | 'xl'
 
-const THEME_KEY = 'styk-theme'
 const FONT_KEY = 'styk-font-size'
-
-const VALID_THEMES = new Set<Theme>(['light', 'dark', 'contrast'])
 const VALID_FONTS = new Set<FontSize>(['md', 'lg', 'xl'])
 
 function safeRead(key: string): string | null {
@@ -27,28 +23,13 @@ function safeWrite(key: string, value: string | null) {
   }
 }
 
-/** Domyślny motyw wg preferencji systemu (prefers-contrast / prefers-color-scheme). */
-function detectSystemTheme(): Theme {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'light'
-  if (window.matchMedia('(prefers-contrast: more)').matches) return 'contrast'
-  if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark'
-  return 'light'
-}
-
-function initialTheme(): Theme {
-  const saved = safeRead(THEME_KEY) as Theme | null
-  return saved && VALID_THEMES.has(saved) ? saved : detectSystemTheme()
-}
-
 function initialFontSize(): FontSize {
   const saved = safeRead(FONT_KEY) as FontSize | null
   return saved && VALID_FONTS.has(saved) ? saved : 'md'
 }
 
 type Preferences = {
-  theme: Theme
   fontSize: FontSize
-  setTheme: (theme: Theme) => void
   setFontSize: (size: FontSize) => void
   resetPreferences: () => void
 }
@@ -56,32 +37,16 @@ type Preferences = {
 const PreferencesContext = createContext<Preferences | null>(null)
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(initialTheme)
   const [fontSize, setFontSizeState] = useState<FontSize>(initialFontSize)
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
+    delete document.documentElement.dataset.theme
+    safeWrite('styk-theme', null)
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.fontSize = fontSize
   }, [fontSize])
-
-  // Jeśli użytkownik nie wybrał motywu ręcznie, reaguj na zmianę preferencji systemu.
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = () => {
-      if (!safeRead(THEME_KEY)) setThemeState(detectSystemTheme())
-    }
-    media.addEventListener?.('change', onChange)
-    return () => media.removeEventListener?.('change', onChange)
-  }, [])
-
-  function setTheme(next: Theme) {
-    setThemeState(next)
-    safeWrite(THEME_KEY, next)
-  }
 
   function setFontSize(next: FontSize) {
     setFontSizeState(next)
@@ -89,14 +54,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }
 
   function resetPreferences() {
-    safeWrite(THEME_KEY, null)
     safeWrite(FONT_KEY, null)
-    setThemeState(detectSystemTheme())
     setFontSizeState('md')
   }
 
   return (
-    <PreferencesContext.Provider value={{ theme, fontSize, setTheme, setFontSize, resetPreferences }}>
+    <PreferencesContext.Provider value={{ fontSize, setFontSize, resetPreferences }}>
       {children}
     </PreferencesContext.Provider>
   )
