@@ -1,0 +1,245 @@
+"""Asystent AI (app/ai): reguły bez klucza, walidacja odpowiedzi LLM i endpointy /api/ai (AI-1, AI-2, T13).
+
+LLM nigdy nie jest tu wołany naprawdę: w miejsce ``complete`` podajemy funkcję z gotową odpowiedzią,
+także celowo błędną, żeby sprawdzić, że do szkicu trafiają tylko wartości z katalogu.
+"""
+
+import ast
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+from app import clock, config
+from app.ai import llm
+from app.ai.catalog import build_catalog
+from app.ai.draft import draft_need
+from app.ai.offers import offer_hints
+from app.db import seed
+from app.engine.model import Capability, CapabilityType, Mode, Place
+from tests.conftest import as_user
+
+NOW = clock.parse_iso("2026-12-06T10:00:00+01:00")
+JULIA, TOMEK = as_user("u_julia"), as_user("u_tomek")
+
+
+@pytest.fixture
+def catalog():
+    capabilities = {}
+    for preset in seed.PRESETS:
+        for cap in preset["capabilities"]:
+            capabilities.setdefault(
+                cap["tag"],
+                Capability(
+                    cap["tag"], CapabilityType(cap["type"]), cap["quantity"], cap["label"], cap["conditions"]
+                ),
+            )
+    return build_catalog(
+        seed.PRESETS,
+        [Place(place_id, seed.COMMUNITY, label) for place_id, label, _, _ in seed.PLACES],
+        capabilities,
+        {tag: frozenset({cap}) for tag, cap in seed.TAG_REQUIREMENTS},
+    )
+
+
+def answer(data: dict | None):
+    def complete(system: str, user_text: str, schema: dict) -> dict | None:
+        assert "STYK" in system and user_text
+        assert schema["additionalProperties"] is False
+        return data
+
+    return complete
+
+
+def local(value: datetime) -> str:
+    return clock.to_local(value).strftime("%Y-%m-%d %H:%M")
+
+
+# --- AI-1: reguły (bez klucza) ---------------------------------------------------------------
+
+
+def test_rules_turn_along_text_into_draft(catalog):
+    draft = draft_need(
+        "Muszę wydrukować notatki na ksero i oddać na wydziale przed 11:30, 5 min", catalog, NOW
+    )
+    assert draft.source == "rules"
+    assert draft.required_tags == ("przekazanie", "wydruk")
+    assert draft.allowed_modes == (Mode.ALONG,)
+    assert (draft.service_place_id, draft.handover_place_id) == ("ksero", "wydzial")
+    assert local(draft.earliest_at) == "2026-12-06 10:00"  # domyślnie teraz
+    assert local(draft.deadline_at) == "2026-12-06 11:30"
+    assert draft.service_minutes == 5
+    assert draft.filled_by["earliest_at"] == "default" and draft.filled_by["deadline_at"] == "rules"
+
+
+def test_rules_stationary_need_gets_preset_place_tomorrow_and_default_window(catalog):
+    draft = draft_need("Rozdarły mi się spodnie, chcę je zaszyć jutro od 18", catalog, NOW)
+    assert draft.required_tags == ("naprawa_odziezy",)
+    assert draft.allowed_modes == (Mode.TOGETHER,)
+    assert draft.service_place_id == "pracownia"
+    assert local(draft.earliest_at) == "2026-12-07 18:00"
+    assert local(draft.deadline_at) == "2026-12-07 21:00"
+
+
+def test_rules_read_cost_in_grosz_and_past_hour_means_tomorrow(catalog):
+    draft = draft_need("Kup mi baterie w sklepie do 9:15, max 12,50 zł", catalog, NOW)
+    assert draft.required_tags == ("zakupy",) and draft.service_place_id == "sklep"
+    assert draft.max_cost_grosz == 1250
+    assert local(draft.deadline_at) == "2026-12-07 09:15"
+
+
+def test_unknown_text_leaves_fields_for_the_user(catalog):
+    draft = draft_need("hej", catalog, NOW)
+    assert draft.required_tags == () and draft.service_place_id is None
+    assert draft.allowed_modes == (Mode.ALONG, Mode.TOGETHER)
+    assert draft.title == "hej"
+
+
+# --- AI-1: walidacja LLM ---------------------------------------------------------------------
+
+
+LLM_OK = {
+    "title": "Odbiór wydruku z ksero",
+    "required_tags": ["wydruk"],
+    "allowed_modes": ["ALONG"],
+    "service_place_id": "ksero",
+    "handover_place_id": "wydzial",
+    "day": "today",
+    "earliest_time": "10:30",
+    "deadline_time": "12:00",
+    "service_minutes": 3,
+    "max_cost_zl": 0,
+}
+
+
+def test_valid_llm_answer_overrides_rules(catalog):
+    draft = draft_need("potrzebuję wydruku", catalog, NOW, answer(LLM_OK))
+    assert draft.source == "llm"
+    assert draft.title == "Odbiór wydruku z ksero"
+    assert (draft.service_place_id, draft.handover_place_id) == ("ksero", "wydzial")
+    assert local(draft.earliest_at) == "2026-12-06 10:30" and local(draft.deadline_at) == "2026-12-06 12:00"
+    assert draft.service_minutes == 3
+    assert draft.filled_by["service_place_id"] == "llm"
+
+
+def test_llm_values_outside_catalog_are_dropped_not_guessed(catalog):
+    invented = LLM_OK | {
+        "required_tags": ["teleportacja"],
+        "allowed_modes": ["FLY"],
+        "service_place_id": "pokoj_214",
+        "handover_place_id": "",
+        "earliest_time": "25:99",
+        "deadline_time": "wczoraj",
+        "service_minutes": 999,
+        "max_cost_zl": 5000,
+    }
+    draft = draft_need("Wydrukuj mi notatki na ksero", catalog, NOW, answer(invented))
+    assert draft.required_tags == ("wydruk",)  # z reguł, nie z LLM
+    assert draft.service_place_id == "ksero" and draft.handover_place_id is None
+    assert draft.service_minutes == 10 and draft.max_cost_grosz == 0
+    assert draft.filled_by["required_tags"] == "rules" and draft.filled_by["service_minutes"] == "default"
+
+
+def test_llm_failure_falls_back_to_rules(catalog):
+    draft = draft_need("Wydrukuj mi notatki na ksero", catalog, NOW, answer(None))
+    assert draft.source == "rules" and draft.required_tags == ("wydruk",)
+
+
+def test_window_from_llm_must_make_sense(catalog):
+    backwards = LLM_OK | {"earliest_time": "12:00", "deadline_time": "11:00"}
+    draft = draft_need("wydruk", catalog, NOW, answer(backwards))
+    assert draft.earliest_at < draft.deadline_at
+
+
+# --- AI-2: ukryte zasoby ---------------------------------------------------------------------
+
+
+def test_offer_rules_suggest_only_new_capabilities(catalog):
+    hints = offer_hints("Idę na ksero, potem do sklepu", ["odbior"], catalog, "ksero")
+    assert hints.source == "rules"
+    tags = [hint.tag for hint in hints.hints]
+    assert "odbior" not in tags and tags == ["zakup", "przekazanie"]
+    assert all(hint.reason for hint in hints.hints)
+
+
+def test_offer_llm_answer_is_filtered_to_catalog(catalog):
+    data = {
+        "hints": [
+            {"tag": "maszyna_do_szycia", "reason": "Masz maszynę, ktoś może skrócić nogawki."},
+            {"tag": "maszyna_do_szycia", "reason": "duplikat"},
+            {"tag": "odbior", "reason": "już zaoferowane"},
+            {"tag": "rower", "reason": "spoza katalogu"},
+            {"tag": "szycie_podstawy", "reason": "  "},
+        ]
+    }
+    hints = offer_hints("Szyję wieczorem", ["odbior"], catalog, complete=answer(data))
+    assert hints.source == "llm"
+    assert [(hint.tag, hint.type) for hint in hints.hints] == [("maszyna_do_szycia", CapabilityType.ITEM)]
+
+
+def test_offer_nothing_left_to_suggest(catalog):
+    hints = offer_hints("Idę na ksero", list(catalog.capabilities), catalog, "ksero", answer({"hints": []}))
+    assert hints.hints == () and hints.source == "rules"
+
+
+# --- LLM bez klucza ----------------------------------------------------------------------------
+
+
+def test_llm_disabled_without_key(monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
+    assert not llm.enabled()
+    assert llm.complete_json("system", "tekst", {"type": "object"}) is None
+
+
+def test_ai_package_does_not_touch_database_or_http():
+    ai_dir = Path(__file__).resolve().parents[1] / "app" / "ai"
+    for path in ai_dir.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                assert not node.module.startswith(("app.db", "app.api", "sqlite3", "fastapi")), path.name
+
+
+# --- API ---------------------------------------------------------------------------------------
+
+
+def test_api_need_draft_works_without_key(demo, monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
+    response = demo.post(
+        "/api/ai/need-draft", json={"text": "Wydrukuj notatki na ksero przed 11:30"}, headers=JULIA
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "rules" and body["confirm_required"] is True
+    draft = body["draft"]
+    assert draft["required_tags"] == ["wydruk"] and draft["service_place_id"] == "ksero"
+    assert draft["deadline_at"] == "2026-12-06T11:30:00+01:00"
+    # Szkic przechodzi walidację POST /api/needs bez zmian.
+    created = demo.post("/api/needs", json=draft, headers=JULIA)
+    assert created.status_code == 201
+
+
+def test_api_need_draft_uses_llm_when_enabled(demo, monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "test-key")
+    monkeypatch.setattr(llm, "complete_json", answer(LLM_OK))
+    body = demo.post("/api/ai/need-draft", json={"text": "wydruk"}, headers=JULIA).json()
+    assert body["source"] == "llm" and body["draft"]["title"] == "Odbiór wydruku z ksero"
+
+
+def test_api_plan_hints(demo, monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
+    body = demo.post(
+        "/api/ai/plan-hints",
+        json={"text": "Idę na ksero, potem na wydział", "preset_id": "ksero", "capability_tags": ["odbior"]},
+        headers=TOMEK,
+    ).json()
+    assert body["source"] == "rules"
+    assert [hint["tag"] for hint in body["hints"]] == ["przekazanie"]
+    assert body["hints"][0]["label"] == "Przekazanie w publicznym punkcie"
+
+
+def test_api_ai_requires_demo_user_and_text(demo):
+    assert demo.post("/api/ai/need-draft", json={"text": "x"}).status_code == 401
+    empty = demo.post("/api/ai/need-draft", json={"text": "  "}, headers=JULIA)
+    assert empty.status_code == 400 and "text" in empty.json()["error"]["details"]["fields"]
+    long = demo.post("/api/ai/plan-hints", json={"text": "a" * 301}, headers=TOMEK)
+    assert long.status_code == 400

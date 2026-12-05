@@ -54,3 +54,6 @@ DISPLAY_TIMEZONE = "Europe/Warsaw"
 # Opcjonalny klucz LLM (tylko podpowiadanie tagów z opisu).
 # Aplikacja MUSI działać bez niego (fallback ręczny, T13).
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
+# Model i limit czasu asystenta (app/ai). Po przekroczeniu czasu asystent wraca do reguł.
+LLM_MODEL = os.getenv("STYK_LLM_MODEL", "claude-opus-5-5").strip()
+LLM_TIMEOUT_SECONDS = float(os.getenv("STYK_LLM_TIMEOUT_SECONDS", "15"))
