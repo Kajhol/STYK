@@ -485,7 +485,7 @@ def test_seed_history_gives_each_person_their_own_shortcuts(demo):
     assert keys("u_adam") == {("Odebrać opłaconą baterię 9V ze sklepu", 3)}  # szycie tylko 2 razy
     assert keys("u_michal") == {("Przekazać kopertę z Akademika na Wydział", 3)}  # nauka tylko 2 razy
     assert keys("u_kasia") == {("gotowanie", 3), ("Pożyczyć lutownicę na 30 min", 3)}
-    assert demo.post("/api/demo/reset").json()["needs_open"] == 8  # historia nie jest otwarta
+    assert demo.post("/api/demo/reset").json()["needs_open"] == 9  # historia nie jest otwarta
 
 
 def test_habits_count_only_recent_entries_and_plans_by_activity():

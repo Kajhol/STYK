@@ -69,6 +69,13 @@ SZYCIE = {
     "quantity": 1,
     "conditions": "",
 }
+GOTOWANIE = {
+    "tag": "nauka_gotowania",
+    "type": "SKILL",
+    "label": "Podstawy gotowania",
+    "quantity": 1,
+    "conditions": "",
+}
 
 PRESETS = (
     {
@@ -130,15 +137,7 @@ PRESETS = (
         "title": "Gotuję obiad",
         "tags": ["gotowanie", "nauka_gotowania"],
         "place_ids": ["kuchnia"],
-        "capabilities": [
-            {
-                "tag": "nauka_gotowania",
-                "type": "SKILL",
-                "label": "Podstawy gotowania",
-                "quantity": 1,
-                "conditions": "",
-            }
-        ],
+        "capabilities": [GOTOWANIE],
     },
     {
         "id": "nauka",
@@ -193,6 +192,26 @@ PLANS = (
             "Miejsce publiczne",
         ],
     },
+    # Role Switch (§5, §9): Julia gotuje jutro obiad i może nauczyć tego innych. Silnik pokaże to Oli
+    # i Julii jako kolejną fuzję tylko po ich zakończonej fuzji i obustronnej zgodzie (T12).
+    {
+        "id": "together_cook_01",
+        "host_id": "u_julia",
+        "mode": "TOGETHER",
+        "action_tag": "gotowanie",
+        "title": "Gotuję tani obiad",
+        "start": 27 * 60,
+        "base_end": 27 * 60 + 45,
+        "ttl": 26 * 60 + 30,
+        "extra_budget_minutes": 20,
+        "max_requests": 1,
+        "place_ids": ["kuchnia"],
+        "capabilities": [GOTOWANIE],
+        "conditions": [
+            "Składniki na własną porcję przynosisz sam(a)",
+            "Kuchnia wspólna akademika",
+        ],
+    },
 )
 
 
@@ -230,6 +249,9 @@ NEEDS = (
     # nie dopasuje (inny tag), ale gospodarz widzi to osobno jako „wymaga uzgodnienia”.
     _need("buy_01", "u_michal", "Kupić baterie AA w sklepie elektronicznym", ["zakupy"],
           ["ALONG"], "sklep", "wydzial", 0, 45, 3),
+    # Role Switch: Ola chce się nauczyć taniego posiłku (jutro 13:00–14:30), pasuje do gotowania Julii.
+    _need("cook_need_01", "u_ola", "Chcę nauczyć się taniego posiłku", ["nauka_gotowania"],
+          ["TOGETHER"], "kuchnia", None, 27 * 60, 28 * 60 + 30, 20),
     # Brak pasującego planu: stan oczekiwania, nie sztuczny match (§4.1).
     _need("need_lutownica", "u_kasia", "Pożyczyć lutownicę na 30 min", ["lutowanie"],
           ["TOGETHER"], "pracownia", None, 0, 4 * 60, 30),

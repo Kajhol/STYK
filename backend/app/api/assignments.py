@@ -1,4 +1,4 @@
-"""Przypisania: odczyt, akceptacja, odmowa i anulowanie (contract: /api/assignments..., §7 on_accept).
+"""Przypisania: odczyt, akceptacja, odmowa, anulowanie i wykonanie (contract: /api/assignments..., §7).
 
 Zasady:
 - każda decyzja w ``db.transaction`` (BEGIN IMMEDIATE), czas tylko z ``clock.now()``;
@@ -7,7 +7,8 @@ Zasady:
 - po TTL nie ma nowych zgód, wcześniejsze CONFIRMED zostają (T07);
 - dopiero obie zgody + ponowna walidacja silnika = atomowa rezerwacja potrzeby, czasu
   i budżetu (T09; jedną aktywną rezerwację na potrzebę pilnuje też unikalny indeks w bazie);
-- plan albo potrzeba zmienione po propozycji = propozycja wygasa, potrzebna nowa zgoda (T10).
+- plan albo potrzeba zmienione po propozycji = propozycja wygasa, potrzebna nowa zgoda (T10);
+- wykonanie potwierdza każda strona osobno; ``COMPLETED`` dopiero po obu potwierdzeniach (T11).
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ router = APIRouter(prefix="/assignments", tags=["assignments"])
 
 PENDING = serialize.PENDING
 STALE_MESSAGE = "Ta propozycja jest już nieaktualna."
+NOT_CONFIRMED_MESSAGE = "Wykonanie można potwierdzić tylko w potwierdzonej fuzji."
 
 
 class Decision(BaseModel):
@@ -207,5 +209,28 @@ def cancel(assignment_id: str, body: Decision, actor: Actor, conn: Conn) -> dict
             store.release_reservation(conn, assignment_id)
             back = NeedStatus.OPEN if now < need.deadline_at else NeedStatus.EXPIRED
             store.set_need_status(conn, need.id, back.value)
+        store.set_fusion_status(conn, row["fusion_id"])
+    return _response(conn, assignment_id)
+
+
+@router.post("/{assignment_id}/complete")
+def complete(assignment_id: str, actor: Actor, conn: Conn) -> dict:
+    """Potwierdzenie wykonania przez jedną stronę; dopiero obie strony = ``COMPLETED`` (T11)."""
+    now = clock.now()
+    with db.transaction(conn):
+        row, plan, need = _load(conn, assignment_id, actor)
+        field = "host_confirmed_at" if actor.id == plan.host_id else "requester_confirmed_at"
+        if row["status"] == "COMPLETED" or (row["status"] == "CONFIRMED" and row[field] is not None):
+            return _response(conn, assignment_id)  # drugie potwierdzenie tej samej osoby: bez zmian
+        if row["status"] != "CONFIRMED":
+            raise ApiError(409, "NOT_CONFIRMED", NOT_CONFIRMED_MESSAGE)
+        other = "requester_confirmed_at" if field == "host_confirmed_at" else "host_confirmed_at"
+        if row[other] is None:
+            store.update_assignment(conn, assignment_id, row["version"], **{field: clock.to_iso(now)})
+        else:
+            store.update_assignment(
+                conn, assignment_id, row["version"], status="COMPLETED", **{field: clock.to_iso(now)}
+            )
+            store.set_need_status(conn, need.id, NeedStatus.COMPLETED.value)
         store.set_fusion_status(conn, row["fusion_id"])
     return _response(conn, assignment_id)
