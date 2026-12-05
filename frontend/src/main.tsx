@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { ApiProvider } from './api/ApiContext.tsx'
 import { createFixtureApi } from './api/fixtureApi.ts'
 import { routes } from './app/routes.tsx'
+import { SessionProvider } from './app/session.tsx'
 import './styles/base.css'
 
 // Teraz atrapa na fixtures. Po tasku 1.4: createHttpApi() wg contract/.
@@ -13,7 +14,9 @@ const router = createBrowserRouter(routes)
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ApiProvider api={api}>
-      <RouterProvider router={router} />
+      <SessionProvider>
+        <RouterProvider router={router} />
+      </SessionProvider>
     </ApiProvider>
   </StrictMode>,
 )
