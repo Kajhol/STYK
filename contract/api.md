@@ -23,6 +23,17 @@ Zmiana kontraktu = osobny PR tylko w `contract/`, zatwierdzony przez B i C.
 Nagłówek **`X-Demo-User: u_julia`** na każdym żądaniu, które dotyczy użytkownika. Brak nagłówka tam, gdzie jest wymagany → `401 UNAUTHENTICATED`.
 Serwer bierze aktora wyłącznie z nagłówka (nie z body). W produkcji zastąpi go prawdziwa sesja.
 
+### Logowanie kontem Polsl (opcjonalne, obok konta demo)
+
+Student loguje się kontem `@student.polsl.pl` (pracownik `@polsl.pl`) przez Microsoft Entra ID, u Polsl dalej przez ADFS uczelni; STYK nie widzi hasła.
+Po logowaniu serwer ustawia ciasteczko **`styk_session`** (HttpOnly, SameSite=Lax) i bierze aktora z niego. Kolejność: sesja, potem `X-Demo-User`.
+Bez `STYK_MS_CLIENT_ID` logowanie jest wyłączone (`GET /api/auth/providers` → `microsoft: false`), a wszystko działa na kontach demo (T13).
+Logowanie to benefit (odznaka), nie warunek korzystania z apki. Odznaka znaczy „zalogowany kontem Polsl”, nie „zweryfikowany w USOS”.
+
+- Start: przeglądarka przechodzi (pełna nawigacja, nie `fetch`) na `GET /api/auth/microsoft/login`.
+- Powrót: serwer przekierowuje na `STYK_APP_URL` z `?login=ok` albo `?login_error=KOD` (`MS_DENIED` + `ms_error`, np. `consent_required` gdy uczelnia wymaga zgody administratora; `STATE_MISMATCH`; `TOKEN_EXCHANGE_FAILED`; `TOKEN_INVALID`; `WRONG_TENANT`; `DOMAIN_NOT_ALLOWED`).
+- `verification` w `GET /api/me`: `null` dla kont demo, inaczej `{provider: "microsoft", email, affiliation: "student" | "staff", verified_at}`.
+
 ### Błędy
 
 Zawsze ten sam kształt ([`fixtures/errors.json`](fixtures/errors.json)):
@@ -34,7 +45,8 @@ Zawsze ten sam kształt ([`fixtures/errors.json`](fixtures/errors.json)):
 | Status | `code` | Kiedy |
 |---|---|---|
 | 400 | `VALIDATION` | Złe dane; `details.fields` mapuje pole → komunikat do pokazania przy polu |
-| 401 | `UNAUTHENTICATED` | Brak `X-Demo-User` |
+| 401 | `UNAUTHENTICATED` | Brak sesji i `X-Demo-User` |
+| 404 | `AUTH_DISABLED` | Logowanie Microsoft nie jest skonfigurowane (brak `STYK_MS_CLIENT_ID`) |
 | 403 | `FORBIDDEN` | Aktor nie jest stroną (np. cudza fuzja, nie-gospodarz wybiera potrzeby) |
 | 404 | `NOT_FOUND` | Brak zasobu |
 | 409 | `PLAN_EXPIRED` | Po `accept_until` (TTL sprawdza serwer, T07) |
@@ -91,6 +103,11 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
 | `POST /api/demo/reset` | nie | — | `demo-reset.json`: przywraca seed scenariuszy A i B |
 | `GET /api/places` | nie | — | `places.json` (punkty + krawędzie schematu) |
 | `GET /api/presets` | nie | — | `presets.json` |
+| `GET /api/auth/providers` | nie | — | `{microsoft: bool, demo: bool}`: czy pokazać przycisk „Zaloguj przez Microsoft” |
+| `GET /api/auth/microsoft/login` | nie | — | `302` do Microsoftu (nawigacja przeglądarki); `404 AUTH_DISABLED` bez konfiguracji |
+| `GET /api/auth/microsoft/callback` | nie | `?code&state` od Microsoftu | `302` na `STYK_APP_URL?login=ok` + ciasteczko `styk_session`, albo `?login_error=KOD` |
+| `POST /api/auth/logout` | — | — | `{ok: true}`; usuwa sesję i ciasteczko |
+| `GET /api/me` | tak (sesja lub demo) | — | `{id, display_name, verification}` |
 | `GET /api/me/home` | tak | — | `{plans: Plan[], needs: Need[], assignments_to_decide: Assignment[]}`: aktywne rzeczy aktora |
 | `POST /api/plans` | tak | `{mode, preset_id?, title, start_at, place_ids[], capability_tags[], extra_budget_minutes, ttl_minutes, max_requests, max_cost_grosz, conditions[]}` | `201 {plan}` (`plan-along_01.json`) |
 | `PATCH /api/plans/{id}` | tak (gospodarz) | `{version, ...pola do zmiany}` | `{plan}`; unieważnia niepotwierdzone, niezgodne sugestie |
