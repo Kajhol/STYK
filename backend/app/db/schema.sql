@@ -1,4 +1,4 @@
--- Schemat bazy FUSION (SQLite). Tabele dodaje task 2.1 na podstawie FUSION_Concept §6.
+-- Schemat bazy STYK (SQLite). Tabele dodaje task 2.1 na podstawie FUSION_Concept §6.
 -- Zasady:
 --   * zawsze CREATE TABLE IF NOT EXISTS (init_db jest wywoływane przy każdym starcie i w testach),
 --   * czasy jako TEXT w ISO 8601 UTC (app/clock.py: to_iso / parse_iso),

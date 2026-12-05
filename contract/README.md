@@ -1,6 +1,6 @@
 # contract/
 
-Wspólny kontrakt między `backend/` (B) i `frontend/` (C) dla FUSION ([docs/FUSION_Concept.md](../docs/FUSION_Concept.md) §6–§7).
+Wspólny kontrakt między `backend/` (B) i `frontend/` (C) dla STYK ([docs/FUSION_Concept.md](../docs/FUSION_Concept.md) §6–§7).
 
 - Kontrakt API i fixtures JSON powstają w tasku **1.4**. Punkt wyjścia: tabela API z §7
   (`/places`, `/presets`, `/plans`, `/needs`, `/plans/{id}/matches`, `/needs/{id}/matches`, `/fusions`,

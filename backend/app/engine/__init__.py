@@ -1,4 +1,4 @@
-"""Silnik FUSION: czyste funkcje, bez bazy, HTTP i LLM (docs/FUSION_Concept.md §4–§7, §12).
+"""Silnik STYK (Fusion Engine): czyste funkcje, bez bazy, HTTP i LLM (docs/FUSION_Concept.md §4–§7, §12).
 
 Wejście: niezmienny stan (dataclasses) zbudowany przez warstwę db + aktualny czas z ``clock.now()``.
 Wyjście: propozycje (paczka + alternatywy), delta, harmonogram, wyjaśnienia i kody przyczyn odrzucenia.

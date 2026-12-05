@@ -1,10 +1,11 @@
-# FUSION — instrukcje dla agentów AI (Claude Code, Codex, Cursor itd.)
+# STYK — instrukcje dla agentów AI (Claude Code, Codex, Cursor itd.)
 
 Koncept i specyfikacja: [docs/FUSION_Concept.md](docs/FUSION_Concept.md) (wersja 1.0, 5.12.2026).
-**Zastępuje wcześniejszy koncept STYK** (Human Potential Engine, Potential Simulator, Missing Piece, Social Crafting).
+**Zastępuje wcześniejszy koncept** (`STYK_FINAL`: Human Potential Engine, Potential Simulator, Missing Piece, Social Crafting).
 Przeczytaj odpowiednią sekcję, zanim zaczniesz. W razie sprzeczności wygrywa `docs/FUSION_Concept.md`.
 
-Repo i część nazw technicznych (`STYK_NOW`, `styk.db`) zostają jako „STYK”; produkt nazywa się **FUSION**.
+**Produkt nazywa się STYK.** Dokument używa roboczej nazwy „FUSION”; w UI, pitchu i kodzie piszemy „STYK”.
+„Fusion Engine”, „Fusion Along”, „Fusion Together” i „Role Switch” to nazwy funkcji STYK.
 
 ## Produkt w 30 sekund
 
