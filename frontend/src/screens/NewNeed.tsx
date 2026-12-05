@@ -1,49 +1,81 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_HINT, MODE_LABEL } from '../api/format.ts'
-import type { Mode, Place } from '../api/types.ts'
+import { MODE_LABEL } from '../api/format.ts'
+import type { Mode, Place, Preset } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { Button, ErrorState, Icon, LoadingState, Notice, SelectField, TextAreaField, TextField, ToggleChip } from '../components/ui/index.ts'
 import './screens.css'
 
-const fromNow = (min: number) => new Date(Date.now() + min * 60_000).toISOString()
+/** Dzisiejsza data z godziną „HH:MM” (czas lokalny) jako ISO z offsetem. */
+function todayAt(hhmm: string): string {
+  const [h, m] = hhmm.split(':').map(Number)
+  const d = new Date()
+  d.setHours(h, m, 0, 0)
+  return d.toISOString()
+}
+const pad = (n: number) => String(n).padStart(2, '0')
+function nowPlus(min: number): string {
+  const d = new Date(Date.now() + min * 60_000)
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
 
-function NeedForm({ places }: { places: Place[] }) {
+const TAG_LABEL: Record<string, string> = {
+  odbior: 'odbiór',
+  wydruk: 'wydruk',
+  przekazanie: 'przekazanie',
+  zakupy: 'zakupy',
+  szycie: 'szycie',
+  naprawa_odziezy: 'naprawa ubrań',
+  gotowanie: 'gotowanie',
+  nauka_gotowania: 'nauka gotowania',
+  nauka: 'nauka',
+}
+
+type Errors = { title?: string; modes?: string; window?: string; cost?: string }
+
+function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   const api = useApi()
   const { userId } = useSession()
   const navigate = useNavigate()
+  const tags = [...new Set(presets.flatMap((p) => p.tags))]
   const [title, setTitle] = useState('')
+  const [chosenTags, setChosenTags] = useState<string[]>([])
   const [modes, setModes] = useState<Mode[]>(['ALONG', 'TOGETHER'])
   const [placeId, setPlaceId] = useState(places[0].id)
-  const [within, setWithin] = useState(120)
+  const [from, setFrom] = useState(() => nowPlus(0))
+  const [to, setTo] = useState(() => nowPlus(180))
   const [service, setService] = useState(10)
-  const [errors, setErrors] = useState<{ title?: string; modes?: string }>({})
+  const [cost, setCost] = useState('0')
+  const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    const next = {
+    const costZl = Number(cost.replace(',', '.'))
+    const next: Errors = {
       title: title.trim() ? undefined : 'Opisz, czego potrzebujesz.',
       modes: modes.length ? undefined : 'Wybierz co najmniej jeden tryb.',
+      window: from < to ? undefined : 'Koniec okna musi być po jego początku.',
+      cost: Number.isFinite(costZl) && costZl >= 0 && costZl <= 300 ? undefined : 'Podaj kwotę od 0 do 300 zł.',
     }
     setErrors(next)
-    if (next.title || next.modes) return
+    if (Object.values(next).some(Boolean)) return
     setBusy(true)
     setError(undefined)
     try {
       const need = await api.createNeed(userId, {
         title,
-        requiredTags: [],
+        requiredTags: chosenTags,
         allowedModes: modes,
         placeId,
-        earliestAt: fromNow(0),
-        deadlineAt: fromNow(within),
+        earliestAt: todayAt(from),
+        deadlineAt: todayAt(to),
         serviceMinutes: service,
-        maxCostGrosz: 0,
+        maxCostGrosz: Math.round(costZl * 100),
       })
       navigate(`/radar/potrzeba/${need.id}`)
     } catch (err) {
@@ -51,6 +83,8 @@ function NeedForm({ places }: { places: Place[] }) {
       setBusy(false)
     }
   }
+
+  const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
   return (
     <form className="add-form stack" onSubmit={submit} noValidate>
@@ -63,17 +97,26 @@ function NeedForm({ places }: { places: Place[] }) {
         error={errors.title}
         required
       />
+
+      <fieldset className="plain-fieldset">
+        <legend className="field__label">Rodzaj pomocy (opcjonalnie)</legend>
+        <p className="field__hint">Ułatwia dopasowanie. Możesz wybrać kilka albo żaden.</p>
+        <div className="cluster">
+          {tags.map((t) => (
+            <ToggleChip key={t} pressed={chosenTags.includes(t)} onClick={() => setChosenTags(toggle(chosenTags, t))}>
+              {TAG_LABEL[t] ?? t}
+            </ToggleChip>
+          ))}
+        </div>
+      </fieldset>
+
       <fieldset className="plain-fieldset" aria-describedby={errors.modes ? 'modes-error' : undefined}>
         <legend className="field__label">Jak może się odbyć</legend>
+        <p className="field__hint">Po drodze: ktoś zabierze to przy okazji. Razem: skorzystasz z czyjegoś sprzętu lub umiejętności.</p>
         <div className="cluster">
           {(['ALONG', 'TOGETHER'] as Mode[]).map((m) => (
-            <ToggleChip
-              key={m}
-              pressed={modes.includes(m)}
-              invalid={Boolean(errors.modes)}
-              onClick={() => setModes(modes.includes(m) ? modes.filter((x) => x !== m) : [...modes, m])}
-            >
-              {MODE_LABEL[m]}: {MODE_HINT[m].toLowerCase()}
+            <ToggleChip key={m} pressed={modes.includes(m)} invalid={Boolean(errors.modes)} onClick={() => setModes(toggle(modes, m))}>
+              {MODE_LABEL[m]}
             </ToggleChip>
           ))}
         </div>
@@ -84,6 +127,7 @@ function NeedForm({ places }: { places: Place[] }) {
           </p>
         ) : null}
       </fieldset>
+
       <SelectField label="Gdzie (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
         {places.map((p) => (
           <option key={p.id} value={p.id}>
@@ -91,9 +135,29 @@ function NeedForm({ places }: { places: Place[] }) {
           </option>
         ))}
       </SelectField>
+
       <div className="add-form__row add-form__row--2">
-        <TextField label="Na kiedy (w ciągu ilu min)" type="number" inputMode="numeric" min={15} step={15} value={within} onChange={(e) => setWithin(e.target.valueAsNumber || 120)} />
-        <TextField label="Ile to zajmie (min)" hint="Szacunek." type="number" inputMode="numeric" min={1} value={service} onChange={(e) => setService(e.target.valueAsNumber || 1)} />
+        <TextField label="Najwcześniej (dziś)" type="time" value={from} onChange={(e) => setFrom(e.target.value)} error={errors.window} />
+        <TextField label="Najpóźniej (dziś)" type="time" value={to} onChange={(e) => setTo(e.target.value)} />
+      </div>
+      <div className="add-form__row add-form__row--2">
+        <TextField
+          label="Ile to zajmie (min)"
+          hint="Szacunek."
+          type="number"
+          inputMode="numeric"
+          min={1}
+          value={service}
+          onChange={(e) => setService(e.target.valueAsNumber || 1)}
+        />
+        <TextField
+          label="Koszt zakupu (zł)"
+          hint="0, jeśli nic nie trzeba kupować."
+          inputMode="decimal"
+          value={cost}
+          error={errors.cost}
+          onChange={(e) => setCost(e.target.value)}
+        />
       </div>
       <div className="actions">
         <Button type="submit" disabled={busy}>
@@ -107,19 +171,19 @@ function NeedForm({ places }: { places: Place[] }) {
 export function NewNeed() {
   usePageTitle('Nowa potrzeba')
   const api = useApi()
-  const places = useAsync(() => api.listPlaces(), 'places')
+  const data = useAsync(() => Promise.all([api.listPlaces(), api.listPresets()]), 'places-presets')
   return (
     <div className="page">
       <Link to="/" className="back-link">
-        <Icon name="back" size={18} /> Start
+        <Icon name="back" size={18} /> Twój dzień
       </Link>
       <header className="page-head">
         <h1>Czego potrzebujesz?</h1>
         <p className="page-head__lead">Potrzeba może czekać pasywnie. Gdy ktoś opublikuje pasujący plan, zobaczysz to w Radarze.</p>
       </header>
-      {places.status === 'loading' ? <LoadingState /> : null}
-      {places.status === 'error' ? <ErrorState onRetry={places.reload}>{places.error.message}</ErrorState> : null}
-      {places.status === 'success' ? <NeedForm places={places.data} /> : null}
+      {data.status === 'loading' ? <LoadingState /> : null}
+      {data.status === 'error' ? <ErrorState onRetry={data.reload}>{data.error.message}</ErrorState> : null}
+      {data.status === 'success' ? <NeedForm places={data.data[0]} presets={data.data[1]} /> : null}
     </div>
   )
 }

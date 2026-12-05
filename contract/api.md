@@ -76,7 +76,8 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
 `need_ids[], needs[], baseline_minutes, proposed_minutes, delta_minutes, estimated: true, start_at, end_at, steps[], explanation`
 
 - `steps[]`: `{kind: BASE|EXTRA, place_id, start_at, end_at, label, need_ids[]}`. Along: kolejne punkty trasy (schemat + lista kroków). Together: bazowa czynność i sekwencyjne okna (oś czasu).
-- Along: `delta = proposed − baseline`, wspólny punkt liczony raz, obsługa każdej potrzeby osobno. Together: suma minut obsługi.
+- Along: `delta = proposed − baseline`, wspólny punkt liczony raz, obsługa każdej potrzeby osobno; czekanie gospodarza do `earliest_at` wlicza się w deltę.
+- Together: też `delta = proposed − baseline`, czyli czas, o który gospodarz zostaje dłużej: okna obsługi jedno po drugim od końca bazowej czynności plus ewentualne czekanie na kolejną osobę. Bez przerw to suma minut obsługi (Julia + Adam = 10 + 5); Adam sam przychodzi o 18:55, więc +15.
 
 ### Assignment ([`fixtures/assignment-confirmed.json`](fixtures/assignment-confirmed.json))
 
@@ -128,6 +129,8 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
 
 - `best: null` = brak wykonalnej paczki (UI pokazuje stan oczekiwania, bez sztucznego matcha).
 - `searched` mówi, ile przeszukano: nie deklarujemy globalnego optimum (§4.3).
+- `alternatives` = każda potrzeba wykonalna osobno (także te z `best`).
+- `rejected` = (1) potrzeby, które same są wykonalne (są w `alternatives`), ale nie mieszczą się w `best` razem z pozostałymi, z kodem mówiącym dlaczego (np. `OVER_BUDGET` przy limicie 4); potem (2) potrzeby niewykonalne nawet osobno (np. `PLACE_NOT_ALLOWED`).
 - Ranking paczek: więcej różnych potrzeb → niższa delta → najbliższy deadline → stabilne ID.
 
 ## Prywatność w odpowiedziach

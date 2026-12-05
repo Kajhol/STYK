@@ -74,3 +74,8 @@
 .btn--primary[aria-invalid='true'] {
   background: var(--c-error);
 }
+.btn--ghost:disabled {
+  background: transparent;
+  color: var(--c-muted);
+  opacity: 0.45;
+}
