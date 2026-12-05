@@ -1,9 +1,16 @@
-# STYK — The Human Potential Engine
+# STYK — Share what you already do
 
-> Podaj dalej więcej niż rzecz.
+> To, co dla Ciebie jest codziennością, dla kogoś innego może być rozwiązaniem problemu.
 
-Projekt hackathonowy. Koncept i specyfikacja: [docs/STYK_FINAL.md](docs/STYK_FINAL.md).
-_(Opis produktu uzupełni A na koniec hackathonu.)_
+Projekt hackathonowy (hasło: „Nie marnuj — podaj dalej”). STYK łączy to, co ktoś i tak robi, z tym,
+czego ktoś inny potrzebuje:
+
+- **Fusion Along**: „pomogę Ci po drodze”. Idziesz na ksero, a silnik dobiera drobne potrzeby po trasie w Twoim limicie dodatkowych minut.
+- **Fusion Together**: „użyjmy tego razem”. Szyjesz o 18:00, a ktoś w tym czasie naprawi spodnie na Twojej maszynie.
+- **Role Switch**: po wykonanej pomocy i obustronnej zgodzie silnik szuka kolejnej okazji, w której role się odwracają.
+
+Koncept i specyfikacja: [docs/FUSION_Concept.md](docs/FUSION_Concept.md) (nazwa robocza w dokumencie: FUSION; produkt to STYK).
+Dane demo są fikcyjne. _(Opis produktu i pitch uzupełni A na koniec hackathonu.)_
 
 ## Stack
 

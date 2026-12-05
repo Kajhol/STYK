@@ -1,6 +1,6 @@
 """Jedno źródło czasu w aplikacji.
 
-Zasady (STYK_FINAL §8):
+Zasady (FUSION_Concept §4.5 TTL po stronie serwera, §6 daty ISO 8601):
 - w kodzie i bazie zawsze datetime z offsetem, przechowywany jako UTC (ISO 8601),
 - do wyświetlania konwersja na Europe/Warsaw,
 - nigdy ``datetime.now()`` bez strefy; zawsze ``clock.now()``, żeby działał zegar demo (STYK_NOW).

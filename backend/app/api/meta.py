@@ -1,6 +1,6 @@
 """GET /api/meta: informacje o instancji potrzebne frontendowi od pierwszego ekranu.
 
-- ``demoMode``: UI musi jawnie oznaczyć dane syntetyczne (STYK_FINAL §1),
+- ``demoMode``: UI musi jawnie oznaczyć dane syntetyczne (FUSION_Concept §0: seed jawnie fikcyjny),
 - ``now``: zegar aplikacji (może być zegarem demo), żeby frontend nie używał zegara przeglądarki,
 - ``llmEnabled``: czy parser może użyć LLM; bez klucza działa fallback regułowy.
 """

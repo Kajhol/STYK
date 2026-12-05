@@ -41,14 +41,14 @@ CORS_ORIGINS = [
     if origin.strip()
 ]
 
-# Tryb demonstracyjny: dane są syntetyczne (seed) i UI musi to jawnie pokazywać (STYK_FINAL §1, §16).
+# Tryb demonstracyjny: dane są syntetyczne (seed) i UI musi to jawnie pokazywać (FUSION_Concept §0, §9).
 DEMO_MODE = os.getenv("STYK_DEMO_MODE", "1").strip().lower() not in {"0", "false", "no", ""}
 
 # Zegar aplikacji. Pusty = czas rzeczywisty. Na demo ustaw stałą chwilę (ISO 8601 z offsetem),
-# np. 2026-12-06T08:00:00+01:00, żeby dane seed nie były przeterminowane (STYK_FINAL §16).
+# np. 2026-12-06T08:00:00+01:00, żeby scenariusze demo liczone względem T nie wygasły (FUSION_Concept §9).
 NOW_OVERRIDE = os.getenv("STYK_NOW", "").strip()
 
-# Strefa wyświetlania. Przechowujemy UTC, wyświetlamy Europe/Warsaw (STYK_FINAL §8).
+# Strefa wyświetlania. Przechowujemy UTC, wyświetlamy Europe/Warsaw (FUSION_Concept §6).
 DISPLAY_TIMEZONE = "Europe/Warsaw"
 
 # Opcjonalny klucz LLM. Aplikacja MUSI działać bez niego (fallback regułowy).
