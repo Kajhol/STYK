@@ -5,6 +5,7 @@ import type { FollowUpConsent } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
+import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { TimelineView } from '../components/domain/TimelineView.tsx'
 import { Card, CheckboxField, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
 import './screens.css'
@@ -44,7 +45,7 @@ export function NextFusion() {
         {consents.status === 'error' ? <ErrorState onRetry={consents.reload} /> : null}
         {consents.status === 'success' ? (
           consents.data.length === 0 ? (
-            <EmptyState title="Brak wykonanych fuzji">Zgoda na kolejny kontakt pojawia się po tym, jak obie strony potwierdzą wykonanie.</EmptyState>
+            <EmptyState title="Brak wykonanych fuzji" level={3} art={<PresetPair a="szycie" b="gotowanie" />}>Zgoda na kolejny kontakt pojawia się po tym, jak obie strony potwierdzą wykonanie.</EmptyState>
           ) : (
             <Card className="stack">
               {consents.data.map((c) => (
@@ -65,13 +66,14 @@ export function NextFusion() {
       <section className="section" aria-labelledby="suggest-title" aria-live="polite">
         <h2 id="suggest-title">Sugestie</h2>
         {suggestions.status === 'success' && suggestions.data.length === 0 ? (
-          <EmptyState title="Na razie brak sugestii">
+          <EmptyState title="Na razie brak sugestii" level={3} compact>
             Sugestia pojawi się tylko wtedy, gdy obie osoby się zgodzą i znajdzie się zgodna okazja. Pomoc jest dostępna niezależnie od tego wyboru.
           </EmptyState>
         ) : null}
         {suggestions.status === 'success'
           ? suggestions.data.map((s) => (
               <Card key={s.fromAssignmentId} tone="green" className="stack">
+                <PresetThumb tag={s.plan.actionTag} mode={s.plan.mode} size="lg" />
                 <div className="cluster">
                   {s.rolesSwapped ? (
                     <Tag tone="green">

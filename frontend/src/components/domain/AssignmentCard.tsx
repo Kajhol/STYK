@@ -1,19 +1,21 @@
 import { MODE_LABEL, MODE_TONE, STATUS_LABEL, STATUS_TONE, time } from '../../api/format.ts'
 import type { Assignment } from '../../api/types.ts'
 import { CardLink, Tag } from '../ui/index.ts'
+import { PresetThumb } from './PresetThumb.tsx'
 import { StatusIcon } from './StatusIcon.tsx'
 import './domain.css'
 
-/** Wiersz rozkładu: godzina po lewej, co i z kim po prawej, status słowem i ikoną. */
+/** Karta fuzji: zdjęcie czynności gospodarza, godzina, co i z kim, status słowem i ikoną. */
 export function AssignmentCard({ assignment: a, userId }: { assignment: Assignment; userId: string }) {
   const host = a.plan.hostId === userId
   const place = a.need.handoverPlace ?? a.need.servicePlace ?? a.plan.places[0]
   return (
     <CardLink to={`/fuzje/${a.id}`} className={`trip trip--${a.plan.mode.toLowerCase()}`}>
-      <time className="trip__time" dateTime={a.proposedStartAt}>
-        {time(a.proposedStartAt)}
-      </time>
+      <PresetThumb tag={a.plan.actionTag} mode={a.plan.mode} />
       <span className="trip__body">
+        <time className="trip__time" dateTime={a.proposedStartAt}>
+          {time(a.proposedStartAt)}
+        </time>
         <span className="trip__title">{a.need.title}</span>
         <span className="trip__meta">
           {host ? `Pomagasz osobie: ${a.need.requesterName}` : `Pomaga: ${a.plan.hostName}`}, {place.label}

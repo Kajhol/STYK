@@ -8,19 +8,20 @@ import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { CampusMap, MapLegend, type MapLine, type MapMarker } from '../components/domain/CampusMap.tsx'
 import { StatusIcon } from '../components/domain/StatusIcon.tsx'
-import { ErrorState, Icon, LoadingState } from '../components/ui/index.ts'
+import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState, LogoMark } from '../components/ui/index.ts'
 import { PRESET_IMAGE } from '../components/domain/presetArt.ts'
-import '../components/domain/PresetThumb.css'
+import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
 import './screens.css'
 
 // Data liczona raz przy wczytaniu modułu (render musi być czysty).
 const TODAY = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
 /** Wiersz panelu „Dziś”: godzina, co, szczegół. Cały wiersz jest linkiem. */
-function DayRow({ to, at, pre, title, meta, mode }: { to: string; at: string; pre?: string; title: string; meta: ReactNode; mode?: Mode }) {
+function DayRow({ to, at, pre, title, meta, mode, tag }: { to: string; at: string; pre?: string; title: string; meta: ReactNode; mode?: Mode; tag?: string }) {
   return (
     <li>
       <Link to={to} className={`day-row ${mode ? `day-row--${mode.toLowerCase()}` : 'day-row--need'}`}>
+        <PresetThumb tag={tag} mode={mode} size="sm" />
         <span className="day-row__time">
           {pre ? <span className="day-row__pre">{pre} </span> : null}
           <time dateTime={at}>{time(at)}</time>
@@ -44,6 +45,7 @@ function assignmentRow(a: Assignment, userId: string) {
       at={a.proposedStartAt}
       title={a.need.title}
       mode={a.plan.mode}
+      tag={a.plan.actionTag}
       meta={
         <>
           <StatusIcon status={a.status} /> {STATUS_LABEL[a.status]}. {host ? `Pomagasz osobie ${a.need.requesterName}` : `Pomaga ${a.plan.hostName}`},
@@ -62,6 +64,7 @@ function planRow(p: Plan) {
       at={p.startAt}
       title={p.title}
       mode={p.mode}
+      tag={p.actionTag}
       meta={`${MODE_LABEL[p.mode]}, limit +${p.extraBudgetMinutes} min, dołączanie do ${time(p.acceptUntil)}`}
     />
   )
@@ -76,6 +79,7 @@ function needRow(n: Need, m?: NeedMatch) {
       pre="do"
       title={n.title}
       mode={m?.plan.mode}
+      tag={m?.plan.actionTag}
       meta={
         n.status === 'RESERVED'
           ? 'Zarezerwowana, szczegóły w Fuzjach'
@@ -215,6 +219,10 @@ export function Start() {
   return (
     <div className="page start">
       <header className="page-head start__head">
+        {/* Znak STYK jako rozmyte tło nagłówka (dekoracja); rozmycie liczy przeglądarka, więc jest gładkie w każdej rozdzielczości */}
+        <span className="start__glow" aria-hidden="true">
+          <LogoMark size={720} />
+        </span>
         <p className="start__date">{TODAY}</p>
         <h1 className="start__title">Twój dzień</h1>
         <p className="page-head__lead">Zacznij od tego, co i tak robisz. Silnik podpowie, komu możesz przy okazji pomóc.</p>
@@ -266,7 +274,14 @@ export function Start() {
             </ul>
           ) : null}
           {home.status === 'success' && count === 0 ? (
-            <p className="day__empty">Na dziś nic tu nie ma. Wybierz czynność powyżej, a pokażemy, komu możesz pomóc przy okazji.</p>
+            <EmptyState
+              title="Na dziś nic tu nie ma"
+              level={3}
+              art={<PresetPair a="wydzial" b="gotowanie" />}
+              action={<ButtonLink to="/plan/nowy">Dodaj plan</ButtonLink>}
+            >
+              Wybierz czynność z półki albo dodaj własny plan. Pokażemy, komu możesz przy okazji pomóc.
+            </EmptyState>
           ) : null}
         </section>
 

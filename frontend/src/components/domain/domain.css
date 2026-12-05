@@ -203,17 +203,16 @@
   grid-template-columns: auto 1fr;
   gap: var(--s-4);
   align-items: start;
-  box-shadow: inset 5px 0 0 var(--along);
-  padding-left: calc(var(--s-5) + 5px);
-}
-.trip--together {
-  box-shadow: inset 5px 0 0 var(--together);
 }
 .trip__time {
-  font: 500 var(--t-time) / 1 var(--font-sign);
-  letter-spacing: -0.04em;
+  font: 700 var(--t-xl) / 1 var(--font-sign);
+  font-stretch: 90%;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  padding-top: 4px;
+  color: var(--along-ink);
+}
+.trip--together .trip__time {
+  color: var(--together-ink);
 }
 .trip__body {
   display: grid;

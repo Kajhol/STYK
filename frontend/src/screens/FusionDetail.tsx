@@ -7,6 +7,7 @@ import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { Button, ButtonLink, Card, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
+import { PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { StatusIcon } from '../components/domain/StatusIcon.tsx'
 import { CampusMap, MapLegend } from '../components/domain/CampusMap.tsx'
 import './screens.css'
@@ -87,6 +88,7 @@ export function FusionDetail() {
       {a ? (
         <>
           <header className="page-head">
+            <PresetThumb tag={a.plan.actionTag} mode={a.plan.mode} />
             <div className="cluster">
               <Tag tone={STATUS_TONE[a.status]}>
                 <StatusIcon status={a.status} /> {STATUS_LABEL[a.status]}

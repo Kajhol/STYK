@@ -100,9 +100,21 @@ export function CampusMap({
             ))}
         </svg>
 
-        {background.map((p) => (
-          <span key={p.id} className="cmap__point" style={{ left: `${(X(p) / W) * 100}%`, top: `${(Y(p) / H) * 100}%` }} title={p.label} />
-        ))}
+        {/* Pusty schemat pokazuje nazwy publicznych punktów, żeby było widać, po czym silnik układa trasy. */}
+        {background.map((p) =>
+          empty ? (
+            <span
+              key={p.id}
+              className={`cmap__marker cmap__marker--place ${X(p) > 52 ? 'cmap__marker--flip' : ''}`}
+              style={{ left: `${(X(p) / W) * 100}%`, top: `${(Y(p) / H) * 100}%` }}
+            >
+              <span className="cmap__dot" />
+              <span className="cmap__label">{p.label}</span>
+            </span>
+          ) : (
+            <span key={p.id} className="cmap__point" style={{ left: `${(X(p) / W) * 100}%`, top: `${(Y(p) / H) * 100}%` }} title={p.label} />
+          ),
+        )}
 
         {shown.map((m) => {
           const right = X(m.place) > 52

@@ -8,6 +8,7 @@ import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { BudgetSlider } from '../components/domain/BudgetSlider.tsx'
 import { CampusMap, MapLegend } from '../components/domain/CampusMap.tsx'
+import { PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { RouteView } from '../components/domain/RouteView.tsx'
 import { TimelineView } from '../components/domain/TimelineView.tsx'
 import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
@@ -141,6 +142,7 @@ export function PlanRadar() {
       {m ? (
         <>
           <header className="page-head">
+            <PresetThumb tag={m.plan.actionTag} mode={m.plan.mode} />
             <div className="cluster">
               <Tag tone={MODE_TONE[m.plan.mode]}>{MODE_LABEL[m.plan.mode]}</Tag>
               <Tag>{m.plan.hostName}</Tag>
@@ -162,7 +164,7 @@ export function PlanRadar() {
                 {m.best ? (
                   <Bundle m={m} option={m.best} overBudget={overBudget} places={places.status === 'success' ? places.data : []} />
                 ) : (
-                  <EmptyState title="Na razie nic nie pasuje">Plan czeka. Gdy pojawi się pasująca potrzeba, zobaczysz ją tutaj.</EmptyState>
+                  <EmptyState title="Na razie nic nie pasuje" level={3} compact>Plan czeka. Gdy pojawi się pasująca potrzeba, zobaczysz ją tutaj.</EmptyState>
                 )}
                 <p className="muted radar__searched">
                   Przeszukano {m.searchedCandidates} kandydatów i {m.searchedSubsets} zestawów. To najlepszy wynik w tej puli, nie globalne optimum.

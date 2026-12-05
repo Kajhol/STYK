@@ -6,12 +6,23 @@
   border-radius: var(--r-lg);
 }
 .state--empty {
-  background: transparent;
-  border: var(--stroke) dashed var(--field);
+  background: var(--paper);
+}
+.state--compact {
+  padding: var(--s-5);
+}
+.state--compact .state__title {
+  font-size: var(--t-md);
+  font-family: var(--font-text);
+  font-weight: 600;
+  color: var(--muted);
+}
+.state__art {
+  margin-bottom: var(--s-2);
 }
 .state--error {
   background: var(--error-soft);
-  box-shadow: inset 4px 0 0 var(--error);
+  border: var(--stroke) solid var(--error);
 }
 .state--error .state__title {
   color: var(--error);
@@ -45,4 +56,9 @@
   to {
     opacity: 0.45;
   }
+}
+/* Stan wewnątrz białej karty lub panelu: bez drugiego tła i podwójnego odstępu */
+.card .state,
+.day .state {
+  padding: 0;
 }

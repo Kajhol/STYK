@@ -17,9 +17,18 @@
 .tint--nauka {
   --tint: #d6e1f3;
 }
+/* Projekty: neutralne, chłodne szarości (nie kolory trybów) */
+.tint--cad {
+  --tint: #dfe4e8;
+}
+.tint--programowanie {
+  --tint: #e2e6ea;
+}
+.tint--elektronika {
+  --tint: #dde3e3;
+}
 
 .thumb {
-  --tint: var(--along-soft);
   flex: none;
   position: relative;
   display: grid;
@@ -27,7 +36,7 @@
   width: 72px;
   height: 72px;
   border-radius: var(--r-md);
-  background: var(--tint);
+  background: var(--tint, var(--along-soft));
   overflow: hidden;
 }
 .thumb--together:not([class*='tint--']) {
@@ -58,4 +67,53 @@
 }
 .thumb--together .thumb__line {
   background: var(--together);
+}
+.thumb--sm {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-md);
+}
+.thumb--sm .thumb__line {
+  height: 6px;
+}
+/* Potrzeba bez pasującego planu: neutralny znak (przerywany krąg, jak „Twoja potrzeba” na schemacie) */
+.thumb--need {
+  --tint: var(--ground);
+}
+.thumb__ring {
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px dashed var(--ink);
+}
+
+/* Para kafli: dwa odcienie zachodzą na siebie jak koła w znaku STYK */
+.pair {
+  display: inline-flex;
+  align-items: center;
+  padding-block: var(--s-2);
+}
+.pair__tile {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--r-lg);
+  background: var(--tint);
+  overflow: hidden;
+  box-shadow: 0 10px 24px -16px rgb(15 26 28 / 0.5);
+}
+.pair__tile:first-child {
+  transform: rotate(-6deg);
+}
+.pair__tile + .pair__tile {
+  margin-left: -24px;
+  transform: rotate(5deg) translateY(6px);
+  outline: 4px solid var(--paper);
+}
+.pair__tile img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  transform: translateY(6%);
 }

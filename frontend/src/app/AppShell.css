@@ -125,7 +125,7 @@
 }
 .tabbar__list {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 .tabbar__link {
   display: grid;
@@ -136,7 +136,8 @@
   padding: var(--s-1);
   border-radius: var(--r-pill);
   color: rgb(255 255 255 / 0.72);
-  font: 500 var(--t-xs) / 1.1 var(--font-sign);
+  font: 500 0.75rem / 1.1 var(--font-sign); /* 12 px: pięć zakładek w jednej linii na 360 px */
+  white-space: nowrap;
   text-decoration: none;
   transition:
     background-color var(--m-out) var(--ease),

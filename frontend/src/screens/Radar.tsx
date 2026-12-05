@@ -5,7 +5,7 @@ import type { Need, NeedMatches, Plan, PlanMatches } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
-import { PresetThumb } from '../components/domain/PresetThumb.tsx'
+import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
 import './screens.css'
 
@@ -59,9 +59,11 @@ function PlanCard({ p, m }: { p: Plan; m?: PlanMatches }) {
 }
 
 function NeedCard({ n, m }: { n: Need; m?: NeedMatches }) {
+  // Zdjęcie czynności planu, który pasuje najlepiej (najmniej dodatkowych minut); bez dopasowania neutralny znak.
+  const best = m?.plans.length ? [...m.plans].sort((a, b) => a.option.deltaMinutes - b.option.deltaMinutes)[0].plan : undefined
   return (
     <Link to={`/radar/potrzeba/${n.id}`} className="rcard">
-      <span className="rcard__need" aria-hidden="true" />
+      <PresetThumb tag={best?.actionTag} mode={best?.mode} />
       <span className="rcard__body">
         <span className="rcard__top">
           <Tag>Twoja potrzeba</Tag>
@@ -101,6 +103,7 @@ export function Radar() {
       {home.status === 'success' && plans.length + home.data.myNeeds.length === 0 ? (
         <EmptyState
           title="Radar nie ma jeszcze czego szukać"
+          art={<PresetPair a="ksero" b="szycie" />}
           action={
             <div className="cluster">
               <ButtonLink to="/plan/nowy">Dodaj plan</ButtonLink>

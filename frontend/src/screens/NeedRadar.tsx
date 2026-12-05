@@ -4,6 +4,7 @@ import { MODE_LABEL, MODE_TONE, minutes, time } from '../api/format.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { Card, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
+import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
 import './screens.css'
 
 /** Radar osoby potrzebującej: pasujące plany albo czytelny stan oczekiwania (§4.1). */
@@ -40,7 +41,7 @@ export function NeedRadar() {
             </p>
           </header>
           {m.plans.length === 0 ? (
-            <EmptyState title="Czekamy na pasujący plan">
+            <EmptyState title="Czekamy na pasujący plan" art={<PresetPair a="ksero" b="zakupy" />}>
               Nie pokazujemy sztucznych dopasowań. Gdy ktoś opublikuje plan, w którym da się Ci pomóc, propozycja pojawi się tutaj i w zakładce Fuzje.
             </EmptyState>
           ) : (
@@ -48,6 +49,7 @@ export function NeedRadar() {
               {m.plans.map(({ plan, option }) => (
                 <li key={plan.id}>
                   <Card className="stack">
+                    <PresetThumb tag={plan.actionTag} mode={plan.mode} size="lg" />
                     <Tag tone={MODE_TONE[plan.mode]}>{MODE_LABEL[plan.mode]}</Tag>
                     <h2>
                       {plan.hostName}: {plan.title}

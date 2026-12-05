@@ -11,6 +11,7 @@ const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/radar', label: 'Radar', icon: 'radar' },
   { to: '/fuzje', label: 'Fuzje', icon: 'match' },
   { to: '/kolejna', label: 'Kolejna', icon: 'swap' },
+  { to: '/projekty', label: 'Projekty', icon: 'project' },
 ]
 
 export function AppShell() {

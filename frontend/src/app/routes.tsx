@@ -8,6 +8,9 @@ import { NewPlan } from '../screens/NewPlan.tsx'
 import { NextFusion } from '../screens/NextFusion.tsx'
 import { NotFound } from '../screens/NotFound.tsx'
 import { PlanRadar } from '../screens/PlanRadar.tsx'
+import { NewProject } from '../screens/NewProject.tsx'
+import { ProjectDetail } from '../screens/ProjectDetail.tsx'
+import { Projects } from '../screens/Projects.tsx'
 import { Radar } from '../screens/Radar.tsx'
 import { Start } from '../screens/Start.tsx'
 import { UiKit } from '../screens/UiKit.tsx'
@@ -26,6 +29,9 @@ export const routes: RouteObject[] = [
       { path: 'fuzje', element: <Fusions /> },
       { path: 'fuzje/:id', element: <FusionDetail /> },
       { path: 'kolejna', element: <NextFusion /> },
+      { path: 'projekty', element: <Projects /> },
+      { path: 'projekty/nowy', element: <NewProject /> },
+      { path: 'projekty/:id', element: <ProjectDetail /> },
       { path: 'ui', element: <UiKit /> },
       { path: '*', element: <NotFound /> },
     ],
