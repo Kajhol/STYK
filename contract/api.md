@@ -139,7 +139,7 @@ Zasada: **AI proponuje, silnik weryfikuje.** Nic nie jest zapisywane, nic nie zm
 | `GET /api/ai/plans/{id}/explanation?extra_budget_minutes=4` | tak (gospodarz) | parametr opcjonalny jak w `matches` | `{text, source: llm\|engine, estimated: true}`: wynik `matches` jednym zdaniem. Tekst LLM przechodzi walidator (tylko liczby z silnika, minuty jako szacunek, bez zakazanych twierdzeń), inaczej deterministyczny opis silnika |
 | `GET /api/ai/plans/{id}/near-misses` | tak (gospodarz) | — | `{near_misses: [{need, missing_tags[], similar_tags[], reasons[]}], requires_agreement: true, counts_as_match: false}`: potrzeby w trybie planu, którym brakuje tylko tagu podobnego do oferowanego (tabela `RELATED` w `app/ai/near.py` albo wspólne słowo). **Nigdy** nie trafiają do `best`, `alternatives`, `rejected` ani rankingu |
 
-Błędy jak w reszcie API: `401` bez `X-Demo-User`, `400 VALIDATION_ERROR` dla pustego lub za długiego tekstu, `403` dla nie-gospodarza, `404` dla nieznanego planu.
+Błędy jak w reszcie API: `401` bez `X-Demo-User`, `400 VALIDATION` dla pustego lub za długiego tekstu, `403` dla nie-gospodarza, `404` dla nieznanego planu.
 
 ### Odpowiedź `matches` (najważniejsza dla Radaru)
 
