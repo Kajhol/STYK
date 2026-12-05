@@ -1,0 +1,29 @@
+{
+  "project": {
+    "id": "proj_01",
+    "owner": {
+      "id": "u_ola",
+      "display_name": "Ola"
+    },
+    "category": "elektronika",
+    "title": "Stacja pogodowa na balkon",
+    "description": "ESP32 i czujnik temperatury, wyniki na prostej stronie.",
+    "looking_for": [
+      "ESP32",
+      "Lutowanie"
+    ],
+    "spots": 2,
+    "weekly_hours": 3,
+    "weekly_hours_estimated": true,
+    "place": {
+      "id": "pracownia",
+      "label": "DS „Elektron”, pracownia wspólna",
+      "public_zone": true,
+      "x": 39,
+      "y": 79.6
+    },
+    "members": [],
+    "status": "OPEN",
+    "created_at": "2026-12-06T10:00:00+01:00"
+  }
+}

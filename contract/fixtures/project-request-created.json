@@ -1,0 +1,17 @@
+{
+  "request": {
+    "id": "req_02",
+    "project_id": "proj_cad_01",
+    "user": {
+      "id": "u_julia",
+      "display_name": "Julia"
+    },
+    "message": "Mam drukarkę w pracowni, pomogę z ustawieniami.",
+    "skills": [
+      "Druk 3D"
+    ],
+    "status": "PENDING",
+    "created_at": "2026-12-06T10:00:00+01:00",
+    "decided_at": null
+  }
+}
