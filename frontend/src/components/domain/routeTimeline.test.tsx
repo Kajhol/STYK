@@ -4,15 +4,13 @@ import { createFixtureApi } from '../../api/fixtureApi.ts'
 import { renderApp } from '../../test/renderApp.tsx'
 
 describe('3.4 Schemat kampusu (Along) i oś czasu (Together)', () => {
-  it('Along (scenariusz A): schemat SVG z podpisem, przełącznik bazowa vs fuzja, lista kroków i punkt spoza planu', async () => {
+  it('Along (scenariusz A): schemat CampusMap z przełącznikiem bazowa vs fuzja, lista przystanków i punkt spoza planu', async () => {
     renderApp('/plan/nowy?preset=ksero')
     fireEvent.click(await screen.findByRole('button', { name: 'Opublikuj plan' }))
     await screen.findByText('3 potrzeby')
 
-    const svg = screen.getByRole('img', { name: /Schemat trasy/ })
-    expect(svg).toBeInTheDocument()
-    expect(svg).toHaveAttribute('data-mode', 'fusion')
-    expect(screen.getByText(/Schemat kampusu \(punkty publiczne\), czasy szacunkowe/)).toBeInTheDocument()
+    expect(screen.getByText(/Schemat trasy \(z fuzją\): bez fuzji 18 min, z fuzją 24 min/)).toBeInTheDocument()
+    expect(screen.getByText(/Schemat kampusu \(punkty publiczne\), nie mapa\. Czasy są szacunkowe\./)).toBeInTheDocument()
 
     // Przełącznik porównania trasy (P1): bazowa vs z fuzją
     const baseBtn = screen.getByRole('button', { name: /Tylko bazowa \(18 min\)/ })
@@ -20,26 +18,21 @@ describe('3.4 Schemat kampusu (Along) i oś czasu (Together)', () => {
     expect(fusionBtn).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(baseBtn)
     expect(baseBtn).toHaveAttribute('aria-pressed', 'true')
-    expect(svg).toHaveAttribute('data-mode', 'base')
+    expect(screen.getByText(/Schemat trasy \(tylko bazowa\):/)).toBeInTheDocument()
     fireEvent.click(fusionBtn)
-    expect(svg).toHaveAttribute('data-mode', 'fusion')
+    expect(fusionBtn).toHaveAttribute('aria-pressed', 'true')
 
-    // Lista kroków jako alternatywa dostępna z klawiatury
-    const list = screen.getByRole('list', { name: 'Lista kroków trasy' })
+    // Lista przystanków jako alternatywa dostępna z klawiatury
+    const list = screen.getByRole('list', { name: 'Przystanki na trasie' })
     const items = within(list).getAllByRole('listitem')
     expect(items).toHaveLength(4)
+    expect(items[0]).toHaveAttribute('tabindex', '0')
     expect(within(list).getByText(/Przejście ok\. 5 min → Ksero przy bibliotece/)).toBeInTheDocument()
     expect(within(list).getByText(/Przejście ok\. 6 min → Sklep elektroniczny/)).toBeInTheDocument()
     expect(within(list).getByText(/Przejście ok\. 7 min → Wydział, hol/)).toBeInTheDocument()
 
-    // Fokus z klawiatury podświetla krok i odpowiadający mu punkt na schemacie
-    fireEvent.focus(items[1])
-    expect(items[1]).toHaveAttribute('data-active')
-    expect(svg.querySelector('.route__node--active')).not.toBeNull()
-
     // Punkt odrzucony spoza planu jest też opisany tekstowo
-    const outsideNote = screen.getByText(/Spoza trasy \(niedozwolone w planie\):/).closest('p') as HTMLElement
-    expect(outsideNote).toHaveTextContent('Punkt odbioru paczek')
+    expect(screen.getByText(/Poza trasą \(niedozwolone w planie\): Punkt odbioru paczek/)).toBeInTheDocument()
   })
 
   it('Together (scenariusz B): oś czasu z czynnością bazową i oknami Julii i Adama oraz listą kroków', async () => {

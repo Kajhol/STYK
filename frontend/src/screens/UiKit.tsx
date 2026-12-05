@@ -5,7 +5,8 @@ import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
 import type { Mode, ScheduleItem } from '../api/types.ts'
 import { RouteView } from '../components/domain/RouteView.tsx'
 import { TimelineView } from '../components/domain/TimelineView.tsx'
-import { place } from '../fixtures/demo.ts'
+import { place, places } from '../fixtures/demo.ts'
+import { CampusMap, MapLegend } from '../components/domain/CampusMap.tsx'
 import {
   Button,
   Card,
@@ -132,6 +133,28 @@ export function UiKit() {
         <div className="cluster">
           <TtlCountdown acceptUntil={SAMPLE_OPEN} />
           <TtlCountdown acceptUntil={SAMPLE_CLOSED} />
+        </div>
+        <div>
+          <CampusMap
+            places={places}
+            lines={[
+              { mode: 'ALONG', stops: SAMPLE_ROUTE.filter((s) => s.kind === 'BASE').map((s) => s.place), variant: 'base' },
+              { mode: 'ALONG', stops: SAMPLE_ROUTE.map((s) => s.place) },
+            ]}
+            markers={[
+              ...SAMPLE_ROUTE.map((s) => ({ place: s.place, kind: s.kind === 'EXTRA' ? ('extra' as const) : ('stop' as const) })),
+              { place: place('paczkomat'), kind: 'outside' as const },
+            ]}
+            summary="Przykładowy schemat trasy z dodatkowymi przystankami."
+          />
+          <MapLegend
+            items={[
+              { kind: 'along', label: 'Trasa z fuzją' },
+              { kind: 'base', label: 'Trasa bez fuzji' },
+              { kind: 'extra', label: 'Dodatkowy przystanek' },
+              { kind: 'outside', label: 'Poza trasą' },
+            ]}
+          />
         </div>
         <div className="kit__grid">
           <RouteView schedule={SAMPLE_ROUTE} outside={[place('paczkomat')]} />

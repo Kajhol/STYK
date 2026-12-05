@@ -24,7 +24,7 @@ export function BudgetSlider({
         <label htmlFor={`${id}-range`} className="field__label">
           Limit dodatkowego czasu
         </label>
-        <output htmlFor={`${id}-range`} className="budget__value">
+        <output htmlFor={`${id}-range`} className="delta budget__value">
           +{value} min
         </output>
       </div>

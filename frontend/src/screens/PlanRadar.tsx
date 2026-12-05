@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_LABEL, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
-import type { MatchOption, PlanMatches } from '../api/types.ts'
+import { MODE_LABEL, MODE_TONE, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
+import type { MatchOption, Place, PlanMatches } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { BudgetSlider } from '../components/domain/BudgetSlider.tsx'
+import { CampusMap, MapLegend } from '../components/domain/CampusMap.tsx'
+import { PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { RouteView } from '../components/domain/RouteView.tsx'
 import { TimelineView } from '../components/domain/TimelineView.tsx'
 import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
@@ -16,13 +18,18 @@ import './screens.css'
 const endOf = (o: MatchOption) => o.schedule[o.schedule.length - 1].endAt
 
 /** Karta najlepszej paczki: liczba potrzeb, delta, czas łączny, koniec (wszystko z API). */
-function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption; overBudget: boolean }) {
+function Bundle({ m, option, overBudget, places }: { m: PlanMatches; option: MatchOption; overBudget: boolean; places: Place[] }) {
+  const [mapView, setMapView] = useState<'fusion' | 'base'>('fusion')
+  const outside = m.rejected.filter((r) => r.code === 'PLACE_NOT_ALLOWED').flatMap((r) => (r.need.servicePlace ? [r.need.servicePlace] : []))
+  const extras = option.schedule.filter((s) => s.kind === 'EXTRA')
+  const showFusion = mapView === 'fusion'
+
   return (
     <div className="bundle">
       <div aria-live="polite" className="stack">
         <p className="bundle__delta">
-          +{minutes(option.deltaMinutes)}
-          <span className="bundle__est">szacunek</span>
+          <span className="delta">+{minutes(option.deltaMinutes)}</span>
+          <span className="bundle__est">dodatkowego czasu, szacunek</span>
         </p>
         <dl className="bundle-facts">
           <div>
@@ -53,16 +60,62 @@ function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption
       </div>
       <p>{option.explanation}</p>
       {m.plan.mode === 'ALONG' ? (
-        <RouteView
-          schedule={option.schedule}
-          basePlaces={m.plan.places}
-          baselineMinutes={option.baselineMinutes}
-          proposedMinutes={option.proposedMinutes}
-          deltaMinutes={option.deltaMinutes}
-          outside={m.rejected.filter((r) => r.code === 'PLACE_NOT_ALLOWED').flatMap((r) => (r.need.servicePlace ? [r.need.servicePlace] : []))}
-        />
+        <>
+          <div>
+            {extras.length > 0 ? (
+              <div className="route-compare" role="group" aria-label="Porównanie trasy">
+                <button
+                  type="button"
+                  className="route-compare__btn"
+                  aria-pressed={showFusion}
+                  onClick={() => setMapView('fusion')}
+                >
+                  Z fuzją ({minutes(option.proposedMinutes)}, +{minutes(option.deltaMinutes)})
+                </button>
+                <button
+                  type="button"
+                  className="route-compare__btn"
+                  aria-pressed={!showFusion}
+                  onClick={() => setMapView('base')}
+                >
+                  Tylko bazowa ({minutes(option.baselineMinutes)})
+                </button>
+              </div>
+            ) : null}
+            <CampusMap
+              places={places}
+              lines={
+                showFusion
+                  ? [
+                      { mode: 'ALONG', stops: m.plan.places, variant: 'base' },
+                      { mode: 'ALONG', stops: option.schedule.map((s) => s.place) },
+                    ]
+                  : [{ mode: 'ALONG', stops: m.plan.places, variant: 'base' }]
+              }
+              markers={[
+                ...(showFusion
+                  ? option.schedule.map((s) => ({ place: s.place, kind: s.kind === 'EXTRA' ? ('extra' as const) : ('stop' as const) }))
+                  : m.plan.places.map((p) => ({ place: p, kind: 'stop' as const }))),
+                ...outside.map((p) => ({ place: p, kind: 'outside' as const })),
+              ]}
+              summary={`Schemat trasy (${showFusion ? 'z fuzją' : 'tylko bazowa'}): bez fuzji ${option.baselineMinutes} min, z fuzją ${option.proposedMinutes} min, dodatkowe przystanki: ${extras.length}. Kolejne kroki są na liście poniżej.`}
+            />
+            <MapLegend
+              items={[
+                ...(showFusion ? [{ kind: 'along' as const, label: 'Trasa z fuzją' }] : []),
+                { kind: 'base', label: 'Trasa bez fuzji' },
+                ...(showFusion ? [{ kind: 'extra' as const, label: 'Dodatkowy przystanek' }] : []),
+                ...(outside.length ? [{ kind: 'outside' as const, label: 'Poza trasą' }] : []),
+              ]}
+            />
+          </div>
+          <RouteView mode={m.plan.mode} schedule={option.schedule} outside={outside} />
+        </>
       ) : (
-        <TimelineView schedule={option.schedule} windowEnd={new Date(new Date(m.plan.baseEndAt).getTime() + m.budgetMinutes * 60_000).toISOString()} />
+        <TimelineView
+          schedule={option.schedule}
+          windowEnd={new Date(new Date(m.plan.baseEndAt).getTime() + m.budgetMinutes * 60_000).toISOString()}
+        />
       )}
     </div>
   )
@@ -82,6 +135,8 @@ export function PlanRadar() {
     () => api.getPlanMatches(id, { budgetMinutes: budget, needIds: chosen, userId }),
     `${id}|${userId}|${budget}|${chosen?.join(',')}`,
   )
+  const placesRes = useAsync(() => api.listPlaces(), 'places')
+  const places = placesRes.status === 'success' ? placesRes.data : []
   const m = res.status === 'success' ? res.data : undefined
   usePageTitle(m ? `Radar: ${m.plan.title}` : 'Fusion Radar')
 
@@ -122,10 +177,15 @@ export function PlanRadar() {
       ) : null}
       {m ? (
         <>
-          {created ? <Notice tone="success" title="Plan opublikowany">Szukamy potrzeb, które pasują do tego, co i tak robisz.</Notice> : null}
+          {created ? (
+            <Notice tone="success" title="Plan opublikowany">
+              Szukamy potrzeb, które pasują do tego, co i tak robisz.
+            </Notice>
+          ) : null}
           <header className="page-head">
+            <PresetThumb tag={m.plan.actionTag} mode={m.plan.mode} />
             <div className="cluster">
-              <Tag tone="green">{MODE_LABEL[m.plan.mode]}</Tag>
+              <Tag tone={MODE_TONE[m.plan.mode]}>{MODE_LABEL[m.plan.mode]}</Tag>
               <Tag>{m.plan.hostName}</Tag>
             </div>
             <h1>{m.plan.title}</h1>
@@ -136,55 +196,57 @@ export function PlanRadar() {
           </header>
 
           <div className="radar radar--areas">
-              <Card className="stack radar__bundle">
-                <div className="radar__head">
-                  <h2>Najlepsza paczka</h2>
-                  <Tag tone="amber">Dane przykładowe</Tag>
-                </div>
-                {m.best ? (
-                  <Bundle m={m} option={m.best} overBudget={overBudget} />
-                ) : (
-                  <EmptyState title="Na razie nic nie pasuje">Plan czeka. Gdy pojawi się pasująca potrzeba, zobaczysz ją tutaj.</EmptyState>
-                )}
-                <p className="muted radar__searched">
-                  Przeszukano {m.searchedCandidates} kandydatów i {m.searchedSubsets} zestawów. To najlepszy wynik w tej puli, nie globalne optimum.
-                </p>
+            <Card className="stack radar__bundle">
+              <div className="radar__head">
+                <h2>Najlepsza paczka</h2>
+                {api.demo ? <Tag tone="amber">Dane przykładowe</Tag> : <Tag tone="green">Wynik silnika</Tag>}
+              </div>
+              {m.best ? (
+                <Bundle m={m} option={m.best} overBudget={overBudget} places={places} />
+              ) : (
+                <EmptyState title="Na razie nic nie pasuje" level={3} compact>
+                  Plan czeka. Gdy pojawi się pasująca potrzeba, zobaczysz ją tutaj.
+                </EmptyState>
+              )}
+              <p className="muted radar__searched">
+                Przeszukano {m.searchedCandidates} kandydatów i {m.searchedSubsets} zestawów. To najlepszy wynik w tej puli, nie globalne optimum.
+              </p>
+            </Card>
+
+            {m.alternatives.length ? (
+              <Card className="stack radar__alts">
+                <h2>Pojedyncze opcje</h2>
+                <p className="muted">Każdą potrzebę możesz wziąć osobno. Zaznaczasz je w sekcji „Twój wybór”.</p>
+                <ul role="list" className="alts">
+                  {m.alternatives.map((o) => (
+                    <li key={o.needs.map((n) => n.id).join()} className="alt">
+                      <span>
+                        <strong>{o.needs[0].requesterName}</strong>: {o.needs[0].title}
+                      </span>
+                      <span className="alt__delta delta delta--sm">+{minutes(o.deltaMinutes)}</span>
+                    </li>
+                  ))}
+                </ul>
               </Card>
+            ) : null}
 
-              {m.alternatives.length ? (
-                <Card className="stack radar__alts">
-                  <h2>Pojedyncze opcje</h2>
-                  <p className="muted">Każdą potrzebę możesz wziąć osobno. Zaznaczasz je w sekcji „Twój wybór”.</p>
-                  <ul role="list" className="alts">
-                    {m.alternatives.map((o) => (
-                      <li key={o.needs.map((n) => n.id).join()} className="alt">
-                        <span>
-                          <strong>{o.needs[0].requesterName}</strong>: {o.needs[0].title}
-                        </span>
-                        <span className="alt__delta">+{minutes(o.deltaMinutes)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              ) : null}
-
-              {m.rejected.length ? (
-                <Card className="stack radar__why">
-                  <h2>Dlaczego nie</h2>
-                  <ul role="list" className="rejected">
-                    {m.rejected.map((r) => (
-                      <li key={r.need.id}>
-                        <p className="rejected__title">
-                          {r.need.requesterName}: {r.need.title}
-                        </p>
-                        <p>
-                          <Tag>{REJECTION_LABEL[r.code]}</Tag> <span className="muted">{r.reason}</span>
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              ) : null}
+            {m.rejected.length ? (
+              <Card className="stack radar__why">
+                <h2>Dlaczego nie</h2>
+                <ul role="list" className="rejected">
+                  {m.rejected.map((r) => (
+                    <li key={r.need.id}>
+                      <p className="rejected__title">
+                        {r.need.requesterName}: {r.need.title}
+                      </p>
+                      <p>
+                        <Tag>{REJECTION_LABEL[r.code]}</Tag> <span className="muted">{r.reason}</span>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ) : null}
 
             <aside className="stack radar__side" aria-label="Wybór gospodarza">
               {isHost ? (

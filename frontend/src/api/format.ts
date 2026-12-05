@@ -67,7 +67,7 @@ export const STATUS_ICON: Record<AssignmentStatus, IconName> = {
 }
 
 export const DECISION_LABEL: Record<Decision, string> = {
-  PENDING: 'jeszcze nie zdecydował(a)',
+  PENDING: 'decyzja jeszcze nie zapadła',
   ACCEPTED: 'zgoda',
   DECLINED: 'odmowa',
 }
@@ -97,3 +97,6 @@ export const REJECTION_LABEL: Record<RejectionCode, string> = {
   CAPACITY: 'Brak miejsc',
   BLOCKED: 'Niedostępne',
 }
+
+/** Kolor tabliczki trybu: zielona linia = Po drodze, niebieska = Razem. */
+export const MODE_TONE: Record<Mode, 'green' | 'blue'> = { ALONG: 'green', TOGETHER: 'blue' }

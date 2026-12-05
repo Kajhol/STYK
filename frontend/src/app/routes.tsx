@@ -5,15 +5,18 @@ import { Fusions } from '../screens/Fusions.tsx'
 import { NeedRadar } from '../screens/NeedRadar.tsx'
 import { NewNeed } from '../screens/NewNeed.tsx'
 import { NewPlan } from '../screens/NewPlan.tsx'
+import { NewProject } from '../screens/NewProject.tsx'
 import { NextFusion } from '../screens/NextFusion.tsx'
 import { NotFound } from '../screens/NotFound.tsx'
 import { PlanRadar } from '../screens/PlanRadar.tsx'
+import { ProjectDetail } from '../screens/ProjectDetail.tsx'
+import { Projects } from '../screens/Projects.tsx'
 import { Radar } from '../screens/Radar.tsx'
 import { Settings } from '../screens/Settings.tsx'
 import { Start } from '../screens/Start.tsx'
 import { UiKit } from '../screens/UiKit.tsx'
 
-/** Pięć widoków P0 (docs/FUSION_Concept.md §8): Start, Dodawanie, Fusion Radar, Szczegóły fuzji, Kolejna fuzja. */
+/** Pięć widoków P0 (§8) + Projekty (P1, §3.4) + Ustawienia dostępności (3.7 / T14). */
 export const routes: RouteObject[] = [
   {
     element: <AppShell />,
@@ -27,6 +30,9 @@ export const routes: RouteObject[] = [
       { path: 'fuzje', element: <Fusions /> },
       { path: 'fuzje/:id', element: <FusionDetail /> },
       { path: 'kolejna', element: <NextFusion /> },
+      { path: 'projekty', element: <Projects /> },
+      { path: 'projekty/nowy', element: <NewProject /> },
+      { path: 'projekty/:id', element: <ProjectDetail /> },
       { path: 'ustawienia', element: <Settings /> },
       { path: 'ui', element: <UiKit /> },
       { path: '*', element: <NotFound /> },

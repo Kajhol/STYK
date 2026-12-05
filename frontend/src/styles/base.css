@@ -1,4 +1,5 @@
-@import '@fontsource-variable/onest';
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
 @import './tokens.css';
 
 *,
@@ -6,19 +7,16 @@
 *::after {
   box-sizing: border-box;
 }
-
 html,
 body {
   margin: 0;
 }
-
 html {
   -webkit-text-size-adjust: 100%;
+  background: var(--ground);
 }
-
 body {
-  background: var(--c-bg);
-  color: var(--c-ink);
+  color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--t-md);
   line-height: var(--lh-text);
@@ -29,15 +27,18 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display);
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
+  font-family: var(--font-sign);
+  font-weight: 680;
+  font-stretch: var(--stretch-display);
   line-height: var(--lh-tight);
+  letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
 }
 h1 {
   font-size: var(--t-2xl);
+  font-weight: 760;
+  letter-spacing: -0.025em;
 }
 h2 {
   font-size: var(--t-xl);
@@ -59,12 +60,11 @@ ol[role='list'] {
   list-style: none;
   padding: 0;
 }
-
 a {
-  color: var(--c-primary-dark);
+  color: var(--ink);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
-
 button,
 input,
 select,
@@ -72,17 +72,24 @@ textarea {
   font: inherit;
   color: inherit;
 }
-
 img,
 svg {
   display: block;
   max-width: 100%;
 }
 
-/* Focus: zawsze widoczny przy klawiaturze, 2px pierścień w kolorze akcji. */
+/* liczby w rozkładzie zawsze równej szerokości */
+.num,
+time {
+  font-family: var(--font-sign);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
 :focus-visible {
-  outline: 2px solid var(--c-primary-dark);
-  outline-offset: 2px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--signal); /* podwójny pierścień: widoczny na każdym tle */
 }
 
 :root[data-theme='contrast'] :focus-visible {
@@ -90,10 +97,10 @@ svg {
   outline-offset: 3px;
 }
 :root[data-theme='contrast'] .card,
+:root[data-theme='contrast'] .tile,
 :root[data-theme='contrast'] .chip--static,
 :root[data-theme='contrast'] .btn--secondary {
-  border-width: 2px;
-  border-color: var(--c-field-border);
+  border: 2px solid var(--c-field-border);
 }
 
 .visually-hidden {
@@ -114,10 +121,10 @@ svg {
   top: var(--s-3);
   z-index: 100;
   padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-md);
-  background: var(--c-ink);
-  color: var(--c-bg);
-  font-weight: 500;
+  border-radius: var(--r-pill);
+  background: var(--signal);
+  color: var(--on-signal);
+  font-weight: 600;
   transform: translateY(-200%);
 }
 .skip-link:focus-visible {
@@ -125,15 +132,13 @@ svg {
 }
 
 .muted {
-  color: var(--c-muted);
+  color: var(--muted);
 }
-
 .stack {
   display: grid;
   gap: var(--stack-gap, var(--s-4));
   align-content: start;
 }
-
 .cluster {
   display: flex;
   flex-wrap: wrap;

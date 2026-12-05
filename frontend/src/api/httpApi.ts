@@ -8,6 +8,7 @@ import type {
   FollowUpConsent,
   FollowUpSuggestion,
   Home,
+  JoinRequest,
   MatchOption,
   Mode,
   Need,
@@ -21,6 +22,9 @@ import type {
   PlanStatus,
   Preset,
   PresetId,
+  Project,
+  ProjectDraft,
+  ProjectView,
   RejectedNeed,
   RejectionCode,
   ScheduleItem,
@@ -522,6 +526,53 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
         rolesSwapped: s.roles_swapped,
         explanation: s.explanation,
       }))
+    },
+
+    /* Projekty (P1, §3.4) — endpointy HTTP do uzgodnienia w contract/ osobnym PR */
+    async listProjects(userId: string): Promise<ProjectView[]> {
+      const data = await request<{ projects: ProjectView[] }>('/api/projects', {}, userId)
+      return data.projects
+    },
+
+    async getProject(userId: string, id: string): Promise<ProjectView> {
+      const data = await request<{ project: ProjectView }>(`/api/projects/${encodeURIComponent(id)}`, {}, userId)
+      return data.project
+    },
+
+    async createProject(userId: string, draft: ProjectDraft): Promise<Project> {
+      const data = await request<{ project: Project }>(
+        '/api/projects',
+        { method: 'POST', body: JSON.stringify(draft) },
+        userId,
+      )
+      return data.project
+    },
+
+    async requestToJoin(userId: string, projectId: string, message: string, skills: string[]): Promise<JoinRequest> {
+      const data = await request<{ request: JoinRequest }>(
+        `/api/projects/${encodeURIComponent(projectId)}/requests`,
+        { method: 'POST', body: JSON.stringify({ message, skills }) },
+        userId,
+      )
+      return data.request
+    },
+
+    async withdrawRequest(userId: string, requestId: string): Promise<JoinRequest> {
+      const data = await request<{ request: JoinRequest }>(
+        `/api/project-requests/${encodeURIComponent(requestId)}/withdraw`,
+        { method: 'POST' },
+        userId,
+      )
+      return data.request
+    },
+
+    async decideRequest(userId: string, requestId: string, action: 'accept' | 'decline'): Promise<JoinRequest> {
+      const data = await request<{ request: JoinRequest }>(
+        `/api/project-requests/${encodeURIComponent(requestId)}/${action}`,
+        { method: 'POST' },
+        userId,
+      )
+      return data.request
     },
   }
 }

@@ -8,8 +8,9 @@ const diffMin = (startIso: string, endIso: string) =>
   Math.max(0, Math.round((new Date(endIso).getTime() - new Date(startIso).getTime()) / 60_000))
 
 /**
- * Together: oś czasu z bazową czynnością i dodatkowymi oknami (§8), do końca limitu gospodarza.
- * Pasek jest wizualizacją wyniku silnika; te same informacje są w liście kroków poniżej (dostępnej z klawiatury).
+ * Together (3.4 / §8): oś czasu jak pasek rozkładu.
+ * Niebieski = Twoja czynność, żółty = dodatkowe okna (sekwencyjnie), kreskowany koniec = wolny limit.
+ * Te same informacje są w liście kroków pod spodem (dostępnej z klawiatury i czytnika).
  */
 export function TimelineView({ schedule, windowEnd }: { schedule: ScheduleItem[]; windowEnd: IsoDateTime }) {
   const descId = useId()
@@ -21,7 +22,6 @@ export function TimelineView({ schedule, windowEnd }: { schedule: ScheduleItem[]
   const total = Math.max(end - start, 1)
   const pct = (ms: number) => Math.min(100, Math.max(0, ((ms - start) / total) * 100))
 
-  // Unikalne znaczniki czasu (początek, granice bloków, koniec okna), odfiltrowane jeśli zbyt blisko siebie
   const rawTicks = Array.from(
     new Set([start, ...schedule.flatMap((s) => [new Date(s.startAt).getTime(), new Date(s.endAt).getTime()]), end]),
   ).sort((a, b) => a - b)
@@ -44,15 +44,11 @@ export function TimelineView({ schedule, windowEnd }: { schedule: ScheduleItem[]
 
   return (
     <figure className="timeline">
-      <div
-        className="timeline__bar"
-        role="img"
-        aria-labelledby={descId}
-      >
+      <div className="timeline__bar" role="img" aria-labelledby={descId}>
         <span id={descId} className="visually-hidden">
           Oś czasu od {time(new Date(start).toISOString())} do {time(new Date(end).toISOString())}:{' '}
           {schedule.map((s) => `${s.label} (${time(s.startAt)}–${time(s.endAt)})`).join('; ')}.
-          {freeMinutes > 0 ? ` Pozostały limit: ${minutes(freeMinutes)}.` : ''} Czasy szacunkowe.
+          {freeMinutes > 0 ? ` Wolny limit: ${minutes(freeMinutes)}.` : ''} Czasy szacunkowe.
         </span>
         {schedule.map((s, i) => {
           const left = pct(new Date(s.startAt).getTime())
@@ -83,11 +79,7 @@ export function TimelineView({ schedule, windowEnd }: { schedule: ScheduleItem[]
           const p = pct(ms)
           const align = i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'center'
           return (
-            <span
-              key={ms}
-              className={`timeline__tick timeline__tick--${align}`}
-              style={{ left: `${p}%` }}
-            >
+            <span key={ms} className={`timeline__tick timeline__tick--${align} num`} style={{ left: `${p}%` }}>
               {time(new Date(ms).toISOString())}
             </span>
           )
@@ -111,10 +103,10 @@ export function TimelineView({ schedule, windowEnd }: { schedule: ScheduleItem[]
             </li>
           ) : null}
         </ul>
-        <figcaption className="viz-caption">Oś czasu (sekwencyjnie, punkt publiczny), czasy szacunkowe.</figcaption>
+        <figcaption className="line-caption">Oś czasu (sekwencyjnie, punkt publiczny), czasy szacunkowe.</figcaption>
       </div>
 
-      <StepList schedule={schedule} mode="TOGETHER" />
+      <StepList schedule={schedule} />
     </figure>
   )
 }

@@ -6,7 +6,7 @@
  * Czas: scenariusz A liczy się względem T = chwila wczytania aplikacji (żeby demo nie wygasało, §9).
  * Scenariusz B: najbliższe 18:00, w którym da się jeszcze dołączyć.
  */
-import type { Capability, DemoUser, Need, Place, Plan, Preset } from '../api/types.ts'
+import type { Capability, DemoUser, JoinRequest, Need, Place, Plan, Preset, Project } from '../api/types.ts'
 
 export const users: DemoUser[] = [
   { id: 'u-tomek', displayName: 'Tomek' },
@@ -251,3 +251,67 @@ export const needCooking: Need = {
   status: 'OPEN',
   version: 1,
 }
+
+/* ===== Projekty (FIKCYJNE dane demo): ludzie szukają osób do projektów technicznych ===== */
+
+export const projects: Project[] = [
+  {
+    id: 'proj_cad_01',
+    ownerId: 'u-adam',
+    ownerName: name('u-adam'),
+    category: 'cad',
+    title: 'Uchwyt na telefon do roweru, druk 3D',
+    description: 'Mam pierwszy model w FreeCAD, ale mocowanie pęka na zakrętach. Szukam kogoś, kto pomoże poprawić konstrukcję i ustawienia druku.',
+    lookingFor: ['FreeCAD lub Fusion 360', 'Druk 3D'],
+    spots: 1,
+    weeklyHours: 2,
+    place: place('pracownia'),
+    members: [],
+    status: 'OPEN',
+    createdAt: at(T0, -60 * 26),
+  },
+  {
+    id: 'proj_prog_01',
+    ownerId: 'u-kasia',
+    ownerName: name('u-kasia'),
+    category: 'programowanie',
+    title: 'Grafik pralni w akademiku',
+    description: 'Prosta strona, na której widać wolne pralki i można zapisać się na godzinę. Mam szkic ekranów, brakuje mi osoby od frontu i kogoś do testów.',
+    lookingFor: ['React lub HTML/CSS', 'Testowanie'],
+    spots: 2,
+    weeklyHours: 3,
+    place: place('kuchnia'),
+    members: [],
+    status: 'OPEN',
+    createdAt: at(T0, -60 * 5),
+  },
+  {
+    id: 'proj_elek_01',
+    ownerId: 'u-michal',
+    ownerName: name('u-michal'),
+    category: 'elektronika',
+    title: 'Czujnik wilgotności do kwiatów na Arduino',
+    description: 'Płytka i czujnik już są. Chcę, żeby dioda świeciła, gdy ziemia jest sucha. Szukam kogoś, kto pokaże lutowanie i pomoże z kodem.',
+    lookingFor: ['Lutowanie', 'Arduino / C++'],
+    spots: 1,
+    weeklyHours: 2,
+    place: place('pracownia'),
+    members: [],
+    status: 'OPEN',
+    createdAt: at(T0, -60 * 50),
+  },
+]
+
+/** Zgłoszenie startowe: Julia zgłosiła się do projektu Kasi (żeby autor miał co rozpatrzyć). */
+export const projectRequests: JoinRequest[] = [
+  {
+    id: 'req_01',
+    projectId: 'proj_prog_01',
+    userId: 'u-julia',
+    userName: name('u-julia'),
+    message: 'Robiłam strony na zajęciach, chętnie wezmę ekran zapisu.',
+    skills: ['React lub HTML/CSS'],
+    status: 'PENDING',
+    createdAt: at(T0, -90),
+  },
+]
