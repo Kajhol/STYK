@@ -297,6 +297,31 @@
   gap: var(--s-1);
 }
 
+/* Radar: kolejność obszarów. Telefon: paczka → wybór → opcje → dlaczego nie. Desktop: wybór po prawej. */
+.radar--areas {
+  grid-template-areas: 'bundle' 'side' 'alts' 'why';
+}
+.radar__bundle {
+  grid-area: bundle;
+}
+.radar--areas .radar__side {
+  grid-area: side;
+}
+.radar__alts {
+  grid-area: alts;
+}
+.radar__why {
+  grid-area: why;
+}
+@media (min-width: 1024px) {
+  .radar--areas {
+    grid-template-areas:
+      'bundle side'
+      'alts side'
+      'why side';
+    grid-template-rows: auto auto 1fr;
+  }
+}
 /* Start: presety jako główne CTA */
 .presets {
   display: grid;

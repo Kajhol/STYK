@@ -36,11 +36,12 @@ describe('Scenariusz A: Along, jedna trasa, trzy potrzeby', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Opublikuj plan' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Idę na ksero, potem na wydział' })).toBeInTheDocument()
-    expect(screen.getByText('3 potrzeby · trasa 24 min zamiast 18')).toBeInTheDocument()
+    expect(await screen.findByText('3 potrzeby')).toBeInTheDocument()
+    expect(screen.getByText('+6 min')).toBeInTheDocument()
     expect(screen.getByText('Punkt spoza planu')).toBeInTheDocument()
 
-    fireEvent.change(screen.getByLabelText(/Limit dodatkowego czasu/), { target: { value: '4' } })
-    expect(await screen.findByText('2 potrzeby · trasa 22 min zamiast 18')).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('slider', { name: 'Limit dodatkowego czasu' }), { target: { value: '4' } })
+    expect(await screen.findByText('2 potrzeby')).toBeInTheDocument()
     expect(screen.getByText('Ponad limit czasu')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Zaproponuj fuzję (2 potrzeby)' }))
@@ -54,7 +55,7 @@ describe('Scenariusz A: Along, jedna trasa, trzy potrzeby', () => {
   it('lista kroków jest tekstową alternatywą schematu trasy', async () => {
     renderApp('/plan/nowy?preset=ksero')
     fireEvent.click(await screen.findByRole('button', { name: 'Opublikuj plan' }))
-    await screen.findByText('3 potrzeby · trasa 24 min zamiast 18')
+    await screen.findByText('3 potrzeby')
     expect(screen.getByRole('img', { name: /Schemat trasy/ })).toBeInTheDocument()
     const steps = document.querySelector('ol.steps')!
     expect(within(steps as HTMLElement).getAllByRole('listitem')).toHaveLength(4)
@@ -64,10 +65,10 @@ describe('Scenariusz A: Along, jedna trasa, trzy potrzeby', () => {
 describe('Scenariusz B: Together + Role Switch', () => {
   it('limit 10 wyklucza Adama; po wykonaniu sugestia tylko przy obustronnej zgodzie', async () => {
     renderApp('/radar/plan/together_01', createFixtureApi({ delayMs: 0 }), 'u-ola')
-    expect(await screen.findByText(/2 potrzeby · do/)).toBeInTheDocument()
+    expect(await screen.findByText('2 potrzeby')).toBeInTheDocument()
 
-    fireEvent.change(screen.getByLabelText(/Limit dodatkowego czasu/), { target: { value: '10' } })
-    expect(await screen.findByText(/1 potrzeba · do/)).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('slider', { name: 'Limit dodatkowego czasu' }), { target: { value: '10' } })
+    expect(await screen.findByText('1 potrzeba')).toBeInTheDocument()
     expect(screen.getByText('Nie mieści się w czasie')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Zaproponuj fuzję (1 potrzeba)' }))

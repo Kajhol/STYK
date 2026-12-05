@@ -6,23 +6,45 @@ import type { MatchOption, PlanMatches } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
+import { BudgetSlider } from '../components/domain/BudgetSlider.tsx'
 import { RouteView } from '../components/domain/RouteView.tsx'
 import { TimelineView } from '../components/domain/TimelineView.tsx'
 import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
-import { Button, Card, CheckboxField, EmptyState, ErrorState, Icon, LoadingState, Notice, Tag, TextField } from '../components/ui/index.ts'
+import { Button, Card, CheckboxField, EmptyState, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
 import './screens.css'
 
+const endOf = (o: MatchOption) => o.schedule[o.schedule.length - 1].endAt
+
+/** Karta najlepszej paczki: liczba potrzeb, delta, czas łączny, koniec (wszystko z API). */
 function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption; overBudget: boolean }) {
   return (
     <div className="bundle">
-      <div className="bundle__numbers" aria-live="polite">
+      <div aria-live="polite" className="stack">
         <p className="bundle__delta">
           +{minutes(option.deltaMinutes)}
           <span className="bundle__est">szacunek</span>
         </p>
-        <p className="muted">
-          {needsCount(option.needs.length)} · {m.plan.mode === 'ALONG' ? `trasa ${option.proposedMinutes} min zamiast ${option.baselineMinutes}` : `do ${time(option.schedule[option.schedule.length - 1].endAt)}`}
-        </p>
+        <dl className="bundle-facts">
+          <div>
+            <dt>Potrzeby</dt>
+            <dd>{needsCount(option.needs.length)}</dd>
+          </div>
+          <div>
+            <dt>{m.plan.mode === 'ALONG' ? 'Trasa' : 'Czas łącznie'}</dt>
+            <dd>
+              {option.proposedMinutes} min
+              <span className="bundle-facts__sub">bez fuzji {option.baselineMinutes} min</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Koniec</dt>
+            <dd>{time(endOf(option))}</dd>
+          </div>
+          <div>
+            <dt>Limit</dt>
+            <dd>+{m.budgetMinutes} min</dd>
+          </div>
+        </dl>
         {overBudget ? (
           <p className="field__error" role="alert">
             <span aria-hidden="true">! </span>Ten wybór przekracza limit {minutes(m.budgetMinutes)}.
@@ -31,7 +53,10 @@ function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption
       </div>
       <p>{option.explanation}</p>
       {m.plan.mode === 'ALONG' ? (
-        <RouteView schedule={option.schedule} outside={m.rejected.filter((r) => r.code === 'PLACE_NOT_ALLOWED').map((r) => r.need.servicePlace!).filter(Boolean)} />
+        <RouteView
+          schedule={option.schedule}
+          outside={m.rejected.filter((r) => r.code === 'PLACE_NOT_ALLOWED').flatMap((r) => (r.need.servicePlace ? [r.need.servicePlace] : []))}
+        />
       ) : (
         <TimelineView schedule={option.schedule} windowEnd={new Date(new Date(m.plan.baseEndAt).getTime() + m.budgetMinutes * 60_000).toISOString()} />
       )}
@@ -103,40 +128,67 @@ export function PlanRadar() {
             <TtlCountdown acceptUntil={m.plan.acceptUntil} />
           </header>
 
-          <div className="radar">
-            <div className="stack radar__main">
-              <Card className="stack">
+          <div className="radar radar--areas">
+              <Card className="stack radar__bundle">
                 <div className="radar__head">
                   <h2>Najlepsza paczka</h2>
                   <Tag tone="amber">Dane przykładowe</Tag>
                 </div>
-                {m.best ? <Bundle m={m} option={m.best} overBudget={overBudget} /> : (
+                {m.best ? (
+                  <Bundle m={m} option={m.best} overBudget={overBudget} />
+                ) : (
                   <EmptyState title="Na razie nic nie pasuje">Plan czeka. Gdy pojawi się pasująca potrzeba, zobaczysz ją tutaj.</EmptyState>
                 )}
                 <p className="muted radar__searched">
                   Przeszukano {m.searchedCandidates} kandydatów i {m.searchedSubsets} zestawów. To najlepszy wynik w tej puli, nie globalne optimum.
                 </p>
               </Card>
-            </div>
+
+              {m.alternatives.length ? (
+                <Card className="stack radar__alts">
+                  <h2>Pojedyncze opcje</h2>
+                  <p className="muted">Każdą potrzebę możesz wziąć osobno. Zaznaczasz je w sekcji „Twój wybór”.</p>
+                  <ul role="list" className="alts">
+                    {m.alternatives.map((o) => (
+                      <li key={o.needs.map((n) => n.id).join()} className="alt">
+                        <span>
+                          <strong>{o.needs[0].requesterName}</strong>: {o.needs[0].title}
+                        </span>
+                        <span className="alt__delta">+{minutes(o.deltaMinutes)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              ) : null}
+
+              {m.rejected.length ? (
+                <Card className="stack radar__why">
+                  <h2>Dlaczego nie</h2>
+                  <ul role="list" className="rejected">
+                    {m.rejected.map((r) => (
+                      <li key={r.need.id}>
+                        <p className="rejected__title">
+                          {r.need.requesterName}: {r.need.title}
+                        </p>
+                        <p>
+                          <Tag>{REJECTION_LABEL[r.code]}</Tag> <span className="muted">{r.reason}</span>
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              ) : null}
 
             <aside className="stack radar__side" aria-label="Wybór gospodarza">
               {isHost ? (
                 <Card className="stack">
                   <h2>Twój wybór</h2>
-                  <TextField
-                    label="Limit dodatkowego czasu (min)"
-                    hint="Zmień, a paczka przeliczy się na nowo."
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    max={60}
+                  <BudgetSlider
                     value={budget ?? m.budgetMinutes}
-                    onChange={(e) => {
-                      const v = e.target.valueAsNumber
-                      if (!Number.isNaN(v)) {
-                        setBudget(Math.max(0, Math.min(60, v)))
-                        setChosen(undefined)
-                      }
+                    saved={m.plan.extraBudgetMinutes}
+                    onChange={(v) => {
+                      setBudget(v)
+                      setChosen(undefined)
                     }}
                   />
                   {candidates.length ? (
@@ -162,24 +214,6 @@ export function PlanRadar() {
               ) : (
                 <Notice tone="info">Ten plan należy do: {m.plan.hostName}. Wybór potrzeb należy do gospodarza.</Notice>
               )}
-
-              {m.rejected.length ? (
-                <Card className="stack">
-                  <h2>Nie pasuje teraz</h2>
-                  <ul role="list" className="rejected">
-                    {m.rejected.map((r) => (
-                      <li key={r.need.id}>
-                        <p className="rejected__title">
-                          {r.need.requesterName}: {r.need.title}
-                        </p>
-                        <p>
-                          <Tag>{REJECTION_LABEL[r.code]}</Tag> <span className="muted">{r.reason}</span>
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              ) : null}
             </aside>
           </div>
         </>
