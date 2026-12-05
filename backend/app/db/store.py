@@ -504,3 +504,32 @@ def release_reservation(conn: sqlite3.Connection, assignment_id: str) -> None:
 def set_need_status(conn: sqlite3.Connection, need_id: str, status: str) -> None:
     """Zmiana stanu przez system (rezerwacja/zwolnienie), nie edycja autora: wersja bez zmian."""
     conn.execute("UPDATE needs SET status = ? WHERE id = ?", (status, need_id))
+
+
+def set_follow_up_consent(
+    conn: sqlite3.Connection, *, user_id: str, other_user_id: str, assignment_id: str, opt_in: bool, at: str
+) -> None:
+    """Prywatna zgoda jednej osoby na kolejny kontakt po zakończonej fuzji (§5); można ją wycofać."""
+    conn.execute(
+        "INSERT INTO follow_up_consents (user_id, other_user_id, completed_assignment_id, opt_in, updated_at)"
+        " VALUES (?, ?, ?, ?, ?)"
+        " ON CONFLICT (user_id, completed_assignment_id)"
+        " DO UPDATE SET opt_in = excluded.opt_in, updated_at = excluded.updated_at",
+        (user_id, other_user_id, assignment_id, int(opt_in), at),
+    )
+
+
+def list_follow_up_consents(conn: sqlite3.Connection, user_id: str) -> list[sqlite3.Row]:
+    """Wyłącznie zgody tej osoby. Zgody drugiej strony nie wychodzą z bazy do API (T12)."""
+    return conn.execute(
+        "SELECT * FROM follow_up_consents WHERE user_id = ? ORDER BY updated_at, completed_assignment_id",
+        (user_id,),
+    ).fetchall()
+
+
+def has_opted_in(conn: sqlite3.Connection, user_id: str, assignment_id: str) -> bool:
+    row = conn.execute(
+        "SELECT opt_in FROM follow_up_consents WHERE user_id = ? AND completed_assignment_id = ?",
+        (user_id, assignment_id),
+    ).fetchone()
+    return bool(row and row["opt_in"])

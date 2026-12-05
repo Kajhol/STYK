@@ -17,7 +17,7 @@
         "mode": "TOGETHER",
         "action_tag": "gotowanie",
         "title": "Gotuję tani obiad",
-        "created_at": "2026-12-06T20:00:00+01:00",
+        "created_at": "2026-12-06T10:00:00+01:00",
         "start_at": "2026-12-07T13:00:00+01:00",
         "base_end_at": "2026-12-07T13:45:00+01:00",
         "accept_until": "2026-12-07T12:30:00+01:00",
@@ -120,13 +120,13 @@
             "place_id": "kuchnia",
             "start_at": "2026-12-07T13:45:00+01:00",
             "end_at": "2026-12-07T14:05:00+01:00",
-            "label": "Ola: nauka taniego posiłku",
+            "label": "Ola: chcę nauczyć się taniego posiłku",
             "need_ids": [
               "cook_need_01"
             ]
           }
         ],
-        "explanation": "Nauka po gotowaniu, które i tak się odbywa."
+        "explanation": "Kolejne osoby po Twojej czynności, jedna po drugiej, bez równoległego użycia sprzętu."
       },
       "explanation": "Teraz Julia jest gospodarzem, a Ola zgłasza potrzebę. To okazja do kontaktu, nie obowiązek."
     }
