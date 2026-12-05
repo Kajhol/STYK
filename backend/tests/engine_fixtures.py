@@ -169,5 +169,5 @@ def _together_need(need_id: str, requester: str, earliest: str, minutes: int, **
     return replace(need, **changes)
 
 
-PANTS = _together_need("pants_01", "u_julia", "18:45", 10)
-POCKET = _together_need("pocket_01", "u_adam", "18:55", 5)
+PANTS = _together_need("pants_01", "u_julia", "18:45", 10, title="Chcę naprawić spodnie")
+POCKET = _together_need("pocket_01", "u_adam", "18:55", 5, title="Chcę zaszyć kieszeń")
