@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { MODE_LABEL, MODE_TONE, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
-import type { MatchOption, Place, PlanMatches } from '../api/types.ts'
+import type { MatchOption, NearMiss, Place, PlanExplanation, PlanMatches } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
@@ -121,6 +121,68 @@ function Bundle({ m, option, overBudget, places }: { m: PlanMatches; option: Mat
   )
 }
 
+/** Wynik jednym zdaniem (AI-3) na żądanie: liczby pochodzą z silnika, LLM najwyżej je opowiada. */
+function PlanSummary({ planId, budgetMinutes }: { planId: string; budgetMinutes?: number }) {
+  const api = useApi()
+  const { userId } = useSession()
+  const [state, setState] = useState<{ busy?: boolean; result?: PlanExplanation; error?: string }>({})
+  if (!api.explainPlan) return null
+  const explainPlan = api.explainPlan
+
+  async function load() {
+    setState({ busy: true })
+    try {
+      setState({ result: await explainPlan(userId, planId, budgetMinutes) })
+    } catch (err) {
+      setState({ error: (err as Error).message })
+    }
+  }
+
+  if (state.result) {
+    return (
+      <Notice tone="info" title={state.result.source === 'llm' ? 'W skrócie (opis AI z liczb silnika)' : 'W skrócie (opis silnika)'}>
+        {state.result.text}
+      </Notice>
+    )
+  }
+  return (
+    <div className="actions">
+      <Button variant="secondary" onClick={load} disabled={state.busy}>
+        {state.busy ? 'Streszczam…' : 'Wyjaśnij w skrócie'}
+      </Button>
+      {state.error ? <Notice tone="warning">{state.error}</Notice> : null}
+    </div>
+  )
+}
+
+/**
+ * „Prawie pasuje” (AI-4): potrzeby, które silnik odrzucił tylko za podobny, ale inny rodzaj pomocy.
+ * Osobna lista, bez minut i bez zaznaczania: to nie jest dopasowanie, najwyżej temat do uzgodnienia.
+ */
+function NearMisses({ planId, load }: { planId: string; load: (userId: string, planId: string) => Promise<NearMiss[]> }) {
+  const { userId } = useSession()
+  const res = useAsync(() => load(userId, planId), `near|${planId}|${userId}`)
+  if (res.status !== 'success' || res.data.length === 0) return null
+  return (
+    <Card className="stack">
+      <h2>Prawie pasuje</h2>
+      <p className="muted">Te osoby potrzebują czegoś podobnego, ale nie tego, co oferujesz. Nie są w dopasowaniach. Możesz najwyżej rozszerzyć plan albo odpuścić.</p>
+      <ul role="list" className="rejected">
+        {res.data.map((n) => (
+          <li key={n.need.id}>
+            <p className="rejected__title">
+              {n.need.requesterName}: {n.need.title}
+            </p>
+            <p>
+              <Tag tone="amber">Wymaga uzgodnienia</Tag> <span className="muted">{n.reasons.join(' ')}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 export function PlanRadar() {
   const { id = '' } = useParams()
   const api = useApi()
@@ -201,6 +263,7 @@ export function PlanRadar() {
                 <h2>Najlepsza paczka</h2>
                 {api.demo ? <Tag tone="amber">Dane przykładowe</Tag> : <Tag tone="green">Wynik silnika</Tag>}
               </div>
+              {m.best && isHost && !chosen ? <PlanSummary key={`${m.plan.id}|${m.budgetMinutes}`} planId={m.plan.id} budgetMinutes={budget} /> : null}
               {m.best ? (
                 <Bundle m={m} option={m.best} overBudget={overBudget} places={places} />
               ) : (
@@ -283,6 +346,7 @@ export function PlanRadar() {
               ) : (
                 <Notice tone="info">Ten plan należy do: {m.plan.hostName}. Wybór potrzeb należy do gospodarza.</Notice>
               )}
+              {isHost && api.listNearMisses ? <NearMisses planId={m.plan.id} load={api.listNearMisses} /> : null}
             </aside>
           </div>
         </>

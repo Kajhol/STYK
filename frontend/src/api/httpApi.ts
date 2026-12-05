@@ -11,10 +11,14 @@ import type {
   JoinRequest,
   MatchOption,
   Mode,
+  NearMiss,
   Need,
   NeedDraft,
   NeedMatches,
   NeedStatus,
+  NeedSuggestion,
+  OfferHints,
+  PlanExplanation,
   Place,
   Plan,
   PlanDraft,
@@ -28,9 +32,37 @@ import type {
   RejectedNeed,
   RejectionCode,
   ScheduleItem,
+  SuggestionField,
+  SuggestionSource,
 } from './types.ts'
 
 // ---------- typy odpowiedzi HTTP wg contract/api.md (snake_case) ----------
+
+type RawNeedSuggestion = {
+  draft: {
+    title: string
+    required_tags: string[]
+    allowed_modes: Mode[]
+    service_place_id: string | null
+    handover_place_id: string | null
+    earliest_at: string
+    deadline_at: string
+    service_minutes: number
+    max_cost_grosz: number
+  }
+  filled_by: Record<string, 'llm' | 'rules' | 'default'>
+  source: SuggestionSource
+}
+const SUGGESTION_FIELD: Record<string, SuggestionField> = {
+  title: 'title',
+  required_tags: 'requiredTags',
+  allowed_modes: 'allowedModes',
+  service_place_id: 'placeId',
+  earliest_at: 'earliestAt',
+  deadline_at: 'deadlineAt',
+  service_minutes: 'serviceMinutes',
+  max_cost_grosz: 'maxCostGrosz',
+}
 
 type RawUser = { id: string; display_name: string }
 type RawPlace = { id: string; label: string; x: number; y: number }
@@ -370,6 +402,60 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
         ),
       ])
       return mapNeed(data.need, places)
+    },
+
+    async suggestNeed(userId: string, text: string): Promise<NeedSuggestion> {
+      const data = await request<RawNeedSuggestion>('/api/ai/need-draft', { method: 'POST', body: JSON.stringify({ text }) }, userId)
+      const d = data.draft
+      return {
+        draft: {
+          title: d.title,
+          requiredTags: d.required_tags,
+          allowedModes: d.allowed_modes,
+          placeId: d.service_place_id,
+          earliestAt: d.earliest_at,
+          deadlineAt: d.deadline_at,
+          serviceMinutes: d.service_minutes,
+          maxCostGrosz: d.max_cost_grosz,
+        },
+        suggested: Object.entries(data.filled_by)
+          .filter(([, by]) => by !== 'default')
+          .map(([field]) => SUGGESTION_FIELD[field])
+          .filter((field): field is SuggestionField => Boolean(field)),
+        source: data.source,
+      }
+    },
+
+    async suggestOffers(userId: string, text: string, presetId: string | undefined, capabilityTags: string[]): Promise<OfferHints> {
+      const data = await request<{ hints: (RawCapability & { reason: string })[]; source: SuggestionSource }>(
+        '/api/ai/plan-hints',
+        { method: 'POST', body: JSON.stringify({ text, preset_id: presetId, capability_tags: capabilityTags }) },
+        userId,
+      )
+      return { hints: data.hints.map((h) => ({ ...mapCapability(h), reason: h.reason })), source: data.source }
+    },
+
+    async explainPlan(userId: string, planId: string, budgetMinutes?: number): Promise<PlanExplanation> {
+      const q = budgetMinutes === undefined ? '' : `?extra_budget_minutes=${budgetMinutes}`
+      const data = await request<{ text: string; source: 'llm' | 'engine' }>(`/api/ai/plans/${encodeURIComponent(planId)}/explanation${q}`, {}, userId)
+      return { text: data.text, source: data.source }
+    },
+
+    async listNearMisses(userId: string, planId: string): Promise<NearMiss[]> {
+      const [data, places] = await Promise.all([
+        request<{ near_misses: { need: RawNeed; missing_tags: string[]; similar_tags: string[]; reasons: string[] }[] }>(
+          `/api/ai/plans/${encodeURIComponent(planId)}/near-misses`,
+          {},
+          userId,
+        ),
+        ensurePlaces(),
+      ])
+      return data.near_misses.map((n) => ({
+        need: mapNeed(n.need, places),
+        missingTags: n.missing_tags,
+        similarTags: n.similar_tags,
+        reasons: n.reasons,
+      }))
     },
 
     async getPlanMatches(
