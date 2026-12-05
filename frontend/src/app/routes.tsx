@@ -1,28 +1,31 @@
 import type { RouteObject } from 'react-router'
 import { AppShell } from './AppShell.tsx'
-import { AddIntent } from '../screens/AddIntent.tsx'
-import { Mine } from '../screens/Mine.tsx'
+import { FusionDetail } from '../screens/FusionDetail.tsx'
+import { Fusions } from '../screens/Fusions.tsx'
+import { NeedRadar } from '../screens/NeedRadar.tsx'
+import { NewNeed } from '../screens/NewNeed.tsx'
+import { NewPlan } from '../screens/NewPlan.tsx'
+import { NextFusion } from '../screens/NextFusion.tsx'
 import { NotFound } from '../screens/NotFound.tsx'
-import { OpportunityDetail } from '../screens/OpportunityDetail.tsx'
-import { Opportunities } from '../screens/Opportunities.tsx'
-import { Potential } from '../screens/Potential.tsx'
-import { Settings } from '../screens/Settings.tsx'
+import { PlanRadar } from '../screens/PlanRadar.tsx'
+import { Radar } from '../screens/Radar.tsx'
 import { Start } from '../screens/Start.tsx'
-import { Today } from '../screens/Today.tsx'
 import { UiKit } from '../screens/UiKit.tsx'
 
+/** Pięć widoków P0 (docs/FUSION_Concept.md §8): Start, Dodawanie, Fusion Radar, Szczegóły fuzji, Kolejna fuzja. */
 export const routes: RouteObject[] = [
-  { path: '/start', element: <Start /> },
   {
     element: <AppShell />,
     children: [
-      { index: true, element: <Today /> },
-      { path: 'dodaj/:kind', element: <AddIntent /> },
-      { path: 'mozliwosci', element: <Opportunities /> },
-      { path: 'mozliwosci/:id', element: <OpportunityDetail /> },
-      { path: 'potencjal', element: <Potential /> },
-      { path: 'moje', element: <Mine /> },
-      { path: 'ustawienia', element: <Settings /> },
+      { index: true, element: <Start /> },
+      { path: 'plan/nowy', element: <NewPlan /> },
+      { path: 'potrzeba/nowa', element: <NewNeed /> },
+      { path: 'radar', element: <Radar /> },
+      { path: 'radar/plan/:id', element: <PlanRadar /> },
+      { path: 'radar/potrzeba/:id', element: <NeedRadar /> },
+      { path: 'fuzje', element: <Fusions /> },
+      { path: 'fuzje/:id', element: <FusionDetail /> },
+      { path: 'kolejna', element: <NextFusion /> },
       { path: 'ui', element: <UiKit /> },
       { path: '*', element: <NotFound /> },
     ],
