@@ -1,4 +1,4 @@
-"""Strażnik architektury: silnik to czyste funkcje (STYK_FINAL §8).
+"""Strażnik architektury: silnik to czyste funkcje (FUSION_Concept §12).
 
 Jeśli ten test pada, ktoś (albo agent AI) wciągnął bazę, HTTP lub LLM do app/engine.
 Przenieś ten kod do app/db, app/api albo app/ai, a do silnika przekazuj gotowe dane.
