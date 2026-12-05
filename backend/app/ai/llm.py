@@ -34,7 +34,9 @@ def complete_json(system: str, user_text: str, schema: dict) -> dict | None:
         return None
     try:
         client = anthropic.Anthropic(
-            api_key=config.ANTHROPIC_API_KEY, timeout=config.LLM_TIMEOUT_SECONDS, max_retries=1
+            api_key=config.ANTHROPIC_API_KEY,
+            timeout=config.LLM_TIMEOUT_SECONDS,
+            max_retries=config.LLM_MAX_RETRIES,
         )
         response = client.messages.create(
             model=config.LLM_MODEL,
