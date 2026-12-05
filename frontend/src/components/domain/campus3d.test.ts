@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CampusBuilding, MapPoint } from '../../api/types.ts'
-import { buildCampusMasses, buildGroundGrid, createCampusProjector, signedArea } from './campus3d.ts'
+import { buildCampusMasses, buildGroundGrid, buildTerrainPaths, createCampusProjector, signedArea } from './campus3d.ts'
 
 const SQUARE: MapPoint[] = [
   [100, 100],
@@ -158,5 +158,27 @@ describe('campus3d — projekcja architektoniczna 3D', () => {
 
     expect(buildGroundGrid(200, 200, 50, p2d)).toBe('')
     expect(buildGroundGrid(200, 200, 50, p3d)).toContain('M ')
+  })
+
+  it('buildTerrainPaths rzutuje parki, wodę, drogi i granicę kampusu na ścieżki SVG', () => {
+    const p3d = createCampusProjector({ focus: SQUARE, fallbackPoints: SQUARE, width: 100, height: 72, yawDeg: -24, pitchDeg: 48 })
+    const paths = buildTerrainPaths(
+      {
+        boundary: SQUARE,
+        parks: [SQUARE],
+        pitches: [],
+        waterPolys: [SQUARE],
+        waterLines: [[[100, 100], [130, 130]]],
+        roadsMajor: [[[100, 110], [130, 110]]],
+        roadsMinor: [],
+      },
+      p3d,
+    )
+    expect(paths.boundaryD).toContain('Z')
+    expect(paths.parksD).toContain('Z')
+    expect(paths.waterPolysD).toContain('Z')
+    expect(paths.waterLinesD).toContain('M ')
+    expect(paths.roadsMajorD).toContain('M ')
+    expect(paths.pitchesD).toBe('')
   })
 })

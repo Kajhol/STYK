@@ -59,6 +59,14 @@
   --map-wall-mid: #c0cbc8;
   --map-wall-dark: #97a5a2;
   --map-shadow: rgb(15 26 28 / 0.13);
+  --map-park: #d6e7db; /* Park Bolesława Chrobrego i zieleń kampusu */
+  --map-pitch: #c4decb; /* boiska i korty */
+  --map-water: #b9d7ea; /* rzeka Kłodnica */
+  --map-road-major: #ffffff; /* główne ulice kampusu */
+  --map-road-edge: #ccd5d3; /* delikatny krawężnik ulic */
+  --map-road-minor: rgb(255 255 255 / 0.72); /* ścieżki parkowe i dojścia */
+  --map-street-label: rgb(15 26 28 / 0.46); /* bardzo drobny, cichy podpis ulicy */
+  --map-boundary: rgb(18 57 58 / 0.22); /* subtelna granica terenu uczelni */
 
   /* odcienie kafli czynności i projektów */
   --tint-ksero: #d2e7d9;

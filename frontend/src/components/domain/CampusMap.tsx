@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useApi } from '../../api/ApiContext.tsx'
 import type { CampusMapData, MapPoint, Mode, Place } from '../../api/types.ts'
-import { buildCampusMasses, buildGroundGrid, createCampusProjector } from './campus3d.ts'
+import { buildCampusMasses, buildGroundGrid, buildTerrainPaths, createCampusProjector } from './campus3d.ts'
 import { centroid, shortBuildingName } from './campusLabels.ts'
 import './CampusMap.css'
 
@@ -22,7 +22,7 @@ type Bounds = { minX: number; maxX: number; minY: number; maxY: number }
 
 const W = 100
 const H = 72
-const MIN_ZOOM_GEO = 0.55
+const MIN_ZOOM_GEO = 0.25
 const MIN_ZOOM_SCHEMATIC = 0.85
 const MAX_ZOOM = 5
 const ZOOM_STEP = 1.4
@@ -240,6 +240,11 @@ export function CampusMap({
     if (!geo || !geoHelpers || !active3D) return ''
     return buildGroundGrid(geo.width, geo.height, 50, geoHelpers.projector)
   }, [geo, geoHelpers, active3D])
+
+  const terrainPaths = useMemo(() => {
+    if (!geo?.terrain || !geoHelpers) return null
+    return buildTerrainPaths(geo.terrain, geoHelpers.projector)
+  }, [geo, geoHelpers])
 
   const minZoom = geoHelpers ? MIN_ZOOM_GEO : MIN_ZOOM_SCHEMATIC
   const [camState, setCamState] = useState<{ key: string; cam: Camera }>({ key: focusKey, cam: DEFAULT_CAM })
@@ -698,6 +703,35 @@ export function CampusMap({
 
             {/* Warstwa 0 (3D): delikatna siatka terenu 50 m podkreślająca perspektywę i obrót */}
             {groundGridD ? <path d={groundGridD} className="cmap__ground-grid" /> : null}
+
+            {/* Warstwa 0b: kontekst terenu kampusu (Park Chrobrego, boiska, Kłodnica, ulice z podpisami, granica Politechniki) */}
+            {terrainPaths ? (
+              <g className="cmap__terrain">
+                {terrainPaths.parksD ? <path d={terrainPaths.parksD} className="cmap__park" /> : null}
+                {terrainPaths.pitchesD ? <path d={terrainPaths.pitchesD} className="cmap__pitch" /> : null}
+                {terrainPaths.waterPolysD ? <path d={terrainPaths.waterPolysD} className="cmap__water" /> : null}
+                {terrainPaths.waterLinesD ? <path d={terrainPaths.waterLinesD} className="cmap__water-line" /> : null}
+                {terrainPaths.roadsMinorD ? <path d={terrainPaths.roadsMinorD} className="cmap__road-minor" /> : null}
+                {terrainPaths.roadsMajorD ? (
+                  <>
+                    <path d={terrainPaths.roadsMajorD} className="cmap__road-casing" />
+                    <path d={terrainPaths.roadsMajorD} className="cmap__road-major" />
+                  </>
+                ) : null}
+                {terrainPaths.boundaryD ? <path d={terrainPaths.boundaryD} className="cmap__boundary" /> : null}
+                {terrainPaths.streetLabels.map((lbl) => (
+                  <text
+                    key={lbl.key}
+                    x={lbl.x.toFixed(1)}
+                    y={lbl.y.toFixed(1)}
+                    transform={`rotate(${lbl.angleDeg.toFixed(1)} ${lbl.x.toFixed(1)} ${lbl.y.toFixed(1)})`}
+                    className="cmap__street-label"
+                  >
+                    {lbl.name}
+                  </text>
+                ))}
+              </g>
+            ) : null}
 
             {/* Warstwa 1: delikatne cienie rzucane na ziemię pod bryłami 3D */}
             {active3D ? (

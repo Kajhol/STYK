@@ -341,6 +341,69 @@
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
+.cmap__terrain {
+  pointer-events: none;
+}
+.cmap__park {
+  fill: var(--map-park);
+}
+.cmap__pitch {
+  fill: var(--map-pitch);
+}
+.cmap__water {
+  fill: var(--map-water);
+}
+.cmap__water-line {
+  fill: none;
+  stroke: var(--map-water);
+  stroke-width: calc(2.1 / var(--map-stroke-scale, 1));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cmap__road-minor {
+  fill: none;
+  stroke: var(--map-road-minor);
+  stroke-width: calc(0.55 / var(--map-stroke-scale, 1));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cmap__road-casing {
+  fill: none;
+  stroke: var(--map-road-edge);
+  stroke-width: calc(2.15 / var(--map-stroke-scale, 1));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cmap__road-major {
+  fill: none;
+  stroke: var(--map-road-major);
+  stroke-width: calc(1.5 / var(--map-stroke-scale, 1));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cmap__street-label {
+  fill: var(--map-street-label);
+  font-family: var(--font-text);
+  font-size: calc(1.35px / var(--map-stroke-scale, 1));
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: var(--map-road-major);
+  stroke-width: calc(0.42 / var(--map-stroke-scale, 1));
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+}
+.cmap__boundary {
+  fill: none;
+  stroke: var(--map-boundary);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 5 5;
+  stroke-linejoin: round;
+}
 .cmap__shadow {
   fill: var(--map-shadow);
   pointer-events: none;

@@ -452,6 +452,16 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
         width: number
         height: number
         source?: Record<string, string>
+        terrain?: {
+          boundary: MapPoint[]
+          parks: MapPoint[][]
+          pitches: MapPoint[][]
+          water_polys: MapPoint[][]
+          water_lines: MapPoint[][]
+          roads_major: MapPoint[][]
+          roads_minor: MapPoint[][]
+          street_labels?: { name: string; a: MapPoint; b: MapPoint }[]
+        }
         buildings: {
           id: string
           name: string | null
@@ -474,6 +484,18 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
         attribution: hasHeights
           ? '© OpenStreetMap contributors (ODbL); wysokości: GUGiK LoD1; obrysy: zespół STYK'
           : '© OpenStreetMap contributors (ODbL); obrysy budynków: zespół STYK',
+        terrain: m.terrain
+          ? {
+              boundary: m.terrain.boundary,
+              parks: m.terrain.parks,
+              pitches: m.terrain.pitches,
+              waterPolys: m.terrain.water_polys,
+              waterLines: m.terrain.water_lines,
+              roadsMajor: m.terrain.roads_major,
+              roadsMinor: m.terrain.roads_minor,
+              streetLabels: m.terrain.street_labels ?? [],
+            }
+          : undefined,
         buildings: m.buildings.map((b) => ({
           id: b.id,
           name: b.name,
