@@ -8,7 +8,7 @@ import { routes } from './app/routes.tsx'
 import { getActiveUserId, SessionProvider } from './app/session.tsx'
 import './styles/base.css'
 
-// Jedna zmienna VITE_API_MODE=http|fixture przełącza atrapę na prawdziwe HTTP API (3.8).
+// Domyślnie prawdziwe HTTP API (backend); VITE_API_MODE=fixture włącza atrapę bez backendu (3.8).
 const api = createApi(getActiveUserId)
 const router = createBrowserRouter(routes)
 
