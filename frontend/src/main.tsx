@@ -1,10 +1,19 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, RouterProvider } from 'react-router'
+import { ApiProvider } from './api/ApiContext.tsx'
+import { createFixtureApi } from './api/fixtureApi.ts'
+import { routes } from './app/routes.tsx'
 import './styles/base.css'
-import App from './App.tsx'
+
+// Teraz atrapa na fixtures. Po tasku 1.4: createHttpApi() wg contract/.
+const api = createFixtureApi()
+const router = createBrowserRouter(routes)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ApiProvider api={api}>
+      <RouterProvider router={router} />
+    </ApiProvider>
   </StrictMode>,
 )

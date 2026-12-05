@@ -1,0 +1,154 @@
+/* OpportunityCard */
+.opp-card {
+  display: grid;
+  gap: var(--s-3);
+}
+.opp-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.opp-card__title {
+  font-size: var(--t-lg);
+}
+.opp-card__goal {
+  color: var(--c-muted);
+}
+.opp-card__facts,
+.role__facts {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+.opp-card__facts dt,
+.role__facts dt {
+  font-size: var(--t-xs);
+  color: var(--c-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+.opp-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  font-size: var(--t-sm);
+  color: var(--c-muted);
+}
+.opp-card__meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+.opp-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--c-primary-dark);
+  font-weight: 500;
+}
+@media (min-width: 640px) {
+  .opp-card__facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* RoleList */
+.roles {
+  display: grid;
+  gap: var(--s-3);
+}
+.role {
+  padding: var(--s-4);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  display: grid;
+  gap: var(--s-3);
+}
+.role__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.role__avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--c-soft-blue);
+  color: var(--c-blue-ink);
+  font-weight: 600;
+}
+.role__name {
+  font-weight: 600;
+  flex: 1;
+}
+@media (min-width: 640px) {
+  .role__facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* SocialBattery */
+.battery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+.battery__text {
+  display: grid;
+  gap: var(--s-2);
+}
+.battery__title {
+  font-size: var(--t-md);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* PreferencesForm */
+.prefs {
+  --stack-gap: var(--s-5);
+  max-width: 640px;
+}
+.prefs__group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.prefs__group legend {
+  padding: 0;
+}
+.prefs__group:disabled {
+  opacity: 0.6;
+}
+.prefs__chips {
+  margin-top: var(--s-2);
+}
+.prefs__row {
+  display: grid;
+  gap: var(--s-4);
+}
+@media (min-width: 640px) {
+  .prefs__row {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+@media (max-width: 639px) {
+  .prefs__actions .btn {
+    width: 100%;
+  }
+}

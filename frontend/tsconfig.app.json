@@ -22,5 +22,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Kopie plików robione przez Finder/iCloud ("plik 2.tsx") nie są częścią projektu.
+  "exclude": ["src/**/* 2.*", "src/**/* 2"]
 }
