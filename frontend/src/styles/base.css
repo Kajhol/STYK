@@ -1,4 +1,4 @@
-@import '@fontsource-variable/overpass';
+@import '@fontsource-variable/bricolage-grotesque/standard.css';
 @import '@fontsource-variable/atkinson-hyperlegible-next';
 @import './tokens.css';
 
@@ -28,16 +28,17 @@ h2,
 h3,
 h4 {
   font-family: var(--font-sign);
-  font-weight: 700;
+  font-weight: 680;
+  font-stretch: var(--stretch-display);
   line-height: var(--lh-tight);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
 }
 h1 {
   font-size: var(--t-2xl);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 760;
+  letter-spacing: -0.025em;
 }
 h2 {
   font-size: var(--t-xl);
@@ -87,7 +88,8 @@ time {
 
 :focus-visible {
   outline: 3px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--signal); /* podwójny pierścień: widoczny na każdym tle */
 }
 
 .visually-hidden {
@@ -108,9 +110,10 @@ time {
   top: var(--s-3);
   z-index: 100;
   padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-pill);
   background: var(--signal);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
   transform: translateY(-200%);
 }
 .skip-link:focus-visible {

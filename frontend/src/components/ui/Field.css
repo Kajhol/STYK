@@ -4,7 +4,7 @@
 }
 .field__label {
   font-family: var(--font-sign);
-  font-weight: 700;
+  font-weight: 500;
 }
 .field__req {
   font-weight: 400;
@@ -23,6 +23,7 @@
   border: var(--stroke) solid var(--field);
   border-radius: var(--r-md);
   background: var(--paper);
+  padding-inline: var(--s-4);
   font-size: var(--t-md); /* 16px: iOS nie przybliża */
   transition:
     border-color var(--m-out) var(--ease),
@@ -48,7 +49,7 @@
 .field__control:focus-visible {
   outline: none;
   border-color: var(--ink);
-  box-shadow: 0 0 0 3px var(--signal);
+  box-shadow: 0 0 0 4px var(--signal);
   transition-duration: 140ms;
 }
 .field__control:disabled {

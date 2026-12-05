@@ -1,3 +1,4 @@
+import { LogoMark } from './Logo.tsx'
 import type { ReactNode } from 'react'
 import { Button } from './Button.tsx'
 import './States.css'
@@ -53,13 +54,7 @@ export function LoadingState({ label = 'Wczytuję…', lines = 3 }: { label?: st
   )
 }
 
-/** Znak STYK: dwa przystanki na jednej linii (Po drodze i Razem). Dekoracja. */
+/** Znak STYK w stanach pustych: ten sam co w pasku, większy. Dekoracja. */
 export function Circles({ size = 72 }: { size?: number }) {
-  return (
-    <svg className="circles" width={size} height={size * 0.4} viewBox="0 0 40 16" aria-hidden="true">
-      <line x1="6" y1="8" x2="34" y2="8" stroke="var(--ink)" strokeWidth="3" />
-      <circle cx="6" cy="8" r="5" fill="var(--along)" stroke="var(--ink)" strokeWidth="2.5" />
-      <circle cx="34" cy="8" r="5" fill="var(--together)" stroke="var(--ink)" strokeWidth="2.5" />
-    </svg>
-  )
+  return <LogoMark size={size} className="circles" />
 }

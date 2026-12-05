@@ -7,11 +7,11 @@
 }
 .state--empty {
   background: transparent;
-  border: var(--stroke) dashed var(--rule);
+  border: var(--stroke) dashed var(--field);
 }
 .state--error {
   background: var(--error-soft);
-  border-left: 6px solid var(--error);
+  box-shadow: inset 4px 0 0 var(--error);
 }
 .state--error .state__title {
   color: var(--error);
@@ -28,7 +28,6 @@
 .state--loading {
   padding: var(--s-5);
   background: var(--paper);
-  border: 1px solid var(--rule);
 }
 .skeleton {
   display: grid;

@@ -1,39 +1,47 @@
-/* Panel: biały, cienka ramka, bez cienia. Panel z tonem ma u góry pasek koloru trybu (linia). */
+/* Karta: biała, duże zaokrąglenie, bez ramki. Karta z tonem ma u góry kreskę koloru trybu. */
 .card {
   display: block;
   background: var(--paper);
-  border: 1px solid var(--rule);
+  border: 0;
   border-radius: var(--r-lg);
   padding: var(--s-5);
   color: inherit;
 }
 .card--green {
-  border-top: 4px solid var(--along);
+  box-shadow: inset 0 4px 0 var(--along);
 }
 .card--blue {
-  border-top: 4px solid var(--together);
+  box-shadow: inset 0 4px 0 var(--together);
 }
 .card--amber {
-  border-top: 4px solid var(--signal);
+  box-shadow: inset 0 4px 0 var(--signal);
 }
 .card--link {
   text-decoration: none;
-  transition: border-color var(--m-out) var(--ease);
+  outline: var(--stroke) solid transparent;
+  transition:
+    outline-color var(--m-out) var(--ease),
+    transform var(--m-out) var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
   .card--link:hover {
-    border-color: var(--ink);
+    outline-color: var(--ink);
     transition-duration: var(--m-in);
   }
 }
+.card--link:active {
+  transform: scale(0.995);
+}
 .card--link:focus-visible {
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 .card--invalid {
-  border: var(--stroke) solid var(--error);
+  outline: 2px solid var(--error);
 }
 .card--disabled {
-  background: var(--ground);
-  border-style: dashed;
+  background: transparent;
+  outline: var(--stroke) dashed var(--field);
+  outline-offset: -1.5px;
   color: var(--muted);
 }

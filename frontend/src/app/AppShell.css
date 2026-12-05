@@ -1,4 +1,4 @@
-/* Telefon: pasek u góry (logo, konto), treść, nawigacja u dołu. Od 900 px nawigacja w pasku. */
+/* Telefon: pasek u góry (logo, konto), treść, pływająca nawigacja u dołu. Od 900 px nawigacja w pasku jako pigułki. */
 .shell {
   min-height: 100dvh;
 }
@@ -11,9 +11,8 @@
   align-items: center;
   gap: var(--s-5);
   height: var(--head-h);
-  padding-inline: var(--gut);
-  background: var(--paper);
-  border-bottom: var(--stroke) solid var(--ink);
+  padding-inline: max(var(--gut), calc((100% - var(--wrap)) / 2));
+  background: var(--ground);
 }
 .brand {
   display: inline-flex;
@@ -23,28 +22,10 @@
   color: var(--ink);
   text-decoration: none;
 }
-.brand__mark {
-  width: 40px;
-  height: 16px;
-}
-.brand__mark line {
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-.brand__stop {
-  stroke: var(--ink);
-  stroke-width: 2.5;
-}
-.brand__stop--a {
-  fill: var(--along);
-}
-.brand__stop--b {
-  fill: var(--together);
-}
 .brand__name {
-  font: 800 1.375rem / 1 var(--font-sign);
-  letter-spacing: 0.02em;
-  padding-top: 3px; /* Overpass siedzi wysoko */
+  font: 800 1.625rem / 1 var(--font-sign);
+  font-stretch: 78%;
+  letter-spacing: -0.02em;
 }
 
 .account {
@@ -58,20 +39,22 @@
   color: var(--muted);
 }
 .account__select {
-  min-height: var(--tap);
-  padding: 0 var(--s-6) 0 var(--s-3);
-  border: var(--stroke) solid var(--field);
+  min-height: 40px;
+  padding: 0 var(--s-6) 0 var(--s-4);
+  border: 0;
   border-radius: var(--r-md);
-  background: var(--paper)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%231c2126' stroke-width='2'/%3E%3C/svg%3E")
-    no-repeat right var(--s-2) center / 14px;
+  background: var(--ink)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E")
+    no-repeat right var(--s-3) center / 12px;
+  color: var(--on-color);
   appearance: none;
-  font: 700 var(--t-md) / 1 var(--font-sign);
+  font: 500 var(--t-sm) / 1 var(--font-sign);
   cursor: pointer;
+  transition: background-color var(--m-out) var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
   .account__select:hover {
-    border-color: var(--ink);
+    background-color: var(--ink-2);
   }
 }
 @media (max-width: 420px) {
@@ -88,22 +71,32 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  margin: 0;
-  padding: var(--s-2) var(--gut);
-  background: var(--ground);
-  border-bottom: 1px solid var(--rule);
-  font-size: var(--t-sm);
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--gut) var(--s-3);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+@media (min-width: 1240px) {
+  .demo-banner {
+    padding-inline: 0;
+  }
+}
+.demo-banner strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 .demo-banner__mark {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--signal);
-  outline: 1px solid var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 .main {
-  padding: var(--s-6) var(--gut) calc(var(--nav-h) + var(--s-8) + env(safe-area-inset-bottom));
+  padding: var(--s-5) var(--gut) calc(var(--nav-h) + var(--s-8) + env(safe-area-inset-bottom));
 }
 .main:focus {
   outline: none;
@@ -116,18 +109,19 @@
   outline: none;
 }
 .main h1:focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid currentColor;
   outline-offset: 4px;
 }
 
-/* Nawigacja: telefon u dołu */
+/* Nawigacja: telefon, pływająca pigułka u dołu */
 .tabbar {
   position: fixed;
-  inset: auto 0 0 0;
+  inset: auto var(--s-3) calc(var(--s-3) + env(safe-area-inset-bottom)) var(--s-3);
   z-index: 20;
-  background: var(--paper);
-  border-top: var(--stroke) solid var(--ink);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding: var(--s-1);
+  background: var(--ink);
+  border-radius: var(--r-pill);
+  box-shadow: 0 16px 40px -12px rgb(22 25 28 / 0.45);
 }
 .tabbar__list {
   display: grid;
@@ -138,60 +132,77 @@
   justify-items: center;
   align-content: center;
   gap: 2px;
-  min-height: var(--nav-h);
+  min-height: 56px;
   padding: var(--s-1);
-  color: var(--muted);
-  font: 700 var(--t-xs) / 1.1 var(--font-sign);
+  border-radius: var(--r-pill);
+  color: rgb(255 255 255 / 0.72);
+  font: 500 var(--t-xs) / 1.1 var(--font-sign);
   text-decoration: none;
-  border-top: 4px solid transparent;
-  margin-top: calc(-1 * var(--stroke));
+  transition:
+    background-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease);
 }
 .tabbar__link[aria-current='page'] {
+  background: var(--paper);
   color: var(--ink);
-  border-top-color: var(--ink);
 }
 @media (hover: hover) and (pointer: fine) {
-  .tabbar__link:hover {
-    color: var(--ink);
+  .tabbar__link:not([aria-current='page']):hover {
+    color: var(--on-color);
   }
 }
 .tabbar__link:focus-visible {
-  outline-offset: -4px;
+  outline: 3px solid var(--signal);
+  outline-offset: -3px;
 }
 
-/* Desktop: nawigacja w pasku, gruba kreska pod aktywną pozycją */
+/* Desktop: nawigacja w pasku jako pigułki */
 @media (min-width: 900px) {
   .tabbar {
     position: static;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    align-self: stretch;
+    inset: auto;
+    background: var(--paper);
+    box-shadow: none;
   }
   .tabbar__list {
     display: flex;
-    height: 100%;
-    gap: var(--s-1);
+    gap: 2px;
   }
   .tabbar__link {
     grid-auto-flow: column;
     gap: var(--s-2);
-    height: 100%;
-    min-height: 0;
-    padding: 0 var(--s-3);
-    font-size: var(--t-md);
-    border-top: 0;
-    border-bottom: 4px solid transparent;
-    margin: 0 0 calc(-1 * var(--stroke));
+    min-height: 40px;
+    padding: 0 var(--s-4);
+    color: var(--muted);
+    font-size: var(--t-sm);
   }
   .tabbar__link svg {
     width: 18px;
     height: 18px;
   }
   .tabbar__link[aria-current='page'] {
-    border-bottom-color: var(--ink);
+    background: var(--ink);
+    color: var(--on-color);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tabbar__link:not([aria-current='page']):hover {
+      color: var(--ink);
+      background: var(--ground);
+    }
+  }
+  .tabbar__link:focus-visible {
+    outline-color: var(--ink);
+    outline-offset: 2px;
   }
   .main {
-    padding: var(--s-7) var(--gut) var(--s-9);
+    padding-bottom: var(--s-9);
+  }
+}
+@media (min-width: 900px) {
+  .tabbar {
+    border-radius: 16px;
+  }
+  .tabbar__link {
+    border-radius: var(--r-md);
   }
 }

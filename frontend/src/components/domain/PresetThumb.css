@@ -1,0 +1,61 @@
+/* Odcienie czynności: zielenie = Po drodze, błękity = Razem (wspólne dla kafli i miniatur). */
+.tint--ksero {
+  --tint: #d2e7d9;
+}
+.tint--zakupy {
+  --tint: #bfe3cc;
+}
+.tint--wydzial {
+  --tint: #c7e0dc;
+}
+.tint--szycie {
+  --tint: #cfddf6;
+}
+.tint--gotowanie {
+  --tint: #c3d1ee;
+}
+.tint--nauka {
+  --tint: #d6e1f3;
+}
+
+.thumb {
+  --tint: var(--along-soft);
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--r-md);
+  background: var(--tint);
+  overflow: hidden;
+}
+.thumb--together:not([class*='tint--']) {
+  --tint: var(--together-soft);
+}
+.thumb--lg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-lg);
+}
+.thumb__img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  transform: translateY(6%);
+}
+.thumb--lg .thumb__img {
+  width: auto;
+  height: 112%;
+  transform: translateY(10%);
+}
+.thumb__line {
+  width: 40%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--along);
+}
+.thumb--together .thumb__line {
+  background: var(--together);
+}

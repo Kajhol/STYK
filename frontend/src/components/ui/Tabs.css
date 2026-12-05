@@ -1,31 +1,36 @@
-/* Zakładki jak przekładki w segregatorze rozkładów: linia na dole, wybrana ma grubą kreskę. */
+/* Zakładki jako przełącznik w pigułce: wybrana jest biała na szarym torze. */
 .tabs {
   min-width: 0;
 }
 .tabs__list {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  border-bottom: var(--stroke) solid var(--rule);
+  gap: 2px;
+  padding: var(--s-1);
+  border-radius: var(--r-md);
+  background: var(--rule);
 }
 @media (min-width: 640px) {
   .tabs__list {
-    display: flex;
-    gap: var(--s-5);
+    display: inline-flex;
   }
 }
 .tabs__tab {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--s-2);
-  min-height: var(--tap);
-  padding: var(--s-2) 0;
-  margin-bottom: calc(-1 * var(--stroke));
+  min-height: 44px;
+  padding: var(--s-2) var(--s-5);
   border: 0;
-  border-bottom: 4px solid transparent;
+  border-radius: 9px;
   background: transparent;
   color: var(--muted);
-  font: 700 var(--t-md) / 1 var(--font-sign);
+  font: 500 var(--t-md) / 1 var(--font-sign);
   cursor: pointer;
+  transition:
+    background-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
   .tabs__tab:hover {
@@ -33,15 +38,15 @@
   }
 }
 .tabs__tab[aria-selected='true'] {
+  background: var(--paper);
   color: var(--ink);
-  border-bottom-color: var(--ink);
+  box-shadow: 0 1px 3px rgb(22 25 28 / 0.12);
 }
 .tabs__count {
   min-width: 22px;
-  padding: 2px 6px 0;
-  border-radius: var(--r-sm);
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
   background: var(--ground);
-  border: 1px solid var(--rule);
   font-size: var(--t-xs);
   line-height: 18px;
   font-variant-numeric: tabular-nums;

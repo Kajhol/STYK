@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { useAsync } from '../api/useAsync.ts'
-import { Icon, type IconName } from '../components/ui/index.ts'
+import { Icon, LogoMark, type IconName } from '../components/ui/index.ts'
 import { useSession } from './session.tsx'
 import './AppShell.css'
 
@@ -42,11 +42,7 @@ export function AppShell() {
 
       <header className="topbar">
         <Link to="/" className="brand" aria-label="STYK, Twój dzień">
-          <svg className="brand__mark" viewBox="0 0 40 16" aria-hidden="true">
-            <line x1="6" y1="8" x2="34" y2="8" />
-            <circle cx="6" cy="8" r="5" className="brand__stop brand__stop--a" />
-            <circle cx="34" cy="8" r="5" className="brand__stop brand__stop--b" />
-          </svg>
+          <LogoMark size={42} />
           <span className="brand__name">STYK</span>
         </Link>
         <nav className="tabbar" aria-label="Główna nawigacja">
@@ -85,12 +81,14 @@ export function AppShell() {
       </header>
 
       {api.demo ? (
-        <p className="demo-banner" role="note">
-          <span className="demo-banner__mark" aria-hidden="true" />
-          <span>
-            <strong>Tryb demo:</strong> fikcyjne osoby i dane przykładowe, nie wynik silnika.
-          </span>
-        </p>
+        <aside aria-label="Tryb demo">
+          <p className="demo-banner" role="note">
+            <span className="demo-banner__mark" aria-hidden="true" />
+            <span>
+              <strong>Tryb demo:</strong> fikcyjne osoby i dane przykładowe, nie wynik silnika.
+            </span>
+          </p>
+        </aside>
       ) : null}
 
       <main id="main" ref={mainRef} className="main" tabIndex={-1}>

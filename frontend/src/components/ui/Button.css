@@ -1,4 +1,4 @@
-/* Przyciski jak tabliczki: grafitowa płyta (główna akcja), obrys (druga), tekst podkreślony (trzecia). */
+/* Przyciski: czarny (główna akcja), biały z obrysem (druga), tekst podkreślony (trzecia). */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -9,7 +9,7 @@
   padding: var(--s-2) var(--s-5);
   border-radius: var(--r-md);
   border: var(--stroke) solid transparent;
-  font: 700 var(--t-md) / 1.2 var(--font-sign);
+  font: 650 var(--t-md) / 1.2 var(--font-sign);
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -41,18 +41,17 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .btn--primary:not(:disabled):hover {
-    background: var(--along);
+    background: var(--ink-2);
   }
   .btn--secondary:not(:disabled):hover {
     background: var(--ground);
   }
   .btn--ghost:not(:disabled):hover {
-    text-decoration-color: var(--along);
-    color: var(--along);
+    text-decoration-color: var(--muted);
   }
 }
 .btn:not(:disabled):active {
-  transform: translateY(1px);
+  transform: scale(0.98);
   transition-duration: var(--m-press);
 }
 .btn:disabled {

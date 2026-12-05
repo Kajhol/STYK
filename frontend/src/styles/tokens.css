@@ -1,35 +1,42 @@
 /*
- * STYK: „Linia kampusu”. Język oznakowania i rozkładu jazdy.
+ * STYK: „Schemat kampusu”. Trasa jest bohaterem ekranu: grube linie w kolorach trybu
+ * na spokojnym, chłodnym tle; reszta interfejsu cicha.
  * Kolor zawsze coś znaczy:
- *   linia zielona  = tryb Po drodze (ALONG)
- *   linia niebieska = tryb Razem (TOGETHER)
- *   żółty sygnałowy = tylko dodatkowe minuty i czas na dołączenie (jak tabliczka „opóźnienie”)
- *   czerwony        = tylko błędy
- * Reszta to grafit i biel. Bez fioletu, bez gradientów, bez rozmycia.
+ *   zielony   = tryb Po drodze (ALONG)
+ *   niebieski = tryb Razem (TOGETHER)
+ *   żółty     = tylko dodatkowe minuty, dodatkowe przystanki i czas na dołączenie
+ *   czerwony  = tylko błędy
+ * Bez fioletu, bez gradientów, bez rozmycia.
  *
- * Kontrast (WCAG 2.x, policzony):
- *   ink na ground 14.83, muted na ground 5.66, muted na paper 6.19
- *   along na paper 5.39 (biały na along 5.39), together na paper 6.81 (biały na together 6.81)
- *   ink na signal 9.87, error na paper 5.92
- *   along na along-soft 4.62, together na together-soft 5.71
- *   obramowanie pól #757E87: 3.98 na paper, 3.64 na ground (UI wymaga 3:1)
+ * Kontrast (WCAG 2.x): ink na paper 17.6, ink na ground 16.0, muted na paper 6.3, muted na ground 5.7,
+ * along na paper 4.9, along-ink na along-soft 7.4, together na paper 5.6, together-ink na together-soft 8.4,
+ * ink na signal 11.9, error na paper 5.6, field na paper 3.5 (UI wymaga 3:1).
  */
 :root {
   /* kolory */
-  --ground: #f4f5f3;
+  --ground: #f1f3f2;
   --paper: #ffffff;
-  --ink: #1c2126;
-  --muted: #5a626b;
-  --rule: #dcdfe2; /* linie podziału: dekoracja, nie niesie informacji */
-  --field: #757e87;
-  --along: #0b7a4b;
-  --along-soft: #e3f1e9;
-  --together: #1e5aa8;
-  --together-soft: #e3ecf7;
-  --signal: #f5c400;
-  --error: #c0271b;
-  --error-soft: #fbeae8;
+  --ink: #0f1a1c;
+  --ink-2: #263336; /* hover przycisku głównego */
+  --muted: #535f63;
+  --rule: #dfe4e3;
+  --field: #7f8a8c;
+  --along: #00875a;
+  --along-ink: #005c3d;
+  --along-soft: #ddf2e8;
+  --together: #2457d6;
+  --together-ink: #183e9c;
+  --together-soft: #e2e9fb;
+  --signal: #ffc21a;
+  --signal-soft: #fff3cc;
+  --error: #c42b1c;
+  --error-soft: #fbe9e7;
   --on-color: #ffffff;
+
+  /* schemat kampusu */
+  --map-ground: #e6ebe9;
+  --map-grid: #d2dad8;
+  --map-point: #8d999a;
 
   /* aliasy dla istniejących komponentów */
   --c-bg: var(--ground);
@@ -38,26 +45,28 @@
   --c-muted: var(--muted);
   --c-line: var(--rule);
   --c-field-border: var(--field);
-  --c-primary: var(--along);
-  --c-primary-dark: var(--along);
+  --c-primary: var(--ink);
+  --c-primary-dark: var(--ink);
   --c-on-primary: var(--on-color);
   --c-error: var(--error);
 
-  /* krój: Overpass (oznakowanie dróg) do nagłówków, godzin i liczb; Atkinson Hyperlegible Next do treści */
-  --font-sign: 'Overpass Variable', 'Arial Narrow', system-ui, sans-serif;
+  /* krój: Bricolage Grotesque (nagłówki, liczby, przyciski), Atkinson Hyperlegible Next (treść, projektowany dla czytelności) */
+  --font-sign: 'Bricolage Grotesque Variable', 'Arial Narrow', system-ui, sans-serif;
   --font-text: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --stretch-display: 92%;
 
-  /* skala (≈ kwarta) */
+  /* skala (kwarta, 17px treść) */
   --t-xs: 0.8125rem; /* 13 */
   --t-sm: 0.9375rem; /* 15 */
   --t-md: 1.0625rem; /* 17: treść */
   --t-lg: 1.3125rem; /* 21 */
   --t-xl: 1.75rem; /* 28 */
-  --t-2xl: clamp(2rem, 3vw + 1.25rem, 2.75rem); /* 32–44 */
-  --t-time: clamp(1.75rem, 2vw + 1.25rem, 2.25rem); /* godziny w rozkładzie */
-  --t-big: clamp(2.75rem, 5vw + 1.5rem, 4rem); /* jedna liczba, która ma zostać w pamięci */
+  --t-2xl: clamp(2.25rem, 3vw + 1.5rem, 3.5rem); /* 36–56: tytuł ekranu */
+  --t-hero: clamp(3rem, 5vw + 1.25rem, 5.5rem); /* 48–88: tylko Twój dzień */
+  --t-time: clamp(1.75rem, 2vw + 1.25rem, 2.25rem);
+  --t-big: clamp(3rem, 5vw + 1.5rem, 4.5rem);
   --lh-text: 1.55;
-  --lh-tight: 1.1;
+  --lh-tight: 1;
 
   /* odstępy 4/8 */
   --s-1: 4px;
@@ -70,29 +79,31 @@
   --s-8: 64px;
   --s-9: 96px;
 
-  /* kształt: tabliczki, nie bańki */
-  --r-sm: 3px;
-  --r-md: 4px;
-  --r-lg: 6px;
+  /* kształt: hierarchia, nie jeden promień na wszystko */
+  --r-sm: 6px; /* chipy statusu */
+  --r-md: 12px; /* przyciski, pola */
+  --r-lg: 18px; /* karty */
+  --r-xl: 28px; /* schemat kampusu */
   --r-pill: 999px;
   --stroke: 2px;
 
-  /* ruch: tylko w odpowiedzi na działanie */
+  /* ruch: tylko w odpowiedzi na działanie, plus jedno rysowanie trasy przy wejściu */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --m-in: 120ms;
-  --m-out: 100ms;
+  --m-in: 160ms;
+  --m-out: 120ms;
   --m-press: 80ms;
+  --m-draw: 1100ms;
 
   /* rozmiary */
-  --tap: 44px;
-  --wrap: 1080px;
-  --gut: 20px;
+  --tap: 48px;
+  --wrap: 1200px;
+  --gut: 16px;
   --nav-h: 64px;
-  --head-h: 60px;
+  --head-h: 72px;
 }
 
 @media (min-width: 640px) {
   :root {
-    --gut: 32px;
+    --gut: 28px;
   }
 }

@@ -4,8 +4,8 @@
   gap: var(--s-3);
   padding: var(--s-4);
   background: var(--paper);
-  border: 1px solid var(--rule);
-  border-left: 6px solid currentColor;
+  border: 0;
+  box-shadow: inset 4px 0 0 currentColor;
   border-radius: var(--r-md);
 }
 .notice__icon {
@@ -16,7 +16,7 @@
   height: 24px;
   border-radius: 50%;
   border: var(--stroke) solid currentColor;
-  font: 700 var(--t-sm) / 1 var(--font-sign);
+  font: 600 var(--t-sm) / 1 var(--font-sign);
 }
 .notice__body {
   display: grid;
@@ -25,7 +25,7 @@
 }
 .notice__title {
   font-family: var(--font-sign);
-  font-weight: 700;
+  font-weight: 600;
 }
 .notice__action {
   margin-top: var(--s-2);
@@ -37,8 +37,8 @@
   color: var(--along);
 }
 .notice--warning {
-  color: #8a6d00; /* ciemny żółty: 4.9:1 na bieli jako ikona i pasek */
-  border-left-color: var(--signal);
+  color: var(--ink);
+  box-shadow: inset 4px 0 0 var(--signal);
 }
 .notice--error {
   color: var(--error);
