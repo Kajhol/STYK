@@ -17,6 +17,7 @@ import type {
   NeedStatus,
   NeedSuggestion,
   OfferHints,
+  PlanExplanation,
   Place,
   Plan,
   PlanDraft,
@@ -430,6 +431,12 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
         userId,
       )
       return { hints: data.hints.map((h) => ({ ...mapCapability(h), reason: h.reason })), source: data.source }
+    },
+
+    async explainPlan(userId: string, planId: string, budgetMinutes?: number): Promise<PlanExplanation> {
+      const q = budgetMinutes === undefined ? '' : `?extra_budget_minutes=${budgetMinutes}`
+      const data = await request<{ text: string; source: 'llm' | 'engine' }>(`/api/ai/plans/${encodeURIComponent(planId)}/explanation${q}`, {}, userId)
+      return { text: data.text, source: data.source }
     },
 
     async getPlanMatches(

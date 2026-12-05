@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { MODE_LABEL, MODE_TONE, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
-import type { MatchOption, Place, PlanMatches } from '../api/types.ts'
+import type { MatchOption, Place, PlanExplanation, PlanMatches } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
@@ -121,6 +121,40 @@ function Bundle({ m, option, overBudget, places }: { m: PlanMatches; option: Mat
   )
 }
 
+/** Wynik jednym zdaniem (AI-3) na żądanie: liczby pochodzą z silnika, LLM najwyżej je opowiada. */
+function PlanSummary({ planId, budgetMinutes }: { planId: string; budgetMinutes?: number }) {
+  const api = useApi()
+  const { userId } = useSession()
+  const [state, setState] = useState<{ busy?: boolean; result?: PlanExplanation; error?: string }>({})
+  if (!api.explainPlan) return null
+  const explainPlan = api.explainPlan
+
+  async function load() {
+    setState({ busy: true })
+    try {
+      setState({ result: await explainPlan(userId, planId, budgetMinutes) })
+    } catch (err) {
+      setState({ error: (err as Error).message })
+    }
+  }
+
+  if (state.result) {
+    return (
+      <Notice tone="info" title={state.result.source === 'llm' ? 'W skrócie (opis AI z liczb silnika)' : 'W skrócie (opis silnika)'}>
+        {state.result.text}
+      </Notice>
+    )
+  }
+  return (
+    <div className="actions">
+      <Button variant="secondary" onClick={load} disabled={state.busy}>
+        {state.busy ? 'Streszczam…' : 'Wyjaśnij w skrócie'}
+      </Button>
+      {state.error ? <Notice tone="warning">{state.error}</Notice> : null}
+    </div>
+  )
+}
+
 export function PlanRadar() {
   const { id = '' } = useParams()
   const api = useApi()
@@ -201,6 +235,7 @@ export function PlanRadar() {
                 <h2>Najlepsza paczka</h2>
                 {api.demo ? <Tag tone="amber">Dane przykładowe</Tag> : <Tag tone="green">Wynik silnika</Tag>}
               </div>
+              {m.best && isHost && !chosen ? <PlanSummary key={`${m.plan.id}|${m.budgetMinutes}`} planId={m.plan.id} budgetMinutes={budget} /> : null}
               {m.best ? (
                 <Bundle m={m} option={m.best} overBudget={overBudget} places={places} />
               ) : (

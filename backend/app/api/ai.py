@@ -1,4 +1,4 @@
-"""Asystent AI: szkic potrzeby z opisu (AI-1) i ukryte zasoby planu (AI-2). Patrz app/ai/__init__.py.
+"""Asystent AI: szkic potrzeby (AI-1), ukryte zasoby (AI-2), wyjaśnienie wyniku (AI-3). Patrz app/ai.
 
 - Odpowiedzi to podpowiedzi do potwierdzenia: nic nie jest zapisywane, nic nie zmienia dopasowań.
 - ``source`` mówi uczciwie, czy podpowiedź dał LLM (``llm``), czy reguły (``rules``, także bez klucza).
@@ -8,17 +8,20 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 from app import clock
 from app.ai import llm
 from app.ai.catalog import Catalog, build_catalog
 from app.ai.draft import draft_need
+from app.ai.explain import explain
 from app.ai.offers import offer_hints
-from app.api import serialize
+from app.api import matching, serialize
 from app.api.deps import Actor, Conn
+from app.api.errors import forbidden, not_found
 from app.api.validation import Fields
 from app.db import store
 
@@ -96,3 +99,21 @@ def plan_hints(body: PlanHintsRequest, actor: Actor, conn: Conn) -> dict:
         "source": result.source,
         "confirm_required": True,
     }
+
+
+@router.get("/plans/{plan_id}/explanation")
+def plan_explanation(
+    plan_id: str,
+    actor: Actor,
+    conn: Conn,
+    extra_budget_minutes: Annotated[int | None, Query(ge=0, le=60)] = None,
+) -> dict:
+    """Wynik dopasowania jednym zdaniem. Liczby pochodzą z silnika; LLM tylko je opowiada."""
+    plan = store.get_plan(conn, plan_id)
+    if plan is None or plan.community_id != actor.community_id:
+        raise not_found("Nie ma takiego planu.")
+    if plan.host_id != actor.id:
+        raise forbidden("Dopasowania planu widzi tylko jego autor.")
+    matches = matching.plan_matches(conn, plan, clock.now(), budget_minutes=extra_budget_minutes)
+    result = explain(matches, _completer())
+    return {"text": result.text, "source": result.source, "estimated": True}

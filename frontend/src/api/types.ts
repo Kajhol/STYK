@@ -114,6 +114,9 @@ export type NeedSuggestion = {
 export type OfferHint = Capability & { reason: string }
 export type OfferHints = { hints: OfferHint[]; source: SuggestionSource }
 
+/** GET /ai/plans/{id}/explanation — wynik silnika jednym zdaniem. `engine` = opis z danych silnika (bez LLM). */
+export type PlanExplanation = { text: string; source: 'llm' | 'engine' }
+
 /** Krok trasy (Along) albo okno na osi czasu (Together). */
 export type ScheduleItem = {
   kind: 'BASE' | 'EXTRA'

@@ -10,6 +10,7 @@ import type {
   NeedSuggestion,
   OfferHints,
   Place,
+  PlanExplanation,
   Plan,
   PlanDraft,
   PlanMatches,
@@ -47,6 +48,8 @@ export interface StykApi {
   suggestNeed?(userId: string, text: string): Promise<NeedSuggestion>
   /** POST /ai/plan-hints — co jeszcze gospodarz może zaoferować w planie (AI-2). */
   suggestOffers?(userId: string, text: string, presetId: string | undefined, capabilityTags: string[]): Promise<OfferHints>
+  /** GET /ai/plans/{id}/explanation — wyjaśnienie wyniku silnika (AI-3); liczby zawsze z silnika. */
+  explainPlan?(userId: string, planId: string, budgetMinutes?: number): Promise<PlanExplanation>
   /** GET /plans/{id}/matches — opcjonalnie inny budżet (podgląd) i wybór potrzeb gospodarza. */
   getPlanMatches(planId: string, opts?: { budgetMinutes?: number; needIds?: string[]; userId?: string }): Promise<PlanMatches>
   /** GET /needs/{id}/matches */

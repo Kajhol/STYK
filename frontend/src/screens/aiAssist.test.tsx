@@ -133,3 +133,16 @@ describe('Klient HTTP asystenta', () => {
     expect(new Headers(init.headers).get('X-Demo-User')).toBe('u_julia')
   })
 })
+
+describe('Wyjaśnienie wyniku (AI-3)', () => {
+  it('na żądanie pokazuje streszczenie i mówi, czy to opis AI, czy silnika', async () => {
+    const api = createFixtureApi({ delayMs: 0 })
+    const explainPlan = vi.fn(async () => ({ text: 'Najlepsza paczka: 3 potrzeby, szacunkowo +6 min.', source: 'engine' as const }))
+    renderApp('/plan/nowy?preset=ksero', { ...api, explainPlan } as StykApi)
+    fireEvent.click(await screen.findByRole('button', { name: 'Opublikuj plan' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Wyjaśnij w skrócie' }))
+    expect(await screen.findByText('W skrócie (opis silnika)')).toBeInTheDocument()
+    expect(screen.getByText('Najlepsza paczka: 3 potrzeby, szacunkowo +6 min.')).toBeInTheDocument()
+    expect(explainPlan).toHaveBeenCalledWith('u-tomek', expect.any(String), undefined)
+  })
+})

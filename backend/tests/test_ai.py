@@ -14,6 +14,7 @@ from app import clock, config
 from app.ai import llm
 from app.ai.catalog import build_catalog
 from app.ai.draft import draft_need
+from app.ai.explain import explain, validate
 from app.ai.offers import offer_hints
 from app.db import seed
 from app.engine.model import Capability, CapabilityType, Mode, Place
@@ -243,3 +244,46 @@ def test_api_ai_requires_demo_user_and_text(demo):
     assert empty.status_code == 400 and "text" in empty.json()["error"]["details"]["fields"]
     long = demo.post("/api/ai/plan-hints", json={"text": "a" * 301}, headers=TOMEK)
     assert long.status_code == 400
+
+
+# --- AI-3: wyjaśnienia z walidatorem liczb ------------------------------------------------------
+
+
+def _matches(demo, budget: int | None = None) -> dict:
+    query = f"?extra_budget_minutes={budget}" if budget is not None else ""
+    return demo.get(f"/api/plans/along_01/matches{query}", headers=TOMEK).json()
+
+
+def test_explanation_without_llm_uses_engine_numbers(demo, monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
+    body = demo.get("/api/ai/plans/along_01/explanation", headers=TOMEK).json()
+    assert body["source"] == "engine" and body["estimated"] is True
+    assert body["text"].startswith("Najlepsza paczka: 3 potrzeby (Adam, Michał, Julia), szacunkowo +6 min")
+    limited = demo.get("/api/ai/plans/along_01/explanation?extra_budget_minutes=4", headers=TOMEK).json()
+    assert "2 potrzeby" in limited["text"] and "Julia" in limited["text"]
+
+
+def test_explanation_accepts_llm_text_that_uses_only_engine_facts(demo):
+    text = "Możesz zabrać 3 potrzeby, szacunkowo +6 min przy limicie 8 min. Decyzja należy do Ciebie."
+    result = explain(_matches(demo), answer({"text": text}))
+    assert (result.source, result.text) == ("llm", text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Szacunkowo +5 min dla 3 osób.",  # 5 nie wynika z silnika
+        "Dodatkowe +6 min, 3 potrzeby.",  # minuty bez słowa „szacunkowo”
+        "Szacunkowo +6 min i oszczędzasz czas innym.",  # zakazane twierdzenie
+        "",
+    ],
+)
+def test_explanation_rejects_invented_or_dishonest_llm_text(demo, text):
+    result = explain(_matches(demo), answer({"text": text}))
+    assert result.source == "engine"
+    assert validate(result.text, result.facts) == []
+
+
+def test_explanation_only_for_plan_host(demo):
+    assert demo.get("/api/ai/plans/along_01/explanation", headers=JULIA).status_code == 403
+    assert demo.get("/api/ai/plans/nope/explanation", headers=TOMEK).status_code == 404
