@@ -276,3 +276,39 @@ class World:
             and (plan_id is None or reservation.plan_id == plan_id)
             and (need_id is None or reservation.need_id == need_id)
         )
+
+
+class StepKind(StrEnum):
+    BASE = "BASE"  # część planu, który gospodarz i tak realizuje
+    EXTRA = "EXTRA"  # dodatkowa obsługa lub przekazanie dla potrzeby
+
+
+@dataclass(frozen=True, slots=True)
+class Step:
+    """Krok propozycji: punkt trasy (Along) albo okno na osi czasu (Together)."""
+
+    kind: StepKind
+    place_id: str
+    start_at: datetime
+    end_at: datetime
+    label: str
+    need_ids: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class Option:
+    """Wykonalna propozycja dla zestawu potrzeb (kontrakt: obiekt ``Option``).
+
+    Minuty są szacunkiem (``estimated``), nie pomiarem; delta = proposed − baseline.
+    """
+
+    need_ids: tuple[str, ...]
+    baseline_minutes: int
+    proposed_minutes: int
+    delta_minutes: int
+    start_at: datetime
+    end_at: datetime
+    steps: tuple[Step, ...]
+    explanation: str
+    earliest_deadline_at: datetime
+    estimated: bool = True
