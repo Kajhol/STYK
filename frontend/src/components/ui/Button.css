@@ -1,0 +1,76 @@
+/* Jeden styl przycisku w aplikacji. Hover: krok 1px w górę; press: 1px w dół i .985. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: var(--s-2) var(--s-5);
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  font: 500 var(--t-md) / 1.2 var(--font-text);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--m-out) var(--ease),
+    background-color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease);
+}
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+.btn--primary {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+.btn--secondary {
+  background: var(--c-surface);
+  color: var(--c-ink);
+  border-color: var(--c-field-border);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--c-primary-dark);
+  padding-inline: var(--s-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+    transition-duration: var(--m-in);
+  }
+  .btn--primary:not(:disabled):hover {
+    background: var(--c-primary-dark);
+  }
+  .btn--secondary:not(:disabled):hover {
+    border-color: var(--c-ink);
+    background: var(--c-bg);
+  }
+  .btn--ghost:not(:disabled):hover {
+    background: var(--c-soft-green);
+  }
+}
+.btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: var(--m-press);
+}
+
+/* disabled: nie tylko przezroczystość, ale też kursor i brak ruchu */
+.btn:disabled {
+  cursor: not-allowed;
+  background: var(--c-line);
+  color: var(--c-muted);
+  border-color: transparent;
+}
+
+/* error: czerwona ramka + ikona tekstem w treści przycisku (nie tylko kolor) */
+.btn[aria-invalid='true'] {
+  border-color: var(--c-error);
+  box-shadow: 0 0 0 1px var(--c-error);
+}
+.btn--primary[aria-invalid='true'] {
+  background: var(--c-error);
+}

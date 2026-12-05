@@ -1,0 +1,196 @@
+// Typy domenowe UI wg docs/FUSION_Concept.md §6 (model danych) i §7 (API).
+// Po tasku 1.4 źródłem prawdy będzie contract/; te typy wtedy się do niego dopasuje.
+
+/** ISO 8601 ze strefą, np. "2026-12-06T18:00:00+01:00". Wyświetlanie: Europe/Warsaw. */
+export type IsoDateTime = string
+
+export type Mode = 'ALONG' | 'TOGETHER'
+
+export type DemoUser = { id: string; displayName: string }
+
+/** Publiczny punkt kampusu. x/y to współrzędne schematu (0–100), nie GPS. */
+export type Place = { id: string; label: string; x: number; y: number }
+
+export type PresetId = 'ksero' | 'zakupy' | 'wydzial' | 'szycie' | 'gotowanie' | 'nauka'
+
+export type Preset = {
+  id: PresetId
+  label: string
+  mode: Mode
+  /** Podpowiadany tytuł planu. */
+  title: string
+  tags: string[]
+  /** Along: trasa (kolejne punkty). Together: jeden punkt. */
+  placeIds: string[]
+  capabilities: Capability[]
+}
+
+export type CapabilityType = 'TASK' | 'ITEM' | 'SKILL'
+
+export type Capability = { tag: string; type: CapabilityType; label: string; conditions?: string }
+
+export type PlanStatus = 'OPEN' | 'CLOSED_TO_JOIN' | 'COMPLETED' | 'CANCELLED'
+
+export type Plan = {
+  id: string
+  hostId: string
+  hostName: string
+  mode: Mode
+  actionTag: string
+  title: string
+  createdAt: IsoDateTime
+  startAt: IsoDateTime
+  baseEndAt: IsoDateTime
+  /** Do kiedy można dołączyć (TTL). Sprawdza serwer; licznik w UI to wizualizacja. */
+  acceptUntil: IsoDateTime
+  extraBudgetMinutes: number
+  maxRequests: number
+  maxCostGrosz: number
+  /** Along: punkty trasy w kolejności. Together: jeden punkt. */
+  places: Place[]
+  capabilities: Capability[]
+  conditions: string[]
+  status: PlanStatus
+  version: number
+}
+
+export type PlanDraft = {
+  mode: Mode
+  presetId?: PresetId
+  title: string
+  startAt: IsoDateTime
+  placeIds: string[]
+  capabilityTags: string[]
+  extraBudgetMinutes: number
+  ttlMinutes: number
+  maxRequests: number
+  maxCostGrosz: number
+  conditions: string[]
+}
+
+export type NeedStatus = 'OPEN' | 'RESERVED' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED'
+
+export type Need = {
+  id: string
+  requesterId: string
+  requesterName: string
+  title: string
+  requiredTags: string[]
+  allowedModes: Mode[]
+  servicePlace: Place | null
+  handoverPlace: Place | null
+  earliestAt: IsoDateTime
+  deadlineAt: IsoDateTime
+  serviceMinutes: number
+  estimatedCostGrosz: number
+  status: NeedStatus
+  version: number
+}
+
+export type NeedDraft = {
+  title: string
+  requiredTags: string[]
+  allowedModes: Mode[]
+  placeId: string
+  earliestAt: IsoDateTime
+  deadlineAt: IsoDateTime
+  serviceMinutes: number
+  maxCostGrosz: number
+}
+
+/** Krok trasy (Along) albo okno na osi czasu (Together). */
+export type ScheduleItem = {
+  kind: 'BASE' | 'EXTRA'
+  startAt: IsoDateTime
+  endAt: IsoDateTime
+  place: Place
+  label: string
+  needId?: string
+}
+
+/** Jedna wykonalna propozycja: zestaw potrzeb + harmonogram + koszt przyrostowy. */
+export type MatchOption = {
+  needs: Need[]
+  deltaMinutes: number
+  baselineMinutes: number
+  proposedMinutes: number
+  schedule: ScheduleItem[]
+  explanation: string
+  /** Minuty są szacunkiem modelu, nie pomiarem. */
+  estimated: true
+}
+
+export type RejectionCode =
+  | 'PLACE_NOT_ALLOWED'
+  | 'OVER_BUDGET'
+  | 'TIME_WINDOW'
+  | 'MODE_MISMATCH'
+  | 'TAG_MISMATCH'
+  | 'CAPACITY'
+  | 'BLOCKED'
+
+export type RejectedNeed = { need: Need; code: RejectionCode; reason: string }
+
+/** GET /plans/{id}/matches */
+export type PlanMatches = {
+  plan: Plan
+  budgetMinutes: number
+  best: MatchOption | null
+  /** Zgodne opcje indywidualne (pojedyncze potrzeby), nie tylko najlepsza paczka (§4.3). */
+  alternatives: MatchOption[]
+  rejected: RejectedNeed[]
+  /** Ile kandydatów i podzbiorów przeszukano: nie deklarujemy globalnego optimum (§4.3). */
+  searchedCandidates: number
+  searchedSubsets: number
+}
+
+/** GET /needs/{id}/matches */
+export type NeedMatches = { need: Need; plans: { plan: Plan; option: MatchOption }[] }
+
+export type Decision = 'PENDING' | 'ACCEPTED' | 'DECLINED'
+
+export type AssignmentStatus =
+  | 'PROPOSED'
+  | 'PARTIALLY_ACCEPTED'
+  | 'CONFIRMED'
+  | 'COMPLETED'
+  | 'DECLINED'
+  | 'CANCELLED'
+  | 'EXPIRED'
+
+export type Assignment = {
+  id: string
+  fusionId: string
+  plan: Plan
+  need: Need
+  status: AssignmentStatus
+  hostDecision: Decision
+  requesterDecision: Decision
+  proposedStartAt: IsoDateTime
+  proposedEndAt: IsoDateTime
+  extraMinutes: number
+  estimatedCostGrosz: number
+  hostConfirmedAt: IsoDateTime | null
+  requesterConfirmedAt: IsoDateTime | null
+  version: number
+}
+
+/** Prywatna zgoda na kolejny kontakt. Widzisz tylko swoją decyzję (§5). */
+export type FollowUpConsent = { assignment: Assignment; otherName: string; myOptIn: boolean }
+
+/** Sugestia Role Switch: pojawia się wyłącznie przy obustronnym opt-in i realnym dopasowaniu. */
+export type FollowUpSuggestion = {
+  fromAssignmentId: string
+  otherName: string
+  plan: Plan
+  need: Need
+  option: MatchOption
+  rolesSwapped: boolean
+  explanation: string
+}
+
+export type Home = {
+  myPlans: Plan[]
+  myNeeds: Need[]
+  assignmentsToDecide: Assignment[]
+}
