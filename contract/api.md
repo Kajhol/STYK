@@ -153,7 +153,7 @@ Zakładka obok silnika: **bez delty, tras, TTL i rankingów**, nic tu nie zmieni
 | Metoda i ścieżka | Kto | Request | Odpowiedź |
 |---|---|---|---|
 | `GET /api/projects?category=cad\|programowanie\|elektronika` | każdy | filtr opcjonalny | `{projects: [ProjectView]}`, najnowsze pierwsze (`projects-list-kasia.json`) |
-| `GET /api/projects/{id}` | każdy | — | `ProjectView` (`project-proj_prog_01-julia.json`) |
+| `GET /api/projects/{id}` | każdy | — | `{project: ProjectView}` (`project-proj_prog_01-julia.json`) |
 | `POST /api/projects` | każdy (zostaje autorem) | `{category, title, description, looking_for[], spots, weekly_hours, place_id}` | `201 {project}` (`project-created.json`) |
 | `POST /api/projects/{id}/requests` | nie-autor | `{message, skills[]}` | `201 {request}` (`project-request-created.json`); ponowne kliknięcie przy aktywnym zgłoszeniu: `200` i **to samo** zgłoszenie, bez zmiany treści |
 | `POST /api/project-requests/{id}/withdraw` | osoba zgłaszająca | — | `{request}` `WITHDRAWN`; tylko z `PENDING` (inaczej `409 NOT_PENDING`), drugi raz bez zmian |
@@ -162,14 +162,14 @@ Zakładka obok silnika: **bez delty, tras, TTL i rankingów**, nic tu nie zmieni
 
 **Obiekty**
 
-- `Project`: `id, owner {id, display_name}, category, title, description, looking_for[], spots, weekly_hours, weekly_hours_estimated: true, place (jak w GET /api/places), members [{id, display_name}], status, created_at`.
+- `Project`: `id, owner {id, display_name}, category, title, description, looking_for[], spots, weekly_hours, weekly_hours_estimated: true, place_id, place (jak w GET /api/places), members [{id, display_name}], status, created_at`.
   `status`: `OPEN` → `FULL` (liczba przyjętych ≥ `spots`, wyliczane, nie zapisywane) | `CLOSED` (zarezerwowane, brak endpointu w P1).
 - `JoinRequest`: `id, project_id, user {id, display_name}, message, skills[], status (PENDING|ACCEPTED|DECLINED|WITHDRAWN), created_at, decided_at|null`.
 - `ProjectView`: `{project, my_request, requests}`. `my_request`: ostatnie niewycofane zgłoszenie aktora (`null` dla autora). `requests`: niewycofane zgłoszenia, **tylko dla autora**, innym zawsze `[]`.
 
 **Walidacja** (`400 VALIDATION`, `details.fields`): `title` 1–120 znaków, `description` do 1000, `looking_for` 1–8 pozycji po 60 znaków (duplikaty i puste usuwane), `spots` 1–10, `weekly_hours` 1–40 (szacunek autora, nie pomiar), `place_id` z publicznych punktów kampusu, `category` z trzech wartości. Zgłoszenie: `skills` niepuste i tylko z `looking_for` projektu, `message` do 300 znaków i **bez e-maila i numeru telefonu** (kontakt przez punkt spotkań po przyjęciu).
 
-**Dla frontendu:** pola są w snake_case jak w całym API (`owner.id` zamiast `ownerId`, `looking_for`, `weekly_hours`, `place_id` w body, `user.display_name` w zgłoszeniu). `GET /api/projects/{id}` zwraca `ProjectView` bezpośrednio, nie w kopercie `{project: ...}`.
+**Dla frontendu:** pola są w snake_case jak w całym API (`owner.id` zamiast `ownerId`, `looking_for`, `weekly_hours`, `place_id`, `user.display_name` w zgłoszeniu). Kształt zgadza się z mapperami `mapProjectView`/`mapProject`/`mapJoinRequest` z PR #45. `owner` i `user` mają na razie tylko `id` i `display_name` (`affiliation` to osobna propozycja z #45).
 
 ### Odpowiedź `matches` (najważniejsza dla Radaru)
 
