@@ -1,63 +1,72 @@
-import type { ContactMode, IsoDateTime, OpportunityStatus } from './types.ts'
+import type { AssignmentStatus, Decision, IsoDateTime, Mode, RejectionCode } from './types.ts'
 
 const TZ = 'Europe/Warsaw'
+const timeFmt = new Intl.DateTimeFormat('pl-PL', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })
+const dayFmt = new Intl.DateTimeFormat('pl-PL', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' })
 
-export function formatTimeRange(start: IsoDateTime, end: IsoDateTime): string {
-  const day = new Intl.DateTimeFormat('pl-PL', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' })
-  const time = new Intl.DateTimeFormat('pl-PL', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })
-  return `${day.format(new Date(start))}, ${time.format(new Date(start))}–${time.format(new Date(end))}`
+export const time = (iso: IsoDateTime) => timeFmt.format(new Date(iso))
+
+export function dayTime(iso: IsoDateTime): string {
+  return `${dayFmt.format(new Date(iso))}, ${time(iso)}`
 }
 
-export const MODE_LABEL: Record<ContactMode, string> = {
-  TEXT_ASYNC: 'Tekstem',
-  QUIET: 'Cicho, obok siebie',
-  BRIEF_TALK: 'Krótka rozmowa',
-  GROUP: 'W grupie',
-  NO_CONTACT_HANDOFF: 'Przekazanie bez kontaktu',
+export function range(start: IsoDateTime, end: IsoDateTime): string {
+  return `${dayFmt.format(new Date(start))}, ${time(start)}–${time(end)}`
 }
 
-export const STATUS_LABEL: Record<OpportunityStatus, string> = {
-  HYPOTHETICAL: 'Tylko symulacja',
-  PROPOSED: 'Czeka na zgody',
-  ACCEPTED: 'Przyjęta',
-  COMPLETED: 'Zakończona',
+export const minutes = (n: number) => `${n} min`
+
+/** Kwoty trzymamy w groszach (§6). */
+export function money(grosz: number): string {
+  return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(grosz / 100)
+}
+
+export function needsCount(n: number): string {
+  if (n === 1) return '1 potrzeba'
+  const lastTwo = n % 100
+  const last = n % 10
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} potrzeby`
+  return `${n} potrzeb`
+}
+
+export const MODE_LABEL: Record<Mode, string> = { ALONG: 'Po drodze', TOGETHER: 'Razem' }
+export const MODE_HINT: Record<Mode, string> = {
+  ALONG: 'Pomogę Ci po drodze',
+  TOGETHER: 'Użyjmy tego razem',
+}
+
+export const STATUS_LABEL: Record<AssignmentStatus, string> = {
+  PROPOSED: 'Zaproponowana',
+  PARTIALLY_ACCEPTED: 'Czeka na drugą zgodę',
+  CONFIRMED: 'Potwierdzona',
+  COMPLETED: 'Wykonana',
   DECLINED: 'Odrzucona',
   CANCELLED: 'Anulowana',
   EXPIRED: 'Wygasła',
 }
 
-export const STATUS_TONE: Record<OpportunityStatus, 'neutral' | 'green' | 'blue' | 'amber' | 'error'> = {
-  HYPOTHETICAL: 'neutral',
+export const STATUS_TONE: Record<AssignmentStatus, 'neutral' | 'green' | 'blue' | 'amber' | 'error'> = {
   PROPOSED: 'amber',
-  ACCEPTED: 'green',
+  PARTIALLY_ACCEPTED: 'amber',
+  CONFIRMED: 'green',
   COMPLETED: 'blue',
   DECLINED: 'neutral',
   CANCELLED: 'neutral',
   EXPIRED: 'neutral',
 }
 
-export function minutes(n: number): string {
-  return `${n} min`
+export const DECISION_LABEL: Record<Decision, string> = {
+  PENDING: 'jeszcze nie zdecydował(a)',
+  ACCEPTED: 'zgoda',
+  DECLINED: 'odmowa',
 }
 
-export function people(n: number): string {
-  if (n === 1) return '1 osoba'
-  const lastTwo = n % 100
-  const last = n % 10
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} osoby`
-  return `${n} osób`
-}
-
-/** Biernik z „nowy”: „odblokuje 1 nową osobę / 2 nowe osoby / 5 nowych osób”. */
-export function newPeopleAcc(n: number): string {
-  if (n === 1) return '1 nową osobę'
-  const lastTwo = n % 100
-  const last = n % 10
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} nowe osoby`
-  return `${n} nowych osób`
-}
-
-/** „1 możliwość / 2 możliwości / 5 możliwości” (dopełniacz i mianownik mnogi mają tę samą formę). */
-export function possibilities(n: number): string {
-  return n === 1 ? '1 możliwość' : `${n} możliwości`
+export const REJECTION_LABEL: Record<RejectionCode, string> = {
+  PLACE_NOT_ALLOWED: 'Punkt spoza planu',
+  OVER_BUDGET: 'Ponad limit czasu',
+  TIME_WINDOW: 'Nie mieści się w czasie',
+  MODE_MISMATCH: 'Inny tryb',
+  TAG_MISMATCH: 'Inny rodzaj pomocy',
+  CAPACITY: 'Brak miejsc',
+  BLOCKED: 'Niedostępne',
 }

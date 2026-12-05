@@ -1,40 +1,58 @@
 import type {
-  ConfirmResourceResult,
-  ConsentResponse,
-  IntentDraft,
-  MatcherComparison,
-  Me,
-  Opportunity,
-  ParsedIntent,
-  Preferences,
-  ResourceAnswer,
-  SimulationPatch,
-  SimulationResult,
+  Assignment,
+  DemoUser,
+  FollowUpConsent,
+  FollowUpSuggestion,
+  Home,
+  Need,
+  NeedDraft,
+  NeedMatches,
+  Place,
+  Plan,
+  PlanDraft,
+  PlanMatches,
+  Preset,
 } from './types.ts'
 
 /**
- * Wszystko, czego UI potrzebuje od backendu. Ekrany znają tylko ten interfejs.
- * Teraz: implementacja na fixtures (fixtureApi). Po tasku 1.4: implementacja HTTP wg contract/.
+ * Wszystko, czego UI potrzebuje od backendu (docs/FUSION_Concept.md §7). Ekrany znają tylko ten interfejs.
+ * Teraz: atrapa na fixtures (createFixtureApi). Po tasku 1.4: implementacja HTTP wg contract/.
+ * `userId` to aktywne konto demo; w prawdziwym API wynika z sesji.
  */
 export interface StykApi {
-  /** Czy dane są syntetyczne (tryb demo); UI pokazuje wtedy baner. */
+  /** Dane syntetyczne (tryb demo): UI pokazuje baner. */
   readonly demo: boolean
-  getMe(): Promise<Me>
-  updatePreferences(patch: Partial<Preferences>): Promise<Preferences>
-  /** POST /api/intents — zapis + sugestie parsera. */
-  parseIntent(draft: IntentDraft): Promise<ParsedIntent>
-  /** PATCH /api/resources/:id — potwierdzenie lub odrzucenie własnego zasobu. */
-  answerResource(resourceId: string, answer: ResourceAnswer): Promise<ConfirmResourceResult>
-  /** GET /api/opportunities */
-  listOpportunities(): Promise<Opportunity[]>
-  /** GET /api/opportunities/:id */
-  getOpportunity(id: string): Promise<Opportunity>
-  /** POST /api/opportunities/:id/consent */
-  consent(id: string, response: Exclude<ConsentResponse, 'PENDING'>, version: number): Promise<Opportunity>
-  /** POST /api/simulate — read-only. */
-  simulate(patch: SimulationPatch): Promise<SimulationResult>
-  /** Dane do porównania matcherów (WOW 3). */
-  getComparison(): Promise<MatcherComparison>
+  listDemoUsers(): Promise<DemoUser[]>
+  /** GET /places */
+  listPlaces(): Promise<Place[]>
+  /** GET /presets */
+  listPresets(): Promise<Preset[]>
+  getHome(userId: string): Promise<Home>
+  /** POST /plans */
+  createPlan(userId: string, draft: PlanDraft): Promise<Plan>
+  /** POST /needs */
+  createNeed(userId: string, draft: NeedDraft): Promise<Need>
+  /** GET /plans/{id}/matches — opcjonalnie inny budżet (podgląd) i wybór potrzeb gospodarza. */
+  getPlanMatches(planId: string, opts?: { budgetMinutes?: number; needIds?: string[] }): Promise<PlanMatches>
+  /** GET /needs/{id}/matches */
+  getNeedMatches(needId: string): Promise<NeedMatches>
+  /**
+   * POST /fusions — gospodarz wybiera potrzeby (i ewentualnie nowy limit dodatkowego czasu, PATCH /plans);
+   * powstają przypisania do akceptacji przez osoby potrzebujące.
+   */
+  proposeFusion(userId: string, planId: string, needIds: string[], budgetMinutes: number): Promise<Assignment[]>
+  listAssignments(userId: string): Promise<Assignment[]>
+  getAssignment(id: string): Promise<Assignment>
+  /** POST /assignments/{id}/accept | decline | cancel */
+  decide(userId: string, id: string, action: 'accept' | 'decline' | 'cancel', version: number): Promise<Assignment>
+  /** POST /assignments/{id}/complete */
+  complete(userId: string, id: string): Promise<Assignment>
+  /** Prywatne zgody na kolejny kontakt po zakończonych fuzjach. */
+  listFollowUpConsents(userId: string): Promise<FollowUpConsent[]>
+  /** POST /assignments/{id}/follow-up */
+  setFollowUp(userId: string, assignmentId: string, optIn: boolean): Promise<FollowUpConsent>
+  /** GET /follow-ups — wyłącznie obustronnie dozwolone, wykonalne sugestie. */
+  listFollowUps(userId: string): Promise<FollowUpSuggestion[]>
 }
 
 export class ApiError extends Error {

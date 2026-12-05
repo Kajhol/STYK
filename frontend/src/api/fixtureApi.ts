@@ -1,69 +1,405 @@
 import * as demo from '../fixtures/demo.ts'
 import { ApiError, type StykApi } from './services.ts'
-import type { Opportunity, ParsedIntent, Preferences } from './types.ts'
+import type {
+  Assignment,
+  FollowUpConsent,
+  MatchOption,
+  Need,
+  Plan,
+  PlanMatches,
+  RejectedNeed,
+  ScheduleItem,
+} from './types.ts'
 
+const MIN = 60_000
 const clone = <T,>(value: T): T => structuredClone(value)
+const plus = (iso: string, minutes: number) => new Date(new Date(iso).getTime() + minutes * MIN).toISOString()
 
 /**
- * Atrapa API na fixtures. Trzyma stan w pamięci (zgody, preferencje), żeby flow dało się przeklikać.
- * NIE liczy niczego: zwraca przygotowane odpowiedzi. Prawdziwe wyniki da silnik w backendzie.
+ * ATRAPA backendu na fixtures (scenariusze demo A i B z §9).
+ * Trzyma stan w pamięci (plany, przypisania, zgody), żeby flow dało się przeklikać na kontach demo.
+ * Wyniki dopasowań NIE są liczone: to tabele przepisane ze scenariuszy (fixtures/demo.ts).
+ * Prawdziwe wyniki da silnik w backend/app/engine (Fusion Engine).
  */
-export function createFixtureApi({ delayMs = 300 }: { delayMs?: number } = {}): StykApi {
+export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { delayMs?: number; now?: () => Date } = {}): StykApi {
   const state = {
-    preferences: clone(demo.me.preferences),
-    opportunities: clone(demo.opportunities),
+    plans: [clone(demo.planB), clone(demo.planCooking)] as Plan[],
+    needs: clone([...demo.needsA, ...demo.needsB, demo.needCooking]) as Need[],
+    assignments: [] as Assignment[],
+    followUp: new Map<string, boolean>(), // `${assignmentId}:${userId}` → opt-in
+    seq: 1,
   }
-  const wait = <T,>(value: T) =>
-    new Promise<T>((resolve) => setTimeout(() => resolve(clone(value)), delayMs))
+  const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(clone(value)), delayMs))
+  const fail = (status: number, message: string) =>
+    new Promise<never>((_, reject) => setTimeout(() => reject(new ApiError(status, message)), delayMs))
 
-  const find = (id: string): Opportunity => {
-    const found = state.opportunities.find((o) => o.id === id)
-    if (!found) throw new ApiError(404, 'Nie ma takiej propozycji.')
-    return found
+  const findPlan = (id: string) => state.plans.find((p) => p.id === id) ?? null
+  const findNeed = (id: string) => state.needs.find((n) => n.id === id)!
+  const isScenarioA = (p: Plan) =>
+    p.mode === 'ALONG' && demo.scenarioA.routePlaceIds.every((id) => p.places.some((pl) => pl.id === id))
+  const isScenarioB = (p: Plan) => p.mode === 'TOGETHER' && p.actionTag === 'szycie'
+  const isCooking = (p: Plan) => p.id === demo.planCooking.id
+
+  // ---- przepisane wyniki scenariuszy ----
+
+  function optionA(plan: Plan, needIds: string[]): MatchOption {
+    const needs = needIds.map(findNeed)
+    const schedule: ScheduleItem[] = []
+    let t = plan.startAt
+    demo.scenarioA.routePlaceIds.forEach((placeId, i) => {
+      const here = needs.filter((n) => n.servicePlace?.id === placeId)
+      const extra = here.reduce((sum, n) => sum + n.serviceMinutes, 0)
+      const handovers = placeId === 'wydzial' ? needs : []
+      const label =
+        [
+          ...here.map((n) => `Odbiór dla: ${n.requesterName}`),
+          ...handovers.map((n) => `Przekazanie: ${n.requesterName}`),
+        ].join(', ') || (i === 0 ? 'Start' : 'Przejście')
+      schedule.push({ kind: here.length ? 'EXTRA' : 'BASE', startAt: t, endAt: plus(t, extra), place: demo.place(placeId), label })
+      const edge = demo.edges[i]
+      t = plus(t, extra + (edge ? edge.minutes : 0))
+    })
+    const delta = needs.reduce((s, n) => s + n.serviceMinutes, 0)
+    return {
+      needs,
+      deltaMinutes: delta,
+      baselineMinutes: demo.scenarioA.baselineMinutes,
+      proposedMinutes: demo.scenarioA.baselineMinutes + delta,
+      schedule,
+      explanation:
+        needs.length > 0
+          ? 'Wszystkie punkty są już na Twojej trasie; dodatkowy czas to obsługa i przekazania na Wydziale.'
+          : 'Brak dodatkowych zadań.',
+      estimated: true,
+    }
   }
+
+  function optionB(plan: Plan, needIds: string[]): MatchOption {
+    const needs = needIds.map(findNeed)
+    const base: ScheduleItem = { kind: 'BASE', startAt: plan.startAt, endAt: plan.baseEndAt, place: plan.places[0], label: `${plan.hostName}: ${plan.title}` }
+    const windows = demo.scenarioB.windows.filter((w) => needIds.includes(w.needId))
+    const schedule: ScheduleItem[] = [
+      base,
+      ...windows.map((w) => {
+        const n = findNeed(w.needId)
+        return {
+          kind: 'EXTRA' as const,
+          startAt: plus(plan.startAt, w.startMin),
+          endAt: plus(plan.startAt, w.endMin),
+          place: plan.places[0],
+          label: `${n.requesterName}: ${n.title.toLowerCase()}`,
+          needId: n.id,
+        }
+      }),
+    ]
+    const delta = needs.reduce((s, n) => s + n.serviceMinutes, 0)
+    return {
+      needs,
+      deltaMinutes: delta,
+      baselineMinutes: 45,
+      proposedMinutes: 45 + delta,
+      schedule,
+      explanation: 'Kolejne osoby po Twojej czynności, jedna po drugiej, bez równoległego użycia maszyny.',
+      estimated: true,
+    }
+  }
+
+  function optionCooking(plan: Plan): MatchOption {
+    const n = findNeed(demo.needCooking.id)
+    return {
+      needs: [n],
+      deltaMinutes: n.serviceMinutes,
+      baselineMinutes: 45,
+      proposedMinutes: 45 + n.serviceMinutes,
+      schedule: [
+        { kind: 'BASE', startAt: plan.startAt, endAt: plan.baseEndAt, place: plan.places[0], label: `${plan.hostName}: ${plan.title.toLowerCase()}` },
+        { kind: 'EXTRA', startAt: plan.startAt, endAt: plus(plan.startAt, n.serviceMinutes), place: plan.places[0], label: `${n.requesterName}: nauka podstaw przy gotowaniu`, needId: n.id },
+      ],
+      explanation: 'Nauka podczas gotowania, które i tak się odbywa.',
+      estimated: true,
+    }
+  }
+
+  const reservedNeedIds = () =>
+    new Set(state.assignments.filter((a) => ['PROPOSED', 'PARTIALLY_ACCEPTED', 'CONFIRMED', 'COMPLETED'].includes(a.status)).map((a) => a.need.id))
+
+  function matches(plan: Plan, budget: number, chosen?: string[]): PlanMatches {
+    const taken = reservedNeedIds()
+    const empty = { plan, budgetMinutes: budget, best: null, alternatives: [], rejected: [] as RejectedNeed[], searchedCandidates: 0, searchedSubsets: 0 }
+    if (isScenarioA(plan)) {
+      const ranked = demo.scenarioA.rankedNeedIds.filter((id) => !taken.has(id))
+      const fits = ranked.slice(0, Math.floor(budget / 2))
+      const bestIds = chosen ? chosen.filter((id) => ranked.includes(id)) : fits
+      const overBudget = ranked.filter((id) => !fits.includes(id))
+      return {
+        ...empty,
+        best: bestIds.length ? optionA(plan, bestIds) : null,
+        alternatives: budget >= 2 ? ranked.map((id) => optionA(plan, [id])) : [],
+        rejected: [
+          ...overBudget.map((id) => ({ need: findNeed(id), code: 'OVER_BUDGET' as const, reason: `Przy limicie ${budget} min nie mieści się w paczce razem z pozostałymi.` })),
+          ...demo.scenarioA.rejected.map((r) => ({ need: findNeed(r.needId), code: r.code, reason: r.reason })),
+        ],
+        searchedCandidates: ranked.length + 1,
+        searchedSubsets: 2 ** ranked.length,
+      }
+    }
+    if (isScenarioB(plan)) {
+      const open = ['pants_01', 'pocket_01'].filter((id) => !taken.has(id))
+      const fits = open.filter((id) => (id === 'pants_01' ? budget >= 10 : budget >= 15))
+      const bestIds = chosen ? chosen.filter((id) => open.includes(id)) : fits
+      return {
+        ...empty,
+        best: bestIds.length ? optionB(plan, bestIds) : null,
+        alternatives: fits.map((id) => optionB(plan, [id])),
+        rejected: open
+          .filter((id) => !fits.includes(id))
+          .map((id) => {
+            const n = findNeed(id)
+            const windowEnd = new Date(plus(plan.baseEndAt, budget)).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+            return id === 'pocket_01'
+              ? { need: n, code: 'TIME_WINDOW' as const, reason: `${n.requesterName} jest dostępny od ${new Date(n.earliestAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}, a okno kończy się o ${windowEnd}: nie zdąży wykonać czynności.` }
+              : { need: n, code: 'OVER_BUDGET' as const, reason: `Potrzebuje ${n.serviceMinutes} min, a limit to ${budget} min.` }
+          }),
+        searchedCandidates: open.length,
+        searchedSubsets: 2 ** open.length,
+      }
+    }
+    if (isCooking(plan) && !taken.has(demo.needCooking.id)) {
+      const opt = optionCooking(plan)
+      return { ...empty, best: opt, alternatives: [opt], searchedCandidates: 1, searchedSubsets: 2 }
+    }
+    return empty
+  }
+
+  function assignmentFor(id: string) {
+    const a = state.assignments.find((x) => x.id === id)
+    if (!a) throw new ApiError(404, 'Nie ma takiej fuzji.')
+    return a
+  }
+  const isParty = (a: Assignment, userId: string) => a.plan.hostId === userId || a.need.requesterId === userId
 
   return {
     demo: true,
 
-    getMe: () => wait({ ...demo.me, preferences: state.preferences }),
+    listDemoUsers: () => wait(demo.users),
+    listPlaces: () => wait(demo.places),
+    listPresets: () => wait(demo.presets),
 
-    updatePreferences: (patch: Partial<Preferences>) => {
-      state.preferences = { ...state.preferences, ...patch }
-      return wait(state.preferences)
+    getHome: (userId) =>
+      wait({
+        myPlans: state.plans.filter((p) => p.hostId === userId && p.status === 'OPEN'),
+        myNeeds: state.needs.filter((n) => n.requesterId === userId && (n.status === 'OPEN' || n.status === 'RESERVED')),
+        assignmentsToDecide: state.assignments.filter(
+          (a) =>
+            (a.status === 'PROPOSED' || a.status === 'PARTIALLY_ACCEPTED') &&
+            ((a.plan.hostId === userId && a.hostDecision === 'PENDING') || (a.need.requesterId === userId && a.requesterDecision === 'PENDING')),
+        ),
+      }),
+
+    createPlan: (userId, d) => {
+      if (!d.title.trim()) return fail(400, 'Podaj, co robisz.')
+      const user = demo.users.find((u) => u.id === userId)!
+      const created = now().toISOString()
+      const plan: Plan = {
+        id: `plan_${state.seq++}`,
+        hostId: userId,
+        hostName: user.displayName,
+        mode: d.mode,
+        actionTag: d.presetId ?? 'inne',
+        title: d.title,
+        createdAt: created,
+        startAt: d.startAt,
+        baseEndAt: plus(d.startAt, d.mode === 'ALONG' ? 18 : 45),
+        acceptUntil: new Date(Math.min(new Date(created).getTime() + d.ttlMinutes * MIN, new Date(d.startAt).getTime())).toISOString(),
+        extraBudgetMinutes: d.extraBudgetMinutes,
+        maxRequests: d.maxRequests,
+        maxCostGrosz: d.maxCostGrosz,
+        places: d.placeIds.map(demo.place),
+        capabilities: (demo.presets.find((p) => p.id === d.presetId)?.capabilities ?? []).filter((c) => d.capabilityTags.includes(c.tag)),
+        conditions: d.conditions,
+        status: 'OPEN',
+        version: 1,
+      }
+      state.plans.push(plan)
+      return wait(plan)
     },
 
-    parseIntent: (draft) => {
-      if (!draft.text.trim()) return Promise.reject(new ApiError(400, 'Wpisz choć kilka słów.'))
-      // Atrapa: zawsze zwraca przykładową interpretację planu Leny, z tekstem użytkownika.
-      const parsed: ParsedIntent = { ...demo.parsedLenaPlan, draft: { ...demo.parsedLenaPlan.draft, ...draft } }
-      return wait(parsed)
+    createNeed: (userId, d) => {
+      if (!d.title.trim()) return fail(400, 'Opisz, czego potrzebujesz.')
+      const user = demo.users.find((u) => u.id === userId)!
+      const need: Need = {
+        id: `need_${state.seq++}`,
+        requesterId: userId,
+        requesterName: user.displayName,
+        title: d.title,
+        requiredTags: d.requiredTags,
+        allowedModes: d.allowedModes,
+        servicePlace: demo.place(d.placeId),
+        handoverPlace: null,
+        earliestAt: d.earliestAt,
+        deadlineAt: d.deadlineAt,
+        serviceMinutes: d.serviceMinutes,
+        estimatedCostGrosz: 0,
+        status: 'OPEN',
+        version: 1,
+      }
+      state.needs.push(need)
+      return wait(need)
     },
 
-    answerResource: (resourceId, answer) => {
-      const unlocks = resourceId === 'r-lena-cpp' && answer === 'YES'
-      return wait({ opportunityId: unlocks ? 'o-olek-cpp' : null })
+    getPlanMatches: (planId, opts = {}) => {
+      const plan = findPlan(planId)
+      if (!plan) return fail(404, 'Nie ma takiego planu.')
+      return wait(matches(plan, opts.budgetMinutes ?? plan.extraBudgetMinutes, opts.needIds))
     },
 
-    listOpportunities: () => wait(state.opportunities),
-
-    getOpportunity: async (id) => wait(find(id)),
-
-    consent: async (id, response, version) => {
-      const opp = find(id)
-      if (opp.version !== version) throw new ApiError(409, 'Propozycja się zmieniła. Sprawdź nowe warunki.')
-      opp.roles = opp.roles.map((r) => (r.isMe ? { ...r, consent: response } : r))
-      if (response === 'NO') opp.status = 'DECLINED'
-      else if (response === 'REVOKED') opp.status = 'CANCELLED'
-      else if (opp.roles.every((r) => r.consent === 'YES')) opp.status = 'ACCEPTED'
-      return wait(opp)
+    getNeedMatches: (needId) => {
+      const need = state.needs.find((n) => n.id === needId)
+      if (!need) return fail(404, 'Nie ma takiej potrzeby.')
+      const plans = state.plans
+        .filter((p) => p.status === 'OPEN' && p.hostId !== need.requesterId)
+        .flatMap((p) => {
+          const m = matches(p, p.extraBudgetMinutes)
+          const option = m.alternatives.find((o) => o.needs.some((n) => n.id === needId))
+          return option ? [{ plan: p, option }] : []
+        })
+      return wait({ need, plans })
     },
 
-    simulate: (patch) => {
-      const steps = Object.keys(demo.simulationByMinutes).map(Number)
-      const nearest = steps.reduce((a, b) => (Math.abs(b - patch.extraMinutes) < Math.abs(a - patch.extraMinutes) ? b : a))
-      return wait({ ...demo.simulationByMinutes[nearest], patch })
+    proposeFusion: (userId, planId, needIds, budgetMinutes) => {
+      const plan = findPlan(planId)
+      if (!plan) return fail(404, 'Nie ma takiego planu.')
+      if (plan.hostId !== userId) return fail(403, 'Tylko gospodarz planu wybiera potrzeby.')
+      if (now() > new Date(plan.acceptUntil)) return fail(409, 'Czas na dołączanie do tego planu minął.')
+      if (budgetMinutes !== plan.extraBudgetMinutes) {
+        plan.extraBudgetMinutes = budgetMinutes
+        plan.version += 1
+      }
+      const m = matches(plan, plan.extraBudgetMinutes, needIds)
+      if (!m.best || m.best.deltaMinutes > plan.extraBudgetMinutes) return fail(409, 'Ten wybór przekracza Twój limit dodatkowego czasu.')
+      const fusionId = `fusion_${state.seq++}`
+      const created = needIds.map((nid) => {
+        const need = findNeed(nid)
+        const slot = m.best!.schedule.find((s) => s.needId === nid) ?? m.best!.schedule.find((s) => s.place.id === need.servicePlace?.id)
+        const a: Assignment = {
+          id: `asg_${state.seq++}`,
+          fusionId,
+          plan: clone(plan),
+          need: clone(need),
+          status: 'PARTIALLY_ACCEPTED',
+          hostDecision: 'ACCEPTED',
+          requesterDecision: 'PENDING',
+          proposedStartAt: slot?.startAt ?? plan.startAt,
+          proposedEndAt: slot?.endAt ?? plan.baseEndAt,
+          extraMinutes: need.serviceMinutes,
+          estimatedCostGrosz: need.estimatedCostGrosz,
+          hostConfirmedAt: null,
+          requesterConfirmedAt: null,
+          version: 1,
+        }
+        state.assignments.push(a)
+        return a
+      })
+      return wait(created)
     },
 
-    getComparison: () => wait(demo.comparison),
+    listAssignments: (userId) => wait(state.assignments.filter((a) => isParty(a, userId))),
+
+    getAssignment: async (id) => wait(assignmentFor(id)),
+
+    decide: async (userId, id, action, version) => {
+      const a = assignmentFor(id)
+      if (!isParty(a, userId)) return fail(403, 'Ta fuzja Cię nie dotyczy.')
+      if (a.version !== version) return fail(409, 'Propozycja się zmieniła. Sprawdź nowe warunki.')
+      const host = a.plan.hostId === userId
+      if (action === 'cancel') {
+        a.status = 'CANCELLED'
+        findNeed(a.need.id).status = 'OPEN'
+      } else if (action === 'decline') {
+        a.status = 'DECLINED'
+        if (host) a.hostDecision = 'DECLINED'
+        else a.requesterDecision = 'DECLINED'
+      } else {
+        // TTL sprawdza serwer na aktualnym czasie (T07); potwierdzonych fuzji nie dotyczy.
+        if (now() > new Date(a.plan.acceptUntil)) {
+          a.status = 'EXPIRED'
+          return fail(409, 'Czas na dołączenie minął. Potrzeba wraca do puli.')
+        }
+        if (host) a.hostDecision = 'ACCEPTED'
+        else a.requesterDecision = 'ACCEPTED'
+        if (a.hostDecision === 'ACCEPTED' && a.requesterDecision === 'ACCEPTED') {
+          const clash = state.assignments.some((x) => x.id !== a.id && x.need.id === a.need.id && x.status === 'CONFIRMED')
+          if (clash) return fail(409, 'Ta potrzeba ma już potwierdzoną fuzję.')
+          a.status = 'CONFIRMED'
+          findNeed(a.need.id).status = 'RESERVED'
+        } else {
+          a.status = 'PARTIALLY_ACCEPTED'
+        }
+      }
+      a.version += 1
+      return wait(a)
+    },
+
+    complete: async (userId, id) => {
+      const a = assignmentFor(id)
+      if (!isParty(a, userId)) return fail(403, 'Ta fuzja Cię nie dotyczy.')
+      if (a.status !== 'CONFIRMED') return fail(409, 'Wykonanie można potwierdzić tylko w potwierdzonej fuzji.')
+      const stamp = now().toISOString()
+      if (a.plan.hostId === userId) a.hostConfirmedAt = stamp
+      else a.requesterConfirmedAt = stamp
+      if (a.hostConfirmedAt && a.requesterConfirmedAt) {
+        a.status = 'COMPLETED'
+        findNeed(a.need.id).status = 'COMPLETED'
+      }
+      a.version += 1
+      return wait(a)
+    },
+
+    listFollowUpConsents: (userId) =>
+      wait(
+        state.assignments
+          .filter((a) => a.status === 'COMPLETED' && isParty(a, userId))
+          .map<FollowUpConsent>((a) => ({
+            assignment: a,
+            otherName: a.plan.hostId === userId ? a.need.requesterName : a.plan.hostName,
+            myOptIn: state.followUp.get(`${a.id}:${userId}`) ?? false,
+          })),
+      ),
+
+    setFollowUp: async (userId, assignmentId, optIn) => {
+      const a = assignmentFor(assignmentId)
+      if (!isParty(a, userId) || a.status !== 'COMPLETED') return fail(409, 'Zgoda dotyczy tylko zakończonej fuzji.')
+      state.followUp.set(`${a.id}:${userId}`, optIn)
+      return wait({ assignment: a, otherName: a.plan.hostId === userId ? a.need.requesterName : a.plan.hostName, myOptIn: optIn })
+    },
+
+    listFollowUps: (userId) => {
+      const mutual = state.assignments.filter(
+        (a) =>
+          a.status === 'COMPLETED' &&
+          isParty(a, userId) &&
+          state.followUp.get(`${a.id}:${a.plan.hostId}`) === true &&
+          state.followUp.get(`${a.id}:${a.need.requesterId}`) === true,
+      )
+      // Atrapa: jedyna przygotowana okazja to gotowanie Julii + potrzeba Oli (scenariusz B, §9).
+      const suggestions = mutual.flatMap((a) => {
+        const pair = new Set([a.plan.hostId, a.need.requesterId])
+        const plan = findPlan(demo.planCooking.id)!
+        const need = findNeed(demo.needCooking.id)
+        if (!pair.has(plan.hostId) || !pair.has(need.requesterId) || need.status !== 'OPEN') return []
+        return [
+          {
+            fromAssignmentId: a.id,
+            otherName: a.plan.hostId === userId ? a.need.requesterName : a.plan.hostName,
+            plan,
+            need,
+            option: optionCooking(plan),
+            rolesSwapped: plan.hostId === a.need.requesterId,
+            explanation: `Teraz ${plan.hostName} jest gospodarzem, a ${need.requesterName} zgłasza potrzebę.`,
+          },
+        ]
+      })
+      return wait(suggestions)
+    },
   }
 }

@@ -1,134 +1,196 @@
-// Typy domenowe UI wg STYK_FINAL §9 (model danych) i §12 (API).
+// Typy domenowe UI wg docs/FUSION_Concept.md §6 (model danych) i §7 (API).
 // Po tasku 1.4 źródłem prawdy będzie contract/; te typy wtedy się do niego dopasuje.
 
-/** ISO 8601 z offsetem, np. "2026-12-06T09:00:00+01:00". Wyświetlanie: Europe/Warsaw. */
+/** ISO 8601 ze strefą, np. "2026-12-06T18:00:00+01:00". Wyświetlanie: Europe/Warsaw. */
 export type IsoDateTime = string
 
-export type ContactMode = 'TEXT_ASYNC' | 'QUIET' | 'BRIEF_TALK' | 'GROUP' | 'NO_CONTACT_HANDOFF'
+export type Mode = 'ALONG' | 'TOGETHER'
 
-export type OpportunityStatus =
-  | 'HYPOTHETICAL'
+export type DemoUser = { id: string; displayName: string }
+
+/** Publiczny punkt kampusu. x/y to współrzędne schematu (0–100), nie GPS. */
+export type Place = { id: string; label: string; x: number; y: number }
+
+export type PresetId = 'ksero' | 'zakupy' | 'wydzial' | 'szycie' | 'gotowanie' | 'nauka'
+
+export type Preset = {
+  id: PresetId
+  label: string
+  mode: Mode
+  /** Podpowiadany tytuł planu. */
+  title: string
+  tags: string[]
+  /** Along: trasa (kolejne punkty). Together: jeden punkt. */
+  placeIds: string[]
+  capabilities: Capability[]
+}
+
+export type CapabilityType = 'TASK' | 'ITEM' | 'SKILL'
+
+export type Capability = { tag: string; type: CapabilityType; label: string; conditions?: string }
+
+export type PlanStatus = 'OPEN' | 'CLOSED_TO_JOIN' | 'COMPLETED' | 'CANCELLED'
+
+export type Plan = {
+  id: string
+  hostId: string
+  hostName: string
+  mode: Mode
+  actionTag: string
+  title: string
+  createdAt: IsoDateTime
+  startAt: IsoDateTime
+  baseEndAt: IsoDateTime
+  /** Do kiedy można dołączyć (TTL). Sprawdza serwer; licznik w UI to wizualizacja. */
+  acceptUntil: IsoDateTime
+  extraBudgetMinutes: number
+  maxRequests: number
+  maxCostGrosz: number
+  /** Along: punkty trasy w kolejności. Together: jeden punkt. */
+  places: Place[]
+  capabilities: Capability[]
+  conditions: string[]
+  status: PlanStatus
+  version: number
+}
+
+export type PlanDraft = {
+  mode: Mode
+  presetId?: PresetId
+  title: string
+  startAt: IsoDateTime
+  placeIds: string[]
+  capabilityTags: string[]
+  extraBudgetMinutes: number
+  ttlMinutes: number
+  maxRequests: number
+  maxCostGrosz: number
+  conditions: string[]
+}
+
+export type NeedStatus = 'OPEN' | 'RESERVED' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED'
+
+export type Need = {
+  id: string
+  requesterId: string
+  requesterName: string
+  title: string
+  requiredTags: string[]
+  allowedModes: Mode[]
+  servicePlace: Place | null
+  handoverPlace: Place | null
+  earliestAt: IsoDateTime
+  deadlineAt: IsoDateTime
+  serviceMinutes: number
+  estimatedCostGrosz: number
+  status: NeedStatus
+  version: number
+}
+
+export type NeedDraft = {
+  title: string
+  requiredTags: string[]
+  allowedModes: Mode[]
+  placeId: string
+  earliestAt: IsoDateTime
+  deadlineAt: IsoDateTime
+  serviceMinutes: number
+  maxCostGrosz: number
+}
+
+/** Krok trasy (Along) albo okno na osi czasu (Together). */
+export type ScheduleItem = {
+  kind: 'BASE' | 'EXTRA'
+  startAt: IsoDateTime
+  endAt: IsoDateTime
+  place: Place
+  label: string
+  needId?: string
+}
+
+/** Jedna wykonalna propozycja: zestaw potrzeb + harmonogram + koszt przyrostowy. */
+export type MatchOption = {
+  needs: Need[]
+  deltaMinutes: number
+  baselineMinutes: number
+  proposedMinutes: number
+  schedule: ScheduleItem[]
+  explanation: string
+  /** Minuty są szacunkiem modelu, nie pomiarem. */
+  estimated: true
+}
+
+export type RejectionCode =
+  | 'PLACE_NOT_ALLOWED'
+  | 'OVER_BUDGET'
+  | 'TIME_WINDOW'
+  | 'MODE_MISMATCH'
+  | 'TAG_MISMATCH'
+  | 'CAPACITY'
+  | 'BLOCKED'
+
+export type RejectedNeed = { need: Need; code: RejectionCode; reason: string }
+
+/** GET /plans/{id}/matches */
+export type PlanMatches = {
+  plan: Plan
+  budgetMinutes: number
+  best: MatchOption | null
+  /** Zgodne opcje indywidualne (pojedyncze potrzeby), nie tylko najlepsza paczka (§4.3). */
+  alternatives: MatchOption[]
+  rejected: RejectedNeed[]
+  /** Ile kandydatów i podzbiorów przeszukano: nie deklarujemy globalnego optimum (§4.3). */
+  searchedCandidates: number
+  searchedSubsets: number
+}
+
+/** GET /needs/{id}/matches */
+export type NeedMatches = { need: Need; plans: { plan: Plan; option: MatchOption }[] }
+
+export type Decision = 'PENDING' | 'ACCEPTED' | 'DECLINED'
+
+export type AssignmentStatus =
   | 'PROPOSED'
-  | 'ACCEPTED'
+  | 'PARTIALLY_ACCEPTED'
+  | 'CONFIRMED'
   | 'COMPLETED'
   | 'DECLINED'
   | 'CANCELLED'
   | 'EXPIRED'
 
-export type ConsentResponse = 'PENDING' | 'YES' | 'NO' | 'REVOKED'
-
-export type TemplateId = 'T01' | 'T02' | 'T03' | 'T04' | 'T05'
-
-export type IntentKind = 'plan' | 'need' | 'offer'
-
-export type Zone = { id: string; name: string }
-
-export type User = { id: string; displayName: string }
-
-export type Preferences = {
-  allowedModes: ContactMode[]
-  /** Tryb OFF: brak nowych propozycji kontaktu. */
-  contactOff: boolean
-  maxExtraMinutes: number
-  maxSessionMinutes: number
-  maxGroupSize: number
-  allowedZones: string[]
-  allowNewPeople: boolean
-}
-
-export type Me = { user: User; communityName: string; preferences: Preferences }
-
-export type IntentDraft = {
-  kind: IntentKind
-  text: string
-  zoneId?: string
-  startAt?: IsoDateTime
-  endAt?: IsoDateTime
-}
-
-/** Zasób zasugerowany przez parser. Zawsze wymaga potwierdzenia właściciela (§10). */
-export type SuggestedResource = {
+export type Assignment = {
   id: string
-  type: string
-  tags: string[]
-  reason: string
-  confirmationQuestion: string
+  fusionId: string
+  plan: Plan
+  need: Need
+  status: AssignmentStatus
+  hostDecision: Decision
+  requesterDecision: Decision
+  proposedStartAt: IsoDateTime
+  proposedEndAt: IsoDateTime
   extraMinutes: number
-  requiresConfirmation: true
-}
-
-/** Wynik parsera: interpretacja, nie decyzja o wykonalności (§10). */
-export type ParsedIntent = {
-  draft: IntentDraft
-  normalizedTags: string[]
-  potentialResources: SuggestedResource[]
-  unknowns: string[]
-  suggestedModes: ContactMode[]
-  /** true, gdy LLM był niedostępny i użyto reguł. */
-  fallback: boolean
-}
-
-export type ResourceAnswer = 'YES' | 'NO'
-
-export type ConfirmResourceResult = {
-  /** Propozycja, która stała się wykonalna po potwierdzeniu (jeśli silnik ją znalazł). */
-  opportunityId: string | null
-}
-
-export type Role = {
-  userId: string
-  displayName: string
-  isMe: boolean
-  contribution: string
-  benefit: string
-  mode: ContactMode
-  extraMinutes: number
-  consent: ConsentResponse
-}
-
-export type Opportunity = {
-  id: string
-  templateId: TemplateId
-  title: string
-  goal: string
-  status: OpportunityStatus
-  startAt: IsoDateTime
-  endAt: IsoDateTime
-  zone: Zone
-  roles: Role[]
-  /** Dlaczego dopasowano, zdania z silnika (§5.4). */
-  explanation: string[]
-  /** Warunki spotkania, czego dokładnie oczekuje się od uczestników (§5.3). */
-  conditions: string[]
-  /** Wersja propozycji; zgoda dotyczy konkretnej wersji (AT11). */
+  estimatedCostGrosz: number
+  hostConfirmedAt: IsoDateTime | null
+  requesterConfirmedAt: IsoDateTime | null
   version: number
 }
 
-export type SimulationPatch = { extraMinutes: number; modes?: ContactMode[] }
+/** Prywatna zgoda na kolejny kontakt. Widzisz tylko swoją decyzję (§5). */
+export type FollowUpConsent = { assignment: Assignment; otherName: string; myOptIn: boolean }
 
-export type SimulatedOpportunity = {
-  key: string
-  title: string
-  requiredExtraMinutes: number
-  participantCount: number
+/** Sugestia Role Switch: pojawia się wyłącznie przy obustronnym opt-in i realnym dopasowaniu. */
+export type FollowUpSuggestion = {
+  fromAssignmentId: string
+  otherName: string
+  plan: Plan
+  need: Need
+  option: MatchOption
+  rolesSwapped: boolean
   explanation: string
 }
 
-/** Odpowiedź symulatora (§12). Wynik różnicowy, bez zapisu. */
-export type SimulationResult = {
-  patch: SimulationPatch
-  baselineCount: number
-  hypotheticalCount: number
-  added: SimulatedOpportunity[]
-  removed: SimulatedOpportunity[]
-  uniqueOtherPeopleCount: number
-  alternativeNotCumulative: boolean
-}
-
-/** Porównanie „zwykły matcher vs STYK” na tym samym zbiorze potrzeb (§16). */
-export type MatcherComparison = {
-  totalNeeds: number
-  baseline: { covered: number; label: string; description: string }
-  styk: { covered: number; label: string; description: string }
-  synthetic: boolean
+export type Home = {
+  myPlans: Plan[]
+  myNeeds: Need[]
+  assignmentsToDecide: Assignment[]
 }
