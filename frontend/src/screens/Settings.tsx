@@ -3,7 +3,7 @@ import { useApi } from '../api/ApiContext.tsx'
 import { usePreferences, type FontSize } from '../app/preferences.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { UniversityAccount } from '../components/domain/UniversityAccount.tsx'
-import { Button, Card, Icon, Notice, Tag } from '../components/ui/index.ts'
+import { Button, Card, CheckboxField, Icon, Notice, Tag } from '../components/ui/index.ts'
 import './screens.css'
 
 const FONT_SIZES: { id: FontSize; label: string; hint: string }[] = [
@@ -16,7 +16,7 @@ const FONT_SIZES: { id: FontSize; label: string; hint: string }[] = [
 export function Settings() {
   usePageTitle('Ustawienia')
   const api = useApi()
-  const { fontSize, setFontSize, resetPreferences } = usePreferences()
+  const { fontSize, setFontSize, aiAssist, setAiAssist, resetPreferences } = usePreferences()
   const [resetting, setResetting] = useState(false)
   const [resetMsg, setResetMsg] = useState<{ tone: 'success' | 'error'; text: string }>()
 
@@ -119,6 +119,20 @@ export function Settings() {
             <strong>Licznik TTL:</strong> odświeża się wizualnie bez ciągłego przerywania czytnika ekranu.
           </li>
         </ul>
+      </Card>
+
+      <Card className="stack">
+        <h2>Asystent AI</h2>
+        <p className="muted">
+          Asystent tylko podpowiada: proponuje pola z opisu, dodatkowe zasoby planu i krótkie wyjaśnienia. Nic nie wysyła sam i nie zmienia
+          dopasowań, które liczy silnik. Możesz go całkiem wyłączyć i wypełniać wszystko po swojemu.
+        </p>
+        <CheckboxField
+          label="Pokazuj podpowiedzi asystenta AI"
+          hint={aiAssist ? 'Włączone: przyciski asystenta są widoczne.' : 'Wyłączone: aplikacja nie wysyła nic do asystenta.'}
+          checked={aiAssist}
+          onChange={(e) => setAiAssist(e.target.checked)}
+        />
       </Card>
 
       <UniversityAccount />

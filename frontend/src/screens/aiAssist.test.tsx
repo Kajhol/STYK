@@ -179,3 +179,22 @@ describe('Prawie pasuje (AI-4)', () => {
     expect(listNearMisses).toHaveBeenCalledWith('u-tomek', expect.any(String))
   })
 })
+
+describe('Przełącznik asystenta AI (rada mentora)', () => {
+  it('wyłączony w Ustawieniach ukrywa przyciski AI i nie wysyła zapytań; zapamiętuje wybór', async () => {
+    window.localStorage.clear()
+    const { api, suggestNeed } = apiWithAssistant(SUGGESTION, OFFERS)
+    const { router } = renderApp('/ustawienia', api, 'u-julia')
+    const toggle = screen.getByRole('checkbox', { name: 'Pokazuj podpowiedzi asystenta AI' })
+    expect(toggle).toBeChecked()
+    fireEvent.click(toggle)
+    expect(toggle).not.toBeChecked()
+    expect(window.localStorage.getItem('styk-ai-assist')).toBe('off')
+
+    await router.navigate('/potrzeba/nowa')
+    await screen.findByLabelText(/Czego potrzebujesz/)
+    expect(screen.queryByRole('button', { name: 'Uzupełnij pola z opisu' })).not.toBeInTheDocument()
+    expect(suggestNeed).not.toHaveBeenCalled()
+    window.localStorage.clear()
+  })
+})
