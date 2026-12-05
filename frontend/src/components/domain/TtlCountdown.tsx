@@ -23,7 +23,7 @@ export function TtlCountdown({ acceptUntil, now = () => new Date() }: { acceptUn
       <Icon name="clock" size={18} />
       {open ? (
         <span>
-          Dołączanie do <strong>{time(acceptUntil)}</strong> · zostało {left} min
+          Dołączanie do <strong className="num">{time(acceptUntil)}</strong>, zostało <span className="num">{left}</span> min
         </span>
       ) : (
         <span>Dołączanie zamknięte o {time(acceptUntil)}</span>

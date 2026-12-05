@@ -6,26 +6,30 @@
   border-radius: var(--r-lg);
 }
 .state--empty {
-  background: var(--c-surface);
-  border: 1px dashed var(--c-field-border);
+  background: transparent;
+  border: var(--stroke) dashed var(--rule);
 }
 .state--error {
-  background: var(--c-soft-error);
-  border-left: 4px solid var(--c-error);
+  background: var(--error-soft);
+  border-left: 6px solid var(--error);
 }
 .state--error .state__title {
-  color: var(--c-error);
+  color: var(--error);
 }
 .state__title {
   font-size: var(--t-lg);
 }
 .state__text {
-  max-width: 48ch;
+  max-width: 56ch;
 }
 .state__action {
   margin-top: var(--s-2);
 }
-
+.state--loading {
+  padding: var(--s-5);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+}
 .skeleton {
   display: grid;
   gap: var(--s-3);
@@ -33,19 +37,13 @@
 }
 .skeleton__line {
   display: block;
-  height: 14px;
+  height: 12px;
   border-radius: var(--r-sm);
-  background: linear-gradient(90deg, var(--c-line) 0%, var(--c-bg) 50%, var(--c-line) 100%);
-  background-size: 200% 100%;
-  animation: skeleton 1.4s linear infinite;
+  background: var(--rule);
+  animation: skeleton 1.2s ease-in-out infinite alternate;
 }
 @keyframes skeleton {
   to {
-    background-position: -200% 0;
+    opacity: 0.45;
   }
-}
-.state--loading {
-  padding: var(--s-5);
-  background: var(--c-surface);
-  border: 1px solid var(--c-line);
 }

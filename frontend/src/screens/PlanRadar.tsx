@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_LABEL, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
+import { MODE_LABEL, MODE_TONE, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
 import type { MatchOption, PlanMatches } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
@@ -21,8 +21,8 @@ function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption
     <div className="bundle">
       <div aria-live="polite" className="stack">
         <p className="bundle__delta">
-          +{minutes(option.deltaMinutes)}
-          <span className="bundle__est">szacunek</span>
+          <span className="delta">+{minutes(option.deltaMinutes)}</span>
+          <span className="bundle__est">dodatkowego czasu, szacunek</span>
         </p>
         <dl className="bundle-facts">
           <div>
@@ -54,6 +54,7 @@ function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption
       <p>{option.explanation}</p>
       {m.plan.mode === 'ALONG' ? (
         <RouteView
+          mode={m.plan.mode}
           schedule={option.schedule}
           outside={m.rejected.filter((r) => r.code === 'PLACE_NOT_ALLOWED').flatMap((r) => (r.need.servicePlace ? [r.need.servicePlace] : []))}
         />
@@ -118,12 +119,12 @@ export function PlanRadar() {
           {created ? <Notice tone="success" title="Plan opublikowany">Szukamy potrzeb, które pasują do tego, co i tak robisz.</Notice> : null}
           <header className="page-head">
             <div className="cluster">
-              <Tag tone="green">{MODE_LABEL[m.plan.mode]}</Tag>
+              <Tag tone={MODE_TONE[m.plan.mode]}>{MODE_LABEL[m.plan.mode]}</Tag>
               <Tag>{m.plan.hostName}</Tag>
             </div>
             <h1>{m.plan.title}</h1>
             <p className="muted">
-              {time(m.plan.startAt)}–{time(m.plan.baseEndAt)} · {m.plan.places.map((p) => p.label).join(' → ')}
+              <span className="num">{time(m.plan.startAt)}–{time(m.plan.baseEndAt)}</span>, {m.plan.places.map((p) => p.label).join(', potem ')}
             </p>
             <TtlCountdown acceptUntil={m.plan.acceptUntil} />
           </header>
@@ -132,7 +133,7 @@ export function PlanRadar() {
               <Card className="stack radar__bundle">
                 <div className="radar__head">
                   <h2>Najlepsza paczka</h2>
-                  <Tag tone="amber">Dane przykładowe</Tag>
+                  <Tag>Dane przykładowe</Tag>
                 </div>
                 {m.best ? (
                   <Bundle m={m} option={m.best} overBudget={overBudget} />
@@ -154,7 +155,7 @@ export function PlanRadar() {
                         <span>
                           <strong>{o.needs[0].requesterName}</strong>: {o.needs[0].title}
                         </span>
-                        <span className="alt__delta">+{minutes(o.deltaMinutes)}</span>
+                        <span className="delta delta--sm alt__delta">+{minutes(o.deltaMinutes)}</span>
                       </li>
                     ))}
                   </ul>

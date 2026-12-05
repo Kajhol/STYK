@@ -1,72 +1,55 @@
-import { useId } from 'react'
 import { time } from '../../api/format.ts'
-import type { Place, ScheduleItem } from '../../api/types.ts'
+import type { Mode, Place, ScheduleItem } from '../../api/types.ts'
 import './domain.css'
 
-/**
- * Along: schemat trasy (wizualizacja wyniku silnika) + lista kroków jako alternatywa dostępna z klawiatury (§8).
- * Schemat jest fikcyjny i nie pokazuje realnych odległości ani linii prostych jako tras.
- */
-/** Etykieta nie wychodzi poza schemat: przy krawędziach wyrównana do środka rysunku. */
-const anchor = (x: number) => (x < 25 ? 'start' : x > 75 ? 'end' : 'middle')
-const labelX = (x: number) => (x < 25 ? x - 3 : x > 75 ? x + 3 : x)
+const extraMinutes = (s: ScheduleItem) => Math.round((new Date(s.endAt).getTime() - new Date(s.startAt).getTime()) / 60_000)
 
-export function RouteView({ schedule, outside = [] }: { schedule: ScheduleItem[]; outside?: Place[] }) {
-  const id = useId()
-  const points = schedule.map((s) => s.place)
-  const path = points.map((p, i) => `${i ? 'L' : 'M'} ${p.x} ${p.y * 0.6}`).join(' ')
+/**
+ * Schemat linii (§8): wynik silnika jako linia z przystankami, jak na planie metra.
+ * Jedna lista <ol>: na telefonie pionowo, od 768 px poziomo. To jednocześnie lista kroków
+ * dostępna z klawiatury i czytnika, więc nie ma osobnej „alternatywy tekstowej”.
+ * Schemat, nie mapa: odstępy nie oznaczają odległości.
+ */
+export function RouteView({ schedule, outside = [], mode = 'ALONG' }: { schedule: ScheduleItem[]; outside?: Place[]; mode?: Mode }) {
   return (
-    <div className="route">
-      <svg
-        className="route__map"
-        viewBox="-6 -6 112 72"
-        role="img"
-        aria-labelledby={`${id}-desc`}
-      >
-        <desc id={`${id}-desc`}>
-          Schemat trasy: {points.map((p) => p.label).join(', potem ')}. Szczegóły w liście kroków poniżej.
-        </desc>
-        <path d={path} className="route__line" />
-        {outside.map((p) => (
-          <g key={p.id} className="route__node route__node--outside">
-            <circle cx={p.x} cy={p.y * 0.6} r={2.4} />
-            <text x={labelX(p.x)} y={p.y * 0.6 + 6.5} textAnchor={anchor(p.x)}>
-              {p.label} (spoza trasy)
-            </text>
-          </g>
-        ))}
+    <figure className="line-figure">
+      <ol className={`line line--${mode.toLowerCase()}`} aria-label="Przystanki na trasie">
         {schedule.map((s, i) => (
-          <g key={`${s.place.id}-${i}`} className={`route__node ${s.kind === 'EXTRA' ? 'route__node--extra' : ''}`}>
-            <circle cx={s.place.x} cy={s.place.y * 0.6} r={s.kind === 'EXTRA' ? 3.6 : 2.6} />
-            {/* etykieta nad punktem, a gdy następny punkt jest wyżej (linia idzie w górę) — pod punktem */}
-            <text
-              x={labelX(s.place.x)}
-              y={s.place.y * 0.6 + (schedule[i + 1] && schedule[i + 1].place.y < s.place.y ? 7.5 : -5)}
-              textAnchor={anchor(s.place.x)}
-            >
-              {i + 1}. {s.place.label}
-            </text>
-          </g>
+          <li key={`${s.place.id}-${i}`} className="stop" data-kind={s.kind}>
+            <time className="stop__time" dateTime={s.startAt}>
+              {time(s.startAt)}
+            </time>
+            <span className="stop__dot" aria-hidden="true" />
+            <span className="stop__body">
+              <span className="stop__name">{s.place.label}</span>
+              <span className="stop__what">{s.label}</span>
+              {s.kind === 'EXTRA' && extraMinutes(s) > 0 ? <span className="delta delta--sm">+{extraMinutes(s)} min</span> : null}
+            </span>
+          </li>
         ))}
-      </svg>
-      <StepList schedule={schedule} />
-    </div>
+      </ol>
+      {outside.length ? (
+        <p className="line-outside">
+          <span className="line-outside__dot" aria-hidden="true" />
+          Poza trasą: {outside.map((p) => p.label).join(', ')}
+        </p>
+      ) : null}
+      <figcaption className="line-caption">Schemat, nie mapa. Czasy są szacunkowe.</figcaption>
+    </figure>
   )
 }
 
+/** Lista kroków (kompaktowa) — używana pod osią czasu. */
 export function StepList({ schedule }: { schedule: ScheduleItem[] }) {
   return (
     <ol className="steps">
       {schedule.map((s, i) => (
         <li key={`${s.place.id}-${i}`} className="steps__item" data-kind={s.kind}>
-          <span className="steps__time">{time(s.startAt)}</span>
-          <span className="steps__body">
-            <span className="steps__place">{s.place.label}</span>
-            <span className="steps__label">
-              {s.kind === 'EXTRA' ? <span className="steps__tag">dodatkowo</span> : null}
-              {s.label}
-            </span>
-          </span>
+          <time className="steps__time" dateTime={s.startAt}>
+            {time(s.startAt)}–{time(s.endAt)}
+          </time>
+          <span className="steps__label">{s.label}</span>
+          {s.kind === 'EXTRA' ? <span className="delta delta--sm">+{extraMinutes(s)} min</span> : null}
         </li>
       ))}
     </ol>

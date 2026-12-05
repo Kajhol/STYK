@@ -1,4 +1,4 @@
-/* Jeden styl przycisku w aplikacji. Hover: krok 1px w górę; press: 1px w dół i .985. */
+/* Przyciski jak tabliczki: grafitowa płyta (główna akcja), obrys (druga), tekst podkreślony (trzecia). */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -8,14 +8,14 @@
   min-width: var(--tap);
   padding: var(--s-2) var(--s-5);
   border-radius: var(--r-md);
-  border: 1px solid transparent;
-  font: 500 var(--t-md) / 1.2 var(--font-text);
+  border: var(--stroke) solid transparent;
+  font: 700 var(--t-md) / 1.2 var(--font-sign);
   text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition:
-    transform var(--m-out) var(--ease),
     background-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease),
     border-color var(--m-out) var(--ease);
 }
 .btn--block {
@@ -23,59 +23,52 @@
   width: 100%;
 }
 .btn--primary {
-  background: var(--c-primary);
-  color: var(--c-on-primary);
+  background: var(--ink);
+  color: var(--on-color);
 }
 .btn--secondary {
-  background: var(--c-surface);
-  color: var(--c-ink);
-  border-color: var(--c-field-border);
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 .btn--ghost {
   background: transparent;
-  color: var(--c-primary-dark);
-  padding-inline: var(--s-3);
+  color: var(--ink);
+  padding-inline: var(--s-2);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
-
 @media (hover: hover) and (pointer: fine) {
-  .btn:not(:disabled):hover {
-    transform: translateY(-1px);
-    transition-duration: var(--m-in);
-  }
   .btn--primary:not(:disabled):hover {
-    background: var(--c-primary-dark);
+    background: var(--along);
   }
   .btn--secondary:not(:disabled):hover {
-    border-color: var(--c-ink);
-    background: var(--c-bg);
+    background: var(--ground);
   }
   .btn--ghost:not(:disabled):hover {
-    background: var(--c-soft-green);
+    text-decoration-color: var(--along);
+    color: var(--along);
   }
 }
 .btn:not(:disabled):active {
-  transform: translateY(1px) scale(0.985);
+  transform: translateY(1px);
   transition-duration: var(--m-press);
 }
-
-/* disabled: nie tylko przezroczystość, ale też kursor i brak ruchu */
 .btn:disabled {
   cursor: not-allowed;
-  background: var(--c-line);
-  color: var(--c-muted);
-  border-color: transparent;
-}
-
-/* error: czerwona ramka + ikona tekstem w treści przycisku (nie tylko kolor) */
-.btn[aria-invalid='true'] {
-  border-color: var(--c-error);
-  box-shadow: 0 0 0 1px var(--c-error);
-}
-.btn--primary[aria-invalid='true'] {
-  background: var(--c-error);
+  background: var(--ground);
+  color: var(--muted);
+  border: var(--stroke) dashed var(--rule);
 }
 .btn--ghost:disabled {
+  border-color: transparent;
   background: transparent;
-  color: var(--c-muted);
   opacity: 0.45;
+}
+.btn[aria-invalid='true'] {
+  border-color: var(--error);
+}
+.btn--primary[aria-invalid='true'] {
+  background: var(--error);
 }

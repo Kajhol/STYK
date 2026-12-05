@@ -1,5 +1,5 @@
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_LABEL, time } from '../api/format.ts'
+import { MODE_LABEL, MODE_TONE, time } from '../api/format.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
@@ -40,7 +40,7 @@ export function Radar() {
             {home.data.myPlans.map((p) => (
               <li key={p.id}>
                 <CardLink to={`/radar/plan/${p.id}`} className="mini">
-                  <Tag tone="green">Plan · {MODE_LABEL[p.mode]}</Tag>
+                  <Tag tone={MODE_TONE[p.mode]}>Twój plan, {MODE_LABEL[p.mode].toLowerCase()}</Tag>
                   <span className="mini__title">{p.title}</span>
                   <span className="muted">Dołączanie do {time(p.acceptUntil)}</span>
                 </CardLink>

@@ -1,9 +1,12 @@
+/* Komunikat: biały panel z grubym paskiem po lewej w kolorze znaczenia + ikona + słowne określenie. */
 .notice {
   display: flex;
   gap: var(--s-3);
   padding: var(--s-4);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 6px solid currentColor;
   border-radius: var(--r-md);
-  border-left: 4px solid currentColor;
 }
 .notice__icon {
   flex: none;
@@ -12,35 +15,32 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 1.5px solid currentColor;
-  font-size: var(--t-sm);
-  font-weight: 700;
-  line-height: 1;
+  border: var(--stroke) solid currentColor;
+  font: 700 var(--t-sm) / 1 var(--font-sign);
 }
 .notice__body {
   display: grid;
   gap: var(--s-1);
-  color: var(--c-ink);
+  color: var(--ink);
 }
 .notice__title {
-  font-weight: 600;
+  font-family: var(--font-sign);
+  font-weight: 700;
 }
 .notice__action {
   margin-top: var(--s-2);
 }
 .notice--info {
-  background: var(--c-soft-blue);
-  color: var(--c-blue-ink);
+  color: var(--together);
 }
 .notice--success {
-  background: var(--c-soft-green);
-  color: var(--c-primary-dark);
+  color: var(--along);
 }
 .notice--warning {
-  background: var(--c-soft-amber);
-  color: var(--c-amber-ink);
+  color: #8a6d00; /* ciemny żółty: 4.9:1 na bieli jako ikona i pasek */
+  border-left-color: var(--signal);
 }
 .notice--error {
-  background: var(--c-soft-error);
-  color: var(--c-error);
+  color: var(--error);
+  background: var(--error-soft);
 }

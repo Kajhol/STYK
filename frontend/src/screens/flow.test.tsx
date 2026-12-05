@@ -6,7 +6,7 @@ import { renderApp } from '../test/renderApp.tsx'
 const nav = () => within(screen.getByRole('navigation', { name: 'Główna nawigacja' }))
 
 const switchAccount = (name: string) => {
-  const select = screen.getByLabelText('Konto demo') as HTMLSelectElement
+  const select = screen.getByLabelText(/Konto demo/) as HTMLSelectElement
   const option = within(select).getByRole('option', { name })
   fireEvent.change(select, { target: { value: (option as HTMLOptionElement).value } })
 }
@@ -23,9 +23,9 @@ describe('Start', () => {
     renderApp('/')
     expect(screen.getByRole('heading', { level: 1, name: 'Twój dzień' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Co i tak dziś robisz?' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Czego potrzebujesz\?/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Dodaj potrzebę/ })).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: /Ksero.*po drodze/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Opisz inny plan' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Opisz inny plan/ })).toBeInTheDocument()
     expect(screen.getByRole('note')).toHaveTextContent('Tryb demo')
   })
 })
@@ -56,9 +56,9 @@ describe('Scenariusz A: Along, jedna trasa, trzy potrzeby', () => {
     renderApp('/plan/nowy?preset=ksero')
     fireEvent.click(await screen.findByRole('button', { name: 'Opublikuj plan' }))
     await screen.findByText('3 potrzeby')
-    expect(screen.getByRole('img', { name: /Schemat trasy/ })).toBeInTheDocument()
-    const steps = document.querySelector('ol.steps')!
-    expect(within(steps as HTMLElement).getAllByRole('listitem')).toHaveLength(4)
+    const stops = screen.getByRole('list', { name: 'Przystanki na trasie' })
+    expect(within(stops).getAllByRole('listitem')).toHaveLength(4)
+    expect(within(stops).getByText('Ksero przy bibliotece')).toBeInTheDocument()
   })
 })
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_LABEL, minutes, range } from '../api/format.ts'
+import { MODE_LABEL, MODE_TONE, minutes, range } from '../api/format.ts'
 import type { FollowUpConsent } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
@@ -78,14 +78,14 @@ export function NextFusion() {
                       <Icon name="swap" size={14} /> Role Switch
                     </Tag>
                   ) : null}
-                  <Tag>{MODE_LABEL[s.plan.mode]}</Tag>
+                  <Tag tone={MODE_TONE[s.plan.mode]}>{MODE_LABEL[s.plan.mode]}</Tag>
                 </div>
                 <h3>
-                  {s.plan.hostName}: {s.plan.title.toLowerCase()} · {s.need.requesterName}: {s.need.title.toLowerCase()}
+                  {s.plan.hostName} {s.plan.title.toLowerCase()}, a {s.need.requesterName} chce się czegoś nauczyć
                 </h3>
                 <p>{s.explanation}</p>
                 <p className="muted">
-                  {range(s.plan.startAt, s.plan.baseEndAt)} · {s.plan.places[0].label} · dodatkowo {minutes(s.option.deltaMinutes)} (szacunek)
+                  {range(s.plan.startAt, s.plan.baseEndAt)}, {s.plan.places[0].label}. Dodatkowo <span className="delta delta--sm">+{minutes(s.option.deltaMinutes)}</span> (szacunek)
                 </p>
                 <TimelineView schedule={s.option.schedule} windowEnd={s.plan.baseEndAt} />
                 <p className="muted">To okazja do kontaktu, nie obowiązek. Gospodarz zdecyduje w swoim Radarze.</p>

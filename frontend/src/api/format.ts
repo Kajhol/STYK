@@ -70,3 +70,6 @@ export const REJECTION_LABEL: Record<RejectionCode, string> = {
   CAPACITY: 'Brak miejsc',
   BLOCKED: 'Niedostępne',
 }
+
+/** Kolor tabliczki trybu: zielona linia = Po drodze, niebieska = Razem. */
+export const MODE_TONE: Record<Mode, 'green' | 'blue'> = { ALONG: 'green', TOGETHER: 'blue' }

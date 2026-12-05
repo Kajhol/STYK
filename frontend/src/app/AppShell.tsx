@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { useAsync } from '../api/useAsync.ts'
-import { Circles, Icon, type IconName } from '../components/ui/index.ts'
+import { Icon, type IconName } from '../components/ui/index.ts'
 import { useSession } from './session.tsx'
 import './AppShell.css'
 
 const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
-  { to: '/', label: 'Start', icon: 'today', end: true },
+  { to: '/', label: 'Twój dzień', icon: 'today', end: true },
   { to: '/radar', label: 'Radar', icon: 'radar' },
   { to: '/fuzje', label: 'Fuzje', icon: 'match' },
   { to: '/kolejna', label: 'Kolejna', icon: 'swap' },
@@ -41,14 +41,29 @@ export function AppShell() {
       </a>
 
       <header className="topbar">
-        <Link to="/" className="brand" aria-label="STYK, ekran Start">
-          <Circles size={36} />
+        <Link to="/" className="brand" aria-label="STYK, Twój dzień">
+          <svg className="brand__mark" viewBox="0 0 40 16" aria-hidden="true">
+            <line x1="6" y1="8" x2="34" y2="8" />
+            <circle cx="6" cy="8" r="5" className="brand__stop brand__stop--a" />
+            <circle cx="34" cy="8" r="5" className="brand__stop brand__stop--b" />
+          </svg>
           <span className="brand__name">STYK</span>
         </Link>
+        <nav className="tabbar" aria-label="Główna nawigacja">
+          <ul role="list" className="tabbar__list">
+            {NAV.map((item) => (
+              <li key={item.to}>
+                <NavLink to={item.to} end={item.end} className="tabbar__link">
+                  <Icon name={item.icon} size={22} />
+                  <span>{item.label}</span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="account">
-          <Icon name="user" />
           <label htmlFor="demo-account" className="account__label">
-            Konto demo
+            Konto demo <span className="visually-hidden">(dane fikcyjne)</span>
           </label>
           <select
             id="demo-account"
@@ -71,22 +86,12 @@ export function AppShell() {
 
       {api.demo ? (
         <p className="demo-banner" role="note">
-          <strong>Tryb demo.</strong> Fikcyjne osoby i dane przykładowe, nie wynik silnika. Konto zmienisz w prawym górnym rogu.
+          <span className="demo-banner__mark" aria-hidden="true" />
+          <span>
+            <strong>Tryb demo:</strong> fikcyjne osoby i dane przykładowe, nie wynik silnika.
+          </span>
         </p>
       ) : null}
-
-      <nav className="tabbar" aria-label="Główna nawigacja">
-        <ul role="list" className="tabbar__list">
-          {NAV.map((item) => (
-            <li key={item.to}>
-              <NavLink to={item.to} end={item.end} className="tabbar__link">
-                <Icon name={item.icon} size={22} />
-                <span>{item.label}</span>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
 
       <main id="main" ref={mainRef} className="main" tabIndex={-1}>
         <div className="main__inner">

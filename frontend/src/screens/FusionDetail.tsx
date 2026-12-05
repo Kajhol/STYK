@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { DECISION_LABEL, MODE_LABEL, money, range, STATUS_LABEL, STATUS_TONE, minutes } from '../api/format.ts'
+import { DECISION_LABEL, MODE_LABEL, MODE_TONE, money, range, STATUS_LABEL, STATUS_TONE, minutes } from '../api/format.ts'
 import type { Assignment } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { Button, ButtonLink, Card, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
+import { StatusIcon } from '../components/domain/StatusIcon.tsx'
 import './screens.css'
 
 export function FusionDetail() {
@@ -60,8 +61,10 @@ export function FusionDetail() {
         <>
           <header className="page-head">
             <div className="cluster">
-              <Tag tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Tag>
-              <Tag>{MODE_LABEL[a.plan.mode]}</Tag>
+              <Tag tone={STATUS_TONE[a.status]}>
+                <StatusIcon status={a.status} /> {STATUS_LABEL[a.status]}
+              </Tag>
+              <Tag tone={MODE_TONE[a.plan.mode]}>{MODE_LABEL[a.plan.mode]}</Tag>
             </div>
             <h1>{a.need.title}</h1>
             <p className="page-head__lead">
