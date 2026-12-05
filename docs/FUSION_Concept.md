@@ -1,7 +1,7 @@
 # FUSION — Share what you already do
 
 **Specyfikacja produktowo-techniczna dla zespołu hackathonowego i agenta AI**  
-Wersja 1.0 | 5 grudnia 2026 | język produktu: PL | nazwa robocza: FUSION (ewolucja STYK)
+Wersja 1.1 | 5 grudnia 2026 (1.1: zakładka Projekty, §3.4) | język produktu: PL | nazwa robocza: FUSION (ewolucja STYK)
 
 > To, co dla Ciebie jest codziennością, dla kogoś innego może być rozwiązaniem problemu.
 
@@ -11,7 +11,7 @@ Ten dokument jest propozycją produktu, nie opisem istniejącej aplikacji. Łąc
 
 - P0 = konieczne do działającego demo; P1 = dopracowanie po P0; P2 = przyszłość. Nie implementuj P2 kosztem P0.
 - Dwa główne featury to Fusion Engine (dwa tryby jednego mechanizmu: Along i Together) oraz Role Switch. Clustering, TTL, budżet dodatkowego czasu i mapa wspierają Fusion Engine, nie są odrębnymi produktami.
-- Nie buduj kolejnego marketplace'u, aplikacji randkowej, kuriera na żądanie, banku czasu ani platformy do tworzenia projektów. Nie wymuszaj spotkań, wymiany jeden za jeden ani spłacania przysług.
+- Nie buduj kolejnego marketplace'u, aplikacji randkowej, kuriera na żądanie ani banku czasu. Nie wymuszaj spotkań, wymiany jeden za jeden ani spłacania przysług. Wyjątek z decyzji zespołu (wersja 1.1): zakładka Projekty do szukania ludzi do projektów technicznych (§3.4), na tych samych zasadach zgody.
 - Dopasowania, trasy, koszty, statusy, limity i liczniki mają wynikać z danych i rzeczywistego kodu. Dane seed oznacz jako fikcyjne. Nie udawaj integracji z bankiem, geolokalizacji na żywo, wysłania powiadomienia ani weryfikacji uczelni.
 - Zachowaj prosty stack i dobierz go do istniejącego repozytorium. Najpierw działający silnik, testy i przepływ end-to-end, następnie polish.
 - Nie twierdź, że produkt jest pierwszy na świecie, że powstała przyjaźń, ani że oszczędzono konkretną ilość CO2 bez danych. AI generatywna opcjonalna; logika wykonalności deterministyczna.
@@ -61,6 +61,14 @@ Przykłady: maszyna do szycia + naprawa odzieży; gotowanie własnego obiadu + n
 ### 3.3 Co jest wspólne?
 
 Plan -> dopasowane potrzeby -> propozycja fuzji -> obustronna zgoda -> rezerwacja czasu/zasobów -> wykonanie -> dobrowolny kolejny kontakt. Along optymalizuje trasę i drobne przysługi; Together optymalizuje okno dostępu do przedmiotu i/lub umiejętności. Używają jednej bazy, modelu ograniczeń i tego samego cyklu akceptacji. Nie wymuszaj trasy na planie stacjonarnym ani spotkania osobistego przy każdej przysłudze.
+
+### 3.4 Projekty — szukam ludzi do projektu (P1, decyzja zespołu z 5.12.2026)
+
+Osobna zakładka, w której student opisuje projekt techniczny i pisze, jakich umiejętności szuka. Kategorie na start: CAD i druk 3D, programowanie, elektronika. Projekt ma tytuł, opis, listę szukanych umiejętności, liczbę miejsc, szacowany czas w tygodniu (szacunek autora, nie pomiar) i publiczny punkt spotkań.
+
+Inna osoba zgłasza się, zaznaczając, co może wnieść, i opcjonalnie dopisując krótką wiadomość (bez danych kontaktowych). Zgłoszenie widzi tylko autor i osoba zgłaszająca. Autor decyduje przy każdym zgłoszeniu osobno: „Przyjmuję” albo „Nie tym razem”. Odmowa nie ma konsekwencji, zgłoszenie można wycofać, a ponowne kliknięcie nie tworzy duplikatu. Po przyjęciu obie strony widzą, że osoba jest w projekcie, i publiczny punkt spotkań. Komplet miejsc zamyka zgłoszenia.
+
+To nie jest silnik dopasowań: projekty nie liczą delty, tras ani TTL i nie wpływają na Fusion Engine. Bez rankingów, ocen i publicznych list „kto odmówił”. Zadania, role, czat i współpraca wielostronna w projektach zostają w P2.
 
 ## 4. Feature 1 (P0) — Fusion Engine
 
@@ -201,6 +209,7 @@ P0: pięć głównych widoków, mobile-first:
 | Fusion Radar | Dopasowania z wyjaśnieniami, optymalna paczka i alternatywy, licznik TTL, porównanie trasy lub okno czasu |
 | Szczegóły fuzji | Kto, co, gdzie, kiedy, dodatkowy czas i warunki; akceptacja, odmowa, anulowanie, potwierdzenie |
 | Kolejna fuzja | Prywatna zgoda i sugestia Role Switch tylko przy wzajemności |
+| Projekty (P1) | Lista projektów z filtrem kategorii, szczegóły ze zgłoszeniem lub decyzją autora, formularz nowego projektu (§3.4) |
 
 Mapa jest wizualizacją rzeczywistego wyniku silnika, nie tablicą przypadkowych pinezek. P0: schemat punktów kampusu i lista kroków jako alternatywa dostępna z klawiatury; P1: animacja trasy bazowej vs fuzji i dopracowana mapa. Dla Together: oś czasu z bazową czynnością oraz dodatkowymi oknami. Nie pokazuj prywatnej lokalizacji akademika/pokoju ani śledzenia na żywo. Statusy opisuj słowami i ikonami, nie tylko kolorem; zadbaj o focus, etykiety, czytelność, kontrast, reduced motion i dostępny licznik bez ciągłych komunikatów czytnika. Nie używaj etykiet typu „samotny”, „dłużnik” czy „wartość społeczna”.
 
@@ -236,7 +245,7 @@ Ola ma plan szycia w przestrzeni wspólnej 18:00–18:45, udostępnia maszynę, 
 | Prywatność | Minimalizacja danych, brak śledzenia na żywo, bez publicznych adresów prywatnych i danych wrażliwych; autoryzacja przed wdrożeniem. |
 | Niewiarygodna trasa | Jawnie schematyczne dane i szacunkowe czasy w MVP; nie podawaj ich jako pomiarów. |
 | Kolizje | Atomowe rezerwacje i ponowna walidacja przed potwierdzeniem, TTL po stronie serwera. |
-| Zbyt szeroki produkt | Along i Together mają wspólną mechanikę, tylko kilka presetów; zakupy grupowe, podwózki i projekty poza P0. |
+| Zbyt szeroki produkt | Along i Together mają wspólną mechanikę, tylko kilka presetów; zakupy grupowe i podwózki poza P0. Projekty to prosta zakładka P1 bez wpływu na silnik (§3.4). |
 
 ## 11. Konkurencja i hipoteza innowacyjności
 
@@ -258,9 +267,9 @@ Proponowany stack: React/TypeScript + Tailwind, Node/TypeScript lub FastAPI/Pyth
 
 **P0:** dane seed i konta demo, tworzenie planów/potrzeb, oba tryby, twarde ograniczenia, grupowanie Along, sekwencyjne Together, delta i uzasadnienia, TTL, akceptacja i rezerwacja, potwierdzenie, obustronny Role Switch, czytelny interfejs i dostępność, testy oraz działające demo. P0 obejmuje schemat trasy z listą kroków, nie pełne usługi mapowe. 
 
-**P1:** bardziej płynna animacja fuzji i porównania, szybkie presety zapisane, lepsze stany puste, historia potwierdzonych działań, opcjonalne automatyczne tagowanie i estymacje do zatwierdzenia, rzeczywiste mapy z atrybucją, jeśli zdążycie.
+**P1:** bardziej płynna animacja fuzji i porównania, szybkie presety zapisane, lepsze stany puste, historia potwierdzonych działań, opcjonalne automatyczne tagowanie i estymacje do zatwierdzenia, rzeczywiste mapy z atrybucją, jeśli zdążycie. Zakładka Projekty (§3.4): projekty, zgłoszenia i decyzje autora.
 
-**P2:** rzeczywista weryfikacja uczelniana i zabezpieczenia produkcyjne (konieczne przed publicznym wdrożeniem), push, wspólne koszyki i agregacja zamówień (darmowa dostawa tylko przy faktycznych warunkach sklepu), rozliczenia przez zewnętrzne bezpieczne usługi, podwózki (oddzielna walidacja bezpieczeństwa i regulacji), prywatne podziękowania, fairness, skalowanie na inne kampusy/colivingi, projekty i współpraca wielostronna. Nie implementować craftingu w hackathonowym MVP.
+**P2:** rzeczywista weryfikacja uczelniana i zabezpieczenia produkcyjne (konieczne przed publicznym wdrożeniem), push, wspólne koszyki i agregacja zamówień (darmowa dostawa tylko przy faktycznych warunkach sklepu), rozliczenia przez zewnętrzne bezpieczne usługi, podwózki (oddzielna walidacja bezpieczeństwa i regulacji), prywatne podziękowania, fairness, skalowanie na inne kampusy/colivingi, zadania, role i współpraca wielostronna w projektach. Nie implementować craftingu w hackathonowym MVP.
 
 | ID | Test akceptacyjny |
 |---|---|

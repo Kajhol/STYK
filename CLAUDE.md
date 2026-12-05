@@ -1,6 +1,6 @@
 # STYK — instrukcje dla agentów AI (Claude Code, Codex, Cursor itd.)
 
-Koncept i specyfikacja: [docs/FUSION_Concept.md](docs/FUSION_Concept.md) (wersja 1.0, 5.12.2026).
+Koncept i specyfikacja: [docs/FUSION_Concept.md](docs/FUSION_Concept.md) (wersja 1.1, 5.12.2026).
 **Zastępuje wcześniejszy koncept** (`STYK_FINAL`: Human Potential Engine, Potential Simulator, Missing Piece, Social Crafting).
 Przeczytaj odpowiednią sekcję, zanim zaczniesz. W razie sprzeczności wygrywa `docs/FUSION_Concept.md`.
 
@@ -17,10 +17,11 @@ Przeczytaj odpowiednią sekcję, zanim zaczniesz. W razie sprzeczności wygrywa 
   - **Together** („użyjmy tego razem”): stacjonarna czynność + sprzęt i/lub umiejętność, sekwencyjne okna po bazowej czynności.
 - **Feature 2 (P0): Role Switch**: po wykonaniu fuzji i **obustronnym** prywatnym opt-in silnik szuka kolejnej zgodnej okazji, preferując odwrócenie ról.
 - Clustering, TTL, budżet delta i mapa wspierają Fusion Engine; to nie są osobne produkty.
+- **Projekty (P1, §3.4)**: osobna zakładka do szukania ludzi do projektów technicznych (CAD i druk 3D, programowanie, elektronika). Autor decyduje o zgłoszeniach, odmowa bez konsekwencji. Nie wpływa na silnik.
 
 ## Zasady produktu (nie łam ich w kodzie ani w UI)
 
-1. **Nie budujemy** marketplace'u, aplikacji randkowej, kuriera na żądanie, banku czasu ani platformy projektów. Nie wymuszamy spotkań, wymiany jeden za jeden ani spłacania przysług. Brak rankingów popularności i długu.
+1. **Nie budujemy** marketplace'u, aplikacji randkowej, kuriera na żądanie ani banku czasu. Nie wymuszamy spotkań, wymiany jeden za jeden ani spłacania przysług. Brak rankingów popularności i długu. Zakładka Projekty (§3.4) to świadomy wyjątek: proste zgłoszenia z decyzją autora, bez zadań, ról i czatu (to P2).
 2. **Wszystko z danych i kodu:** dopasowania, trasy, koszty, statusy, limity i liczniki liczy silnik. **Zakaz hardkodowania wyników pod demo.** Seed jest jawnie oznaczony jako fikcyjny.
 3. **Nie udajemy** integracji z bankiem, geolokalizacji na żywo, wysłanych powiadomień ani weryfikacji uczelni. Demo działa bez klucza LLM, map API i płatności (T13).
 4. **Logika wykonalności jest deterministyczna.** LLM (opcjonalny) tylko podpowiada tagi/kategorie z tekstu i czytelny opis; użytkownik je potwierdza, jest fallback ręczny. AI nie wymyśla tras, liczb ani nie rozstrzyga o bezpieczeństwie.
@@ -83,7 +84,7 @@ dają każdemu testowi osobną bazę tymczasową (`client`, `conn`), więc testy
 
 ## Frontend: P0 (§8)
 
-- Pięć widoków, mobile-first: **Start** („Co i tak robisz?” / „Czego potrzebujesz?”, presety, aktywne dopasowania), **Dodawanie planu/potrzeby** (Along/Together, czas, miejsce, budżet delta, warunki), **Fusion Radar** (dopasowania z wyjaśnieniami, paczka i alternatywy, licznik TTL, porównanie trasy lub oś czasu), **Szczegóły fuzji** (kto, co, gdzie, kiedy, delta, warunki; akceptacja, odmowa, anulowanie, potwierdzenie), **Kolejna fuzja** (prywatna zgoda, Role Switch tylko przy wzajemności).
+- Pięć widoków P0 (plus zakładka Projekty jako P1, §3.4), mobile-first: **Start** („Co i tak robisz?” / „Czego potrzebujesz?”, presety, aktywne dopasowania), **Dodawanie planu/potrzeby** (Along/Together, czas, miejsce, budżet delta, warunki), **Fusion Radar** (dopasowania z wyjaśnieniami, paczka i alternatywy, licznik TTL, porównanie trasy lub oś czasu), **Szczegóły fuzji** (kto, co, gdzie, kiedy, delta, warunki; akceptacja, odmowa, anulowanie, potwierdzenie), **Kolejna fuzja** (prywatna zgoda, Role Switch tylko przy wzajemności).
 - Mapa = wizualizacja wyniku silnika, nie losowe pinezki. P0: schemat punktów kampusu **i** lista kroków jako alternatywa dostępna z klawiatury. Together: oś czasu z bazową czynnością i dodatkowymi oknami.
 - Dostępność (T14): klawiatura, widoczny focus, etykiety pól, statusy słowami i ikonami (nie tylko kolorem), kontrast AA, reduced motion, licznik TTL bez ciągłych komunikatów czytnika.
 
