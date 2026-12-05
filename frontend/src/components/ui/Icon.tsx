@@ -16,6 +16,11 @@ const PATHS = {
   route: 'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   place: 'M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12zM12 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  check: 'M5 13l4 4L19 7',
+  checkDouble: 'M2 13l4 4L16 7M8 13l4 4 10-10',
+  hourglass: 'M6 2h12M6 22h12M7 2v5a5 5 0 0 0 5 5 5 5 0 0 0 5-5V2M7 22v-5a5 5 0 0 1 5-5 5 5 0 0 1 5 5v5',
+  cancel: 'M18 6L6 18M6 6l12 12',
+  alert: 'M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
 } as const
 
 export type IconName = keyof typeof PATHS

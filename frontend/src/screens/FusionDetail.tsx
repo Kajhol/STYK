@@ -1,42 +1,76 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { DECISION_LABEL, MODE_LABEL, money, range, STATUS_LABEL, STATUS_TONE, minutes } from '../api/format.ts'
+import {
+  API_ERROR_TITLE,
+  DECISION_ICON,
+  DECISION_LABEL,
+  MODE_LABEL,
+  STATUS_ICON,
+  STATUS_LABEL,
+  STATUS_TONE,
+  minutes,
+  money,
+  range,
+} from '../api/format.ts'
+import { ApiError } from '../api/services.ts'
 import type { Assignment } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
+import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
 import { Button, ButtonLink, Card, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
 import './screens.css'
+
+type Feedback = {
+  tone: 'success' | 'info' | 'error'
+  title?: string
+  text: string
+  refreshable?: boolean
+}
 
 export function FusionDetail() {
   const { id = '' } = useParams()
   const api = useApi()
-  const { userId } = useSession()
-  const res = useAsync(() => api.getAssignment(id), id)
-  const [override, setOverride] = useState<Assignment>()
+  const { userId, setUserId } = useSession()
+  const res = useAsync(() => api.getAssignment(id, userId), `${id}|${userId}`)
+  const [override, setOverride] = useState<{ forId: string; data: Assignment }>()
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{ tone: 'success' | 'info' | 'error'; text: string }>()
-  const a = override ?? (res.status === 'success' ? res.data : undefined)
+  const [msg, setMsg] = useState<Feedback>()
+  const a = override?.forId === id ? override.data : res.status === 'success' ? res.data : undefined
   usePageTitle(a ? a.need.title : 'Fuzja')
 
   const host = a?.plan.hostId === userId
-  const party = a && (host || a.need.requesterId === userId)
+  const party = Boolean(a && (host || a.need.requesterId === userId))
   const myDecision = a ? (host ? a.hostDecision : a.requesterDecision) : 'PENDING'
   const iConfirmed = a ? Boolean(host ? a.hostConfirmedAt : a.requesterConfirmedAt) : false
+  const isPendingStatus = a?.status === 'PROPOSED' || a?.status === 'PARTIALLY_ACCEPTED'
 
   async function run(label: string, fn: () => Promise<Assignment>, ok: (x: Assignment) => string) {
     setBusy(true)
     setMsg(undefined)
     try {
       const next = await fn()
-      setOverride(next)
+      setOverride({ forId: id, data: next })
       setMsg({ tone: 'success', text: ok(next) })
     } catch (err) {
-      setMsg({ tone: 'error', text: `${label}: ${(err as Error).message}` })
+      const apiErr = err instanceof ApiError ? err : null
+      const title = (apiErr?.code && API_ERROR_TITLE[apiErr.code]) || label
+      setMsg({
+        tone: 'error',
+        title,
+        text: (err as Error).message,
+        refreshable: apiErr?.status === 409,
+      })
     } finally {
       setBusy(false)
     }
+  }
+
+  function refresh() {
+    setOverride(undefined)
+    setMsg(undefined)
+    res.reload()
   }
 
   return (
@@ -60,13 +94,17 @@ export function FusionDetail() {
         <>
           <header className="page-head">
             <div className="cluster">
-              <Tag tone={STATUS_TONE[a.status]}>{STATUS_LABEL[a.status]}</Tag>
+              <Tag tone={STATUS_TONE[a.status]}>
+                <Icon name={STATUS_ICON[a.status]} size={14} />
+                {STATUS_LABEL[a.status]}
+              </Tag>
               <Tag>{MODE_LABEL[a.plan.mode]}</Tag>
             </div>
             <h1>{a.need.title}</h1>
             <p className="page-head__lead">
               {a.plan.hostName} pomaga przy okazji: „{a.plan.title}”.
             </p>
+            {isPendingStatus ? <TtlCountdown acceptUntil={a.plan.acceptUntil} /> : null}
           </header>
 
           <div className="detail">
@@ -75,11 +113,17 @@ export function FusionDetail() {
               <dl className="facts">
                 <div>
                   <dt>Gospodarz</dt>
-                  <dd>{a.plan.hostName}{host ? ' (Ty)' : ''}</dd>
+                  <dd>
+                    {a.plan.hostName}
+                    {host ? ' (Ty)' : ''}
+                  </dd>
                 </div>
                 <div>
                   <dt>Potrzebuje</dt>
-                  <dd>{a.need.requesterName}{!host && party ? ' (Ty)' : ''}</dd>
+                  <dd>
+                    {a.need.requesterName}
+                    {!host && party ? ' (Ty)' : ''}
+                  </dd>
                 </div>
                 <div>
                   <dt>Kiedy</dt>
@@ -88,7 +132,7 @@ export function FusionDetail() {
                 <div>
                   <dt>Gdzie</dt>
                   <dd>
-                    {a.need.servicePlace?.label}
+                    {a.need.servicePlace?.label ?? a.plan.places[0]?.label}
                     {a.need.handoverPlace ? `, przekazanie: ${a.need.handoverPlace.label}` : ''}
                   </dd>
                 </div>
@@ -117,32 +161,125 @@ export function FusionDetail() {
               <Card className="stack">
                 <h2>Zgody</h2>
                 <ul role="list" className="decisions">
-                  <li>
-                    <strong>{a.plan.hostName}</strong>: {DECISION_LABEL[a.hostDecision]}
+                  <li className="decisions__item" data-decision={a.hostDecision}>
+                    <Icon name={DECISION_ICON[a.hostDecision]} size={16} />
+                    <span>
+                      <strong>{a.plan.hostName}</strong>: {DECISION_LABEL[a.hostDecision]}
+                    </span>
                   </li>
-                  <li>
-                    <strong>{a.need.requesterName}</strong>: {DECISION_LABEL[a.requesterDecision]}
+                  <li className="decisions__item" data-decision={a.requesterDecision}>
+                    <Icon name={DECISION_ICON[a.requesterDecision]} size={16} />
+                    <span>
+                      <strong>{a.need.requesterName}</strong>: {DECISION_LABEL[a.requesterDecision]}
+                    </span>
                   </li>
                 </ul>
-                <div aria-live="polite">{msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}</div>
 
-                {!party ? <p className="muted">Ta fuzja nie dotyczy aktywnego konta demo.</p> : null}
+                {isPendingStatus ? (
+                  <Notice tone="info" title="Bez rezerwacji do czasu obu zgód">
+                    Jednostronna zgoda niczego nie rezerwuje. Czas i potrzeba zostaną zarezerwowane dopiero po zgodzie obu stron.
+                  </Notice>
+                ) : null}
 
-                {party && (a.status === 'PROPOSED' || a.status === 'PARTIALLY_ACCEPTED') && myDecision === 'PENDING' ? (
+                {a.status === 'CONFIRMED' || a.status === 'COMPLETED' ? (
+                  <div className="stack">
+                    <h3>Potwierdzenie wykonania</h3>
+                    <ul role="list" className="decisions">
+                      <li className="decisions__item">
+                        <Icon name={a.hostConfirmedAt ? 'check' : 'hourglass'} size={16} />
+                        <span>
+                          <strong>{a.plan.hostName}</strong>: {a.hostConfirmedAt ? 'potwierdzono wykonanie' : 'czeka na potwierdzenie'}
+                        </span>
+                      </li>
+                      <li className="decisions__item">
+                        <Icon name={a.requesterConfirmedAt ? 'check' : 'hourglass'} size={16} />
+                        <span>
+                          <strong>{a.need.requesterName}</strong>:{' '}
+                          {a.requesterConfirmedAt ? 'potwierdzono wykonanie' : 'czeka na potwierdzenie'}
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                ) : null}
+
+                <div aria-live="polite">
+                  {msg ? (
+                    <Notice
+                      tone={msg.tone}
+                      title={msg.title}
+                      action={
+                        msg.refreshable ? (
+                          <Button variant="secondary" onClick={refresh}>
+                            Odśwież stan
+                          </Button>
+                        ) : undefined
+                      }
+                    >
+                      {msg.text}
+                    </Notice>
+                  ) : null}
+                </div>
+
+                {!party ? (
+                  <div className="stack">
+                    <p className="muted">Ta fuzja nie dotyczy aktywnego konta demo.</p>
+                    <div className="actions">
+                      <Button variant="secondary" onClick={() => setUserId(a.plan.hostId)}>
+                        Przełącz na: {a.plan.hostName}
+                      </Button>
+                      <Button variant="secondary" onClick={() => setUserId(a.need.requesterId)}>
+                        Przełącz na: {a.need.requesterName}
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
+
+                {party && isPendingStatus && myDecision === 'PENDING' ? (
                   <div className="actions">
                     <Button
                       disabled={busy}
                       onClick={() =>
                         void run('Akceptacja', () => api.decide(userId, a.id, 'accept', a.version), (x) =>
-                          x.status === 'CONFIRMED' ? 'Obie strony się zgodziły. Fuzja potwierdzona, czas i potrzeba zarezerwowane.' : 'Twoja zgoda zapisana. Czekamy na drugą stronę.',
+                          x.status === 'CONFIRMED'
+                            ? 'Obie strony się zgodziły. Fuzja potwierdzona, czas i potrzeba zarezerwowane.'
+                            : 'Twoja zgoda zapisana. Czekamy na drugą stronę.',
                         )
                       }
                     >
                       Akceptuję
                     </Button>
-                    <Button variant="secondary" disabled={busy} onClick={() => void run('Odmowa', () => api.decide(userId, a.id, 'decline', a.version), () => 'Odmowa zapisana. Bez konsekwencji.')}>
+                    <Button
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() =>
+                        void run('Odmowa', () => api.decide(userId, a.id, 'decline', a.version), () => 'Odmowa zapisana. Bez konsekwencji.')
+                      }
+                    >
                       Nie tym razem
                     </Button>
+                  </div>
+                ) : null}
+
+                {party && isPendingStatus && myDecision === 'ACCEPTED' ? (
+                  <div className="stack">
+                    <p className="muted">
+                      Twoja zgoda jest zapisana. Czekamy na odpowiedź: <strong>{host ? a.need.requesterName : a.plan.hostName}</strong>.
+                    </p>
+                    <div className="actions">
+                      <Button
+                        variant="secondary"
+                        disabled={busy}
+                        onClick={() =>
+                          void run(
+                            'Anulowanie',
+                            () => api.decide(userId, a.id, 'cancel', a.version),
+                            () => 'Propozycja anulowana. Potrzeba wraca do puli.',
+                          )
+                        }
+                      >
+                        Anuluj propozycję
+                      </Button>
+                    </div>
                   </div>
                 ) : null}
 
@@ -162,7 +299,13 @@ export function FusionDetail() {
                     ) : (
                       <p className="muted">Potwierdzone przez Ciebie. Czekamy na drugą stronę.</p>
                     )}
-                    <Button variant="secondary" disabled={busy} onClick={() => void run('Anulowanie', () => api.decide(userId, a.id, 'cancel', a.version), () => 'Fuzja anulowana. Potrzeba wraca do puli.')}>
+                    <Button
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() =>
+                        void run('Anulowanie', () => api.decide(userId, a.id, 'cancel', a.version), () => 'Fuzja anulowana. Potrzeba wraca do puli.')
+                      }
+                    >
                       Anuluj fuzję
                     </Button>
                   </div>

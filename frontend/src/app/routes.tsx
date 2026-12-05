@@ -9,6 +9,7 @@ import { NextFusion } from '../screens/NextFusion.tsx'
 import { NotFound } from '../screens/NotFound.tsx'
 import { PlanRadar } from '../screens/PlanRadar.tsx'
 import { Radar } from '../screens/Radar.tsx'
+import { Settings } from '../screens/Settings.tsx'
 import { Start } from '../screens/Start.tsx'
 import { UiKit } from '../screens/UiKit.tsx'
 
@@ -26,6 +27,7 @@ export const routes: RouteObject[] = [
       { path: 'fuzje', element: <Fusions /> },
       { path: 'fuzje/:id', element: <FusionDetail /> },
       { path: 'kolejna', element: <NextFusion /> },
+      { path: 'ustawienia', element: <Settings /> },
       { path: 'ui', element: <UiKit /> },
       { path: '*', element: <NotFound /> },
     ],

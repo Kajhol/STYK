@@ -294,7 +294,22 @@
 }
 .decisions {
   display: grid;
-  gap: var(--s-1);
+  gap: var(--s-2);
+}
+.decisions__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.decisions__item svg {
+  flex: none;
+  color: var(--c-primary-dark);
+}
+.decisions__item[data-decision='PENDING'] svg {
+  color: var(--c-amber-ink);
+}
+.decisions__item[data-decision='DECLINED'] svg {
+  color: var(--c-muted);
 }
 
 /* Radar: kolejność obszarów. Telefon: paczka → wybór → opcje → dlaczego nie. Desktop: wybór po prawej. */
@@ -407,4 +422,98 @@
 }
 .need-cta .entry__icon {
   flex: none;
+}
+
+/* Ustawienia dostępności (3.7 / T14) */
+.settings-grid {
+  display: grid;
+  gap: var(--s-5);
+}
+@media (min-width: 768px) {
+  .settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.choice-group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.choice-group legend {
+  padding: 0;
+  font-size: var(--t-lg);
+}
+.choice-group__list {
+  display: grid;
+  gap: var(--s-2);
+}
+.choice-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--tap);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--c-field-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--m-out) var(--ease),
+    background-color var(--m-out) var(--ease);
+}
+.choice-card[data-checked] {
+  border: 2px solid var(--c-primary-dark);
+  background: var(--c-soft-green);
+}
+.choice-card:has(:focus-visible) {
+  outline: 2px solid var(--c-primary-dark);
+  outline-offset: 2px;
+}
+.choice-card__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.choice-card__swatch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--c-field-border);
+}
+.choice-card__swatch[data-swatch='light'] {
+  background: linear-gradient(135deg, var(--swatch-light-bg) 50%, var(--swatch-light-fg) 50%);
+}
+.choice-card__swatch[data-swatch='dark'] {
+  background: linear-gradient(135deg, var(--swatch-dark-bg) 50%, var(--swatch-dark-fg) 50%);
+}
+.choice-card__swatch[data-swatch='contrast'] {
+  background: linear-gradient(135deg, var(--swatch-contrast-bg) 50%, var(--swatch-contrast-fg) 50%);
+}
+.choice-card__body {
+  display: grid;
+  gap: 2px;
+}
+.choice-card__title {
+  font-weight: 600;
+  color: var(--c-ink);
+}
+.choice-card__hint {
+  font-size: var(--t-sm);
+  color: var(--c-muted);
+}
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--c-field-border);
+  background: var(--c-bg);
+  font-family: inherit;
+  font-size: var(--t-xs);
+  font-weight: 600;
 }

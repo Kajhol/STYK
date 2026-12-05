@@ -49,3 +49,22 @@
   background: var(--c-surface);
   border: 1px solid var(--c-line);
 }
+
+.circles__first {
+  fill: var(--c-soft-green);
+}
+.circles__second {
+  fill: var(--c-soft-blue);
+  mix-blend-mode: multiply;
+}
+:root[data-theme='dark'] .circles__first,
+:root[data-theme='contrast'] .circles__first {
+  fill: var(--c-primary);
+  opacity: 0.85;
+}
+:root[data-theme='dark'] .circles__second,
+:root[data-theme='contrast'] .circles__second {
+  fill: var(--c-blue-ink);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+}

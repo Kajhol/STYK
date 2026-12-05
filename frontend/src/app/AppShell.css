@@ -13,12 +13,13 @@
   top: 0;
   z-index: 20;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s-4);
-  height: 60px;
-  padding-inline: var(--gut);
-  background: rgb(246 245 239 / 0.92);
+  gap: var(--s-3);
+  min-height: 60px;
+  padding: var(--s-2) var(--gut);
+  background: var(--c-topbar-bg);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--c-line);
 }
@@ -41,18 +42,26 @@
   gap: var(--s-2);
   color: var(--c-muted);
 }
+.account__meta {
+  display: grid;
+  line-height: 1.15;
+  text-align: right;
+}
 .account__label {
   font-size: var(--t-sm);
-  font-weight: 500;
+  font-weight: 600;
+  color: var(--c-ink);
+}
+.account__hint {
+  font-size: var(--t-xs);
+  color: var(--c-amber-ink);
 }
 .account__select {
   min-height: var(--tap);
   padding: 0 var(--s-6) 0 var(--s-3);
   border: 1px solid var(--c-field-border);
   border-radius: var(--r-md);
-  background: var(--c-surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23172720' stroke-width='1.6'/%3E%3C/svg%3E")
-    no-repeat right var(--s-2) center / 14px;
+  background: var(--c-surface) var(--select-chevron) no-repeat right var(--s-2) center / 14px;
   appearance: none;
   color: var(--c-ink);
   font-weight: 600;
@@ -106,7 +115,7 @@
 }
 .tabbar__list {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   margin: 0;
 }
 .tabbar__link {

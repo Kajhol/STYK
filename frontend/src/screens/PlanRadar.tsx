@@ -55,6 +55,10 @@ function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption
       {m.plan.mode === 'ALONG' ? (
         <RouteView
           schedule={option.schedule}
+          basePlaces={m.plan.places}
+          baselineMinutes={option.baselineMinutes}
+          proposedMinutes={option.proposedMinutes}
+          deltaMinutes={option.deltaMinutes}
           outside={m.rejected.filter((r) => r.code === 'PLACE_NOT_ALLOWED').flatMap((r) => (r.need.servicePlace ? [r.need.servicePlace] : []))}
         />
       ) : (
@@ -74,7 +78,10 @@ export function PlanRadar() {
   const [chosen, setChosen] = useState<string[]>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
-  const res = useAsync(() => api.getPlanMatches(id, { budgetMinutes: budget, needIds: chosen }), `${id}|${budget}|${chosen?.join(',')}`)
+  const res = useAsync(
+    () => api.getPlanMatches(id, { budgetMinutes: budget, needIds: chosen, userId }),
+    `${id}|${userId}|${budget}|${chosen?.join(',')}`,
+  )
   const m = res.status === 'success' ? res.data : undefined
   usePageTitle(m ? `Radar: ${m.plan.title}` : 'Fusion Radar')
 

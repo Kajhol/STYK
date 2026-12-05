@@ -30,8 +30,8 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
     seq: 1,
   }
   const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(clone(value)), delayMs))
-  const fail = (status: number, message: string) =>
-    new Promise<never>((_, reject) => setTimeout(() => reject(new ApiError(status, message)), delayMs))
+  const fail = (status: number, message: string, code?: string) =>
+    new Promise<never>((_, reject) => setTimeout(() => reject(new ApiError(status, message, code)), delayMs))
 
   const findPlan = (id: string) => state.plans.find((p) => p.id === id) ?? null
   const findNeed = (id: string) => state.needs.find((n) => n.id === id)!
@@ -173,7 +173,7 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
 
   function assignmentFor(id: string) {
     const a = state.assignments.find((x) => x.id === id)
-    if (!a) throw new ApiError(404, 'Nie ma takiej fuzji.')
+    if (!a) throw new ApiError(404, 'Nie ma takiej fuzji.', 'NOT_FOUND')
     return a
   }
   const isParty = (a: Assignment, userId: string) => a.plan.hostId === userId || a.need.requesterId === userId
@@ -182,6 +182,14 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
     demo: true,
 
     listDemoUsers: () => wait(demo.users),
+    resetDemo: () => {
+      state.plans = [clone(demo.planB), clone(demo.planCooking)]
+      state.needs = clone([...demo.needsA, ...demo.needsB, demo.needCooking])
+      state.assignments = []
+      state.followUp.clear()
+      state.seq = 1
+      return wait(undefined)
+    },
     listPlaces: () => wait(demo.places),
     listPresets: () => wait(demo.presets),
 
@@ -268,15 +276,15 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
 
     proposeFusion: (userId, planId, needIds, budgetMinutes) => {
       const plan = findPlan(planId)
-      if (!plan) return fail(404, 'Nie ma takiego planu.')
-      if (plan.hostId !== userId) return fail(403, 'Tylko gospodarz planu wybiera potrzeby.')
-      if (now() > new Date(plan.acceptUntil)) return fail(409, 'Czas na dołączanie do tego planu minął.')
+      if (!plan) return fail(404, 'Nie ma takiego planu.', 'NOT_FOUND')
+      if (plan.hostId !== userId) return fail(403, 'Tylko gospodarz planu wybiera potrzeby.', 'FORBIDDEN')
+      if (now() > new Date(plan.acceptUntil)) return fail(409, 'Czas na dołączanie do tego planu minął.', 'PLAN_EXPIRED')
       if (budgetMinutes !== plan.extraBudgetMinutes) {
         plan.extraBudgetMinutes = budgetMinutes
         plan.version += 1
       }
       const m = matches(plan, plan.extraBudgetMinutes, needIds)
-      if (!m.best || m.best.deltaMinutes > plan.extraBudgetMinutes) return fail(409, 'Ten wybór przekracza Twój limit dodatkowego czasu.')
+      if (!m.best || m.best.deltaMinutes > plan.extraBudgetMinutes) return fail(409, 'Ten wybór przekracza Twój limit dodatkowego czasu.', 'OVER_BUDGET')
       const fusionId = `fusion_${state.seq++}`
       const created = needIds.map((nid) => {
         const need = findNeed(nid)
@@ -309,8 +317,8 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
 
     decide: async (userId, id, action, version) => {
       const a = assignmentFor(id)
-      if (!isParty(a, userId)) return fail(403, 'Ta fuzja Cię nie dotyczy.')
-      if (a.version !== version) return fail(409, 'Propozycja się zmieniła. Sprawdź nowe warunki.')
+      if (!isParty(a, userId)) return fail(403, 'Ta fuzja Cię nie dotyczy.', 'FORBIDDEN')
+      if (a.version !== version) return fail(409, 'Propozycja się zmieniła. Sprawdź nowe warunki.', 'VERSION_CONFLICT')
       const host = a.plan.hostId === userId
       if (action === 'cancel') {
         a.status = 'CANCELLED'
@@ -323,13 +331,13 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
         // TTL sprawdza serwer na aktualnym czasie (T07); potwierdzonych fuzji nie dotyczy.
         if (now() > new Date(a.plan.acceptUntil)) {
           a.status = 'EXPIRED'
-          return fail(409, 'Czas na dołączenie minął. Potrzeba wraca do puli.')
+          return fail(409, 'Czas na dołączenie minął. Potrzeba wraca do puli.', 'PLAN_EXPIRED')
         }
         if (host) a.hostDecision = 'ACCEPTED'
         else a.requesterDecision = 'ACCEPTED'
         if (a.hostDecision === 'ACCEPTED' && a.requesterDecision === 'ACCEPTED') {
           const clash = state.assignments.some((x) => x.id !== a.id && x.need.id === a.need.id && x.status === 'CONFIRMED')
-          if (clash) return fail(409, 'Ta potrzeba ma już potwierdzoną fuzję.')
+          if (clash) return fail(409, 'Ta potrzeba ma już potwierdzoną fuzję.', 'NEED_RESERVED')
           a.status = 'CONFIRMED'
           findNeed(a.need.id).status = 'RESERVED'
         } else {
