@@ -1,0 +1,97 @@
+{
+  "fusion": {
+    "id": "fusion_01",
+    "plan_id": "together_01",
+    "plan_version": 2,
+    "delta_minutes": 10,
+    "status": "PROPOSED",
+    "created_at": "2026-12-06T16:30:00+01:00"
+  },
+  "assignments": [
+    {
+      "id": "asg_01",
+      "fusion_id": "fusion_01",
+      "plan": {
+        "id": "together_01",
+        "host": {
+          "id": "u_ola",
+          "display_name": "Ola"
+        },
+        "community_id": "kampus_demo",
+        "mode": "TOGETHER",
+        "action_tag": "szycie",
+        "title": "Przerabiam ubrania",
+        "created_at": "2026-12-06T16:00:00+01:00",
+        "start_at": "2026-12-06T18:00:00+01:00",
+        "base_end_at": "2026-12-06T18:45:00+01:00",
+        "accept_until": "2026-12-06T17:45:00+01:00",
+        "extra_budget_minutes": 15,
+        "max_requests": 2,
+        "max_cost_grosz": 0,
+        "place_ids": [
+          "pracownia"
+        ],
+        "allowed_detour_place_ids": [],
+        "capabilities": [
+          {
+            "tag": "maszyna_do_szycia",
+            "type": "ITEM",
+            "label": "Maszyna do szycia",
+            "quantity": 1,
+            "conditions": "Obsługa w obecności właściciela"
+          },
+          {
+            "tag": "szycie_podstawy",
+            "type": "SKILL",
+            "label": "Podstawy szycia",
+            "quantity": 1,
+            "conditions": ""
+          }
+        ],
+        "conditions": [
+          "Maszyna zostaje pod kontrolą właściciela",
+          "Materiały i nici przynosisz sam(a)",
+          "Miejsce publiczne"
+        ],
+        "status": "OPEN",
+        "version": 1
+      },
+      "need": {
+        "id": "pants_01",
+        "requester": {
+          "id": "u_julia",
+          "display_name": "Julia"
+        },
+        "community_id": "kampus_demo",
+        "title": "Chcę naprawić spodnie",
+        "required_tags": [
+          "naprawa_odziezy"
+        ],
+        "allowed_modes": [
+          "TOGETHER"
+        ],
+        "service_place_id": "pracownia",
+        "handover_place_id": null,
+        "earliest_at": "2026-12-06T18:45:00+01:00",
+        "deadline_at": "2026-12-06T19:00:00+01:00",
+        "service_minutes": 10,
+        "quantity": 1,
+        "estimated_cost_grosz": 0,
+        "max_cost_grosz": 0,
+        "status": "OPEN",
+        "version": 1
+      },
+      "need_version": 1,
+      "proposed_start_at": "2026-12-06T18:45:00+01:00",
+      "proposed_end_at": "2026-12-06T18:55:00+01:00",
+      "extra_minutes": 10,
+      "estimated_cost_grosz": 0,
+      "host_confirmed_at": null,
+      "requester_confirmed_at": null,
+      "version": 1,
+      "status": "PARTIALLY_ACCEPTED",
+      "host_decision": "ACCEPTED",
+      "requester_decision": "PENDING"
+    }
+  ]
+}

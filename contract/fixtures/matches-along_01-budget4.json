@@ -1,0 +1,412 @@
+{
+  "plan_id": "along_01",
+  "mode": "ALONG",
+  "extra_budget_minutes": 4,
+  "preview": true,
+  "accept_until": "2026-12-06T10:15:00+01:00",
+  "best": {
+    "need_ids": [
+      "battery_01",
+      "handover_01"
+    ],
+    "needs": [
+      {
+        "id": "battery_01",
+        "requester": {
+          "id": "u_adam",
+          "display_name": "Adam"
+        },
+        "community_id": "kampus_demo",
+        "title": "Odebrać opłaconą baterię 9V ze sklepu",
+        "required_tags": [
+          "odbior"
+        ],
+        "allowed_modes": [
+          "ALONG"
+        ],
+        "service_place_id": "sklep",
+        "handover_place_id": "wydzial",
+        "earliest_at": "2026-12-06T10:00:00+01:00",
+        "deadline_at": "2026-12-06T10:45:00+01:00",
+        "service_minutes": 2,
+        "quantity": 1,
+        "estimated_cost_grosz": 0,
+        "max_cost_grosz": 0,
+        "status": "OPEN",
+        "version": 1
+      },
+      {
+        "id": "handover_01",
+        "requester": {
+          "id": "u_michal",
+          "display_name": "Michał"
+        },
+        "community_id": "kampus_demo",
+        "title": "Przekazać kopertę z Akademika na Wydział",
+        "required_tags": [
+          "przekazanie"
+        ],
+        "allowed_modes": [
+          "ALONG"
+        ],
+        "service_place_id": "akademik",
+        "handover_place_id": "wydzial",
+        "earliest_at": "2026-12-06T10:00:00+01:00",
+        "deadline_at": "2026-12-06T10:45:00+01:00",
+        "service_minutes": 2,
+        "quantity": 1,
+        "estimated_cost_grosz": 0,
+        "max_cost_grosz": 0,
+        "status": "OPEN",
+        "version": 1
+      }
+    ],
+    "baseline_minutes": 18,
+    "proposed_minutes": 22,
+    "delta_minutes": 4,
+    "estimated": true,
+    "start_at": "2026-12-06T10:15:00+01:00",
+    "end_at": "2026-12-06T10:37:00+01:00",
+    "steps": [
+      {
+        "kind": "EXTRA",
+        "place_id": "akademik",
+        "start_at": "2026-12-06T10:15:00+01:00",
+        "end_at": "2026-12-06T10:17:00+01:00",
+        "label": "Odbiór dla: Michał",
+        "need_ids": [
+          "handover_01"
+        ]
+      },
+      {
+        "kind": "BASE",
+        "place_id": "ksero",
+        "start_at": "2026-12-06T10:22:00+01:00",
+        "end_at": "2026-12-06T10:22:00+01:00",
+        "label": "Przejście",
+        "need_ids": []
+      },
+      {
+        "kind": "EXTRA",
+        "place_id": "sklep",
+        "start_at": "2026-12-06T10:28:00+01:00",
+        "end_at": "2026-12-06T10:30:00+01:00",
+        "label": "Odbiór dla: Adam",
+        "need_ids": [
+          "battery_01"
+        ]
+      },
+      {
+        "kind": "EXTRA",
+        "place_id": "wydzial",
+        "start_at": "2026-12-06T10:37:00+01:00",
+        "end_at": "2026-12-06T10:37:00+01:00",
+        "label": "Przekazanie: Adam, Michał",
+        "need_ids": [
+          "battery_01",
+          "handover_01"
+        ]
+      }
+    ],
+    "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowy czas to obsługa i przekazania na Wydziale."
+  },
+  "alternatives": [
+    {
+      "need_ids": [
+        "battery_01"
+      ],
+      "needs": [
+        {
+          "id": "battery_01",
+          "requester": {
+            "id": "u_adam",
+            "display_name": "Adam"
+          },
+          "community_id": "kampus_demo",
+          "title": "Odebrać opłaconą baterię 9V ze sklepu",
+          "required_tags": [
+            "odbior"
+          ],
+          "allowed_modes": [
+            "ALONG"
+          ],
+          "service_place_id": "sklep",
+          "handover_place_id": "wydzial",
+          "earliest_at": "2026-12-06T10:00:00+01:00",
+          "deadline_at": "2026-12-06T10:45:00+01:00",
+          "service_minutes": 2,
+          "quantity": 1,
+          "estimated_cost_grosz": 0,
+          "max_cost_grosz": 0,
+          "status": "OPEN",
+          "version": 1
+        }
+      ],
+      "baseline_minutes": 18,
+      "proposed_minutes": 20,
+      "delta_minutes": 2,
+      "estimated": true,
+      "start_at": "2026-12-06T10:15:00+01:00",
+      "end_at": "2026-12-06T10:35:00+01:00",
+      "steps": [
+        {
+          "kind": "BASE",
+          "place_id": "akademik",
+          "start_at": "2026-12-06T10:15:00+01:00",
+          "end_at": "2026-12-06T10:15:00+01:00",
+          "label": "Start",
+          "need_ids": []
+        },
+        {
+          "kind": "BASE",
+          "place_id": "ksero",
+          "start_at": "2026-12-06T10:20:00+01:00",
+          "end_at": "2026-12-06T10:20:00+01:00",
+          "label": "Przejście",
+          "need_ids": []
+        },
+        {
+          "kind": "EXTRA",
+          "place_id": "sklep",
+          "start_at": "2026-12-06T10:26:00+01:00",
+          "end_at": "2026-12-06T10:28:00+01:00",
+          "label": "Odbiór dla: Adam",
+          "need_ids": [
+            "battery_01"
+          ]
+        },
+        {
+          "kind": "EXTRA",
+          "place_id": "wydzial",
+          "start_at": "2026-12-06T10:35:00+01:00",
+          "end_at": "2026-12-06T10:35:00+01:00",
+          "label": "Przekazanie: Adam",
+          "need_ids": [
+            "battery_01"
+          ]
+        }
+      ],
+      "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowy czas to obsługa i przekazania na Wydziale."
+    },
+    {
+      "need_ids": [
+        "handover_01"
+      ],
+      "needs": [
+        {
+          "id": "handover_01",
+          "requester": {
+            "id": "u_michal",
+            "display_name": "Michał"
+          },
+          "community_id": "kampus_demo",
+          "title": "Przekazać kopertę z Akademika na Wydział",
+          "required_tags": [
+            "przekazanie"
+          ],
+          "allowed_modes": [
+            "ALONG"
+          ],
+          "service_place_id": "akademik",
+          "handover_place_id": "wydzial",
+          "earliest_at": "2026-12-06T10:00:00+01:00",
+          "deadline_at": "2026-12-06T10:45:00+01:00",
+          "service_minutes": 2,
+          "quantity": 1,
+          "estimated_cost_grosz": 0,
+          "max_cost_grosz": 0,
+          "status": "OPEN",
+          "version": 1
+        }
+      ],
+      "baseline_minutes": 18,
+      "proposed_minutes": 20,
+      "delta_minutes": 2,
+      "estimated": true,
+      "start_at": "2026-12-06T10:15:00+01:00",
+      "end_at": "2026-12-06T10:35:00+01:00",
+      "steps": [
+        {
+          "kind": "EXTRA",
+          "place_id": "akademik",
+          "start_at": "2026-12-06T10:15:00+01:00",
+          "end_at": "2026-12-06T10:17:00+01:00",
+          "label": "Odbiór dla: Michał",
+          "need_ids": [
+            "handover_01"
+          ]
+        },
+        {
+          "kind": "BASE",
+          "place_id": "ksero",
+          "start_at": "2026-12-06T10:22:00+01:00",
+          "end_at": "2026-12-06T10:22:00+01:00",
+          "label": "Przejście",
+          "need_ids": []
+        },
+        {
+          "kind": "BASE",
+          "place_id": "sklep",
+          "start_at": "2026-12-06T10:28:00+01:00",
+          "end_at": "2026-12-06T10:28:00+01:00",
+          "label": "Przejście",
+          "need_ids": []
+        },
+        {
+          "kind": "EXTRA",
+          "place_id": "wydzial",
+          "start_at": "2026-12-06T10:35:00+01:00",
+          "end_at": "2026-12-06T10:35:00+01:00",
+          "label": "Przekazanie: Michał",
+          "need_ids": [
+            "handover_01"
+          ]
+        }
+      ],
+      "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowy czas to obsługa i przekazania na Wydziale."
+    },
+    {
+      "need_ids": [
+        "print_01"
+      ],
+      "needs": [
+        {
+          "id": "print_01",
+          "requester": {
+            "id": "u_julia",
+            "display_name": "Julia"
+          },
+          "community_id": "kampus_demo",
+          "title": "Odebrać gotowy, niepoufny wydruk z ksera",
+          "required_tags": [
+            "odbior",
+            "wydruk"
+          ],
+          "allowed_modes": [
+            "ALONG"
+          ],
+          "service_place_id": "ksero",
+          "handover_place_id": "wydzial",
+          "earliest_at": "2026-12-06T10:00:00+01:00",
+          "deadline_at": "2026-12-06T10:45:00+01:00",
+          "service_minutes": 2,
+          "quantity": 1,
+          "estimated_cost_grosz": 0,
+          "max_cost_grosz": 0,
+          "status": "OPEN",
+          "version": 1
+        }
+      ],
+      "baseline_minutes": 18,
+      "proposed_minutes": 20,
+      "delta_minutes": 2,
+      "estimated": true,
+      "start_at": "2026-12-06T10:15:00+01:00",
+      "end_at": "2026-12-06T10:35:00+01:00",
+      "steps": [
+        {
+          "kind": "BASE",
+          "place_id": "akademik",
+          "start_at": "2026-12-06T10:15:00+01:00",
+          "end_at": "2026-12-06T10:15:00+01:00",
+          "label": "Start",
+          "need_ids": []
+        },
+        {
+          "kind": "EXTRA",
+          "place_id": "ksero",
+          "start_at": "2026-12-06T10:20:00+01:00",
+          "end_at": "2026-12-06T10:22:00+01:00",
+          "label": "Odbiór dla: Julia",
+          "need_ids": [
+            "print_01"
+          ]
+        },
+        {
+          "kind": "BASE",
+          "place_id": "sklep",
+          "start_at": "2026-12-06T10:28:00+01:00",
+          "end_at": "2026-12-06T10:28:00+01:00",
+          "label": "Przejście",
+          "need_ids": []
+        },
+        {
+          "kind": "EXTRA",
+          "place_id": "wydzial",
+          "start_at": "2026-12-06T10:35:00+01:00",
+          "end_at": "2026-12-06T10:35:00+01:00",
+          "label": "Przekazanie: Julia",
+          "need_ids": [
+            "print_01"
+          ]
+        }
+      ],
+      "explanation": "Wszystkie punkty są już na Twojej trasie; dodatkowy czas to obsługa i przekazania na Wydziale."
+    }
+  ],
+  "rejected": [
+    {
+      "need": {
+        "id": "print_01",
+        "requester": {
+          "id": "u_julia",
+          "display_name": "Julia"
+        },
+        "community_id": "kampus_demo",
+        "title": "Odebrać gotowy, niepoufny wydruk z ksera",
+        "required_tags": [
+          "odbior",
+          "wydruk"
+        ],
+        "allowed_modes": [
+          "ALONG"
+        ],
+        "service_place_id": "ksero",
+        "handover_place_id": "wydzial",
+        "earliest_at": "2026-12-06T10:00:00+01:00",
+        "deadline_at": "2026-12-06T10:45:00+01:00",
+        "service_minutes": 2,
+        "quantity": 1,
+        "estimated_cost_grosz": 0,
+        "max_cost_grosz": 0,
+        "status": "OPEN",
+        "version": 1
+      },
+      "code": "OVER_BUDGET",
+      "reason": "Przy limicie 4 min mieszczą się dwie potrzeby; przy remisie wygrywa stabilna kolejność ID."
+    },
+    {
+      "need": {
+        "id": "parcel_01",
+        "requester": {
+          "id": "u_kasia",
+          "display_name": "Kasia"
+        },
+        "community_id": "kampus_demo",
+        "title": "Odebrać paczkę z punktu odbioru",
+        "required_tags": [
+          "odbior"
+        ],
+        "allowed_modes": [
+          "ALONG"
+        ],
+        "service_place_id": "paczkomat",
+        "handover_place_id": "wydzial",
+        "earliest_at": "2026-12-06T10:00:00+01:00",
+        "deadline_at": "2026-12-06T11:00:00+01:00",
+        "service_minutes": 2,
+        "quantity": 1,
+        "estimated_cost_grosz": 0,
+        "max_cost_grosz": 0,
+        "status": "OPEN",
+        "version": 1
+      },
+      "code": "PLACE_NOT_ALLOWED",
+      "reason": "Punkt odbioru paczek jest poza Twoją trasą i nie został dopuszczony jako dodatkowy przystanek."
+    }
+  ],
+  "searched": {
+    "candidates": 3,
+    "subsets": 7
+  }
+}

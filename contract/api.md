@@ -1,0 +1,153 @@
+# Kontrakt API STYK (v0.1)
+
+Źródło: [docs/FUSION_Concept.md](../docs/FUSION_Concept.md) §6 (model i stany), §7 (API), §9 (scenariusze demo).
+Przykładowe odpowiedzi: [`fixtures/`](fixtures/). Każdy ekran z §8 da się zbudować wyłącznie z nich.
+
+Zmiana kontraktu = osobny PR tylko w `contract/`, zatwierdzony przez B i C.
+
+## Konwencje
+
+| Co | Zasada |
+|---|---|
+| Prefiks | Wszystkie endpointy pod `/api` (np. `GET /api/places`). |
+| Nazwy pól | `snake_case` w JSON. |
+| Daty | ISO 8601 **z offsetem** (`2026-12-06T10:15:00+01:00`). Serwer przechowuje UTC, UI wyświetla Europe/Warsaw. |
+| Pieniądze | Całkowite grosze, pola `*_grosz`. |
+| Minuty | Liczby całkowite ≥ 0. Szacunki oznaczone `"estimated": true`. |
+| Tryb | `mode`: `ALONG` \| `TOGETHER`; `allowed_modes`: jedna lub obie wartości. |
+| Wersje | `version` na planie, potrzebie i przypisaniu. Decyzja wysyła wersję, którą widział użytkownik; inna wersja → `409 VERSION_CONFLICT`. |
+| Dane demo | Fikcyjne. Odpowiedzi nie zawierają pokoi, adresów prywatnych ani lokalizacji na żywo; `places` to publiczne punkty ze schematu (x/y 0–100, nie GPS). |
+
+### Konto demo (zamiast logowania w MVP)
+
+Nagłówek **`X-Demo-User: u_julia`** na każdym żądaniu, które dotyczy użytkownika. Brak nagłówka tam, gdzie jest wymagany → `401 UNAUTHENTICATED`.
+Serwer bierze aktora wyłącznie z nagłówka (nie z body). W produkcji zastąpi go prawdziwa sesja.
+
+### Błędy
+
+Zawsze ten sam kształt ([`fixtures/errors.json`](fixtures/errors.json)):
+
+```json
+{ "error": { "status": 409, "code": "PLAN_EXPIRED", "message": "Czas na dołączenie minął. Potrzeba wraca do puli.", "details": {} } }
+```
+
+| Status | `code` | Kiedy |
+|---|---|---|
+| 400 | `VALIDATION` | Złe dane; `details.fields` mapuje pole → komunikat do pokazania przy polu |
+| 401 | `UNAUTHENTICATED` | Brak `X-Demo-User` |
+| 403 | `FORBIDDEN` | Aktor nie jest stroną (np. cudza fuzja, nie-gospodarz wybiera potrzeby) |
+| 404 | `NOT_FOUND` | Brak zasobu |
+| 409 | `PLAN_EXPIRED` | Po `accept_until` (TTL sprawdza serwer, T07) |
+| 409 | `NEED_RESERVED` | Potrzeba ma już potwierdzone przypisanie (T09) |
+| 409 | `VERSION_CONFLICT` | Plan/potrzeba/przypisanie zmieniły się od odczytu (T10) |
+| 409 | `OVER_BUDGET` | Wybór gospodarza przekracza limit dodatkowego czasu |
+
+`message` jest po polsku i nadaje się do pokazania użytkownikowi.
+
+## Stany (§6)
+
+- **Plan:** `OPEN` → `CLOSED_TO_JOIN` → `COMPLETED`; albo `CANCELLED`. Zamknięcie dołączania (TTL) nie kończy realizacji.
+- **Need:** `OPEN` → `RESERVED` → `COMPLETED`; albo `CANCELLED` / `EXPIRED`. Anulowanie rezerwacji wraca do `OPEN`, jeśli deadline nie minął.
+- **Assignment:** `PROPOSED` → `PARTIALLY_ACCEPTED` → `CONFIRMED` → `COMPLETED`; albo `DECLINED` / `CANCELLED` / `EXPIRED`.
+  `host_decision` i `requester_decision`: `PENDING` | `ACCEPTED` | `DECLINED`. `COMPLETED` dopiero po obu potwierdzeniach wykonania (T11).
+- **Fusion:** paczka przypisań; jej status to agregat, nie źródło prawdy o rezerwacji.
+
+## Kody przyczyn odrzucenia (`rejected[].code`)
+
+`MODE_MISMATCH`, `TAG_MISMATCH`, `PLACE_NOT_ALLOWED`, `TIME_WINDOW`, `OVER_BUDGET`, `OVER_COST`, `CAPACITY`, `PLAN_EXPIRED`, `NEED_RESERVED`, `BLOCKED`.
+Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutralny („Niedostępne”) i nie zdradza, kto kogo zablokował.
+
+## Obiekty
+
+### Plan ([`fixtures/plan-along_01.json`](fixtures/plan-along_01.json))
+
+`id, host {id, display_name}, community_id, mode, action_tag, title, created_at, start_at, base_end_at, accept_until, extra_budget_minutes, max_requests, max_cost_grosz, place_ids[], allowed_detour_place_ids[], capabilities[], conditions[], status, version`
+
+- Along: `place_ids` to trasa bazowa w kolejności. Together: jeden punkt.
+- `capabilities[]`: `{tag, type: TASK|ITEM|SKILL, label, quantity, conditions}`.
+- `accept_until = min(created_at + ttl_minutes, start_at)` (§4.5).
+
+### Need
+
+`id, requester {id, display_name}, community_id, title, required_tags[], allowed_modes[], service_place_id, handover_place_id|null, earliest_at, deadline_at, service_minutes, quantity, estimated_cost_grosz, max_cost_grosz, status, version`
+
+### Option (wykonalna propozycja dla zestawu potrzeb)
+
+`need_ids[], needs[], baseline_minutes, proposed_minutes, delta_minutes, estimated: true, start_at, end_at, steps[], explanation`
+
+- `steps[]`: `{kind: BASE|EXTRA, place_id, start_at, end_at, label, need_ids[]}`. Along: kolejne punkty trasy (schemat + lista kroków). Together: bazowa czynność i sekwencyjne okna (oś czasu).
+- Along: `delta = proposed − baseline`, wspólny punkt liczony raz, obsługa każdej potrzeby osobno. Together: suma minut obsługi.
+
+### Assignment ([`fixtures/assignment-confirmed.json`](fixtures/assignment-confirmed.json))
+
+`id, fusion_id, plan, need, need_version, status, host_decision, requester_decision, proposed_start_at, proposed_end_at, extra_minutes, estimated_cost_grosz, host_confirmed_at|null, requester_confirmed_at|null, version`
+
+## Endpointy
+
+| Metoda i ścieżka | `X-Demo-User` | Request | Odpowiedź (fixture) |
+|---|---|---|---|
+| `GET /api/demo/users` | nie | — | `demo-users.json` |
+| `POST /api/demo/reset` | nie | — | `demo-reset.json`: przywraca seed scenariuszy A i B |
+| `GET /api/places` | nie | — | `places.json` (punkty + krawędzie schematu) |
+| `GET /api/presets` | nie | — | `presets.json` |
+| `GET /api/me/home` | tak | — | `{plans: Plan[], needs: Need[], assignments_to_decide: Assignment[]}`: aktywne rzeczy aktora |
+| `POST /api/plans` | tak | `{mode, preset_id?, title, start_at, place_ids[], capability_tags[], extra_budget_minutes, ttl_minutes, max_requests, max_cost_grosz, conditions[]}` | `201 {plan}` (`plan-along_01.json`) |
+| `PATCH /api/plans/{id}` | tak (gospodarz) | `{version, ...pola do zmiany}` | `{plan}`; unieważnia niepotwierdzone, niezgodne sugestie |
+| `GET /api/plans/{id}` | tak | — | `{plan}` |
+| `POST /api/needs` | tak | `{title, required_tags[], allowed_modes[], service_place_id, handover_place_id?, earliest_at, deadline_at, service_minutes, quantity, estimated_cost_grosz, max_cost_grosz}` | `201 {need}` |
+| `PATCH /api/needs/{id}` | tak (autor) | `{version, ...}` | `{need}` |
+| `GET /api/plans/{id}/matches?extra_budget_minutes=4` | tak | parametr opcjonalny = **podgląd bez zapisu** (`preview: true`) | `matches-along_01-budget8.json`, `…-budget4.json`, `matches-together_01-limit15.json`, `…-limit10.json` |
+| `GET /api/plans/{id}/matches?need_ids=a,b` | tak (gospodarz) | wybór gospodarza; `best` liczone dla tego zestawu (może przekroczyć limit, wtedy UI blokuje „Zaproponuj”) | jak wyżej |
+| `GET /api/needs/{id}/matches` | tak (autor) | — | `need-matches-pants_01.json`, `need-matches-waiting.json` |
+| `POST /api/fusions` | tak (gospodarz) | `{plan_id, plan_version, need_ids[], extra_budget_minutes}` | `201 fusion-created.json`; gospodarz wybierając akceptuje (`host_decision: ACCEPTED`) |
+| `GET /api/assignments` | tak | — | `{assignments: Assignment[]}` aktora (jako gospodarz lub potrzebujący) |
+| `GET /api/assignments/{id}` | tak (strona) | — | `assignment-*.json` |
+| `POST /api/assignments/{id}/accept` | tak (strona) | `{version}` | `assignment-partially_accepted.json` albo `assignment-confirmed.json` (+ `reservation`) |
+| `POST /api/assignments/{id}/decline` | tak (strona) | `{version}` | `{assignment}` ze statusem `DECLINED` |
+| `POST /api/assignments/{id}/cancel` | tak (strona) | `{version}` | `{assignment}` `CANCELLED`; potrzeba wraca do `OPEN`, jeśli deadline nie minął |
+| `POST /api/assignments/{id}/complete` | tak (strona) | — | `{assignment}`; `COMPLETED` dopiero po obu stronach (`assignment-completed.json`) |
+| `GET /api/follow-ups/consents` | tak | — | `{consents: [{completed_assignment_id, other_user, opt_in, updated_at}]}`: **tylko zgody aktora** |
+| `POST /api/assignments/{id}/follow-up` | tak (strona, po `COMPLETED`) | `{opt_in: true\|false}` | `follow-up-consent-ola.json` |
+| `GET /api/follow-ups` | tak | — | `follow-ups-mutual.json` przy obustronnej zgodzie i realnym dopasowaniu; `follow-ups-one-sided.json` w każdym innym przypadku |
+
+### Odpowiedź `matches` (najważniejsza dla Radaru)
+
+```json
+{
+  "plan_id": "along_01",
+  "mode": "ALONG",
+  "extra_budget_minutes": 8,
+  "preview": false,
+  "accept_until": "2026-12-06T10:15:00+01:00",
+  "best": { "need_ids": ["battery_01", "handover_01", "print_01"], "baseline_minutes": 18, "proposed_minutes": 24, "delta_minutes": 6, "estimated": true, "steps": [ … ], "explanation": "…" },
+  "alternatives": [ /* opcje indywidualne, po jednej potrzebie */ ],
+  "rejected": [ { "need": { … }, "code": "PLACE_NOT_ALLOWED", "reason": "…" } ],
+  "searched": { "candidates": 3, "subsets": 7 }
+}
+```
+
+- `best: null` = brak wykonalnej paczki (UI pokazuje stan oczekiwania, bez sztucznego matcha).
+- `searched` mówi, ile przeszukano: nie deklarujemy globalnego optimum (§4.3).
+- Ranking paczek: więcej różnych potrzeb → niższa delta → najbliższy deadline → stabilne ID.
+
+## Prywatność w odpowiedziach
+
+- `GET /api/follow-ups` przy zgodzie tylko jednej strony zwraca **dokładnie** to samo co przy braku zgody (`follow-ups-one-sided.json`). Zgoda drugiej osoby nigdy nie jest zwracana (T12).
+- Odmowa nie jest pokazywana drugiej stronie jako ocena; `host_decision`/`requester_decision` widzą tylko strony przypisania.
+- Blokady wykluczają dopasowania (T13), bez ujawniania, kto zablokował.
+
+## Scenariusze w fixtures (§9)
+
+- **A (Along):** `T = 2026-12-06T10:00+01:00`. Trasa Akademik → Ksero → Sklep → Wydział (5 + 6 + 7 = 18 min), start T+15, limit 8.
+  Budżet 8: 3 potrzeby, +6 min, 24 min, koniec T+39. Budżet 4: 2 potrzeby (`battery_01`, `handover_01`, remis rozstrzyga stabilne ID), +4 min.
+  Kasia (`parcel_01`): `PLACE_NOT_ALLOWED`.
+- **B (Together):** szycie Oli 18:00–18:45, limit 15 (do 19:00), max 2. Julia 10 min od 18:45, Adam 5 min od 18:55.
+  Limit 15: obie potrzeby, sekwencyjnie 18:45–18:55 i 18:55–19:00. Limit 10: tylko Julia, Adam `TIME_WINDOW`.
+- **Role Switch:** po `COMPLETED` Julia–Ola i obustronnej zgodzie: gotowanie Julii (następny dzień 13:00) + potrzeba Oli „nauczyć się taniego posiłku”, `roles_swapped: true`.
+
+## Otwarte pytania
+
+1. Frontend ma dziś typy w `camelCase`: w 3.8 klient HTTP mapuje `snake_case` → `camelCase` w jednym miejscu (`frontend/src/api/`). Alternatywa: frontend przechodzi na `snake_case`.
+2. `GET /api/me/home`: nie ma go w §7; proponuję go dla ekranu Start (zamiast kilku zapytań). Do potwierdzenia przez B.
+3. Edycja limitu przy `POST /api/fusions` (`extra_budget_minutes`) zamiast osobnego `PATCH /plans`: prościej dla UI; serwer i tak waliduje cały plan.
+4. Czy `POST /api/demo/reset` ma być dostępny tylko przy `STYK_DEMO_MODE=1`? (proponuję tak).

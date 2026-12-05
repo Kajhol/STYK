@@ -1,0 +1,147 @@
+{
+  "presets": [
+    {
+      "id": "ksero",
+      "label": "Ksero",
+      "mode": "ALONG",
+      "title": "Idę na ksero, potem na wydział",
+      "tags": [
+        "odbior",
+        "wydruk",
+        "przekazanie"
+      ],
+      "place_ids": [
+        "akademik",
+        "ksero",
+        "sklep",
+        "wydzial"
+      ],
+      "capabilities": [
+        {
+          "tag": "odbior",
+          "type": "TASK",
+          "label": "Odbiór i przekazanie drobnej rzeczy",
+          "quantity": 3,
+          "conditions": "Tylko rzeczy opłacone i niepoufne"
+        }
+      ]
+    },
+    {
+      "id": "zakupy",
+      "label": "Zakupy",
+      "mode": "ALONG",
+      "title": "Idę do sklepu",
+      "tags": [
+        "zakupy",
+        "odbior"
+      ],
+      "place_ids": [
+        "akademik",
+        "sklep"
+      ],
+      "capabilities": [
+        {
+          "tag": "zakup",
+          "type": "TASK",
+          "label": "Drobny zakup w zaakceptowanym sklepie",
+          "quantity": 2,
+          "conditions": "Kwota jawna, odmowa bez konsekwencji"
+        }
+      ]
+    },
+    {
+      "id": "wydzial",
+      "label": "Do wydziału",
+      "mode": "ALONG",
+      "title": "Idę na wydział",
+      "tags": [
+        "przekazanie"
+      ],
+      "place_ids": [
+        "akademik",
+        "wydzial"
+      ],
+      "capabilities": [
+        {
+          "tag": "przekazanie",
+          "type": "TASK",
+          "label": "Przekazanie w publicznym punkcie",
+          "quantity": 3,
+          "conditions": ""
+        }
+      ]
+    },
+    {
+      "id": "szycie",
+      "label": "Szycie",
+      "mode": "TOGETHER",
+      "title": "Przerabiam ubrania",
+      "tags": [
+        "szycie",
+        "naprawa_odziezy"
+      ],
+      "place_ids": [
+        "pracownia"
+      ],
+      "capabilities": [
+        {
+          "tag": "maszyna_do_szycia",
+          "type": "ITEM",
+          "label": "Maszyna do szycia",
+          "quantity": 1,
+          "conditions": "Obsługa w obecności właściciela"
+        },
+        {
+          "tag": "szycie_podstawy",
+          "type": "SKILL",
+          "label": "Podstawy szycia",
+          "quantity": 1,
+          "conditions": ""
+        }
+      ]
+    },
+    {
+      "id": "gotowanie",
+      "label": "Gotowanie",
+      "mode": "TOGETHER",
+      "title": "Gotuję obiad",
+      "tags": [
+        "gotowanie",
+        "nauka_gotowania"
+      ],
+      "place_ids": [
+        "kuchnia"
+      ],
+      "capabilities": [
+        {
+          "tag": "nauka_gotowania",
+          "type": "SKILL",
+          "label": "Podstawy gotowania",
+          "quantity": 1,
+          "conditions": ""
+        }
+      ]
+    },
+    {
+      "id": "nauka",
+      "label": "Nauka",
+      "mode": "TOGETHER",
+      "title": "Uczę się w pracowni",
+      "tags": [
+        "nauka"
+      ],
+      "place_ids": [
+        "pracownia"
+      ],
+      "capabilities": [
+        {
+          "tag": "nauka_razem",
+          "type": "SKILL",
+          "label": "Wspólna nauka",
+          "quantity": 2,
+          "conditions": ""
+        }
+      ]
+    }
+  ]
+}

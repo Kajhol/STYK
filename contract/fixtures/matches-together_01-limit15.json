@@ -1,0 +1,169 @@
+{
+  "plan_id": "together_01",
+  "mode": "TOGETHER",
+  "extra_budget_minutes": 15,
+  "preview": false,
+  "accept_until": "2026-12-06T17:45:00+01:00",
+  "best": {
+    "need_ids": [
+      "pants_01",
+      "pocket_01"
+    ],
+    "needs": [
+      {
+        "id": "pants_01",
+        "requester": {
+          "id": "u_julia",
+          "display_name": "Julia"
+        },
+        "community_id": "kampus_demo",
+        "title": "Chcę naprawić spodnie",
+        "required_tags": [
+          "naprawa_odziezy"
+        ],
+        "allowed_modes": [
+          "TOGETHER"
+        ],
+        "service_place_id": "pracownia",
+        "handover_place_id": null,
+        "earliest_at": "2026-12-06T18:45:00+01:00",
+        "deadline_at": "2026-12-06T19:00:00+01:00",
+        "service_minutes": 10,
+        "quantity": 1,
+        "estimated_cost_grosz": 0,
+        "max_cost_grosz": 0,
+        "status": "OPEN",
+        "version": 1
+      },
+      {
+        "id": "pocket_01",
+        "requester": {
+          "id": "u_adam",
+          "display_name": "Adam"
+        },
+        "community_id": "kampus_demo",
+        "title": "Chcę zaszyć kieszeń",
+        "required_tags": [
+          "naprawa_odziezy"
+        ],
+        "allowed_modes": [
+          "TOGETHER"
+        ],
+        "service_place_id": "pracownia",
+        "handover_place_id": null,
+        "earliest_at": "2026-12-06T18:55:00+01:00",
+        "deadline_at": "2026-12-06T19:00:00+01:00",
+        "service_minutes": 5,
+        "quantity": 1,
+        "estimated_cost_grosz": 0,
+        "max_cost_grosz": 0,
+        "status": "OPEN",
+        "version": 1
+      }
+    ],
+    "baseline_minutes": 45,
+    "proposed_minutes": 60,
+    "delta_minutes": 15,
+    "estimated": true,
+    "start_at": "2026-12-06T18:00:00+01:00",
+    "end_at": "2026-12-06T19:00:00+01:00",
+    "steps": [
+      {
+        "kind": "BASE",
+        "place_id": "pracownia",
+        "start_at": "2026-12-06T18:00:00+01:00",
+        "end_at": "2026-12-06T18:45:00+01:00",
+        "label": "Ola: przerabiam ubrania",
+        "need_ids": []
+      },
+      {
+        "kind": "EXTRA",
+        "place_id": "pracownia",
+        "start_at": "2026-12-06T18:45:00+01:00",
+        "end_at": "2026-12-06T18:55:00+01:00",
+        "label": "Julia: chcę naprawić spodnie",
+        "need_ids": [
+          "pants_01"
+        ]
+      },
+      {
+        "kind": "EXTRA",
+        "place_id": "pracownia",
+        "start_at": "2026-12-06T18:55:00+01:00",
+        "end_at": "2026-12-06T19:00:00+01:00",
+        "label": "Adam: chcę zaszyć kieszeń",
+        "need_ids": [
+          "pocket_01"
+        ]
+      }
+    ],
+    "explanation": "Kolejne osoby po Twojej czynności, jedna po drugiej, bez równoległego użycia maszyny."
+  },
+  "alternatives": [
+    {
+      "need_ids": [
+        "pants_01"
+      ],
+      "needs": [
+        {
+          "id": "pants_01",
+          "requester": {
+            "id": "u_julia",
+            "display_name": "Julia"
+          },
+          "community_id": "kampus_demo",
+          "title": "Chcę naprawić spodnie",
+          "required_tags": [
+            "naprawa_odziezy"
+          ],
+          "allowed_modes": [
+            "TOGETHER"
+          ],
+          "service_place_id": "pracownia",
+          "handover_place_id": null,
+          "earliest_at": "2026-12-06T18:45:00+01:00",
+          "deadline_at": "2026-12-06T19:00:00+01:00",
+          "service_minutes": 10,
+          "quantity": 1,
+          "estimated_cost_grosz": 0,
+          "max_cost_grosz": 0,
+          "status": "OPEN",
+          "version": 1
+        }
+      ],
+      "baseline_minutes": 45,
+      "proposed_minutes": 55,
+      "delta_minutes": 10,
+      "estimated": true,
+      "start_at": "2026-12-06T18:00:00+01:00",
+      "end_at": "2026-12-06T18:55:00+01:00",
+      "steps": [
+        {
+          "kind": "BASE",
+          "place_id": "pracownia",
+          "start_at": "2026-12-06T18:00:00+01:00",
+          "end_at": "2026-12-06T18:45:00+01:00",
+          "label": "Ola: przerabiam ubrania",
+          "need_ids": []
+        },
+        {
+          "kind": "EXTRA",
+          "place_id": "pracownia",
+          "start_at": "2026-12-06T18:45:00+01:00",
+          "end_at": "2026-12-06T18:55:00+01:00",
+          "label": "Julia: chcę naprawić spodnie",
+          "need_ids": [
+            "pants_01"
+          ]
+        }
+      ],
+      "explanation": "Kolejne osoby po Twojej czynności, jedna po drugiej, bez równoległego użycia maszyny."
+    }
+  ],
+  "rejected": [],
+  "searched": {
+    "candidates": 2,
+    "subsets": 3
+  },
+  "note": "Adam (pocket_01) nie ma osobnej alternatywy: jest dostępny od 18:55, więc sam też zaczyna 18:55 i mieści się tylko w oknie do 19:00."
+}

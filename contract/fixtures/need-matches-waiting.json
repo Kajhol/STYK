@@ -1,0 +1,29 @@
+{
+  "need": {
+    "id": "need_lutownica",
+    "requester": {
+      "id": "u_kasia",
+      "display_name": "Kasia"
+    },
+    "community_id": "kampus_demo",
+    "title": "Pożyczyć lutownicę na 30 min",
+    "required_tags": [
+      "lutowanie"
+    ],
+    "allowed_modes": [
+      "TOGETHER"
+    ],
+    "service_place_id": "pracownia",
+    "handover_place_id": null,
+    "earliest_at": "2026-12-06T10:00:00+01:00",
+    "deadline_at": "2026-12-06T14:00:00+01:00",
+    "service_minutes": 30,
+    "quantity": 1,
+    "estimated_cost_grosz": 0,
+    "max_cost_grosz": 0,
+    "status": "OPEN",
+    "version": 1
+  },
+  "plans": [],
+  "note": "Brak pasującego planu = stan oczekiwania, nie sztuczny match (§4.1)."
+}

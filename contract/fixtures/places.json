@@ -1,0 +1,77 @@
+{
+  "places": [
+    {
+      "id": "akademik",
+      "label": "Akademik, wejście główne",
+      "public_zone": true,
+      "x": 10,
+      "y": 72
+    },
+    {
+      "id": "ksero",
+      "label": "Ksero przy bibliotece",
+      "public_zone": true,
+      "x": 36,
+      "y": 38
+    },
+    {
+      "id": "sklep",
+      "label": "Sklep elektroniczny",
+      "public_zone": true,
+      "x": 62,
+      "y": 60
+    },
+    {
+      "id": "wydzial",
+      "label": "Wydział, hol",
+      "public_zone": true,
+      "x": 90,
+      "y": 24
+    },
+    {
+      "id": "paczkomat",
+      "label": "Punkt odbioru paczek",
+      "public_zone": true,
+      "x": 70,
+      "y": 90
+    },
+    {
+      "id": "pracownia",
+      "label": "Akademik, pracownia wspólna",
+      "public_zone": true,
+      "x": 18,
+      "y": 50
+    },
+    {
+      "id": "kuchnia",
+      "label": "Akademik, kuchnia wspólna",
+      "public_zone": true,
+      "x": 24,
+      "y": 86
+    }
+  ],
+  "edges": [
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "ksero",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "sklep",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "wydzial",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "paczkomat",
+      "travel_minutes": 6
+    }
+  ],
+  "schematic": true,
+  "note": "Fikcyjny schemat kampusu; czasy szacunkowe, nie pomiar."
+}
