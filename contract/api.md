@@ -23,6 +23,17 @@ Zmiana kontraktu = osobny PR tylko w `contract/`, zatwierdzony przez B i C.
 Nagłówek **`X-Demo-User: u_julia`** na każdym żądaniu, które dotyczy użytkownika. Brak nagłówka tam, gdzie jest wymagany → `401 UNAUTHENTICATED`.
 Serwer bierze aktora wyłącznie z nagłówka (nie z body). W produkcji zastąpi go prawdziwa sesja.
 
+### Logowanie kontem Polsl (opcjonalne, obok konta demo)
+
+Student loguje się kontem `@student.polsl.pl` (pracownik `@polsl.pl`) przez Microsoft Entra ID, u Polsl dalej przez ADFS uczelni; STYK nie widzi hasła.
+Po logowaniu serwer ustawia ciasteczko **`styk_session`** (HttpOnly, SameSite=Lax) i bierze aktora z niego. Kolejność: sesja, potem `X-Demo-User`.
+Bez `STYK_MS_CLIENT_ID` logowanie jest wyłączone (`GET /api/auth/providers` → `microsoft: false`), a wszystko działa na kontach demo (T13).
+Logowanie to benefit (odznaka), nie warunek korzystania z apki. Odznaka znaczy „zalogowany kontem Polsl”, nie „zweryfikowany w USOS”.
+
+- Start: przeglądarka przechodzi (pełna nawigacja, nie `fetch`) na `GET /api/auth/microsoft/login`.
+- Powrót: serwer przekierowuje na `STYK_APP_URL` z `?login=ok` albo `?login_error=KOD` (`MS_DENIED` + `ms_error`, np. `consent_required` gdy uczelnia wymaga zgody administratora; `STATE_MISMATCH`; `TOKEN_EXCHANGE_FAILED`; `TOKEN_INVALID`; `WRONG_TENANT`; `DOMAIN_NOT_ALLOWED`).
+- `verification` w `GET /api/me`: `null` dla kont demo, inaczej `{provider: "microsoft", email, affiliation: "student" | "staff", verified_at}`.
+
 ### Błędy
 
 Zawsze ten sam kształt ([`fixtures/errors.json`](fixtures/errors.json)):
@@ -34,7 +45,8 @@ Zawsze ten sam kształt ([`fixtures/errors.json`](fixtures/errors.json)):
 | Status | `code` | Kiedy |
 |---|---|---|
 | 400 | `VALIDATION` | Złe dane; `details.fields` mapuje pole → komunikat do pokazania przy polu |
-| 401 | `UNAUTHENTICATED` | Brak `X-Demo-User` |
+| 401 | `UNAUTHENTICATED` | Brak sesji i `X-Demo-User` |
+| 404 | `AUTH_DISABLED` | Logowanie Microsoft nie jest skonfigurowane (brak `STYK_MS_CLIENT_ID`) |
 | 403 | `FORBIDDEN` | Aktor nie jest stroną (np. cudza fuzja, nie-gospodarz wybiera potrzeby) |
 | 404 | `NOT_FOUND` | Brak zasobu |
 | 409 | `PLAN_EXPIRED` | Po `accept_until` (TTL sprawdza serwer, T07) |
@@ -55,7 +67,7 @@ Zawsze ten sam kształt ([`fixtures/errors.json`](fixtures/errors.json)):
 ## Kody przyczyn odrzucenia (`rejected[].code`)
 
 `MODE_MISMATCH`, `TAG_MISMATCH`, `PLACE_NOT_ALLOWED`, `TIME_WINDOW`, `OVER_BUDGET`, `OVER_COST`, `CAPACITY`, `PLAN_EXPIRED`, `NEED_RESERVED`, `BLOCKED`.
-Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutralny („Niedostępne”) i nie zdradza, kto kogo zablokował.
+Każde odrzucenie ma też `reason` po polsku. Tekst `reason` i `explanation` generuje silnik; w fixtures to przykłady, UI nie porównuje ich dosłownie (opiera się na `code`). Przy `BLOCKED` reason jest neutralny („Niedostępne”) i nie zdradza, kto kogo zablokował.
 
 ## Obiekty
 
@@ -91,8 +103,13 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
 | `POST /api/demo/reset` | nie | — | `demo-reset.json`: przywraca seed scenariuszy A i B |
 | `GET /api/places` | nie | — | `places.json` (punkty + krawędzie schematu) |
 | `GET /api/presets` | nie | — | `presets.json` |
+| `GET /api/auth/providers` | nie | — | `{microsoft: bool, demo: bool}`: czy pokazać przycisk „Zaloguj przez Microsoft” |
+| `GET /api/auth/microsoft/login` | nie | — | `302` do Microsoftu (nawigacja przeglądarki); `404 AUTH_DISABLED` bez konfiguracji |
+| `GET /api/auth/microsoft/callback` | nie | `?code&state` od Microsoftu | `302` na `STYK_APP_URL?login=ok` + ciasteczko `styk_session`, albo `?login_error=KOD` |
+| `POST /api/auth/logout` | — | — | `{ok: true}`; usuwa sesję i ciasteczko |
+| `GET /api/me` | tak (sesja lub demo) | — | `{id, display_name, verification}` |
 | `GET /api/me/home` | tak | — | `{plans: Plan[], needs: Need[], assignments_to_decide: Assignment[]}`: aktywne rzeczy aktora |
-| `POST /api/plans` | tak | `{mode, preset_id?, title, start_at, place_ids[], capability_tags[], extra_budget_minutes, ttl_minutes, max_requests, max_cost_grosz, conditions[]}` | `201 {plan}` (`plan-along_01.json`) |
+| `POST /api/plans` | tak | `{mode, preset_id?, title, start_at, base_end_at?, place_ids[], allowed_detour_place_ids[]?, capability_tags[], extra_budget_minutes, ttl_minutes, max_requests, max_cost_grosz, conditions[]}` | `201 {plan}` (`plan-along_01.json`); zasady pól pod tabelą |
 | `PATCH /api/plans/{id}` | tak (gospodarz) | `{version, ...pola do zmiany}` | `{plan}`; unieważnia niepotwierdzone, niezgodne sugestie |
 | `GET /api/plans/{id}` | tak | — | `{plan}` |
 | `POST /api/needs` | tak | `{title, required_tags[], allowed_modes[], service_place_id, handover_place_id?, earliest_at, deadline_at, service_minutes, quantity, estimated_cost_grosz, max_cost_grosz}` | `201 {need}` |
@@ -110,6 +127,19 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
 | `GET /api/follow-ups/consents` | tak | — | `{consents: [{completed_assignment_id, other_user, opt_in, updated_at}]}`: **tylko zgody aktora** |
 | `POST /api/assignments/{id}/follow-up` | tak (strona, po `COMPLETED`) | `{opt_in: true\|false}` | `follow-up-consent-ola.json` |
 | `GET /api/follow-ups` | tak | — | `follow-ups-mutual.json` przy obustronnej zgodzie i realnym dopasowaniu; `follow-ups-one-sided.json` w każdym innym przypadku |
+
+### Asystent AI (`/api/ai/*`, PR #22)
+
+Zasada: **AI proponuje, silnik weryfikuje.** Nic nie jest zapisywane, nic nie zmienia dopasowań. `source` mówi uczciwie, kto dał podpowiedź: `llm`, `rules` (fallback regułowy, także bez `ANTHROPIC_API_KEY`) albo `engine`. Bez klucza wszystkie endpointy działają (T13). Tekst wejściowy: 1–300 znaków.
+
+| Metoda i ścieżka | `X-Demo-User` | Request | Odpowiedź |
+|---|---|---|---|
+| `POST /api/ai/need-draft` | tak | `{text}` | `{draft: {title, required_tags[], allowed_modes[], service_place_id\|null, handover_place_id\|null, earliest_at, deadline_at, service_minutes, max_cost_grosz}, filled_by: {pole: llm\|rules\|default}, source: llm\|rules, confirm_required: true}`. `draft` przechodzi walidację `POST /api/needs` bez zmian; użytkownik sprawdza pola i sam wysyła |
+| `POST /api/ai/plan-hints` | tak | `{text, preset_id?, capability_tags[]}` | `{hints: [{tag, label, type, conditions, reason}], source, confirm_required: true}`: najwyżej 3 zdolności z katalogu, których plan jeszcze nie ma; do `capability_tags` trafiają dopiero po kliknięciu „Dodaj” |
+| `GET /api/ai/plans/{id}/explanation?extra_budget_minutes=4` | tak (gospodarz) | parametr opcjonalny jak w `matches` | `{text, source: llm\|engine, estimated: true}`: wynik `matches` jednym zdaniem. Tekst LLM przechodzi walidator (tylko liczby z silnika, minuty jako szacunek, bez zakazanych twierdzeń), inaczej deterministyczny opis silnika |
+| `GET /api/ai/plans/{id}/near-misses` | tak (gospodarz) | — | `{near_misses: [{need, missing_tags[], similar_tags[], reasons[]}], requires_agreement: true, counts_as_match: false}`: potrzeby w trybie planu, którym brakuje tylko tagu podobnego do oferowanego (tabela `RELATED` w `app/ai/near.py` albo wspólne słowo). **Nigdy** nie trafiają do `best`, `alternatives`, `rejected` ani rankingu |
+
+Błędy jak w reszcie API: `401` bez `X-Demo-User`, `400 VALIDATION_ERROR` dla pustego lub za długiego tekstu, `403` dla nie-gospodarza, `404` dla nieznanego planu.
 
 ### Odpowiedź `matches` (najważniejsza dla Radaru)
 
@@ -133,6 +163,19 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
 - `rejected` = (1) potrzeby, które same są wykonalne (są w `alternatives`), ale nie mieszczą się w `best` razem z pozostałymi, z kodem mówiącym dlaczego (np. `OVER_BUDGET` przy limicie 4); potem (2) potrzeby niewykonalne nawet osobno (np. `PLACE_NOT_ALLOWED`).
 - Ranking paczek: więcej różnych potrzeb → niższa delta → najbliższy deadline → stabilne ID.
 
+### `POST /api/plans`: zasady pól
+
+- `base_end_at`, czyli do której gospodarz robi swoje:
+  - **Together: wymagane**, po `start_at`, najwyżej 12 godz. później. Bez niego `400 VALIDATION` z `details.base_end_at = "Podaj, do której robisz swoje."`. Kolejne osoby dołączają sekwencyjnie od tej chwili (§4.2).
+  - **Along: pomijane**, koniec trasy bazowej liczy serwer z grafu kampusu (`start_at` + suma krawędzi trasy).
+- `allowed_detour_place_ids[]` (opcjonalne, domyślnie `[]`): dodatkowe publiczne punkty, przez które gospodarz zgadza się zboczyć.
+- `capability_tags[]`: co najmniej jeden tag z katalogu zdolności presetów (`GET /api/presets`, `capabilities[].tag`), także przy planie bez presetu (`preset_id` pominięte). Pusta lista albo nieznany tag: `400` przy polu `capability_tags`.
+- `extra_budget_minutes`: 0–60. Gdy `preset_id` jest podane, jego `mode` musi się zgadzać z `mode` planu.
+
+### Rezerwacja (`reservation` w odpowiedzi na `accept`)
+
+`id, plan_id, need_id, assignment_id, start_at, end_at, extra_minutes, cost_grosz, status`. `status`: `CONFIRMED` (aktywna) albo `RELEASED` (zwolniona po anulowaniu).
+
 ## Prywatność w odpowiedziach
 
 - `GET /api/follow-ups` przy zgodzie tylko jednej strony zwraca **dokładnie** to samo co przy braku zgody (`follow-ups-one-sided.json`). Zgoda drugiej osoby nigdy nie jest zwracana (T12).
@@ -148,9 +191,10 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
   Limit 15: obie potrzeby, sekwencyjnie 18:45–18:55 i 18:55–19:00. Limit 10: tylko Julia, Adam `TIME_WINDOW`.
 - **Role Switch:** po `COMPLETED` Julia–Ola i obustronnej zgodzie: gotowanie Julii (następny dzień 13:00) + potrzeba Oli „nauczyć się taniego posiłku”, `roles_swapped: true`.
 
-## Otwarte pytania
+## Ustalenia (dawne otwarte pytania)
 
-1. Frontend ma dziś typy w `camelCase`: w 3.8 klient HTTP mapuje `snake_case` → `camelCase` w jednym miejscu (`frontend/src/api/`). Alternatywa: frontend przechodzi na `snake_case`.
-2. `GET /api/me/home`: nie ma go w §7; proponuję go dla ekranu Start (zamiast kilku zapytań). Do potwierdzenia przez B.
-3. Edycja limitu przy `POST /api/fusions` (`extra_budget_minutes`) zamiast osobnego `PATCH /plans`: prościej dla UI; serwer i tak waliduje cały plan.
-4. Czy `POST /api/demo/reset` ma być dostępny tylko przy `STYK_DEMO_MODE=1`? (proponuję tak).
+1. Klient HTTP frontendu mapuje `snake_case` → `camelCase` w jednym miejscu (`frontend/src/api/httpApi.ts`). API zostaje w `snake_case`.
+2. `GET /api/me/home` zostaje: jedno zapytanie dla ekranu Start (backend 2.6).
+3. Limit zmienia się przy `POST /api/fusions` (`extra_budget_minutes`); zmiana limitu podbija `version` planu. Serwer i tak waliduje cały plan.
+4. `POST /api/demo/reset` działa tylko przy `STYK_DEMO_MODE=1`.
+5. `created_at` planu Together w seedzie to `T` (moment resetu), więc `accept_until` liczy się od resetu, nie z wartości w fixture.

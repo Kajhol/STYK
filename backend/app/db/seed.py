@@ -241,6 +241,8 @@ NEEDS = (
 
 # Kolejność kasowania: najpierw tabele zależne.
 TABLES = (
+    "auth_sessions",
+    "auth_identities",
     "follow_up_consents",
     "reservations",
     "assignments",

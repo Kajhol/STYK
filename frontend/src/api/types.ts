@@ -8,6 +8,13 @@ export type Mode = 'ALONG' | 'TOGETHER'
 
 export type DemoUser = { id: string; displayName: string }
 
+/** Logowanie kontem Polsl (contract/api.md „Logowanie kontem Polsl”). Odznaka = konto uczelniane, nie USOS. */
+export type Affiliation = 'student' | 'staff'
+export type Verification = { provider: 'microsoft'; email: string; affiliation: Affiliation; verifiedAt: IsoDateTime }
+/** GET /api/me: konto z sesji Polsl albo konto demo (`verification: null`). */
+export type Me = { id: string; displayName: string; verification: Verification | null }
+export type AuthProviders = { microsoft: boolean }
+
 /** Publiczny punkt kampusu. x/y to współrzędne schematu (0–100), nie GPS. */
 export type Place = { id: string; label: string; x: number; y: number }
 
@@ -59,6 +66,8 @@ export type PlanDraft = {
   presetId?: PresetId
   title: string
   startAt: IsoDateTime
+  /** Together: do której gospodarz robi swoje (wymagane). Along: pomijane, koniec liczy serwer z grafu. */
+  baseEndAt?: IsoDateTime
   placeIds: string[]
   capabilityTags: string[]
   extraBudgetMinutes: number
@@ -97,6 +106,31 @@ export type NeedDraft = {
   serviceMinutes: number
   maxCostGrosz: number
 }
+
+/** Skąd pochodzi podpowiedź asystenta: LLM, reguły ze słów kluczowych (działają bez klucza) albo wartość domyślna. */
+export type SuggestionSource = 'llm' | 'rules'
+export type SuggestionField = 'title' | 'requiredTags' | 'allowedModes' | 'placeId' | 'earliestAt' | 'deadlineAt' | 'serviceMinutes' | 'maxCostGrosz'
+
+/** POST /ai/need-draft — szkic potrzeby z opisu. Tylko podpowiedź: użytkownik sprawdza pola i sam wysyła. */
+export type NeedSuggestion = {
+  draft: Omit<NeedDraft, 'placeId'> & { placeId: string | null }
+  /** Pola uzupełnione przez asystenta (LLM albo reguły); pozostałe to wartości domyślne. */
+  suggested: SuggestionField[]
+  source: SuggestionSource
+}
+
+/** POST /ai/plan-hints — zasób, który gospodarz może jeszcze zaoferować („ukryte zasoby”). */
+export type OfferHint = Capability & { reason: string }
+export type OfferHints = { hints: OfferHint[]; source: SuggestionSource }
+
+/** GET /ai/plans/{id}/explanation — wynik silnika jednym zdaniem. `engine` = opis z danych silnika (bez LLM). */
+export type PlanExplanation = { text: string; source: 'llm' | 'engine' }
+
+/**
+ * GET /ai/plans/{id}/near-misses — „prawie pasuje”: potrzeba różni się od planu tylko podobnym tagiem.
+ * To nie jest dopasowanie (silnik ją odrzuca); gospodarz może najwyżej uzgodnić i rozszerzyć plan.
+ */
+export type NearMiss = { need: Need; missingTags: string[]; similarTags: string[]; reasons: string[] }
 
 /** Krok trasy (Along) albo okno na osi czasu (Together). */
 export type ScheduleItem = {

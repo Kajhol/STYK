@@ -90,6 +90,32 @@ describe('3.8 Klient HTTP API (contract/fixtures)', () => {
     expect(calls.some((c) => c.url === '/api/demo/reset' && c.method === 'POST')).toBe(true)
   })
 
+  it('POST /api/plans: Together wysyła base_end_at, Along nie (koniec trasy liczy serwer)', async () => {
+    const bodies: Record<string, unknown>[] = []
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url === '/api/places') return mockResponse(placesFixture)
+      bodies.push(JSON.parse(String(init?.body)))
+      return mockResponse(planAlong, 201)
+    })
+    const api = createHttpApi({ fetchImpl: fetchImpl as unknown as typeof fetch })
+    const draft = {
+      title: 'Szyję',
+      startAt: '2026-12-06T18:00:00+01:00',
+      placeIds: ['pracownia'],
+      capabilityTags: ['maszyna_do_szycia'],
+      extraBudgetMinutes: 15,
+      ttlMinutes: 15,
+      maxRequests: 2,
+      maxCostGrosz: 0,
+      conditions: [],
+    }
+    await api.createPlan('u_ola', { ...draft, mode: 'TOGETHER', baseEndAt: '2026-12-06T18:45:00+01:00' })
+    await api.createPlan('u_tomek', { ...draft, mode: 'ALONG', baseEndAt: '2026-12-06T18:45:00+01:00' })
+    expect(bodies[0].base_end_at).toBe('2026-12-06T18:45:00+01:00')
+    expect(bodies[1]).not.toHaveProperty('base_end_at')
+  })
+
   it('parsuje błędy kontraktu (409 PLAN_EXPIRED) jako ApiError z kodem i komunikatem', async () => {
     const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)

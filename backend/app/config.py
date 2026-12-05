@@ -54,3 +54,18 @@ DISPLAY_TIMEZONE = "Europe/Warsaw"
 # Opcjonalny klucz LLM (tylko podpowiadanie tagów z opisu).
 # Aplikacja MUSI działać bez niego (fallback ręczny, T13).
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
+# Model i limit czasu asystenta (app/ai). Po przekroczeniu czasu asystent wraca do reguł.
+LLM_MODEL = os.getenv("STYK_LLM_MODEL", "claude-opus-5-5").strip()
+LLM_TIMEOUT_SECONDS = float(os.getenv("STYK_LLM_TIMEOUT_SECONDS", "15"))
+
+# Logowanie kontem uczelnianym przez Microsoft Entra ID (OIDC, kod autoryzacyjny + PKCE).
+# Bez STYK_MS_CLIENT_ID logowanie jest wyłączone i wszystko działa na kontach demo (T13).
+# Domyślny tenant to Politechnika Śląska (student.polsl.pl i polsl.pl, federacja przez adfs.polsl.pl).
+MS_CLIENT_ID = os.getenv("STYK_MS_CLIENT_ID", "").strip()
+MS_CLIENT_SECRET = os.getenv("STYK_MS_CLIENT_SECRET", "").strip()
+MS_TENANT_ID = os.getenv("STYK_MS_TENANT_ID", "ab840be7-206b-432c-bd22-4c20fdc1b261").strip()
+MS_REDIRECT_URI = os.getenv(
+    "STYK_MS_REDIRECT_URI", "http://localhost:8000/api/auth/microsoft/callback"
+).strip()
+# Dokąd wraca przeglądarka po logowaniu (dev: Vite; demo z jednego serwera: http://localhost:8000/).
+APP_URL = os.getenv("STYK_APP_URL", "http://localhost:5173/ustawienia").strip()
