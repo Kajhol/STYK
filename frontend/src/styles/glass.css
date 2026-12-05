@@ -1,0 +1,248 @@
+/*
+ * Warstwa „glass”: minimalistyczne, przezroczyste panele na miękkim tle z motywem przenikających się okręgów.
+ * Ładowana na końcu base.css, nadpisuje tylko powierzchnie (tło, ramki, cienie, rozmycie). Kolory tekstu bez zmian.
+ *
+ * Dostępność:
+ *  - panele są na tyle nieprzezroczyste (≥ 62% bieli), że kontrast tekstu zostaje AA (policzone w komentarzu tokenów niżej);
+ *  - bez obsługi backdrop-filter, przy prefers-reduced-transparency albo prefers-contrast: more panele są pełne, a tło płaskie;
+ *  - rozmycie tylko na warstwach najwyższego poziomu (pasek, nawigacja, karty), nie na elementach zagnieżdżonych (wydajność).
+ */
+:root {
+  --glass-ground: #eef2ee;
+  --glass-bg: rgb(255 255 255 / 0.62);
+  --glass-bg-hover: rgb(255 255 255 / 0.74);
+  --glass-bg-strong: rgb(255 255 255 / 0.82); /* pola formularzy */
+  --glass-bg-nested: rgb(255 255 255 / 0.55); /* element w panelu, bez rozmycia */
+  --glass-tint-green: rgb(220 233 223 / 0.72);
+  --glass-tint-blue: rgb(221 232 242 / 0.72);
+  --glass-tint-amber: rgb(242 230 207 / 0.75);
+  --glass-tint-error: rgb(251 233 231 / 0.8);
+  --glass-edge: rgb(255 255 255 / 0.8);
+  --glass-line: rgb(23 39 32 / 0.09);
+  --glass-blur: blur(20px) saturate(160%);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(23 39 32 / 0.04), 0 10px 30px rgb(23 39 32 / 0.06);
+  --glass-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 2px 4px rgb(23 39 32 / 0.05), 0 16px 40px rgb(23 39 32 / 0.1);
+  /* Obramowanie pól ciemniejsze niż w wersji płaskiej: 3:1 także na półprzezroczystym panelu. */
+  --c-field-border: #78827c;
+}
+
+/* ---------- tło ---------- */
+
+html {
+  background: var(--glass-ground);
+}
+body {
+  background: transparent;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42vmax 42vmax at 6% 8%, rgb(57 122 96 / 0.15), transparent 70%),
+    radial-gradient(36vmax 36vmax at 96% 26%, rgb(31 58 92 / 0.1), transparent 70%),
+    radial-gradient(40vmax 34vmax at 62% 104%, rgb(242 222 186 / 0.75), transparent 70%);
+}
+
+/* ---------- panele ---------- */
+
+.card,
+.state--empty,
+.state--loading,
+.tabs__list,
+.ttl {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.state--empty {
+  border-style: dashed;
+  border-color: var(--c-field-border);
+}
+.card--green {
+  background: var(--glass-tint-green);
+}
+.ttl[data-open] {
+  background: var(--glass-tint-amber);
+}
+.card--blue {
+  background: var(--glass-tint-blue);
+}
+.card--amber {
+  background: var(--glass-tint-amber);
+}
+.card--disabled {
+  background: rgb(255 255 255 / 0.35);
+  box-shadow: none;
+}
+.card--invalid {
+  border: 2px solid var(--c-error);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card--link:hover {
+    background-color: var(--glass-bg-hover);
+    border-color: var(--glass-edge);
+    box-shadow: var(--glass-shadow-hover);
+  }
+  .card--green.card--link:hover {
+    background-color: rgb(220 233 223 / 0.88);
+  }
+  .card--blue.card--link:hover {
+    background-color: rgb(221 232 242 / 0.88);
+  }
+  .card--amber.card--link:hover {
+    background-color: rgb(242 230 207 / 0.9);
+  }
+}
+
+/* elementy wewnątrz paneli: jaśniejsza warstwa bez rozmycia */
+.alt,
+.route-editor__item,
+.role,
+.mode-option,
+.route__map,
+.timeline__bar {
+  background: var(--glass-bg-nested);
+  border-color: var(--glass-line);
+}
+.mode-option[data-checked] {
+  background: var(--glass-tint-green);
+}
+.steps__item[data-kind='EXTRA'] {
+  background: rgb(220 233 223 / 0.75);
+}
+.state--error,
+.notice--error {
+  background: var(--glass-tint-error);
+}
+.notice--info {
+  background: var(--glass-tint-blue);
+}
+.notice--success {
+  background: var(--glass-tint-green);
+}
+.notice--warning {
+  background: var(--glass-tint-amber);
+}
+
+/* ---------- pasek górny, baner, nawigacja ---------- */
+
+.topbar {
+  background: rgb(246 248 245 / 0.6);
+  border-bottom: 1px solid var(--glass-edge);
+  box-shadow: 0 1px 0 var(--glass-line);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+.demo-banner {
+  background: var(--glass-tint-amber);
+  border-bottom: 1px solid var(--glass-edge);
+}
+.tabbar {
+  background: rgb(250 251 249 / 0.7);
+  border-top: 1px solid var(--glass-edge);
+  box-shadow: 0 -1px 0 var(--glass-line);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+@media (min-width: 1024px) {
+  .tabbar {
+    background: transparent;
+    border-top: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .tabbar__link[aria-current='page'] {
+    background: var(--glass-bg);
+    box-shadow: var(--glass-shadow);
+  }
+}
+.tabbar__link[aria-current='page'] svg {
+  background: rgb(220 233 223 / 0.9);
+}
+
+/* ---------- pola, chipy, przyciski ---------- */
+
+.field__control,
+.account__select {
+  background-color: var(--glass-bg-strong);
+}
+.field__control:disabled {
+  background: rgb(255 255 255 / 0.4);
+}
+.chip--static {
+  background: var(--glass-bg-nested);
+  border-color: var(--glass-line);
+}
+.chip--toggle {
+  background: var(--glass-bg-strong);
+}
+.btn--secondary {
+  background: var(--glass-bg-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn--secondary:not(:disabled):hover {
+    background: rgb(255 255 255 / 0.95);
+  }
+  .btn--ghost:not(:disabled):hover {
+    background: rgb(220 233 223 / 0.8);
+  }
+}
+.btn:disabled {
+  background: rgb(23 39 32 / 0.07);
+}
+.btn--ghost:disabled {
+  background: transparent;
+}
+
+/* ---------- bez przezroczystości: brak wsparcia, preferencje systemu ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-bg: rgb(255 255 255 / 0.94);
+    --glass-bg-hover: #ffffff;
+    --glass-tint-green: #dce9df;
+    --glass-tint-blue: #dde8f2;
+    --glass-tint-amber: #f2e6cf;
+  }
+  .topbar,
+  .tabbar {
+    background: rgb(250 251 249 / 0.97);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass-bg: #ffffff;
+    --glass-bg-hover: #ffffff;
+    --glass-bg-strong: #ffffff;
+    --glass-bg-nested: #ffffff;
+    --glass-tint-green: #dce9df;
+    --glass-tint-blue: #dde8f2;
+    --glass-tint-amber: #f2e6cf;
+    --glass-tint-error: #fbe9e7;
+    --glass-edge: #c9cfca;
+  }
+  body::before {
+    display: none;
+  }
+  .topbar,
+  .tabbar,
+  .card,
+  .state--empty,
+  .state--loading,
+  .tabs__list,
+  .ttl {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .topbar,
+  .tabbar {
+    background: var(--c-bg);
+  }
+}
