@@ -3,12 +3,82 @@
   margin: 0;
   container-type: inline-size;
 }
+.cmap__stage {
+  position: relative;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
 .cmap__canvas {
   position: relative;
   aspect-ratio: 100 / 72;
   border-radius: var(--r-xl);
   background: var(--map-ground);
   overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cmap__canvas--dragging {
+  cursor: grabbing;
+}
+.cmap__controls {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  box-shadow: 0 6px 18px -10px rgb(15 26 28 / 0.35);
+}
+.cmap__ctrl {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  font: 700 var(--t-lg) / 1 var(--font-sign);
+  cursor: pointer;
+  transition: background-color var(--m-out) var(--ease);
+}
+.cmap__ctrl--mode {
+  font-size: var(--t-xs);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: var(--ink);
+  color: var(--on-color);
+  margin-bottom: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cmap__ctrl--mode:hover {
+    background: var(--ink-2);
+  }
+}
+.cmap__ctrl--rot {
+  font-size: var(--t-md);
+}
+.cmap__ctrl--reset {
+  font-size: var(--t-md);
+  border-top: 1px solid var(--rule);
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cmap__ctrl:not(:disabled):hover {
+    background: var(--ground);
+  }
+}
+.cmap__ctrl:disabled {
+  color: var(--muted);
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 .cmap__svg {
   position: absolute;
@@ -29,10 +99,10 @@
 }
 .cmap__casing {
   stroke: var(--map-ground);
-  stroke-width: 3.6;
+  stroke-width: calc(3.6 / var(--map-stroke-scale, 1));
 }
 .cmap__line {
-  stroke-width: 2.1;
+  stroke-width: calc(2.1 / var(--map-stroke-scale, 1));
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
   animation: cmap-draw var(--m-draw) var(--ease) both;
@@ -263,22 +333,123 @@
   outline-offset: -2px;
 }
 
-/* ===== Prawdziwa mapa kampusu (GET /api/map) ===== */
+/* ===== Prawdziwa mapa kampusu (GET /api/map) i bryły 3D GUGiK LoD1 ===== */
+.cmap__ground-grid {
+  fill: none;
+  stroke: var(--map-grid-3d);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.cmap__shadow {
+  fill: var(--map-shadow);
+  pointer-events: none;
+}
 .cmap__building {
   fill: var(--map-building);
   stroke: var(--map-building-edge);
-  stroke-width: 0.25;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
 }
-/* Na mapie linie są cieńsze niż na schemacie: między budynkami jest mniej miejsca */
+.cmap__wall {
+  stroke: var(--map-building-edge);
+  stroke-width: 0.85;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.cmap__wall--light {
+  fill: var(--map-wall-light);
+}
+.cmap__wall--mid {
+  fill: var(--map-wall-mid);
+}
+.cmap__wall--dark {
+  fill: var(--map-wall-dark);
+}
+.cmap__roof {
+  fill: var(--map-roof);
+  stroke: var(--map-building-edge);
+  stroke-width: 0.9;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.cmap__mass--named,
+.cmap__mass--pickable,
+.cmap__point--pickable {
+  cursor: pointer;
+}
+.cmap__mass--selected .cmap__roof {
+  fill: var(--along-soft);
+  stroke: var(--along);
+  stroke-width: 1.25;
+}
+.cmap__mass--selected .cmap__building {
+  fill: var(--along-soft);
+  stroke: var(--along);
+}
+.cmap__mass--named.cmap__mass--hover .cmap__roof,
+.cmap__mass--pickable.cmap__mass--hover .cmap__roof {
+  fill: var(--map-roof-hover);
+  stroke: var(--ink);
+}
+.cmap__mass--named.cmap__mass--hover .cmap__building,
+.cmap__mass--pickable.cmap__mass--hover .cmap__building {
+  fill: var(--map-building-edge);
+}
+/* Subtelna wstęga trasy widoczna przez wyższe budynki z przodu w widoku 3D */
+.cmap__route--xray {
+  pointer-events: none;
+}
+.cmap__line--xray {
+  opacity: 0.42;
+  animation: none;
+  stroke-width: calc(0.85 / var(--map-stroke-scale, 1));
+  stroke-dasharray: 0.7 1.1;
+}
+/* Pionowe szpilki przystanków nad bryłami 3D */
+.cmap__pin {
+  pointer-events: none;
+}
+.cmap__pin-stem {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.cmap__pin-anchor {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.cmap__pin--extra .cmap__pin-anchor {
+  fill: var(--signal);
+  stroke: var(--ink);
+}
+.cmap__tip-meta {
+  opacity: 0.78;
+}
+.cmap__tip-action {
+  margin-top: 2px;
+  font-weight: 700;
+  color: var(--signal);
+}
+.cmap__select-hint {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* Na mapie linie są cieńsze niż na schemacie: biała obwódka daje wyraźny kontrast z bryłami 3D */
 .cmap--geo .cmap__casing {
-  stroke-width: 2.6;
+  stroke: var(--paper);
+  stroke-width: calc(1.9 / var(--map-stroke-scale, 1));
 }
 .cmap--geo .cmap__line {
-  stroke-width: 1.5;
+  stroke-width: calc(1.05 / var(--map-stroke-scale, 1));
 }
 .cmap--geo .cmap__line--base {
-  stroke-width: 0.8;
+  stroke-width: calc(0.65 / var(--map-stroke-scale, 1));
 }
 .cmap__credit {
   margin-top: var(--s-2);

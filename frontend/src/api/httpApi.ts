@@ -452,16 +452,39 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
         width: number
         height: number
         source?: Record<string, string>
-        buildings: { id: string; name: string | null; address?: string | null; polygon: MapPoint[]; holes?: MapPoint[][] }[]
+        buildings: {
+          id: string
+          name: string | null
+          address?: string | null
+          polygon: MapPoint[]
+          holes?: MapPoint[][]
+          height_m?: number | null
+          max_height_m?: number | null
+          height_source?: string | null
+          parts?: { polygon: MapPoint[]; height_m: number }[]
+        }[]
         places: { id: string; label: string; point: MapPoint; building_id?: string | null }[]
         routes: { from_place_id: string; to_place_id: string; travel_minutes: number; path: MapPoint[] }[]
       }
       const m = await request<RawMap>('/api/map')
+      const hasHeights = Boolean(m.source?.heights || m.buildings.some((b) => b.height_m != null))
       return {
         width: m.width,
         height: m.height,
-        attribution: '© OpenStreetMap contributors (ODbL); obrysy budynków: zespół STYK',
-        buildings: m.buildings.map((b) => ({ id: b.id, name: b.name, address: b.address ?? null, polygon: b.polygon, holes: b.holes ?? [] })),
+        attribution: hasHeights
+          ? '© OpenStreetMap contributors (ODbL); wysokości: GUGiK LoD1; obrysy: zespół STYK'
+          : '© OpenStreetMap contributors (ODbL); obrysy budynków: zespół STYK',
+        buildings: m.buildings.map((b) => ({
+          id: b.id,
+          name: b.name,
+          address: b.address ?? null,
+          polygon: b.polygon,
+          holes: b.holes ?? [],
+          heightM: b.height_m ?? null,
+          maxHeightM: b.max_height_m ?? null,
+          heightSource: b.height_source ?? null,
+          parts: b.parts?.map((pt) => ({ polygon: pt.polygon, heightM: pt.height_m })) ?? [],
+        })),
         places: m.places.map((p) => ({ id: p.id, label: p.label, point: p.point, buildingId: p.building_id ?? null })),
         routes: m.routes.map((r) => ({ from: r.from_place_id, to: r.to_place_id, minutes: r.travel_minutes, path: r.path })),
       }

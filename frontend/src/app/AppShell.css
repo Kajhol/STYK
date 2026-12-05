@@ -13,9 +13,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--s-3) var(--s-4);
   min-height: var(--head-h);
-  padding: var(--s-2) max(var(--gut), calc((100% - var(--wrap)) / 2));
+  padding: var(--s-2) var(--gut);
   /* Przezroczyste: pod spodem widać pas nagłówka ekranu (i aurę na „Twój dzień”), bez szwu kolorów */
   background: transparent;
   color: var(--on-band);
@@ -38,9 +39,19 @@
   text-decoration: none;
 }
 .brand__name {
+  display: inline-flex;
   font: 800 1.625rem / 1 var(--font-sign);
   font-stretch: 78%;
   letter-spacing: -0.02em;
+}
+.brand__s {
+  color: var(--along-on-band);
+}
+.brand__ty {
+  color: var(--on-band);
+}
+.brand__k {
+  color: var(--together-on-band);
 }
 .topbar .logo-mark__ring--a {
   stroke: var(--along-on-band);
@@ -125,14 +136,15 @@
   color: var(--signal);
 }
 .account__select {
-  min-height: 40px;
+  height: 40px;
   padding: 0 var(--s-6) 0 var(--s-4);
   border: 0;
   border-radius: var(--r-md);
   background: var(--paper) var(--select-chevron) no-repeat right var(--s-3) center / 12px;
   color: var(--ink);
+  -webkit-appearance: none;
   appearance: none;
-  font: 500 var(--t-sm) / 1 var(--font-sign);
+  font: 500 var(--t-sm) / 1.2 var(--font-sign);
   cursor: pointer;
   transition: background-color var(--m-out) var(--ease);
 }
@@ -288,6 +300,25 @@
   }
   .main {
     padding-bottom: var(--s-9);
+  }
+}
+
+/* Szeroki ekran: logo dociągnięte do lewej, nawigacja na środku, ustawienia i konto do prawej */
+@media (min-width: 1100px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    align-items: center;
+  }
+  .topbar .brand {
+    justify-self: start;
+  }
+  .topbar .tabbar {
+    justify-self: center;
+  }
+  .topbar .topbar__right {
+    justify-self: end;
+    margin-left: 0;
   }
 }
 

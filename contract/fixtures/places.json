@@ -39,7 +39,7 @@
       "id": "pracownia",
       "label": "DS „Elektron”, pracownia wspólna",
       "public_zone": true,
-      "x": 39,
+      "x": 39.0,
       "y": 79.6
     },
     {
@@ -48,6 +48,188 @@
       "public_zone": true,
       "x": 40.3,
       "y": 84.6
+    },
+    {
+      "id": "b02",
+      "label": "Wydział Inżynierii Środowiska i Energetyki, budynek C",
+      "public_zone": true,
+      "x": 47.5,
+      "y": 7.2
+    },
+    {
+      "id": "b03",
+      "label": "„Szara chemia”",
+      "public_zone": true,
+      "x": 3.8,
+      "y": 14.6
+    },
+    {
+      "id": "b05",
+      "label": "Wydział Inżynierii Środowiska i Energetyki, budynek B",
+      "public_zone": true,
+      "x": 48.2,
+      "y": 12.6
+    },
+    {
+      "id": "b06",
+      "label": "Laboratorium cieplnych procesów wysokotemperaturowych",
+      "public_zone": true,
+      "x": 52.5,
+      "y": 14.5
+    },
+    {
+      "id": "b07",
+      "label": "Wydział Inżynierii Środowiska i Energetyki, budynek A",
+      "public_zone": true,
+      "x": 46.9,
+      "y": 15.2
+    },
+    {
+      "id": "b08",
+      "label": "Centrum Nowych Technologii",
+      "public_zone": true,
+      "x": 60.7,
+      "y": 14.9
+    },
+    {
+      "id": "b09",
+      "label": "Hala Maszyn Cieplnych",
+      "public_zone": true,
+      "x": 56.1,
+      "y": 16.0
+    },
+    {
+      "id": "b10",
+      "label": "„Czerwona chemia”",
+      "public_zone": true,
+      "x": 8.9,
+      "y": 20.0
+    },
+    {
+      "id": "b11",
+      "label": "Wydział Architektury",
+      "public_zone": true,
+      "x": 7.5,
+      "y": 22.1
+    },
+    {
+      "id": "b12",
+      "label": "Wydział Mechaniczny Technologiczny",
+      "public_zone": true,
+      "x": 51.3,
+      "y": 25.0
+    },
+    {
+      "id": "b16",
+      "label": "Centrum Edukacyjno-Kongresowe",
+      "public_zone": true,
+      "x": 55.5,
+      "y": 23.4
+    },
+    {
+      "id": "b18",
+      "label": "Wydział Chemiczny",
+      "public_zone": true,
+      "x": 31.1,
+      "y": 33.4
+    },
+    {
+      "id": "b19",
+      "label": "Wydział Matematyki Stosowanej i Biblioteka Główna",
+      "public_zone": true,
+      "x": 45.4,
+      "y": 33.1
+    },
+    {
+      "id": "b21",
+      "label": "Wydział Górnictwa, Inżynierii Bezpieczeństwa i Automatyki Przemysłowej",
+      "public_zone": true,
+      "x": 17.6,
+      "y": 37.8
+    },
+    {
+      "id": "b23",
+      "label": "Wydział Budownictwa",
+      "public_zone": true,
+      "x": 32.1,
+      "y": 46.8
+    },
+    {
+      "id": "b25",
+      "label": "Hala „Nowa”, Ośrodek Sportu",
+      "public_zone": true,
+      "x": 44.2,
+      "y": 50.3
+    },
+    {
+      "id": "b26",
+      "label": "Wydział Elektryczny, budynek B",
+      "public_zone": true,
+      "x": 21.5,
+      "y": 55.9
+    },
+    {
+      "id": "b28",
+      "label": "Stołówka „Na Łużyckiej”",
+      "public_zone": true,
+      "x": 14.7,
+      "y": 60.2
+    },
+    {
+      "id": "b30",
+      "label": "Domy studenckie przy ul. Łużyckiej",
+      "public_zone": true,
+      "x": 19.2,
+      "y": 62.8
+    },
+    {
+      "id": "b31",
+      "label": "Lodowisko „Tafla”",
+      "public_zone": true,
+      "x": 83.8,
+      "y": 72.6
+    },
+    {
+      "id": "b32",
+      "label": "Dom Studencki „Barbara”",
+      "public_zone": true,
+      "x": 23.7,
+      "y": 70.6
+    },
+    {
+      "id": "b33",
+      "label": "Ośrodek Sportu Politechniki Śląskiej",
+      "public_zone": true,
+      "x": 60.9,
+      "y": 74.3
+    },
+    {
+      "id": "b34",
+      "label": "Dom Studencki „Ondraszek”",
+      "public_zone": true,
+      "x": 33.6,
+      "y": 77.0
+    },
+    {
+      "id": "b37",
+      "label": "Dom Studencki „Karolinka”",
+      "public_zone": true,
+      "x": 45.0,
+      "y": 82.9
+    },
+    {
+      "id": "b40",
+      "label": "Dom Studencki „Karlik”",
+      "public_zone": true,
+      "x": 47.9,
+      "y": 85.7
+    },
+    {
+      "id": "b41",
+      "label": "Centrum Kultury Studenckiej „Mrowisko”",
+      "public_zone": true,
+      "x": 35.1,
+      "y": 89.0
     }
   ],
   "edges": [
@@ -82,6 +264,136 @@
       "travel_minutes": 1
     },
     {
+      "from_place_id": "akademik",
+      "to_place_id": "b02",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b03",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b05",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b06",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b07",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b08",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b09",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b10",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b11",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b12",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b16",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b18",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b19",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b21",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b23",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b25",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b26",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b28",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b30",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b31",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b32",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b33",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b34",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b37",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b40",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "akademik",
+      "to_place_id": "b41",
+      "travel_minutes": 2
+    },
+    {
       "from_place_id": "ksero",
       "to_place_id": "sklep",
       "travel_minutes": 5
@@ -107,6 +419,136 @@
       "travel_minutes": 5
     },
     {
+      "from_place_id": "ksero",
+      "to_place_id": "b02",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b03",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b05",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b06",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b07",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b08",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b09",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b10",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b11",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b12",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b16",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b18",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b19",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b21",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b23",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b25",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b26",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b28",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b30",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b31",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b32",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b33",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b34",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b37",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b40",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "ksero",
+      "to_place_id": "b41",
+      "travel_minutes": 5
+    },
+    {
       "from_place_id": "sklep",
       "to_place_id": "wydzial",
       "travel_minutes": 5
@@ -127,6 +569,136 @@
       "travel_minutes": 3
     },
     {
+      "from_place_id": "sklep",
+      "to_place_id": "b02",
+      "travel_minutes": 13
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b03",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b05",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b06",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b07",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b08",
+      "travel_minutes": 13
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b09",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b10",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b11",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b12",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b16",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b18",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b19",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b21",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b23",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b25",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b26",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b28",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b30",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b31",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b32",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b33",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b34",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b37",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b40",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "sklep",
+      "to_place_id": "b41",
+      "travel_minutes": 2
+    },
+    {
       "from_place_id": "wydzial",
       "to_place_id": "paczkomat",
       "travel_minutes": 6
@@ -142,6 +714,136 @@
       "travel_minutes": 5
     },
     {
+      "from_place_id": "wydzial",
+      "to_place_id": "b02",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b03",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b05",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b06",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b07",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b08",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b09",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b10",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b11",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b12",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b16",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b18",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b19",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b21",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b23",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b25",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b26",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b28",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b30",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b31",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b32",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b33",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b34",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b37",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b40",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "wydzial",
+      "to_place_id": "b41",
+      "travel_minutes": 5
+    },
+    {
       "from_place_id": "paczkomat",
       "to_place_id": "pracownia",
       "travel_minutes": 9
@@ -152,9 +854,2024 @@
       "travel_minutes": 9
     },
     {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b02",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b03",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b05",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b06",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b07",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b08",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b09",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b10",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b11",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b12",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b16",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b18",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b19",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b21",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b23",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b25",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b26",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b28",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b30",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b31",
+      "travel_minutes": 14
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b32",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b33",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b34",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b37",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b40",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "paczkomat",
+      "to_place_id": "b41",
+      "travel_minutes": 10
+    },
+    {
       "from_place_id": "pracownia",
       "to_place_id": "kuchnia",
       "travel_minutes": 1
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b02",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b03",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b05",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b06",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b07",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b08",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b09",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b10",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b11",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b12",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b16",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b18",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b19",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b21",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b23",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b25",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b26",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b28",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b30",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b31",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b32",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b33",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b34",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b37",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b40",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "pracownia",
+      "to_place_id": "b41",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b02",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b03",
+      "travel_minutes": 13
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b05",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b06",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b07",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b08",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b09",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b10",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b11",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b12",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b16",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b18",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b19",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b21",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b23",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b25",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b26",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b28",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b30",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b31",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b32",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b33",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b34",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b37",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b40",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "kuchnia",
+      "to_place_id": "b41",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b03",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b05",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b06",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b07",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b08",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b09",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b10",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b11",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b12",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b16",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b18",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b19",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b21",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b23",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b25",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b26",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b28",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b30",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b31",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b32",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b33",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b34",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b37",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b40",
+      "travel_minutes": 13
+    },
+    {
+      "from_place_id": "b02",
+      "to_place_id": "b41",
+      "travel_minutes": 13
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b05",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b06",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b07",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b08",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b09",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b10",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b11",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b12",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b16",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b18",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b19",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b21",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b23",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b25",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b26",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b28",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b30",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b31",
+      "travel_minutes": 15
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b32",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b33",
+      "travel_minutes": 13
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b34",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b37",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b40",
+      "travel_minutes": 13
+    },
+    {
+      "from_place_id": "b03",
+      "to_place_id": "b41",
+      "travel_minutes": 13
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b06",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b07",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b08",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b09",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b10",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b11",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b12",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b16",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b18",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b19",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b21",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b23",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b25",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b26",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b28",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b30",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b31",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b32",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b33",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b34",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b37",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b40",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b05",
+      "to_place_id": "b41",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b07",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b08",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b09",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b10",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b11",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b12",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b16",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b18",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b19",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b21",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b23",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b25",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b26",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b28",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b30",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b31",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b32",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b33",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b34",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b37",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b40",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b06",
+      "to_place_id": "b41",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b08",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b09",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b10",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b11",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b12",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b16",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b18",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b19",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b21",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b23",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b25",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b26",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b28",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b30",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b31",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b32",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b33",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b34",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b37",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b40",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b07",
+      "to_place_id": "b41",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b09",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b10",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b11",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b12",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b16",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b18",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b19",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b21",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b23",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b25",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b26",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b28",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b30",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b31",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b32",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b33",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b34",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b37",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b40",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b08",
+      "to_place_id": "b41",
+      "travel_minutes": 13
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b10",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b11",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b12",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b16",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b18",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b19",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b21",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b23",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b25",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b26",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b28",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b30",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b31",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b32",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b33",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b34",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b37",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b40",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b09",
+      "to_place_id": "b41",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b11",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b12",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b16",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b18",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b19",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b21",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b23",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b25",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b26",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b28",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b30",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b31",
+      "travel_minutes": 14
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b32",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b33",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b34",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b37",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b40",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b10",
+      "to_place_id": "b41",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b12",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b16",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b18",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b19",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b21",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b23",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b25",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b26",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b28",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b30",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b31",
+      "travel_minutes": 14
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b32",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b33",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b34",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b37",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b40",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b11",
+      "to_place_id": "b41",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b16",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b18",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b19",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b21",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b23",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b25",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b26",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b28",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b30",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b31",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b32",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b33",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b34",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b37",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b40",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b12",
+      "to_place_id": "b41",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b18",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b19",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b21",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b23",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b25",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b26",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b28",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b30",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b31",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b32",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b33",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b34",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b37",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b40",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b16",
+      "to_place_id": "b41",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b19",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b21",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b23",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b25",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b26",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b28",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b30",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b31",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b32",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b33",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b34",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b37",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b40",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b18",
+      "to_place_id": "b41",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b21",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b23",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b25",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b26",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b28",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b30",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b31",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b32",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b33",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b34",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b37",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b40",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b19",
+      "to_place_id": "b41",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b23",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b25",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b26",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b28",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b30",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b31",
+      "travel_minutes": 12
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b32",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b33",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b34",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b37",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b40",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b21",
+      "to_place_id": "b41",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b25",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b26",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b28",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b30",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b31",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b32",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b33",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b34",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b37",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b40",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b23",
+      "to_place_id": "b41",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b25",
+      "to_place_id": "b26",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b25",
+      "to_place_id": "b28",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b25",
+      "to_place_id": "b30",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b25",
+      "to_place_id": "b31",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b25",
+      "to_place_id": "b32",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b25",
+      "to_place_id": "b33",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b25",
+      "to_place_id": "b34",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b25",
+      "to_place_id": "b37",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b25",
+      "to_place_id": "b40",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b25",
+      "to_place_id": "b41",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b26",
+      "to_place_id": "b28",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b26",
+      "to_place_id": "b30",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b26",
+      "to_place_id": "b31",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b26",
+      "to_place_id": "b32",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b26",
+      "to_place_id": "b33",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b26",
+      "to_place_id": "b34",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b26",
+      "to_place_id": "b37",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b26",
+      "to_place_id": "b40",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b26",
+      "to_place_id": "b41",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b28",
+      "to_place_id": "b30",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b28",
+      "to_place_id": "b31",
+      "travel_minutes": 11
+    },
+    {
+      "from_place_id": "b28",
+      "to_place_id": "b32",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b28",
+      "to_place_id": "b33",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b28",
+      "to_place_id": "b34",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b28",
+      "to_place_id": "b37",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b28",
+      "to_place_id": "b40",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b28",
+      "to_place_id": "b41",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b30",
+      "to_place_id": "b31",
+      "travel_minutes": 10
+    },
+    {
+      "from_place_id": "b30",
+      "to_place_id": "b32",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b30",
+      "to_place_id": "b33",
+      "travel_minutes": 7
+    },
+    {
+      "from_place_id": "b30",
+      "to_place_id": "b34",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b30",
+      "to_place_id": "b37",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b30",
+      "to_place_id": "b40",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b30",
+      "to_place_id": "b41",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b31",
+      "to_place_id": "b32",
+      "travel_minutes": 9
+    },
+    {
+      "from_place_id": "b31",
+      "to_place_id": "b33",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b31",
+      "to_place_id": "b34",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b31",
+      "to_place_id": "b37",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b31",
+      "to_place_id": "b40",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b31",
+      "to_place_id": "b41",
+      "travel_minutes": 8
+    },
+    {
+      "from_place_id": "b32",
+      "to_place_id": "b33",
+      "travel_minutes": 6
+    },
+    {
+      "from_place_id": "b32",
+      "to_place_id": "b34",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b32",
+      "to_place_id": "b37",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b32",
+      "to_place_id": "b40",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b32",
+      "to_place_id": "b41",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b33",
+      "to_place_id": "b34",
+      "travel_minutes": 4
+    },
+    {
+      "from_place_id": "b33",
+      "to_place_id": "b37",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b33",
+      "to_place_id": "b40",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b33",
+      "to_place_id": "b41",
+      "travel_minutes": 5
+    },
+    {
+      "from_place_id": "b34",
+      "to_place_id": "b37",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b34",
+      "to_place_id": "b40",
+      "travel_minutes": 3
+    },
+    {
+      "from_place_id": "b34",
+      "to_place_id": "b41",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b37",
+      "to_place_id": "b40",
+      "travel_minutes": 1
+    },
+    {
+      "from_place_id": "b37",
+      "to_place_id": "b41",
+      "travel_minutes": 2
+    },
+    {
+      "from_place_id": "b40",
+      "to_place_id": "b41",
+      "travel_minutes": 2
     }
   ],
   "schematic": true,

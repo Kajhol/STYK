@@ -134,7 +134,11 @@ function Shell() {
       <header className="topbar" data-scrolled={scrolled ? 'true' : undefined}>
         <Link to="/" className="brand" aria-label="STYK, Twój dzień">
           <LogoMark size={42} />
-          <span className="brand__name">STYK</span>
+          <span className="brand__name" aria-hidden="true">
+            <span className="brand__s">S</span>
+            <span className="brand__ty">TY</span>
+            <span className="brand__k">K</span>
+          </span>
         </Link>
         <nav className="tabbar" aria-label="Główna nawigacja">
           <ul role="list" className="tabbar__list">
@@ -185,20 +189,16 @@ function Shell() {
         </div>
       </header>
 
-      <aside aria-label="Tryb demo" className="demo-banner-wrap">
-        <p className="demo-banner" role="note">
-          <span className="demo-banner__mark" aria-hidden="true" />
-          {api.demo ? (
+      {api.demo ? (
+        <aside aria-label="Tryb demo" className="demo-banner-wrap">
+          <p className="demo-banner" role="note">
+            <span className="demo-banner__mark" aria-hidden="true" />
             <span>
               <strong>Tryb demo:</strong> fikcyjne osoby i dane przykładowe (fixtures). Konto zmienisz w prawym górnym rogu.
             </span>
-          ) : (
-            <span>
-              <strong>Konta demo (dane fikcyjne):</strong> dopasowania liczy silnik HTTP API. Konto zmienisz w prawym górnym rogu.
-            </span>
-          )}
-        </p>
-      </aside>
+          </p>
+        </aside>
+      ) : null}
 
       <LoginNotice />
 

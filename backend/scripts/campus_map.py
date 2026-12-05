@@ -275,6 +275,17 @@ def r1(p: tuple[float, float]) -> list[float]:
     return [round(p[0], 1), round(p[1], 1)]
 
 
+def fallback_building_point(building: dict, obstacles: list[Obstacle]) -> tuple[float, float]:
+    """Punkt przy zewnętrznej ścianie budynku bez oznaczonego wejścia (np. B06), poza przeszkodami."""
+    poly = building["polygon"]
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i + 1) % len(poly)]
+        candidate = outward_point((a, b), poly, NODE_OFFSET_M)
+        if not any(point_in_polygon(candidate, o.polygon) for o in obstacles):
+            return candidate
+    raise AssertionError(f"Brak zewnętrznego punktu dla budynku {building['id']}")
+
+
 def build() -> dict:
     raw = json.loads(SOURCE.read_text(encoding="utf-8"))["buildings"]
     converted = [
@@ -327,6 +338,36 @@ def build() -> dict:
         assert not any(point_in_polygon(point, o.polygon) for o in obstacles), pin["id"]
         pins[pin["id"]] = {**pin, "point": point}
 
+    # Pozostałe nazwane budynki kampusu jako wybieralne miejsca (wszystkie 30 budynków z nazwą).
+    pinned_buildings = {pin["building_id"] for pin in pins.values() if pin.get("building_id")}
+    for b in converted:
+        bid = b["id"]
+        name = NAMES.get(bid)
+        if not name or bid in pinned_buildings:
+            continue
+        ext_entrances = [e for e in b["entrances"] if not e["courtyard"]]
+        entrance = next(
+            (e for e in ext_entrances if not any(point_in_polygon(e["point"], o.polygon) for o in obstacles)),
+            None,
+        )
+        if entrance is not None:
+            point = entrance["point"]
+            entrance_id = entrance["id"]
+        else:
+            point = fallback_building_point(b, obstacles)
+            entrance_id = None
+        assert not any(point_in_polygon(point, o.polygon) for o in obstacles), bid
+        addr = ADDRESSES.get(bid)
+        desc = f"{name}, {addr}. Punkt przed wejściem." if addr else f"{name}. Punkt przed budynkiem."
+        pins[bid.lower()] = {
+            "id": bid.lower(),
+            "label": name,
+            "description": desc,
+            "building_id": bid,
+            "entrance_id": entrance_id,
+            "point": point,
+        }
+
     corners = [
         p
         for b in converted
@@ -345,12 +386,13 @@ def build() -> dict:
         if found is None:  # nieosiągalne = brak krawędzi, nigdy linia prosta
             continue
         meters, path = found
+        meters_rounded = round(meters)
         routes.append(
             {
                 "from_place_id": place_ids[i],
                 "to_place_id": place_ids[j],
-                "meters": round(meters),
-                "travel_minutes": max(1, round(meters / WALK_M_PER_MIN)),
+                "meters": meters_rounded,
+                "travel_minutes": max(1, round(meters_rounded / WALK_M_PER_MIN)),
                 "path": [r1(nodes[k]) for k in path],
             }
         )

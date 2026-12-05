@@ -360,6 +360,15 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
                 ? [{ place: spot, kind: 'together' as const }]
                 : []
           }
+          onSelectPlace={(id) => {
+            if (mode === 'ALONG') setRoute((prev) => toggle(prev, id))
+            else setPlaceId(id)
+          }}
+          selectHint={
+            mode === 'ALONG'
+              ? 'Kliknij budynek na mapie, aby dodać lub usunąć punkt z trasy.'
+              : 'Kliknij budynek na mapie, aby wybrać miejsce.'
+          }
           summary={
             mode === 'ALONG'
               ? `Podgląd trasy: ${routePlaces.map((p) => p.label).join(', potem ') || 'brak punktów'}.`
