@@ -524,3 +524,37 @@
   align-items: center;
   gap: var(--s-1);
 }
+
+/* ===== Konto Polsl: tag „zweryfikowany” i znak Microsoft ===== */
+.person {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+}
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px 1px 3px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font: 700 var(--t-xs) / 1.3 var(--font-sign);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.verified__seal {
+  fill: var(--ink);
+}
+.verified__check {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ms-mark {
+  flex: none;
+}

@@ -219,11 +219,6 @@ export function Start() {
   return (
     <div className="page start">
       <header className="page-head start__head">
-        {/* Aura: kolory dwóch kręgów znaku STYK (zielony Po drodze, niebieski Razem) świecą szeroko na ciemnym pasie. Dekoracja. */}
-        <span className="start__aura" aria-hidden="true">
-          <span className="aura aura--along" />
-          <span className="aura aura--together" />
-        </span>
         <p className="start__date">{TODAY}</p>
         <h1 className="start__title">Twój dzień</h1>
         <p className="page-head__lead">Zacznij od tego, co i tak robisz. Silnik podpowie, komu możesz przy okazji pomóc.</p>

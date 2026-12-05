@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { createFixtureApi } from '../api/fixtureApi.ts'
 import { createHttpApi } from '../api/httpApi.ts'
@@ -53,7 +53,7 @@ describe('Logowanie kontem Polsl (Ustawienia)', () => {
     const api = apiWithLogin(STUDENT)
     renderApp('/ustawienia?login=ok', api)
     expect(await screen.findByText('Student Polsl')).toBeInTheDocument()
-    expect(screen.getByText(/xy123456@student\.polsl\.pl/)).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).getByText(/xy123456@student\.polsl\.pl/)).toBeInTheDocument()
     expect(screen.getByText('Zalogowano kontem Polsl.')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Wyloguj konto Polsl' }))
     await waitFor(() => expect(api.logout).toHaveBeenCalledOnce())
@@ -67,6 +67,38 @@ describe('Logowanie kontem Polsl (Ustawienia)', () => {
   it('obca domena: prośba o konto @student.polsl.pl', async () => {
     renderApp('/ustawienia?login_error=DOMAIN_NOT_ALLOWED', apiWithLogin(null))
     expect(await screen.findByRole('alert')).toHaveTextContent('Użyj konta @student.polsl.pl albo @polsl.pl.')
+  })
+})
+
+describe('Logowanie kontem Polsl (menu u góry)', () => {
+  const topbar = () => within(document.querySelector<HTMLElement>('.topbar')!)
+
+  it('atrapa bez logowania: w menu nie ma przycisku', async () => {
+    renderApp('/')
+    await screen.findByRole('heading', { level: 1, name: 'Twój dzień' })
+    expect(topbar().queryByRole('link', { name: /Zaloguj/ })).toBeNull()
+  })
+
+  it('niezalogowany: przycisk „Zaloguj kontem Polsl” prowadzi do logowania Microsoft; konto demo zostaje', async () => {
+    renderApp('/', apiWithLogin({ id: 'u-tomek', displayName: 'Tomek', verification: null }))
+    const link = await topbar().findByRole('link', { name: 'Zaloguj kontem Polsl' })
+    expect(link).toHaveAttribute('href', '/api/auth/microsoft/login')
+    expect(screen.getByLabelText(/Konto demo/)).toBeInTheDocument()
+  })
+
+  it('zalogowany: znaczek „Polsl” z pełnym opisem dla czytnika i e-mail, link do Ustawień', async () => {
+    renderApp('/', apiWithLogin(STUDENT))
+    const link = await topbar().findByRole('link', { name: /Student Polsl: konto potwierdzone logowaniem uczelnianym/ })
+    expect(link).toHaveAttribute('href', '/ustawienia')
+    expect(link).toHaveTextContent('xy123456@student.polsl.pl')
+    expect(screen.getByLabelText(/Konto demo/)).toBeInTheDocument()
+  })
+
+  it('komunikat po powrocie z logowania widać na ekranie startowym i da się go zamknąć', async () => {
+    renderApp('/?login=ok', apiWithLogin(STUDENT))
+    expect(await screen.findByText('Zalogowano kontem Polsl.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Zamknij komunikat' }))
+    await waitFor(() => expect(screen.queryByText('Zalogowano kontem Polsl.')).toBeNull())
   })
 })
 

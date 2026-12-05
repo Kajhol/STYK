@@ -66,7 +66,8 @@ const SUGGESTION_FIELD: Record<string, SuggestionField> = {
   max_cost_grosz: 'maxCostGrosz',
 }
 
-type RawUser = { id: string; display_name: string }
+/** `affiliation` przy osobie: propozycja do contract/ (tag „zweryfikowany”); dopóki backend go nie zwraca, brak tagu. */
+type RawUser = { id: string; display_name: string; affiliation?: 'student' | 'staff' | null }
 type RawPlace = { id: string; label: string; x: number; y: number }
 type RawCapability = { tag: string; type: 'TASK' | 'ITEM' | 'SKILL'; label: string; conditions?: string }
 type RawPreset = {
@@ -243,6 +244,7 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
     id: p.id,
     hostId: p.host.id,
     hostName: p.host.display_name,
+    hostAffiliation: p.host.affiliation ?? null,
     mode: p.mode,
     actionTag: p.action_tag,
     title: p.title,
@@ -264,6 +266,7 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
     id: n.id,
     requesterId: n.requester.id,
     requesterName: n.requester.display_name,
+    requesterAffiliation: n.requester.affiliation ?? null,
     title: n.title,
     requiredTags: n.required_tags,
     allowedModes: n.allowed_modes,

@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useSearchParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { useAsync } from '../api/useAsync.ts'
-import { Icon, LogoMark, type IconName } from '../components/ui/index.ts'
+import { FluidAura } from '../components/domain/FluidAura.tsx'
+import { MicrosoftMark, VerifiedTag } from '../components/domain/Polsl.tsx'
+import { loginErrorText } from '../components/domain/polslText.ts'
+import { Icon, LogoMark, Notice, type IconName } from '../components/ui/index.ts'
+import { AuthProvider, useUniversityAuth } from './auth.tsx'
 import { useSession } from './session.tsx'
 import './AppShell.css'
 
@@ -14,7 +18,72 @@ const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/projekty', label: 'Projekty', icon: 'project' },
 ]
 
+/**
+ * Logowanie kontem Polsl w menu: przycisk z logo Microsoft albo, po zalogowaniu, znaczek „Polsl” i e-mail.
+ * Nic nie pokazuje, gdy logowanie nie jest włączone (atrapa API, serwer bez STYK_MS_CLIENT_ID).
+ */
+function TopbarAuth() {
+  const api = useApi()
+  const auth = useUniversityAuth()
+  if (auth.status !== 'success' || !auth.data?.providers.microsoft) return null
+  const v = auth.data.me?.verification
+  if (v) {
+    return (
+      <Link to="/ustawienia" className="topbar-login topbar-login--in">
+        <VerifiedTag affiliation={v.affiliation} />
+        <span className="topbar-login__text">
+          <span className="topbar-login__label">Zalogowano</span>
+          <span className="topbar-login__email">{v.email}</span>
+        </span>
+      </Link>
+    )
+  }
+  return (
+    <a className="topbar-login" href={api.microsoftLoginUrl}>
+      <MicrosoftMark size={16} />
+      <span className="topbar-login__text">
+        Zaloguj{' '}
+        <span className="topbar-login__more">kontem Polsl</span>
+      </span>
+    </a>
+  )
+}
+
+/** Wynik powrotu z logowania Microsoft (`?login=ok` albo `?login_error=KOD`), na każdym ekranie. */
+function LoginNotice() {
+  const [params, setParams] = useSearchParams()
+  const error = params.get('login_error')
+  const ok = params.get('login') === 'ok'
+  if (!error && !ok) return null
+  const close = () => {
+    const next = new URLSearchParams(params)
+    for (const k of ['login', 'login_error', 'ms_error']) next.delete(k)
+    setParams(next, { replace: true })
+  }
+  return (
+    <div className="login-notice" aria-live="polite">
+      {error ? (
+        <Notice tone="error">{loginErrorText(error, params.get('ms_error'))}</Notice>
+      ) : (
+        <Notice tone="success">Zalogowano kontem Polsl.</Notice>
+      )}
+      <button type="button" className="login-notice__close" onClick={close}>
+        <Icon name="plus" size={18} />
+        <span className="visually-hidden">Zamknij komunikat</span>
+      </button>
+    </div>
+  )
+}
+
 export function AppShell() {
+  return (
+    <AuthProvider>
+      <Shell />
+    </AuthProvider>
+  )
+}
+
+function Shell() {
   const api = useApi()
   const { userId, setUserId } = useSession()
   const users = useAsync(() => api.listDemoUsers(), 'users')
@@ -29,6 +98,9 @@ export function AppShell() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+  // Symulacja płynu w pasie nagłówka; bez niej (brak WebGL2, reduced motion) zostaje aura CSS.
+  const [fluid, setFluid] = useState(false)
+  const onFluid = useCallback((active: boolean) => setFluid(active), [])
 
   // Jeśli lista kont z API ma inny format ID (np. u_tomek w HTTP API vs u-tomek w fixtures), dopasuj aktywne konto.
   useEffect(() => {
@@ -53,7 +125,8 @@ export function AppShell() {
   }, [pathname])
 
   return (
-    <div className="shell">
+    <div className={`shell${fluid ? ' fluid-on' : ''}`}>
+      <FluidAura onActive={onFluid} />
       <a className="skip-link" href="#main">
         Przejdź do treści
       </a>
@@ -76,6 +149,7 @@ export function AppShell() {
           </ul>
         </nav>
         <div className="topbar__right">
+          <TopbarAuth />
           <NavLink to="/ustawienia" className="topbar-settings" aria-label="Ustawienia">
             <Icon name="settings" size={18} />
             <span className="topbar-settings__label">Ustawienia</span>
@@ -125,6 +199,8 @@ export function AppShell() {
           )}
         </p>
       </aside>
+
+      <LoginNotice />
 
       <main id="main" ref={mainRef} className="main" tabIndex={-1}>
         <div className="main__inner">

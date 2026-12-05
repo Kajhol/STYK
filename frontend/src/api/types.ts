@@ -42,6 +42,8 @@ export type Plan = {
   id: string
   hostId: string
   hostName: string
+  /** Konto Polsl gospodarza (tag „zweryfikowany”); null/brak = bez logowania uczelnianego. */
+  hostAffiliation?: Affiliation | null
   mode: Mode
   actionTag: string
   title: string
@@ -83,6 +85,8 @@ export type Need = {
   id: string
   requesterId: string
   requesterName: string
+  /** Konto Polsl osoby potrzebującej (tag „zweryfikowany”). */
+  requesterAffiliation?: Affiliation | null
   title: string
   requiredTags: string[]
   allowedModes: Mode[]
@@ -239,6 +243,7 @@ export type Project = {
   id: string
   ownerId: string
   ownerName: string
+  ownerAffiliation?: Affiliation | null
   category: ProjectCategory
   title: string
   description: string
@@ -265,6 +270,7 @@ export type JoinRequest = {
   projectId: string
   userId: string
   userName: string
+  userAffiliation?: Affiliation | null
   message: string
   skills: string[]
   status: JoinRequestStatus

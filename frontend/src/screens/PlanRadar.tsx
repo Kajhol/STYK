@@ -13,6 +13,7 @@ import { RouteView } from '../components/domain/RouteView.tsx'
 import { TimelineView } from '../components/domain/TimelineView.tsx'
 import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
 import { Button, Card, CheckboxField, EmptyState, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
+import { PersonName } from '../components/domain/Polsl.tsx'
 import './screens.css'
 
 const endOf = (o: MatchOption) => o.schedule[o.schedule.length - 1].endAt
@@ -171,7 +172,7 @@ function NearMisses({ planId, load }: { planId: string; load: (userId: string, p
         {res.data.map((n) => (
           <li key={n.need.id}>
             <p className="rejected__title">
-              {n.need.requesterName}: {n.need.title}
+              <PersonName name={n.need.requesterName} affiliation={n.need.requesterAffiliation} />: {n.need.title}
             </p>
             <p>
               <Tag tone="amber">Wymaga uzgodnienia</Tag> <span className="muted">{n.reasons.join(' ')}</span>
@@ -284,7 +285,7 @@ export function PlanRadar() {
                   {m.alternatives.map((o) => (
                     <li key={o.needs.map((n) => n.id).join()} className="alt">
                       <span>
-                        <strong>{o.needs[0].requesterName}</strong>: {o.needs[0].title}
+                        <PersonName strong name={o.needs[0].requesterName} affiliation={o.needs[0].requesterAffiliation} />: {o.needs[0].title}
                       </span>
                       <span className="alt__delta delta delta--sm">+{minutes(o.deltaMinutes)}</span>
                     </li>
@@ -300,7 +301,7 @@ export function PlanRadar() {
                   {m.rejected.map((r) => (
                     <li key={r.need.id}>
                       <p className="rejected__title">
-                        {r.need.requesterName}: {r.need.title}
+                        <PersonName name={r.need.requesterName} affiliation={r.need.requesterAffiliation} />: {r.need.title}
                       </p>
                       <p>
                         <Tag>{REJECTION_LABEL[r.code]}</Tag> <span className="muted">{r.reason}</span>
