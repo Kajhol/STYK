@@ -1,4 +1,4 @@
-"""Asystent AI: szkic potrzeby (AI-1), ukryte zasoby (AI-2), wyjaśnienie (AI-3), „prawie pasuje” (AI-4).
+"""Asystent AI: szkic (AI-1), ukryte zasoby (AI-2), wyjaśnienie (AI-3), „prawie pasuje” (AI-4), nawyki.
 
 Patrz app/ai.
 
@@ -18,8 +18,9 @@ from pydantic import BaseModel, Field
 from app import clock
 from app.ai import llm
 from app.ai.catalog import Catalog, build_catalog
-from app.ai.draft import draft_need
+from app.ai.draft import NeedDraft, draft_variants
 from app.ai.explain import explain
+from app.ai.habits import WINDOW, habits
 from app.ai.near import near_misses
 from app.ai.offers import offer_hints
 from app.api import matching, serialize
@@ -57,26 +58,36 @@ def _completer() -> llm.JsonCompleter | None:
     return llm.complete_json if llm.enabled() else None
 
 
+def _draft_json(draft: NeedDraft) -> dict:
+    return {
+        "title": draft.title,
+        "required_tags": list(draft.required_tags),
+        "allowed_modes": [mode.value for mode in draft.allowed_modes],
+        "service_place_id": draft.service_place_id,
+        "handover_place_id": draft.handover_place_id,
+        "earliest_at": serialize.iso(draft.earliest_at),
+        "deadline_at": serialize.iso(draft.deadline_at),
+        "service_minutes": draft.service_minutes,
+        "max_cost_grosz": draft.max_cost_grosz,
+    }
+
+
 @router.post("/need-draft")
 def need_draft(body: NeedDraftRequest, actor: Actor, conn: Conn) -> dict:
+    """Do 3 propozycji (A/B/C) do wyboru; pierwsza jest też w ``draft`` dla zgodności wstecz."""
     fields = Fields()
     text = fields.text("text", body.text, "Opisz, czego potrzebujesz.", max_length=TEXT_LENGTH)
     fields.raise_if_any()
-    draft = draft_need(text, _catalog(conn, actor.community_id), clock.now(), _completer())
+    drafts = draft_variants(text, _catalog(conn, actor.community_id), clock.now(), _completer())
+    best = drafts[0]
     return {
-        "draft": {
-            "title": draft.title,
-            "required_tags": list(draft.required_tags),
-            "allowed_modes": [mode.value for mode in draft.allowed_modes],
-            "service_place_id": draft.service_place_id,
-            "handover_place_id": draft.handover_place_id,
-            "earliest_at": serialize.iso(draft.earliest_at),
-            "deadline_at": serialize.iso(draft.deadline_at),
-            "service_minutes": draft.service_minutes,
-            "max_cost_grosz": draft.max_cost_grosz,
-        },
-        "filled_by": draft.filled_by,
-        "source": draft.source,
+        "draft": _draft_json(best),
+        "filled_by": best.filled_by,
+        "source": best.source,
+        "variants": [
+            {"draft": _draft_json(draft), "filled_by": draft.filled_by, "source": draft.source}
+            for draft in drafts
+        ],
         "confirm_required": True,
     }
 
@@ -147,4 +158,39 @@ def plan_near_misses(plan_id: str, actor: Actor, conn: Conn) -> dict:
         ],
         "requires_agreement": True,
         "counts_as_match": False,
+    }
+
+
+@router.get("/habits")
+def my_habits(actor: Actor, conn: Conn) -> dict:
+    """Powtarzalne wpisy aktora z ostatnich 7 dni („znowu wydruk?”). Tylko własna historia, bez LLM."""
+    now = clock.now()
+    since = now - WINDOW
+    world = store.load_world(conn, actor.community_id)
+    presets = {preset["id"] for preset in store.list_presets(conn)}
+    found = habits(
+        store.list_own_needs_since(conn, actor.id, since),
+        store.list_own_plans_since(conn, actor.id, since),
+        now,
+    )
+    return {
+        "habits": [
+            {
+                "kind": habit.kind,
+                "count": habit.count,
+                "last_at": serialize.iso(habit.last_at),
+                "need": serialize.need_json(habit.need, world, now) if habit.need else None,
+                "plan": (
+                    {
+                        "title": habit.plan.title,
+                        "action_tag": habit.plan.action_tag,
+                        "preset_id": habit.plan.action_tag if habit.plan.action_tag in presets else None,
+                    }
+                    if habit.plan
+                    else None
+                ),
+            }
+            for habit in found
+        ],
+        "window_days": WINDOW.days,
     }

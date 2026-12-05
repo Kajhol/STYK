@@ -5,7 +5,7 @@ także celowo błędną, żeby sprawdzić, że do szkicu trafiają tylko wartoś
 """
 
 import ast
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -13,12 +13,13 @@ import pytest
 from app import clock, config
 from app.ai import llm
 from app.ai.catalog import build_catalog
-from app.ai.draft import draft_need
+from app.ai.draft import draft_need, draft_variants
 from app.ai.explain import explain, validate
+from app.ai.habits import habits
 from app.ai.near import RELATED, similar
 from app.ai.offers import offer_hints
 from app.db import seed
-from app.engine.model import Capability, CapabilityType, Mode, Place
+from app.engine.model import Capability, CapabilityType, Mode, Need, Place, Plan, PlanStop
 from tests.conftest import as_user
 
 NOW = clock.parse_iso("2026-12-06T10:00:00+01:00")
@@ -193,6 +194,35 @@ def test_llm_disabled_without_key(monkeypatch):
     assert llm.complete_json("system", "tekst", {"type": "object"}) is None
 
 
+def test_llm_timeout_falls_back_to_rules_without_retrying(monkeypatch):
+    """Wolna sieć na scenie: jedna próba z krótkim limitem, potem ``None`` (reguły), bez wyjątku."""
+    import sys
+    import types
+
+    calls: dict = {}
+
+    class APIError(Exception):
+        pass
+
+    class Messages:
+        def create(self, **kwargs):
+            calls["requests"] = calls.get("requests", 0) + 1
+            raise APIError("timeout")
+
+    class Anthropic:
+        def __init__(self, **kwargs):
+            calls["client"] = kwargs
+            self.messages = Messages()
+
+    fake = types.SimpleNamespace(Anthropic=Anthropic, APIError=APIError)
+    monkeypatch.setitem(sys.modules, "anthropic", fake)
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "test-key")
+    assert llm.complete_json("system", "tekst", {"type": "object"}) is None
+    assert calls["client"]["timeout"] == config.LLM_TIMEOUT_SECONDS <= 6
+    assert calls["client"]["max_retries"] == config.LLM_MAX_RETRIES == 0
+    assert calls["requests"] == 1
+
+
 def test_ai_package_does_not_touch_database_or_http():
     ai_dir = Path(__file__).resolve().parents[1] / "app" / "ai"
     for path in ai_dir.rglob("*.py"):
@@ -222,9 +252,10 @@ def test_api_need_draft_works_without_key(demo, monkeypatch):
 
 def test_api_need_draft_uses_llm_when_enabled(demo, monkeypatch):
     monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "test-key")
-    monkeypatch.setattr(llm, "complete_json", answer(LLM_OK))
+    monkeypatch.setattr(llm, "complete_json", answer({"variants": [LLM_OK]}))
     body = demo.post("/api/ai/need-draft", json={"text": "wydruk"}, headers=JULIA).json()
     assert body["source"] == "llm" and body["draft"]["title"] == "Odbiór wydruku z ksero"
+    assert body["variants"][0]["draft"] == body["draft"] and body["variants"][0]["source"] == "llm"
 
 
 def test_api_plan_hints(demo, monkeypatch):
@@ -321,8 +352,7 @@ def test_near_miss_is_listed_but_never_counts_as_match(demo):
     need_id = _shopping_need(demo)
     body = demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()
     assert body["requires_agreement"] is True and body["counts_as_match"] is False
-    [item] = body["near_misses"]
-    assert item["need"]["id"] == need_id
+    [item] = [item for item in body["near_misses"] if item["need"]["id"] == need_id]
     assert item["missing_tags"] == ["zakupy"] and item["similar_tags"] == ["odbior"]
     assert "kto płaci" in item["reasons"][0]
 
@@ -338,9 +368,12 @@ def test_near_miss_is_listed_but_never_counts_as_match(demo):
         assert need_id not in [need["id"] for option in options for need in option["needs"]]
 
 
-def test_seed_has_no_near_misses_and_unrelated_tags_stay_hidden(demo):
+def test_seed_near_miss_is_only_michals_purchase_and_unrelated_tags_stay_hidden(demo):
+    # Michał chce kupić, Tomek tylko odbiera opłacone: „wymaga uzgodnienia”, nie dopasowanie.
+    near = demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()["near_misses"]
+    assert [item["need"]["id"] for item in near] == ["buy_01"]
+    assert "buy_01" not in [item["need"]["id"] for item in _matches(demo)["rejected"]]
     # Lutownica Kasi nie jest „prawie” szyciem: nie pokazujemy jej Oli ani jako uzgodnienia.
-    assert demo.get("/api/ai/plans/along_01/near-misses", headers=TOMEK).json()["near_misses"] == []
     ola = as_user("u_ola")
     assert demo.get("/api/ai/plans/together_01/near-misses", headers=ola).json()["near_misses"] == []
 
@@ -348,3 +381,147 @@ def test_seed_has_no_near_misses_and_unrelated_tags_stay_hidden(demo):
 def test_near_misses_only_for_plan_host(demo):
     assert demo.get("/api/ai/plans/along_01/near-misses", headers=JULIA).status_code == 403
     assert demo.get("/api/ai/plans/nope/near-misses", headers=TOMEK).status_code == 404
+
+
+# --- Propozycje A/B/C (rada mentora) -------------------------------------------------------------
+
+
+def _keys(drafts):
+    return {
+        (d.required_tags, d.allowed_modes, d.service_place_id, d.earliest_at, d.deadline_at) for d in drafts
+    }
+
+
+def test_rule_variants_are_distinct_and_first_matches_single_draft(catalog):
+    text = "Muszę wydrukować notatki na ksero i oddać na wydziale przed 11:30, 5 min"
+    variants = draft_variants(text, catalog, NOW)
+    assert 1 < len(variants) <= 3 and len(_keys(variants)) == len(variants)
+    assert variants[0] == draft_need(text, catalog, NOW)
+    assert all(
+        v.source == "rules" and v.earliest_at < v.deadline_at and v.deadline_at > NOW for v in variants
+    )
+    # Opis ma dwa rodzaje pomocy: warianty B i C biorą po jednym; termin z opisu („przed 11:30”) zostaje.
+    assert [v.required_tags for v in variants] == [("przekazanie", "wydruk"), ("przekazanie",), ("wydruk",)]
+    assert len({v.deadline_at for v in variants}) == 1
+
+
+def test_explicit_day_is_kept_and_only_open_fields_vary(catalog):
+    variants = draft_variants("Rozdarły mi się spodnie, chcę je zaszyć jutro od 18", catalog, NOW)
+    assert {local(v.earliest_at) for v in variants} == {"2026-12-07 18:00"}
+    assert [local(v.deadline_at) for v in variants] == ["2026-12-07 21:00", "2026-12-07 19:00"]
+
+
+def test_unknown_text_variants_offer_each_mode(catalog):
+    modes = [v.allowed_modes for v in draft_variants("hej", catalog, NOW)]
+    assert modes[0] == (Mode.ALONG, Mode.TOGETHER) and len(modes) == 3
+
+
+def test_llm_variants_are_validated_and_padded_by_rules(catalog):
+    invented = dict(LLM_OK, required_tags=["teleportacja"], service_place_id="pokoj_212")
+    variants = draft_variants("wydruk", catalog, NOW, answer({"variants": [LLM_OK, invented, LLM_OK]}))
+    assert variants[0].source == "llm" and variants[0].service_place_id == "ksero"
+    assert variants[1].required_tags == ("wydruk",) and variants[1].service_place_id in (None, "ksero")
+    assert len(_keys(variants)) == len(variants) <= 3
+
+
+def test_llm_failure_gives_rule_variants(catalog):
+    variants = draft_variants("Wydrukuj mi notatki na ksero", catalog, NOW, answer(None))
+    assert variants and all(v.source == "rules" for v in variants)
+
+
+# --- Nawyki: „znowu wydruk?” (rada mentora) -----------------------------------------------------
+
+
+def _print_need(demo, headers, title="Wydruk notatek na ksero"):
+    need = {
+        "title": title,
+        "required_tags": ["wydruk"],
+        "allowed_modes": ["ALONG"],
+        "service_place_id": "ksero",
+        "handover_place_id": "wydzial",
+        "earliest_at": "2026-12-06T10:00:00+01:00",
+        "deadline_at": "2026-12-06T11:30:00+01:00",
+        "service_minutes": 3,
+    }
+    response = demo.post("/api/needs", json=need, headers=headers)
+    assert response.status_code == 201, response.json()
+
+
+def _need_habits(demo, headers) -> list[dict]:
+    return [
+        habit
+        for habit in demo.get("/api/ai/habits", headers=headers).json()["habits"]
+        if habit["kind"] == "need"
+    ]
+
+
+def test_habit_appears_after_three_similar_needs_and_only_for_their_author(demo):
+    ola = as_user("u_ola")  # w seedzie Ola ma historię planów, ale żadnych potrzeb
+    for _ in range(2):
+        _print_need(demo, ola)
+    assert _need_habits(demo, ola) == []
+    _print_need(demo, ola, "Wydruk slajdów")
+    assert demo.get("/api/ai/habits", headers=ola).json()["window_days"] == 7
+    [habit] = _need_habits(demo, ola)
+    assert habit["count"] == 3 and habit["plan"] is None
+    assert habit["need"]["required_tags"] == ["wydruk"] and habit["need"]["service_place_id"] == "ksero"
+    assert all(habit["need"]["requester"]["id"] == "u_julia" for habit in _need_habits(demo, JULIA))
+    assert demo.get("/api/ai/habits").status_code == 401
+
+
+def test_seed_history_gives_each_person_their_own_shortcuts(demo):
+    """Historia seeda (zakończone wpisy) daje skróty liczone na żywo; progi i okno nadal działają."""
+
+    def keys(user: str) -> set[tuple[str, int]]:
+        found = demo.get("/api/ai/habits", headers=as_user(user)).json()["habits"]
+        return {
+            (habit["need"]["title"] if habit["need"] else habit["plan"]["action_tag"], habit["count"])
+            for habit in found
+        }
+
+    assert keys("u_julia") == {("Odebrać gotowy, niepoufny wydruk z ksera", 3)}  # wpis sprzed 8 dni pominięty
+    assert keys("u_tomek") == {("ksero", 3)}
+    assert keys("u_ola") == {("szycie", 3)}
+    assert keys("u_adam") == {("Odebrać opłaconą baterię 9V ze sklepu", 3)}  # szycie tylko 2 razy
+    assert keys("u_michal") == {("Przekazać kopertę z Akademika na Wydział", 3)}  # nauka tylko 2 razy
+    assert keys("u_kasia") == {("gotowanie", 3), ("Pożyczyć lutownicę na 30 min", 3)}
+    assert demo.post("/api/demo/reset").json()["needs_open"] == 8  # historia nie jest otwarta
+
+
+def test_habits_count_only_recent_entries_and_plans_by_activity():
+    def need(i: int, tags=("wydruk",)) -> Need:
+        return Need(
+            f"n{i}",
+            "u_julia",
+            seed.COMMUNITY,
+            "x",
+            frozenset(tags),
+            frozenset({Mode.ALONG}),
+            "ksero",
+            NOW,
+            NOW,
+            3,
+        )
+
+    old = NOW - timedelta(days=8)
+    needs = [
+        (need(1), NOW),
+        (need(2), NOW),
+        (need(3), old),
+        (need(4, ()), NOW),
+        (need(5, ()), NOW),
+        (need(6, ()), NOW),
+    ]
+    assert habits(needs, [], NOW) == []  # stary wpis i potrzeby bez tagów się nie liczą
+
+    def plan(i: int) -> Plan:
+        return Plan(
+            id=f"p{i}", host_id="u_tomek", community_id=seed.COMMUNITY, mode=Mode.ALONG, action_tag="ksero",
+            title=f"Ksero {i}", created_at=NOW - timedelta(hours=i), start_at=NOW, base_end_at=NOW,
+            accept_until=NOW, extra_budget_minutes=5, max_requests=1, max_cost_grosz=0,
+            stops=(PlanStop("ksero", 0),),
+        )  # fmt: skip
+
+    [habit] = habits(needs, [plan(1), plan(2), plan(3)], NOW)
+    assert (habit.kind, habit.key, habit.count) == ("plan", ("ksero",), 3)
+    assert habit.plan.title == "Ksero 1"  # wzorem jest najnowszy plan

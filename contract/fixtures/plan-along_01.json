@@ -11,15 +11,15 @@
     "title": "Idę na ksero, potem na wydział",
     "created_at": "2026-12-06T10:00:00+01:00",
     "start_at": "2026-12-06T10:15:00+01:00",
-    "base_end_at": "2026-12-06T10:33:00+01:00",
+    "base_end_at": "2026-12-06T10:23:00+01:00",
     "accept_until": "2026-12-06T10:15:00+01:00",
     "extra_budget_minutes": 8,
     "max_requests": 3,
     "max_cost_grosz": 0,
     "place_ids": [
       "akademik",
-      "ksero",
       "sklep",
+      "ksero",
       "wydzial"
     ],
     "allowed_detour_place_ids": [],

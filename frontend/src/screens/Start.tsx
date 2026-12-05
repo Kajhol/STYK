@@ -2,13 +2,13 @@ import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { MODE_HINT, MODE_LABEL, STATUS_LABEL, time } from '../api/format.ts'
-import type { Assignment, Home, MatchOption, Mode, Need, Plan, Preset } from '../api/types.ts'
+import type { Assignment, Habit, Home, MatchOption, Mode, Need, Plan, Preset } from '../api/types.ts'
 import { useAsync, type AsyncState } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { CampusMap, MapLegend, type MapLine, type MapMarker } from '../components/domain/CampusMap.tsx'
 import { StatusIcon } from '../components/domain/StatusIcon.tsx'
-import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState } from '../components/ui/index.ts'
+import { ButtonLink, Card, EmptyState, ErrorState, Icon, LoadingState } from '../components/ui/index.ts'
 import { PRESET_IMAGE } from '../components/domain/presetArt.ts'
 import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
 import './screens.css'
@@ -194,6 +194,35 @@ function PresetRail({ presets }: { presets: AsyncState<Preset[]> & { reload: () 
   )
 }
 
+/**
+ * Skróty z nawyków (rada mentora): „znowu wydruk?”, gdy w 7 dni były ≥3 podobne wpisy.
+ * Liczy backend z własnej historii osoby; kliknięcie tylko otwiera formularz wypełniony jak ostatnio.
+ */
+function HabitShortcuts({ load }: { load: (userId: string) => Promise<Habit[]> }) {
+  const { userId } = useSession()
+  const res = useAsync(() => load(userId), `habits-${userId}`)
+  if (res.status !== 'success' || res.data.length === 0) return null
+  return (
+    <Card className="stack">
+      <h2>Znowu to samo?</h2>
+      <p className="muted">Robisz to często w tym tygodniu. Skrót tylko wypełnia formularz jak ostatnio; widzisz go tylko Ty.</p>
+      <div className="cluster">
+        {res.data.map((h) =>
+          h.kind === 'need' ? (
+            <ButtonLink key={`need-${h.need.id}`} variant="secondary" to="/potrzeba/nowa" state={{ template: h.need }}>
+              Znowu: {h.need.title} ({h.count}× w 7 dni)
+            </ButtonLink>
+          ) : (
+            <ButtonLink key={`plan-${h.plan.actionTag}`} variant="secondary" to={h.plan.presetId ? `/plan/nowy?preset=${h.plan.presetId}` : '/plan/nowy'}>
+              Znowu: {h.plan.title} ({h.count}× w 7 dni)
+            </ButtonLink>
+          ),
+        )}
+      </div>
+    </Card>
+  )
+}
+
 export function Start() {
   usePageTitle('Twój dzień')
   const api = useApi()
@@ -254,6 +283,8 @@ export function Start() {
       </header>
 
       <PresetRail presets={presets} />
+
+      {api.listHabits ? <HabitShortcuts load={api.listHabits} /> : null}
 
       <div className="start__today">
         <section className="day" aria-labelledby="timetable-title">

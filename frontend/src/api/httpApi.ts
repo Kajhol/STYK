@@ -8,6 +8,7 @@ import type {
   DemoUser,
   FollowUpConsent,
   FollowUpSuggestion,
+  Habit,
   Home,
   JoinRequest,
   Me,
@@ -40,7 +41,7 @@ import type {
 
 // ---------- typy odpowiedzi HTTP wg contract/api.md (snake_case) ----------
 
-type RawNeedSuggestion = {
+type RawNeedVariant = {
   draft: {
     title: string
     required_tags: string[]
@@ -55,6 +56,7 @@ type RawNeedSuggestion = {
   filled_by: Record<string, 'llm' | 'rules' | 'default'>
   source: SuggestionSource
 }
+type RawNeedSuggestion = RawNeedVariant & { variants?: RawNeedVariant[] }
 const SUGGESTION_FIELD: Record<string, SuggestionField> = {
   title: 'title',
   required_tags: 'requiredTags',
@@ -64,6 +66,27 @@ const SUGGESTION_FIELD: Record<string, SuggestionField> = {
   deadline_at: 'deadlineAt',
   service_minutes: 'serviceMinutes',
   max_cost_grosz: 'maxCostGrosz',
+}
+
+function mapNeedVariant(data: RawNeedVariant): NeedSuggestion {
+  const d = data.draft
+  return {
+    draft: {
+      title: d.title,
+      requiredTags: d.required_tags,
+      allowedModes: d.allowed_modes,
+      placeId: d.service_place_id,
+      earliestAt: d.earliest_at,
+      deadlineAt: d.deadline_at,
+      serviceMinutes: d.service_minutes,
+      maxCostGrosz: d.max_cost_grosz,
+    },
+    suggested: Object.entries(data.filled_by)
+      .filter(([, by]) => by !== 'default')
+      .map(([field]) => SUGGESTION_FIELD[field])
+      .filter((field): field is SuggestionField => Boolean(field)),
+    source: data.source,
+  }
 }
 
 /** `affiliation` przy osobie: propozycja do contract/ (tag „zweryfikowany”); dopóki backend go nie zwraca, brak tagu. */
@@ -437,26 +460,9 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
       return mapNeed(data.need, places)
     },
 
-    async suggestNeed(userId: string, text: string): Promise<NeedSuggestion> {
+    async suggestNeed(userId: string, text: string): Promise<NeedSuggestion[]> {
       const data = await request<RawNeedSuggestion>('/api/ai/need-draft', { method: 'POST', body: JSON.stringify({ text }) }, userId)
-      const d = data.draft
-      return {
-        draft: {
-          title: d.title,
-          requiredTags: d.required_tags,
-          allowedModes: d.allowed_modes,
-          placeId: d.service_place_id,
-          earliestAt: d.earliest_at,
-          deadlineAt: d.deadline_at,
-          serviceMinutes: d.service_minutes,
-          maxCostGrosz: d.max_cost_grosz,
-        },
-        suggested: Object.entries(data.filled_by)
-          .filter(([, by]) => by !== 'default')
-          .map(([field]) => SUGGESTION_FIELD[field])
-          .filter((field): field is SuggestionField => Boolean(field)),
-        source: data.source,
-      }
+      return (data.variants ?? [data]).map(mapNeedVariant)
     },
 
     async suggestOffers(userId: string, text: string, presetId: string | undefined, capabilityTags: string[]): Promise<OfferHints> {
@@ -472,6 +478,18 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
       const q = budgetMinutes === undefined ? '' : `?extra_budget_minutes=${budgetMinutes}`
       const data = await request<{ text: string; source: 'llm' | 'engine' }>(`/api/ai/plans/${encodeURIComponent(planId)}/explanation${q}`, {}, userId)
       return { text: data.text, source: data.source }
+    },
+
+    async listHabits(userId: string): Promise<Habit[]> {
+      type RawHabit = { kind: 'need' | 'plan'; count: number; need: RawNeed | null; plan: { title: string; action_tag: string; preset_id: string | null } | null }
+      const [data, places] = await Promise.all([request<{ habits: RawHabit[] }>('/api/ai/habits', {}, userId), ensurePlaces()])
+      return data.habits.flatMap<Habit>((h) => {
+        if (h.kind === 'need' && h.need) return [{ kind: 'need', count: h.count, need: mapNeed(h.need, places) }]
+        if (h.kind === 'plan' && h.plan) {
+          return [{ kind: 'plan', count: h.count, plan: { title: h.plan.title, actionTag: h.plan.action_tag, presetId: h.plan.preset_id } }]
+        }
+        return []
+      })
     },
 
     async listNearMisses(userId: string, planId: string): Promise<NearMiss[]> {

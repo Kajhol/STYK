@@ -55,8 +55,10 @@ DISPLAY_TIMEZONE = "Europe/Warsaw"
 # Aplikacja MUSI działać bez niego (fallback ręczny, T13).
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
 # Model i limit czasu asystenta (app/ai). Po przekroczeniu czasu asystent wraca do reguł.
+# Domyślnie krótko i bez ponowień: na scenie lepiej od razu pokazać reguły niż czekać na wolne Wi-Fi.
 LLM_MODEL = os.getenv("STYK_LLM_MODEL", "claude-opus-5-5").strip()
-LLM_TIMEOUT_SECONDS = float(os.getenv("STYK_LLM_TIMEOUT_SECONDS", "15"))
+LLM_TIMEOUT_SECONDS = float(os.getenv("STYK_LLM_TIMEOUT_SECONDS", "6"))
+LLM_MAX_RETRIES = int(os.getenv("STYK_LLM_MAX_RETRIES", "0"))
 
 # Logowanie kontem uczelnianym przez Microsoft Entra ID (OIDC, kod autoryzacyjny + PKCE).
 # Bez STYK_MS_CLIENT_ID logowanie jest wyłączone i wszystko działa na kontach demo (T13).

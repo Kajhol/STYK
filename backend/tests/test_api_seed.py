@@ -114,6 +114,6 @@ def test_t13_works_without_llm_key_maps_or_payments(demo, monkeypatch):
     monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
     assert demo.get("/api/meta").json()["llm_enabled"] is False
     places = demo.get("/api/places").json()
-    assert places["schematic"] is True  # schemat w bazie, bez zewnętrznego API map
+    assert places["schematic"] is True  # punkty i trasy z pliku w repo, bez zewnętrznego API map
     best = demo.get("/api/plans/along_01/matches", headers=as_user("u_tomek")).json()["best"]
-    assert (best["delta_minutes"], best["proposed_minutes"]) == (6, 24)
+    assert (best["delta_minutes"], best["proposed_minutes"]) == (6, 14)  # trasa 8 min z mapy + 6
