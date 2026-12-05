@@ -325,6 +325,8 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
         <CampusMap
           places={places}
           markers={spot ? [{ place: spot, kind: 'need' as const }] : []}
+          onSelectPlace={setPlaceId}
+          selectHint="Kliknij budynek na mapie, aby wybrać miejsce."
           summary={`Podgląd miejsca: ${spot?.label ?? 'nie wybrano'}.`}
         />
         <dl className="preview__facts">

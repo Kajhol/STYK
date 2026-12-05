@@ -46,12 +46,19 @@
   --along-on-band: #46d39a;
   --together-on-band: #8fb3ff;
 
-  /* schemat kampusu */
+  /* schemat i mapa 3D kampusu */
   --map-ground: #e6ebe9;
   --map-grid: #d2dad8;
+  --map-grid-3d: rgb(15 26 28 / 0.06);
   --map-point: #8d999a;
-  --map-building: #d3dbd8; /* bryły budynków na mapie kampusu */
-  --map-building-edge: #bcc7c4;
+  --map-building: #d3dbd8; /* bryły budynków na mapie 2D */
+  --map-building-edge: #aab6b3;
+  --map-roof: #f8faf9; /* jasny dach w widoku 3D */
+  --map-roof-hover: #ffffff;
+  --map-wall-light: #dfe6e4;
+  --map-wall-mid: #c0cbc8;
+  --map-wall-dark: #97a5a2;
+  --map-shadow: rgb(15 26 28 / 0.13);
 
   /* odcienie kafli czynności i projektów */
   --tint-ksero: #d2e7d9;

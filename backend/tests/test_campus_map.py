@@ -57,6 +57,15 @@ def test_minutes_follow_meters_and_path_starts_and_ends_at_places(route):
     assert route["path"][-1] == PLACES[route["to_place_id"]]["point"]
 
 
+def _dist_to_segment(p, a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    length_sq = dx * dx + dy * dy
+    if length_sq == 0:
+        return math.dist(p, a)
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length_sq))
+    return math.dist(p, (a[0] + t * dx, a[1] + t * dy))
+
+
 def test_places_stand_outside_buildings_next_to_their_building():
     by_id = {b["id"]: b for b in BUILDINGS}
     for place in PLACES.values():
@@ -68,9 +77,13 @@ def test_places_stand_outside_buildings_next_to_their_building():
             assert 0 <= x <= CAMPUS_MAP["width"] and 0 <= y <= CAMPUS_MAP["height"]
             continue
         building = by_id[place["building_id"]]
-        assert place["entrance_id"] in {e["id"] for e in building["entrances"]}
-        nearest = min(math.dist(place["point"], corner) for corner in building["polygon"])
-        assert nearest < 60  # przy swoim budynku, nie gdzieś na kampusie
+        if place["entrance_id"] is not None:
+            assert place["entrance_id"] in {e["id"] for e in building["entrances"]}
+        poly = building["polygon"]
+        nearest_edge = min(
+            _dist_to_segment(place["point"], poly[i], poly[(i + 1) % len(poly)]) for i in range(len(poly))
+        )
+        assert nearest_edge < 10  # tuż przy ścianie swojego budynku, nie gdzieś na kampusie
 
 
 def test_parking_from_the_board_is_not_an_obstacle():

@@ -75,16 +75,18 @@ def _place_stems(place_id: str, label: str) -> set[str]:
 
 
 def guess_places(text: str, places: Mapping[str, str]) -> list[str]:
-    """Punkty wspomniane w tekście, w kolejności pojawienia się. Remis: punkt z większą liczbą trafień."""
+    """Punkty w tekście, w kolejności pojawienia się. Remis: więcej trafień, potem trafienie w ID."""
     tokens = words(text)
-    found: list[tuple[int, int, str]] = []
+    found: list[tuple[int, int, int, str]] = []
     for place_id, label in places.items():
         stems = _place_stems(place_id, label)
         positions = [index for index, token in enumerate(tokens) if any(token.startswith(s) for s in stems)]
         if positions:
-            found.append((positions[0], -len(positions), place_id))
+            id_stem = place_id[:5]
+            id_hit = 0 if any(tokens[index].startswith(id_stem) for index in positions) else 1
+            found.append((positions[0], -len(positions), id_hit, place_id))
     best_at: dict[int, str] = {}
-    for position, _, place_id in sorted(found):
+    for position, _, _, place_id in sorted(found):
         best_at.setdefault(position, place_id)
     return [best_at[position] for position in sorted(best_at)]
 

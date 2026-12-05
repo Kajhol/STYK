@@ -6335,6 +6335,370 @@
    ],
    "x": 40.3,
    "y": 84.6
+  },
+  {
+   "id": "b02",
+   "label": "Wydział Inżynierii Środowiska i Energetyki, budynek C",
+   "description": "Wydział Inżynierii Środowiska i Energetyki, budynek C, ul. Konarskiego 22. Punkt przed wejściem.",
+   "building_id": "B02",
+   "entrance_id": "B02-E1",
+   "osm_node": null,
+   "point": [
+    586.2,
+    89.0
+   ],
+   "x": 47.5,
+   "y": 7.2
+  },
+  {
+   "id": "b03",
+   "label": "„Szara chemia”",
+   "description": "„Szara chemia”. Punkt przed budynkiem.",
+   "building_id": "B03",
+   "entrance_id": "B03-E1",
+   "osm_node": null,
+   "point": [
+    46.3,
+    179.9
+   ],
+   "x": 3.8,
+   "y": 14.6
+  },
+  {
+   "id": "b05",
+   "label": "Wydział Inżynierii Środowiska i Energetyki, budynek B",
+   "description": "Wydział Inżynierii Środowiska i Energetyki, budynek B, ul. Konarskiego 20. Punkt przed wejściem.",
+   "building_id": "B05",
+   "entrance_id": "B05-E1",
+   "osm_node": null,
+   "point": [
+    594.5,
+    154.8
+   ],
+   "x": 48.2,
+   "y": 12.6
+  },
+  {
+   "id": "b06",
+   "label": "Laboratorium cieplnych procesów wysokotemperaturowych",
+   "description": "Laboratorium cieplnych procesów wysokotemperaturowych. Punkt przed budynkiem.",
+   "building_id": "B06",
+   "entrance_id": null,
+   "osm_node": null,
+   "point": [
+    647.4,
+    178.7
+   ],
+   "x": 52.5,
+   "y": 14.5
+  },
+  {
+   "id": "b07",
+   "label": "Wydział Inżynierii Środowiska i Energetyki, budynek A",
+   "description": "Wydział Inżynierii Środowiska i Energetyki, budynek A. Punkt przed budynkiem.",
+   "building_id": "B07",
+   "entrance_id": "B07-E1",
+   "osm_node": null,
+   "point": [
+    578.1,
+    187.0
+   ],
+   "x": 46.9,
+   "y": 15.2
+  },
+  {
+   "id": "b08",
+   "label": "Centrum Nowych Technologii",
+   "description": "Centrum Nowych Technologii, ul. Konarskiego 22b. Punkt przed wejściem.",
+   "building_id": "B08",
+   "entrance_id": "B08-E1",
+   "osm_node": null,
+   "point": [
+    748.6,
+    183.8
+   ],
+   "x": 60.7,
+   "y": 14.9
+  },
+  {
+   "id": "b09",
+   "label": "Hala Maszyn Cieplnych",
+   "description": "Hala Maszyn Cieplnych, ul. Zimnej Wody 9. Punkt przed wejściem.",
+   "building_id": "B09",
+   "entrance_id": "B09-E1",
+   "osm_node": null,
+   "point": [
+    691.8,
+    197.0
+   ],
+   "x": 56.1,
+   "y": 16.0
+  },
+  {
+   "id": "b10",
+   "label": "„Czerwona chemia”",
+   "description": "„Czerwona chemia”. Punkt przed budynkiem.",
+   "building_id": "B10",
+   "entrance_id": "B10-E1",
+   "osm_node": null,
+   "point": [
+    110.2,
+    246.3
+   ],
+   "x": 8.9,
+   "y": 20.0
+  },
+  {
+   "id": "b11",
+   "label": "Wydział Architektury",
+   "description": "Wydział Architektury. Punkt przed budynkiem.",
+   "building_id": "B11",
+   "entrance_id": "B11-E1",
+   "osm_node": null,
+   "point": [
+    92.7,
+    272.6
+   ],
+   "x": 7.5,
+   "y": 22.1
+  },
+  {
+   "id": "b12",
+   "label": "Wydział Mechaniczny Technologiczny",
+   "description": "Wydział Mechaniczny Technologiczny, ul. Konarskiego 18a. Punkt przed wejściem.",
+   "building_id": "B12",
+   "entrance_id": "B12-E1",
+   "osm_node": null,
+   "point": [
+    632.8,
+    308.1
+   ],
+   "x": 51.3,
+   "y": 25.0
+  },
+  {
+   "id": "b16",
+   "label": "Centrum Edukacyjno-Kongresowe",
+   "description": "Centrum Edukacyjno-Kongresowe, ul. Konarskiego 18c. Punkt przed wejściem.",
+   "building_id": "B16",
+   "entrance_id": "B16-E1",
+   "osm_node": null,
+   "point": [
+    684.2,
+    288.2
+   ],
+   "x": 55.5,
+   "y": 23.4
+  },
+  {
+   "id": "b18",
+   "label": "Wydział Chemiczny",
+   "description": "Wydział Chemiczny. Punkt przed budynkiem.",
+   "building_id": "B18",
+   "entrance_id": "B18-E1",
+   "osm_node": null,
+   "point": [
+    383.8,
+    412.0
+   ],
+   "x": 31.1,
+   "y": 33.4
+  },
+  {
+   "id": "b19",
+   "label": "Wydział Matematyki Stosowanej i Biblioteka Główna",
+   "description": "Wydział Matematyki Stosowanej i Biblioteka Główna, ul. Kaszubska 23. Punkt przed wejściem.",
+   "building_id": "B19",
+   "entrance_id": "B19-E1",
+   "osm_node": null,
+   "point": [
+    559.8,
+    408.1
+   ],
+   "x": 45.4,
+   "y": 33.1
+  },
+  {
+   "id": "b21",
+   "label": "Wydział Górnictwa, Inżynierii Bezpieczeństwa i Automatyki Przemysłowej",
+   "description": "Wydział Górnictwa, Inżynierii Bezpieczeństwa i Automatyki Przemysłowej, ul. Akademicka 2. Punkt przed wejściem.",
+   "building_id": "B21",
+   "entrance_id": "B21-E1",
+   "osm_node": null,
+   "point": [
+    217.3,
+    466.6
+   ],
+   "x": 17.6,
+   "y": 37.8
+  },
+  {
+   "id": "b23",
+   "label": "Wydział Budownictwa",
+   "description": "Wydział Budownictwa, ul. Akademicka 5. Punkt przed wejściem.",
+   "building_id": "B23",
+   "entrance_id": "B23-E1",
+   "osm_node": null,
+   "point": [
+    395.6,
+    576.5
+   ],
+   "x": 32.1,
+   "y": 46.8
+  },
+  {
+   "id": "b25",
+   "label": "Hala „Nowa”, Ośrodek Sportu",
+   "description": "Hala „Nowa”, Ośrodek Sportu. Punkt przed budynkiem.",
+   "building_id": "B25",
+   "entrance_id": "B25-E1",
+   "osm_node": null,
+   "point": [
+    544.8,
+    620.3
+   ],
+   "x": 44.2,
+   "y": 50.3
+  },
+  {
+   "id": "b26",
+   "label": "Wydział Elektryczny, budynek B",
+   "description": "Wydział Elektryczny, budynek B, ul. Akademicka 10. Punkt przed wejściem.",
+   "building_id": "B26",
+   "entrance_id": "B26-E1",
+   "osm_node": null,
+   "point": [
+    264.6,
+    689.3
+   ],
+   "x": 21.5,
+   "y": 55.9
+  },
+  {
+   "id": "b28",
+   "label": "Stołówka „Na Łużyckiej”",
+   "description": "Stołówka „Na Łużyckiej”, ul. Łużycka 24. Punkt przed wejściem.",
+   "building_id": "B28",
+   "entrance_id": "B28-E1",
+   "osm_node": null,
+   "point": [
+    181.5,
+    742.4
+   ],
+   "x": 14.7,
+   "y": 60.2
+  },
+  {
+   "id": "b30",
+   "label": "Domy studenckie przy ul. Łużyckiej",
+   "description": "Domy studenckie przy ul. Łużyckiej, ul. Łużycka 28. Punkt przed wejściem.",
+   "building_id": "B30",
+   "entrance_id": "B30-E1",
+   "osm_node": null,
+   "point": [
+    236.7,
+    773.7
+   ],
+   "x": 19.2,
+   "y": 62.8
+  },
+  {
+   "id": "b31",
+   "label": "Lodowisko „Tafla”",
+   "description": "Lodowisko „Tafla”. Punkt przed budynkiem.",
+   "building_id": "B31",
+   "entrance_id": "B31-E1",
+   "osm_node": null,
+   "point": [
+    1033.6,
+    894.7
+   ],
+   "x": 83.8,
+   "y": 72.6
+  },
+  {
+   "id": "b32",
+   "label": "Dom Studencki „Barbara”",
+   "description": "Dom Studencki „Barbara”. Punkt przed budynkiem.",
+   "building_id": "B32",
+   "entrance_id": "B32-E1",
+   "osm_node": null,
+   "point": [
+    292.4,
+    870.9
+   ],
+   "x": 23.7,
+   "y": 70.6
+  },
+  {
+   "id": "b33",
+   "label": "Ośrodek Sportu Politechniki Śląskiej",
+   "description": "Ośrodek Sportu Politechniki Śląskiej, ul. Akademicka 26. Punkt przed wejściem.",
+   "building_id": "B33",
+   "entrance_id": "B33-E1",
+   "osm_node": null,
+   "point": [
+    751.3,
+    915.7
+   ],
+   "x": 60.9,
+   "y": 74.3
+  },
+  {
+   "id": "b34",
+   "label": "Dom Studencki „Ondraszek”",
+   "description": "Dom Studencki „Ondraszek”. Punkt przed budynkiem.",
+   "building_id": "B34",
+   "entrance_id": "B34-E1",
+   "osm_node": null,
+   "point": [
+    414.3,
+    949.6
+   ],
+   "x": 33.6,
+   "y": 77.0
+  },
+  {
+   "id": "b37",
+   "label": "Dom Studencki „Karolinka”",
+   "description": "Dom Studencki „Karolinka”. Punkt przed budynkiem.",
+   "building_id": "B37",
+   "entrance_id": "B37-E1",
+   "osm_node": null,
+   "point": [
+    554.4,
+    1022.1
+   ],
+   "x": 45.0,
+   "y": 82.9
+  },
+  {
+   "id": "b40",
+   "label": "Dom Studencki „Karlik”",
+   "description": "Dom Studencki „Karlik”, ul. Kujawska 10. Punkt przed wejściem.",
+   "building_id": "B40",
+   "entrance_id": "B40-E1",
+   "osm_node": null,
+   "point": [
+    590.4,
+    1056.8
+   ],
+   "x": 47.9,
+   "y": 85.7
+  },
+  {
+   "id": "b41",
+   "label": "Centrum Kultury Studenckiej „Mrowisko”",
+   "description": "Centrum Kultury Studenckiej „Mrowisko”, ul. Pszczyńska 85. Punkt przed wejściem.",
+   "building_id": "B41",
+   "entrance_id": "B41-E1",
+   "osm_node": null,
+   "point": [
+    432.3,
+    1097.4
+   ],
+   "x": 35.1,
+   "y": 89.0
   }
  ],
  "routes": [
@@ -6479,6 +6843,722 @@
    ]
   },
   {
+   "from_place_id": "akademik",
+   "to_place_id": "b02",
+   "meters": 922,
+   "travel_minutes": 12,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     586.2,
+     89.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b03",
+   "meters": 909,
+   "travel_minutes": 11,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     353.4,
+     788.0
+    ],
+    [
+     341.6,
+     745.8
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     46.3,
+     179.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b05",
+   "meters": 845,
+   "travel_minutes": 11,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     594.5,
+     154.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b06",
+   "meters": 831,
+   "travel_minutes": 10,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     647.4,
+     178.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b07",
+   "meters": 806,
+   "travel_minutes": 10,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b08",
+   "meters": 880,
+   "travel_minutes": 11,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     449.2,
+     943.7
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b09",
+   "meters": 838,
+   "travel_minutes": 10,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     449.2,
+     943.7
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b10",
+   "meters": 819,
+   "travel_minutes": 10,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     353.4,
+     788.0
+    ],
+    [
+     341.6,
+     745.8
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b11",
+   "meters": 807,
+   "travel_minutes": 10,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     353.4,
+     788.0
+    ],
+    [
+     341.6,
+     745.8
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b12",
+   "meters": 686,
+   "travel_minutes": 9,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b16",
+   "meters": 746,
+   "travel_minutes": 9,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     449.2,
+     943.7
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b18",
+   "meters": 581,
+   "travel_minutes": 7,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b19",
+   "meters": 582,
+   "travel_minutes": 7,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b21",
+   "meters": 577,
+   "travel_minutes": 7,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     353.4,
+     788.0
+    ],
+    [
+     341.6,
+     745.8
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b23",
+   "meters": 396,
+   "travel_minutes": 5,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b25",
+   "meters": 363,
+   "travel_minutes": 5,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b26",
+   "meters": 335,
+   "travel_minutes": 4,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b28",
+   "meters": 358,
+   "travel_minutes": 4,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     226.3,
+     765.4
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b30",
+   "meters": 294,
+   "travel_minutes": 4,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b31",
+   "meters": 610,
+   "travel_minutes": 8,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     449.2,
+     943.7
+    ],
+    [
+     778.4,
+     907.8
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b32",
+   "meters": 215,
+   "travel_minutes": 3,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b33",
+   "meters": 327,
+   "travel_minutes": 4,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     449.2,
+     943.7
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b34",
+   "meters": 80,
+   "travel_minutes": 1,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     426.5,
+     924.7
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b37",
+   "meters": 155,
+   "travel_minutes": 2,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     430.4,
+     987.9
+    ],
+    [
+     492.5,
+     1016.6
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b40",
+   "meters": 218,
+   "travel_minutes": 3,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     430.4,
+     987.9
+    ],
+    [
+     492.5,
+     1016.6
+    ],
+    [
+     515.3,
+     1019.4
+    ],
+    [
+     533.4,
+     1033.2
+    ],
+    [
+     532.5,
+     1046.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "akademik",
+   "to_place_id": "b41",
+   "meters": 159,
+   "travel_minutes": 2,
+   "path": [
+    [
+     440.1,
+     965.1
+    ],
+    [
+     430.4,
+     987.9
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
    "from_place_id": "ksero",
    "to_place_id": "sklep",
    "meters": 420,
@@ -6599,6 +7679,630 @@
    ]
   },
   {
+   "from_place_id": "ksero",
+   "to_place_id": "b02",
+   "meters": 695,
+   "travel_minutes": 9,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     586.2,
+     89.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b03",
+   "meters": 638,
+   "travel_minutes": 8,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     46.3,
+     179.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b05",
+   "meters": 630,
+   "travel_minutes": 8,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     594.5,
+     154.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b06",
+   "meters": 616,
+   "travel_minutes": 8,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     647.4,
+     178.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b07",
+   "meters": 591,
+   "travel_minutes": 7,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b08",
+   "meters": 696,
+   "travel_minutes": 9,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b09",
+   "meters": 628,
+   "travel_minutes": 8,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b10",
+   "meters": 547,
+   "travel_minutes": 7,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b11",
+   "meters": 535,
+   "travel_minutes": 7,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b12",
+   "meters": 472,
+   "travel_minutes": 6,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b16",
+   "meters": 537,
+   "travel_minutes": 7,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b18",
+   "meters": 311,
+   "travel_minutes": 4,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b19",
+   "meters": 367,
+   "travel_minutes": 5,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b21",
+   "meters": 306,
+   "travel_minutes": 4,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b23",
+   "meters": 129,
+   "travel_minutes": 2,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b25",
+   "meters": 161,
+   "travel_minutes": 2,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b26",
+   "meters": 176,
+   "travel_minutes": 2,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     281.7,
+     710.5
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b28",
+   "meters": 254,
+   "travel_minutes": 3,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     281.7,
+     710.5
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b30",
+   "meters": 221,
+   "travel_minutes": 3,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b31",
+   "meters": 654,
+   "travel_minutes": 8,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b32",
+   "meters": 252,
+   "travel_minutes": 3,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b33",
+   "meters": 403,
+   "travel_minutes": 5,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b34",
+   "meters": 268,
+   "travel_minutes": 3,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b37",
+   "meters": 359,
+   "travel_minutes": 4,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b40",
+   "meters": 425,
+   "travel_minutes": 5,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "ksero",
+   "to_place_id": "b41",
+   "meters": 427,
+   "travel_minutes": 5,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
    "from_place_id": "sklep",
    "to_place_id": "wydzial",
    "meters": 420,
@@ -6683,6 +8387,718 @@
    ]
   },
   {
+   "from_place_id": "sklep",
+   "to_place_id": "b02",
+   "meters": 1069,
+   "travel_minutes": 13,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     341.6,
+     745.8
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     586.2,
+     89.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b03",
+   "meters": 959,
+   "travel_minutes": 12,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     136.3,
+     757.3
+    ],
+    [
+     49.2,
+     463.1
+    ],
+    [
+     46.3,
+     179.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b05",
+   "meters": 998,
+   "travel_minutes": 12,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     594.5,
+     154.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b06",
+   "meters": 984,
+   "travel_minutes": 12,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     647.4,
+     178.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b07",
+   "meters": 959,
+   "travel_minutes": 12,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b08",
+   "meters": 1045,
+   "travel_minutes": 13,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b09",
+   "meters": 993,
+   "travel_minutes": 12,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b10",
+   "meters": 889,
+   "travel_minutes": 11,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     276.0,
+     890.4
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     266.8,
+     760.3
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b11",
+   "meters": 875,
+   "travel_minutes": 11,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     136.3,
+     757.3
+    ],
+    [
+     49.2,
+     463.1
+    ],
+    [
+     99.2,
+     282.0
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b12",
+   "meters": 839,
+   "travel_minutes": 10,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b16",
+   "meters": 902,
+   "travel_minutes": 11,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b18",
+   "meters": 684,
+   "travel_minutes": 9,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     341.6,
+     745.8
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b19",
+   "meters": 735,
+   "travel_minutes": 9,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b21",
+   "meters": 645,
+   "travel_minutes": 8,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     276.0,
+     890.4
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     266.8,
+     760.3
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b23",
+   "meters": 516,
+   "travel_minutes": 6,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     341.6,
+     745.8
+    ],
+    [
+     349.3,
+     690.2
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b25",
+   "meters": 517,
+   "travel_minutes": 6,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b26",
+   "meters": 405,
+   "travel_minutes": 5,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     276.0,
+     890.4
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     266.8,
+     760.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b28",
+   "meters": 374,
+   "travel_minutes": 5,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     191.6,
+     808.9
+    ],
+    [
+     199.6,
+     756.6
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b30",
+   "meters": 343,
+   "travel_minutes": 4,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     276.0,
+     890.4
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b31",
+   "meters": 755,
+   "travel_minutes": 9,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     428.6,
+     1011.2
+    ],
+    [
+     492.5,
+     1016.6
+    ],
+    [
+     581.3,
+     992.5
+    ],
+    [
+     741.5,
+     968.9
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b32",
+   "meters": 220,
+   "travel_minutes": 3,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     276.0,
+     890.4
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b33",
+   "meters": 477,
+   "travel_minutes": 6,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     428.6,
+     1011.2
+    ],
+    [
+     492.5,
+     1016.6
+    ],
+    [
+     728.0,
+     922.5
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b34",
+   "meters": 166,
+   "travel_minutes": 2,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b37",
+   "meters": 261,
+   "travel_minutes": 3,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     428.6,
+     1011.2
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b40",
+   "meters": 291,
+   "travel_minutes": 4,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     405.5,
+     1052.6
+    ],
+    [
+     445.3,
+     1075.7
+    ],
+    [
+     498.0,
+     1079.8
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "sklep",
+   "to_place_id": "b41",
+   "meters": 135,
+   "travel_minutes": 2,
+   "path": [
+    [
+     313.0,
+     1081.2
+    ],
+    [
+     421.5,
+     1115.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
    "from_place_id": "wydzial",
    "to_place_id": "paczkomat",
    "meters": 498,
@@ -6763,6 +9179,630 @@
    ]
   },
   {
+   "from_place_id": "wydzial",
+   "to_place_id": "b02",
+   "meters": 695,
+   "travel_minutes": 9,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     586.2,
+     89.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b03",
+   "meters": 638,
+   "travel_minutes": 8,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     46.3,
+     179.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b05",
+   "meters": 630,
+   "travel_minutes": 8,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     594.5,
+     154.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b06",
+   "meters": 616,
+   "travel_minutes": 8,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     647.4,
+     178.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b07",
+   "meters": 591,
+   "travel_minutes": 7,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b08",
+   "meters": 696,
+   "travel_minutes": 9,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b09",
+   "meters": 628,
+   "travel_minutes": 8,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b10",
+   "meters": 547,
+   "travel_minutes": 7,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b11",
+   "meters": 535,
+   "travel_minutes": 7,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b12",
+   "meters": 472,
+   "travel_minutes": 6,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b16",
+   "meters": 537,
+   "travel_minutes": 7,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b18",
+   "meters": 311,
+   "travel_minutes": 4,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b19",
+   "meters": 367,
+   "travel_minutes": 5,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b21",
+   "meters": 306,
+   "travel_minutes": 4,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b23",
+   "meters": 129,
+   "travel_minutes": 2,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b25",
+   "meters": 161,
+   "travel_minutes": 2,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b26",
+   "meters": 176,
+   "travel_minutes": 2,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     281.7,
+     710.5
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b28",
+   "meters": 254,
+   "travel_minutes": 3,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     281.7,
+     710.5
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b30",
+   "meters": 221,
+   "travel_minutes": 3,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b31",
+   "meters": 654,
+   "travel_minutes": 8,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b32",
+   "meters": 252,
+   "travel_minutes": 3,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b33",
+   "meters": 403,
+   "travel_minutes": 5,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b34",
+   "meters": 268,
+   "travel_minutes": 3,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b37",
+   "meters": 359,
+   "travel_minutes": 4,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b40",
+   "meters": 425,
+   "travel_minutes": 5,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "wydzial",
+   "to_place_id": "b41",
+   "meters": 427,
+   "travel_minutes": 5,
+   "path": [
+    [
+     408.0,
+     705.3
+    ],
+    [
+     430.4,
+     712.8
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
    "from_place_id": "paczkomat",
    "to_place_id": "pracownia",
    "meters": 690,
@@ -6811,6 +9851,630 @@
    ]
   },
   {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b02",
+   "meters": 684,
+   "travel_minutes": 9,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     586.2,
+     89.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b03",
+   "meters": 291,
+   "travel_minutes": 4,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     46.3,
+     179.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b05",
+   "meters": 684,
+   "travel_minutes": 9,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     594.5,
+     154.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b06",
+   "meters": 697,
+   "travel_minutes": 9,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     156.8,
+     384.2
+    ],
+    [
+     580.9,
+     229.5
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     647.4,
+     178.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b07",
+   "meters": 671,
+   "travel_minutes": 8,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     156.8,
+     384.2
+    ],
+    [
+     580.9,
+     229.5
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b08",
+   "meters": 836,
+   "travel_minutes": 10,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     156.8,
+     384.2
+    ],
+    [
+     580.9,
+     229.5
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     643.2,
+     171.9
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b09",
+   "meters": 744,
+   "travel_minutes": 9,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     156.8,
+     384.2
+    ],
+    [
+     580.9,
+     229.5
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b10",
+   "meters": 241,
+   "travel_minutes": 3,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     99.2,
+     282.0
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b11",
+   "meters": 216,
+   "travel_minutes": 3,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     99.2,
+     282.0
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b12",
+   "meters": 646,
+   "travel_minutes": 8,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     156.8,
+     384.2
+    ],
+    [
+     361.0,
+     341.7
+    ],
+    [
+     399.5,
+     328.0
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b16",
+   "meters": 736,
+   "travel_minutes": 9,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     156.8,
+     384.2
+    ],
+    [
+     602.0,
+     227.6
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b18",
+   "meters": 476,
+   "travel_minutes": 6,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     156.8,
+     384.2
+    ],
+    [
+     332.9,
+     435.7
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b19",
+   "meters": 583,
+   "travel_minutes": 7,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     156.8,
+     384.2
+    ],
+    [
+     381.2,
+     370.3
+    ],
+    [
+     437.7,
+     348.5
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b21",
+   "meters": 264,
+   "travel_minutes": 3,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     156.8,
+     384.2
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b23",
+   "meters": 427,
+   "travel_minutes": 5,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     168.4,
+     601.2
+    ],
+    [
+     303.8,
+     581.0
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b25",
+   "meters": 597,
+   "travel_minutes": 7,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     168.4,
+     601.2
+    ],
+    [
+     303.8,
+     581.0
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b26",
+   "meters": 329,
+   "travel_minutes": 4,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b28",
+   "meters": 317,
+   "travel_minutes": 4,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b30",
+   "meters": 374,
+   "travel_minutes": 5,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b31",
+   "meters": 1130,
+   "travel_minutes": 14,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     168.4,
+     601.2
+    ],
+    [
+     303.8,
+     581.0
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b32",
+   "meters": 497,
+   "travel_minutes": 6,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b33",
+   "meters": 881,
+   "travel_minutes": 11,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b34",
+   "meters": 621,
+   "travel_minutes": 8,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b37",
+   "meters": 769,
+   "travel_minutes": 10,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b40",
+   "meters": 849,
+   "travel_minutes": 11,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     533.4,
+     1033.2
+    ],
+    [
+     532.5,
+     1046.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "paczkomat",
+   "to_place_id": "b41",
+   "meters": 772,
+   "travel_minutes": 10,
+   "path": [
+    [
+     19.4,
+     469.9
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     325.1,
+     867.3
+    ],
+    [
+     403.7,
+     1044.5
+    ],
+    [
+     445.0,
+     1076.1
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
    "from_place_id": "pracownia",
    "to_place_id": "kuchnia",
    "meters": 74,
@@ -6827,6 +10491,10154 @@
     [
      497.4,
      1043.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b02",
+   "meters": 929,
+   "travel_minutes": 12,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     586.2,
+     89.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b03",
+   "meters": 933,
+   "travel_minutes": 12,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     46.3,
+     179.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b05",
+   "meters": 852,
+   "travel_minutes": 11,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     594.5,
+     154.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b06",
+   "meters": 839,
+   "travel_minutes": 10,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     647.4,
+     178.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b07",
+   "meters": 813,
+   "travel_minutes": 10,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b08",
+   "meters": 874,
+   "travel_minutes": 11,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b09",
+   "meters": 834,
+   "travel_minutes": 10,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b10",
+   "meters": 842,
+   "travel_minutes": 11,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b11",
+   "meters": 831,
+   "travel_minutes": 10,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b12",
+   "meters": 693,
+   "travel_minutes": 9,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b16",
+   "meters": 743,
+   "travel_minutes": 9,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b18",
+   "meters": 599,
+   "travel_minutes": 7,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b19",
+   "meters": 590,
+   "travel_minutes": 7,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b21",
+   "meters": 602,
+   "travel_minutes": 8,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b23",
+   "meters": 415,
+   "travel_minutes": 5,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b25",
+   "meters": 370,
+   "travel_minutes": 5,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b26",
+   "meters": 364,
+   "travel_minutes": 5,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b28",
+   "meters": 387,
+   "travel_minutes": 5,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     226.3,
+     765.4
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b30",
+   "meters": 324,
+   "travel_minutes": 4,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b31",
+   "meters": 570,
+   "travel_minutes": 7,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     491.7,
+     960.8
+    ],
+    [
+     778.4,
+     907.8
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b32",
+   "meters": 244,
+   "travel_minutes": 3,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b33",
+   "meters": 286,
+   "travel_minutes": 4,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     491.7,
+     960.8
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b34",
+   "meters": 109,
+   "travel_minutes": 1,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     444.6,
+     933.6
+    ],
+    [
+     426.5,
+     924.7
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b37",
+   "meters": 112,
+   "travel_minutes": 1,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     491.7,
+     960.8
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b40",
+   "meters": 178,
+   "travel_minutes": 2,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     492.5,
+     1016.6
+    ],
+    [
+     515.3,
+     1019.4
+    ],
+    [
+     533.4,
+     1033.2
+    ],
+    [
+     532.5,
+     1046.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "pracownia",
+   "to_place_id": "b41",
+   "meters": 131,
+   "travel_minutes": 2,
+   "path": [
+    [
+     481.4,
+     980.9
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b02",
+   "meters": 990,
+   "travel_minutes": 12,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     586.2,
+     89.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b03",
+   "meters": 1003,
+   "travel_minutes": 13,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     46.3,
+     179.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b05",
+   "meters": 913,
+   "travel_minutes": 11,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     594.5,
+     154.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b06",
+   "meters": 900,
+   "travel_minutes": 11,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     647.4,
+     178.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b07",
+   "meters": 874,
+   "travel_minutes": 11,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b08",
+   "meters": 924,
+   "travel_minutes": 12,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b09",
+   "meters": 888,
+   "travel_minutes": 11,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b10",
+   "meters": 912,
+   "travel_minutes": 11,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b11",
+   "meters": 901,
+   "travel_minutes": 11,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b12",
+   "meters": 754,
+   "travel_minutes": 9,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b16",
+   "meters": 796,
+   "travel_minutes": 10,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b18",
+   "meters": 669,
+   "travel_minutes": 8,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b19",
+   "meters": 651,
+   "travel_minutes": 8,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b21",
+   "meters": 672,
+   "travel_minutes": 8,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b23",
+   "meters": 484,
+   "travel_minutes": 6,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b25",
+   "meters": 431,
+   "travel_minutes": 5,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b26",
+   "meters": 432,
+   "travel_minutes": 5,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b28",
+   "meters": 445,
+   "travel_minutes": 6,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     400.0,
+     978.9
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     226.3,
+     765.4
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b30",
+   "meters": 382,
+   "travel_minutes": 5,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     400.0,
+     978.9
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b31",
+   "meters": 564,
+   "travel_minutes": 7,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     515.3,
+     1019.4
+    ],
+    [
+     581.3,
+     992.5
+    ],
+    [
+     741.5,
+     968.9
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b32",
+   "meters": 294,
+   "travel_minutes": 4,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     293.4,
+     905.1
+    ],
+    [
+     276.0,
+     890.4
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b33",
+   "meters": 288,
+   "travel_minutes": 4,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     515.3,
+     1019.4
+    ],
+    [
+     728.0,
+     922.5
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b34",
+   "meters": 149,
+   "travel_minutes": 2,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     400.0,
+     978.9
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b37",
+   "meters": 69,
+   "travel_minutes": 1,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     515.3,
+     1019.4
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b40",
+   "meters": 132,
+   "travel_minutes": 2,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     515.3,
+     1019.4
+    ],
+    [
+     533.4,
+     1033.2
+    ],
+    [
+     532.5,
+     1046.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "kuchnia",
+   "to_place_id": "b41",
+   "meters": 85,
+   "travel_minutes": 1,
+   "path": [
+    [
+     497.4,
+     1043.0
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b03",
+   "meters": 581,
+   "travel_minutes": 7,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     158.7,
+     232.5
+    ],
+    [
+     103.3,
+     203.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     46.3,
+     179.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b05",
+   "meters": 96,
+   "travel_minutes": 1,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     594.5,
+     154.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b06",
+   "meters": 152,
+   "travel_minutes": 2,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     575.9,
+     127.0
+    ],
+    [
+     611.5,
+     144.0
+    ],
+    [
+     647.4,
+     178.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b07",
+   "meters": 120,
+   "travel_minutes": 2,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b08",
+   "meters": 202,
+   "travel_minutes": 3,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     609.2,
+     80.9
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b09",
+   "meters": 185,
+   "travel_minutes": 2,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     609.2,
+     80.9
+    ],
+    [
+     691.1,
+     133.2
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b10",
+   "meters": 515,
+   "travel_minutes": 6,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b11",
+   "meters": 527,
+   "travel_minutes": 7,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b12",
+   "meters": 261,
+   "travel_minutes": 3,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b16",
+   "meters": 261,
+   "travel_minutes": 3,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     598.4,
+     196.5
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b18",
+   "meters": 449,
+   "travel_minutes": 6,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     458.6,
+     408.2
+    ],
+    [
+     421.1,
+     430.2
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b19",
+   "meters": 350,
+   "travel_minutes": 4,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b21",
+   "meters": 532,
+   "travel_minutes": 7,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     332.9,
+     326.4
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b23",
+   "meters": 571,
+   "travel_minutes": 7,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b25",
+   "meters": 564,
+   "travel_minutes": 7,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b26",
+   "meters": 706,
+   "travel_minutes": 9,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     411.9,
+     341.3
+    ],
+    [
+     377.9,
+     387.7
+    ],
+    [
+     350.5,
+     417.2
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b28",
+   "meters": 778,
+   "travel_minutes": 10,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     411.9,
+     341.3
+    ],
+    [
+     377.9,
+     387.7
+    ],
+    [
+     350.5,
+     417.2
+    ],
+    [
+     336.6,
+     455.8
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b30",
+   "meters": 788,
+   "travel_minutes": 10,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     411.9,
+     341.3
+    ],
+    [
+     377.9,
+     387.7
+    ],
+    [
+     350.5,
+     417.2
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b31",
+   "meters": 967,
+   "travel_minutes": 12,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b32",
+   "meters": 865,
+   "travel_minutes": 11,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b33",
+   "meters": 875,
+   "travel_minutes": 11,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b34",
+   "meters": 914,
+   "travel_minutes": 11,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b37",
+   "meters": 967,
+   "travel_minutes": 12,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b40",
+   "meters": 1003,
+   "travel_minutes": 13,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b02",
+   "to_place_id": "b41",
+   "meters": 1059,
+   "travel_minutes": 13,
+   "path": [
+    [
+     586.2,
+     89.0
+    ],
+    [
+     558.9,
+     98.4
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b05",
+   "meters": 587,
+   "travel_minutes": 7,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     103.3,
+     203.9
+    ],
+    [
+     158.7,
+     232.5
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     594.5,
+     154.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b06",
+   "meters": 636,
+   "travel_minutes": 8,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     103.3,
+     203.9
+    ],
+    [
+     158.7,
+     232.5
+    ],
+    [
+     580.9,
+     229.5
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     647.4,
+     178.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b07",
+   "meters": 598,
+   "travel_minutes": 7,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     103.3,
+     203.9
+    ],
+    [
+     158.7,
+     232.5
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b08",
+   "meters": 763,
+   "travel_minutes": 10,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     103.3,
+     203.9
+    ],
+    [
+     158.7,
+     232.5
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     673.6,
+     152.9
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b09",
+   "meters": 683,
+   "travel_minutes": 9,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     103.3,
+     203.9
+    ],
+    [
+     158.7,
+     232.5
+    ],
+    [
+     580.9,
+     229.5
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b10",
+   "meters": 92,
+   "travel_minutes": 1,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b11",
+   "meters": 104,
+   "travel_minutes": 1,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b12",
+   "meters": 610,
+   "travel_minutes": 8,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     103.3,
+     203.9
+    ],
+    [
+     158.7,
+     232.5
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b16",
+   "meters": 676,
+   "travel_minutes": 8,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     103.3,
+     203.9
+    ],
+    [
+     158.7,
+     232.5
+    ],
+    [
+     602.0,
+     227.6
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b18",
+   "meters": 514,
+   "travel_minutes": 6,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b19",
+   "meters": 569,
+   "travel_minutes": 7,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     103.3,
+     203.9
+    ],
+    [
+     158.7,
+     232.5
+    ],
+    [
+     399.5,
+     328.0
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b21",
+   "meters": 334,
+   "travel_minutes": 4,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b23",
+   "meters": 528,
+   "travel_minutes": 7,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b25",
+   "meters": 689,
+   "travel_minutes": 9,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b26",
+   "meters": 577,
+   "travel_minutes": 7,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b28",
+   "meters": 592,
+   "travel_minutes": 7,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     49.2,
+     463.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b30",
+   "meters": 646,
+   "travel_minutes": 8,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     49.2,
+     463.1
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b31",
+   "meters": 1231,
+   "travel_minutes": 15,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     65.6,
+     203.3
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b32",
+   "meters": 762,
+   "travel_minutes": 10,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     266.8,
+     760.3
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b33",
+   "meters": 1021,
+   "travel_minutes": 13,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b34",
+   "meters": 877,
+   "travel_minutes": 11,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     314.9,
+     774.1
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b37",
+   "meters": 992,
+   "travel_minutes": 12,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b40",
+   "meters": 1058,
+   "travel_minutes": 13,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b03",
+   "to_place_id": "b41",
+   "meters": 1036,
+   "travel_minutes": 13,
+   "path": [
+    [
+     46.3,
+     179.9
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     314.9,
+     774.1
+    ],
+    [
+     403.7,
+     1044.5
+    ],
+    [
+     445.0,
+     1076.1
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b06",
+   "meters": 70,
+   "travel_minutes": 1,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     611.5,
+     144.0
+    ],
+    [
+     647.4,
+     178.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b07",
+   "meters": 41,
+   "travel_minutes": 1,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b08",
+   "meters": 184,
+   "travel_minutes": 2,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     611.5,
+     144.0
+    ],
+    [
+     673.6,
+     152.9
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b09",
+   "meters": 120,
+   "travel_minutes": 2,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     611.5,
+     144.0
+    ],
+    [
+     659.4,
+     161.7
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b10",
+   "meters": 520,
+   "travel_minutes": 6,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b11",
+   "meters": 532,
+   "travel_minutes": 7,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b12",
+   "meters": 182,
+   "travel_minutes": 2,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b16",
+   "meters": 182,
+   "travel_minutes": 2,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     598.4,
+     196.5
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b18",
+   "meters": 397,
+   "travel_minutes": 5,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     458.6,
+     408.2
+    ],
+    [
+     421.1,
+     430.2
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b19",
+   "meters": 271,
+   "travel_minutes": 3,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b21",
+   "meters": 531,
+   "travel_minutes": 7,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     524.1,
+     137.5
+    ],
+    [
+     332.9,
+     326.4
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b23",
+   "meters": 519,
+   "travel_minutes": 6,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b25",
+   "meters": 487,
+   "travel_minutes": 6,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b26",
+   "meters": 674,
+   "travel_minutes": 8,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b28",
+   "meters": 747,
+   "travel_minutes": 9,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b30",
+   "meters": 755,
+   "travel_minutes": 9,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b31",
+   "meters": 888,
+   "travel_minutes": 11,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b32",
+   "meters": 813,
+   "travel_minutes": 10,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b33",
+   "meters": 796,
+   "travel_minutes": 10,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b34",
+   "meters": 838,
+   "travel_minutes": 10,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b37",
+   "meters": 890,
+   "travel_minutes": 11,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b40",
+   "meters": 924,
+   "travel_minutes": 12,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b05",
+   "to_place_id": "b41",
+   "meters": 982,
+   "travel_minutes": 12,
+   "path": [
+    [
+     594.5,
+     154.8
+    ],
+    [
+     578.4,
+     164.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b07",
+   "meters": 75,
+   "travel_minutes": 1,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     598.4,
+     196.5
+    ],
+    [
+     578.1,
+     187.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b08",
+   "meters": 145,
+   "travel_minutes": 2,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     643.2,
+     171.9
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b09",
+   "meters": 57,
+   "travel_minutes": 1,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     651.7,
+     185.6
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b10",
+   "meters": 563,
+   "travel_minutes": 7,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     580.9,
+     229.5
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b11",
+   "meters": 574,
+   "travel_minutes": 7,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     580.9,
+     229.5
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b12",
+   "meters": 168,
+   "travel_minutes": 2,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b16",
+   "meters": 124,
+   "travel_minutes": 2,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     637.6,
+     208.7
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b18",
+   "meters": 384,
+   "travel_minutes": 5,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     458.6,
+     408.2
+    ],
+    [
+     421.1,
+     430.2
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b19",
+   "meters": 257,
+   "travel_minutes": 3,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b21",
+   "meters": 519,
+   "travel_minutes": 6,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     399.5,
+     328.0
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b23",
+   "meters": 506,
+   "travel_minutes": 6,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b25",
+   "meters": 474,
+   "travel_minutes": 6,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b26",
+   "meters": 660,
+   "travel_minutes": 8,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b28",
+   "meters": 734,
+   "travel_minutes": 9,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b30",
+   "meters": 742,
+   "travel_minutes": 9,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b31",
+   "meters": 835,
+   "travel_minutes": 10,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     637.6,
+     208.7
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b32",
+   "meters": 800,
+   "travel_minutes": 10,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b33",
+   "meters": 751,
+   "travel_minutes": 9,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     637.6,
+     208.7
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b34",
+   "meters": 824,
+   "travel_minutes": 10,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b37",
+   "meters": 868,
+   "travel_minutes": 11,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     637.6,
+     208.7
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b40",
+   "meters": 898,
+   "travel_minutes": 11,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     637.6,
+     208.7
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b06",
+   "to_place_id": "b41",
+   "meters": 969,
+   "travel_minutes": 12,
+   "path": [
+    [
+     647.4,
+     178.7
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b08",
+   "meters": 211,
+   "travel_minutes": 3,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     598.4,
+     196.5
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     748.6,
+     183.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b09",
+   "meters": 126,
+   "travel_minutes": 2,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     598.4,
+     196.5
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b10",
+   "meters": 530,
+   "travel_minutes": 7,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b11",
+   "meters": 542,
+   "travel_minutes": 7,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b12",
+   "meters": 143,
+   "travel_minutes": 2,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b16",
+   "meters": 147,
+   "travel_minutes": 2,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b18",
+   "meters": 358,
+   "travel_minutes": 4,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     458.6,
+     408.2
+    ],
+    [
+     421.1,
+     430.2
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b19",
+   "meters": 232,
+   "travel_minutes": 3,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b21",
+   "meters": 493,
+   "travel_minutes": 6,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     399.5,
+     328.0
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b23",
+   "meters": 480,
+   "travel_minutes": 6,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b25",
+   "meters": 449,
+   "travel_minutes": 6,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b26",
+   "meters": 635,
+   "travel_minutes": 8,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b28",
+   "meters": 709,
+   "travel_minutes": 9,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b30",
+   "meters": 716,
+   "travel_minutes": 9,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b31",
+   "meters": 850,
+   "travel_minutes": 11,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b32",
+   "meters": 774,
+   "travel_minutes": 10,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b33",
+   "meters": 757,
+   "travel_minutes": 9,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b34",
+   "meters": 799,
+   "travel_minutes": 10,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b37",
+   "meters": 851,
+   "travel_minutes": 11,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b40",
+   "meters": 885,
+   "travel_minutes": 11,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b07",
+   "to_place_id": "b41",
+   "meters": 943,
+   "travel_minutes": 12,
+   "path": [
+    [
+     578.1,
+     187.0
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b09",
+   "meters": 135,
+   "travel_minutes": 2,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     689.8,
+     173.7
+    ],
+    [
+     691.8,
+     197.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b10",
+   "meters": 696,
+   "travel_minutes": 9,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     673.6,
+     152.9
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b11",
+   "meters": 708,
+   "travel_minutes": 9,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     673.6,
+     152.9
+    ],
+    [
+     541.1,
+     127.0
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b12",
+   "meters": 308,
+   "travel_minutes": 4,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     668.0,
+     175.4
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b16",
+   "meters": 176,
+   "travel_minutes": 2,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     744.2,
+     263.4
+    ],
+    [
+     702.1,
+     277.0
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b18",
+   "meters": 523,
+   "travel_minutes": 7,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     668.0,
+     175.4
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     458.6,
+     408.2
+    ],
+    [
+     421.1,
+     430.2
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b19",
+   "meters": 396,
+   "travel_minutes": 5,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     668.0,
+     175.4
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b21",
+   "meters": 658,
+   "travel_minutes": 8,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     643.2,
+     171.9
+    ],
+    [
+     597.9,
+     219.0
+    ],
+    [
+     399.5,
+     328.0
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b23",
+   "meters": 645,
+   "travel_minutes": 8,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     668.0,
+     175.4
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b25",
+   "meters": 539,
+   "travel_minutes": 7,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b26",
+   "meters": 800,
+   "travel_minutes": 10,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     668.0,
+     175.4
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b28",
+   "meters": 873,
+   "travel_minutes": 11,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     668.0,
+     175.4
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b30",
+   "meters": 881,
+   "travel_minutes": 11,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     725.7,
+     146.1
+    ],
+    [
+     694.0,
+     138.9
+    ],
+    [
+     668.0,
+     175.4
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b31",
+   "meters": 780,
+   "travel_minutes": 10,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b32",
+   "meters": 896,
+   "travel_minutes": 11,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b33",
+   "meters": 742,
+   "travel_minutes": 9,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b34",
+   "meters": 880,
+   "travel_minutes": 11,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     426.5,
+     924.7
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b37",
+   "meters": 884,
+   "travel_minutes": 11,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b40",
+   "meters": 907,
+   "travel_minutes": 11,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b08",
+   "to_place_id": "b41",
+   "meters": 1003,
+   "travel_minutes": 13,
+   "path": [
+    [
+     748.6,
+     183.8
+    ],
+    [
+     782.7,
+     240.0
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     492.5,
+     1016.6
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b10",
+   "meters": 610,
+   "travel_minutes": 8,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     580.9,
+     229.5
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     110.2,
+     246.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b11",
+   "meters": 620,
+   "travel_minutes": 8,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     580.9,
+     229.5
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b12",
+   "meters": 213,
+   "travel_minutes": 3,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b16",
+   "meters": 96,
+   "travel_minutes": 1,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b18",
+   "meters": 428,
+   "travel_minutes": 5,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     458.6,
+     408.2
+    ],
+    [
+     421.1,
+     430.2
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b19",
+   "meters": 301,
+   "travel_minutes": 4,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b21",
+   "meters": 565,
+   "travel_minutes": 7,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     381.2,
+     370.3
+    ],
+    [
+     344.7,
+     381.8
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b23",
+   "meters": 550,
+   "travel_minutes": 7,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b25",
+   "meters": 477,
+   "travel_minutes": 6,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b26",
+   "meters": 705,
+   "travel_minutes": 9,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b28",
+   "meters": 778,
+   "travel_minutes": 10,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b30",
+   "meters": 786,
+   "travel_minutes": 10,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     682.4,
+     181.6
+    ],
+    [
+     587.1,
+     237.2
+    ],
+    [
+     474.7,
+     395.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b31",
+   "meters": 788,
+   "travel_minutes": 10,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b32",
+   "meters": 832,
+   "travel_minutes": 10,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b33",
+   "meters": 735,
+   "travel_minutes": 9,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     771.3,
+     387.6
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b34",
+   "meters": 832,
+   "travel_minutes": 10,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b37",
+   "meters": 854,
+   "travel_minutes": 11,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b40",
+   "meters": 883,
+   "travel_minutes": 11,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b09",
+   "to_place_id": "b41",
+   "meters": 966,
+   "travel_minutes": 12,
+   "path": [
+    [
+     691.8,
+     197.0
+    ],
+    [
+     702.0,
+     213.7
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     492.5,
+     1016.6
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b11",
+   "meters": 32,
+   "travel_minutes": 1,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     92.7,
+     272.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b12",
+   "meters": 532,
+   "travel_minutes": 7,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b16",
+   "meters": 603,
+   "travel_minutes": 8,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     602.0,
+     227.6
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b18",
+   "meters": 422,
+   "travel_minutes": 5,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b19",
+   "meters": 484,
+   "travel_minutes": 6,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     399.5,
+     328.0
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b21",
+   "meters": 245,
+   "travel_minutes": 3,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b23",
+   "meters": 436,
+   "travel_minutes": 5,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b25",
+   "meters": 597,
+   "travel_minutes": 7,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b26",
+   "meters": 487,
+   "travel_minutes": 6,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b28",
+   "meters": 534,
+   "travel_minutes": 7,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     49.2,
+     463.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b30",
+   "meters": 568,
+   "travel_minutes": 7,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b31",
+   "meters": 1139,
+   "travel_minutes": 14,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     122.3,
+     262.1
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b32",
+   "meters": 672,
+   "travel_minutes": 8,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     266.8,
+     760.3
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b33",
+   "meters": 929,
+   "travel_minutes": 12,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b34",
+   "meters": 787,
+   "travel_minutes": 10,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     314.9,
+     774.1
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b37",
+   "meters": 900,
+   "travel_minutes": 11,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b40",
+   "meters": 967,
+   "travel_minutes": 12,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b10",
+   "to_place_id": "b41",
+   "meters": 947,
+   "travel_minutes": 12,
+   "path": [
+    [
+     110.2,
+     246.3
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     314.9,
+     774.1
+    ],
+    [
+     403.7,
+     1044.5
+    ],
+    [
+     445.0,
+     1076.1
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b12",
+   "meters": 541,
+   "travel_minutes": 7,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     632.8,
+     308.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b16",
+   "meters": 613,
+   "travel_minutes": 8,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     602.0,
+     227.6
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b18",
+   "meters": 420,
+   "travel_minutes": 5,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b19",
+   "meters": 491,
+   "travel_minutes": 6,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     399.5,
+     328.0
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b21",
+   "meters": 230,
+   "travel_minutes": 3,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b23",
+   "meters": 429,
+   "travel_minutes": 5,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b25",
+   "meters": 595,
+   "travel_minutes": 7,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b26",
+   "meters": 473,
+   "travel_minutes": 6,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b28",
+   "meters": 508,
+   "travel_minutes": 6,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     99.2,
+     282.0
+    ],
+    [
+     49.2,
+     463.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b30",
+   "meters": 555,
+   "travel_minutes": 7,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b31",
+   "meters": 1137,
+   "travel_minutes": 14,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b32",
+   "meters": 659,
+   "travel_minutes": 8,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     266.8,
+     760.3
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b33",
+   "meters": 921,
+   "travel_minutes": 12,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b34",
+   "meters": 774,
+   "travel_minutes": 10,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     314.9,
+     774.1
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b37",
+   "meters": 890,
+   "travel_minutes": 11,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b40",
+   "meters": 956,
+   "travel_minutes": 12,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b11",
+   "to_place_id": "b41",
+   "meters": 933,
+   "travel_minutes": 12,
+   "path": [
+    [
+     92.7,
+     272.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     314.9,
+     774.1
+    ],
+    [
+     403.7,
+     1044.5
+    ],
+    [
+     445.0,
+     1076.1
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b16",
+   "meters": 191,
+   "travel_minutes": 2,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     676.6,
+     376.2
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     684.2,
+     288.2
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b18",
+   "meters": 286,
+   "travel_minutes": 4,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     421.1,
+     430.2
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b19",
+   "meters": 124,
+   "travel_minutes": 2,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b21",
+   "meters": 450,
+   "travel_minutes": 6,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     437.7,
+     348.5
+    ],
+    [
+     364.5,
+     398.2
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b23",
+   "meters": 400,
+   "travel_minutes": 5,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b25",
+   "meters": 325,
+   "travel_minutes": 4,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b26",
+   "meters": 558,
+   "travel_minutes": 7,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b28",
+   "meters": 631,
+   "travel_minutes": 8,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b30",
+   "meters": 637,
+   "travel_minutes": 8,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b31",
+   "meters": 718,
+   "travel_minutes": 9,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b32",
+   "meters": 675,
+   "travel_minutes": 8,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b33",
+   "meters": 619,
+   "travel_minutes": 8,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b34",
+   "meters": 679,
+   "travel_minutes": 8,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b37",
+   "meters": 720,
+   "travel_minutes": 9,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b40",
+   "meters": 753,
+   "travel_minutes": 9,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b12",
+   "to_place_id": "b41",
+   "meters": 823,
+   "travel_minutes": 10,
+   "path": [
+    [
+     632.8,
+     308.1
+    ],
+    [
+     612.5,
+     415.6
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b18",
+   "meters": 413,
+   "travel_minutes": 5,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     676.6,
+     376.2
+    ],
+    [
+     593.8,
+     386.4
+    ],
+    [
+     421.1,
+     430.2
+    ],
+    [
+     383.8,
+     412.0
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b19",
+   "meters": 234,
+   "travel_minutes": 3,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     676.6,
+     376.2
+    ],
+    [
+     593.8,
+     386.4
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b21",
+   "meters": 556,
+   "travel_minutes": 7,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     602.0,
+     227.6
+    ],
+    [
+     381.2,
+     370.3
+    ],
+    [
+     344.7,
+     381.8
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b23",
+   "meters": 515,
+   "travel_minutes": 6,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     555.6,
+     451.8
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b25",
+   "meters": 386,
+   "travel_minutes": 5,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b26",
+   "meters": 673,
+   "travel_minutes": 8,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     555.6,
+     451.8
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b28",
+   "meters": 747,
+   "travel_minutes": 9,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     555.6,
+     451.8
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b30",
+   "meters": 723,
+   "travel_minutes": 9,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b31",
+   "meters": 729,
+   "travel_minutes": 9,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b32",
+   "meters": 740,
+   "travel_minutes": 9,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b33",
+   "meters": 645,
+   "travel_minutes": 8,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b34",
+   "meters": 741,
+   "travel_minutes": 9,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b37",
+   "meters": 762,
+   "travel_minutes": 10,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b40",
+   "meters": 792,
+   "travel_minutes": 10,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b16",
+   "to_place_id": "b41",
+   "meters": 874,
+   "travel_minutes": 11,
+   "path": [
+    [
+     684.2,
+     288.2
+    ],
+    [
+     666.5,
+     299.3
+    ],
+    [
+     691.5,
+     366.5
+    ],
+    [
+     623.1,
+     626.0
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     492.5,
+     1016.6
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b19",
+   "meters": 182,
+   "travel_minutes": 2,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     421.1,
+     430.2
+    ],
+    [
+     559.8,
+     408.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b21",
+   "meters": 238,
+   "travel_minutes": 3,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b23",
+   "meters": 187,
+   "travel_minutes": 2,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b25",
+   "meters": 269,
+   "travel_minutes": 3,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b26",
+   "meters": 338,
+   "travel_minutes": 4,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b28",
+   "meters": 411,
+   "travel_minutes": 5,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b30",
+   "meters": 419,
+   "travel_minutes": 5,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b31",
+   "meters": 812,
+   "travel_minutes": 10,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b32",
+   "meters": 481,
+   "travel_minutes": 6,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b33",
+   "meters": 627,
+   "travel_minutes": 8,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     590.0,
+     644.2
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b34",
+   "meters": 564,
+   "travel_minutes": 7,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     341.6,
+     745.8
+    ],
+    [
+     353.4,
+     788.0
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b37",
+   "meters": 658,
+   "travel_minutes": 8,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b40",
+   "meters": 719,
+   "travel_minutes": 9,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b18",
+   "to_place_id": "b41",
+   "meters": 726,
+   "travel_minutes": 9,
+   "path": [
+    [
+     383.8,
+     412.0
+    ],
+    [
+     403.4,
+     455.8
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b21",
+   "meters": 352,
+   "travel_minutes": 4,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     389.5,
+     466.7
+    ],
+    [
+     217.3,
+     466.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b23",
+   "meters": 282,
+   "travel_minutes": 4,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b25",
+   "meters": 225,
+   "travel_minutes": 3,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b26",
+   "meters": 440,
+   "travel_minutes": 6,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b28",
+   "meters": 513,
+   "travel_minutes": 6,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     273.1,
+     606.1
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b30",
+   "meters": 518,
+   "travel_minutes": 6,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     449.6,
+     472.6
+    ],
+    [
+     366.1,
+     540.1
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b31",
+   "meters": 717,
+   "travel_minutes": 9,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     555.6,
+     451.8
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b32",
+   "meters": 571,
+   "travel_minutes": 7,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b33",
+   "meters": 565,
+   "travel_minutes": 7,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b34",
+   "meters": 575,
+   "travel_minutes": 7,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b37",
+   "meters": 628,
+   "travel_minutes": 8,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b40",
+   "meters": 674,
+   "travel_minutes": 8,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     569.6,
+     601.1
+    ],
+    [
+     590.0,
+     644.2
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b19",
+   "to_place_id": "b41",
+   "meters": 720,
+   "travel_minutes": 9,
+   "path": [
+    [
+     559.8,
+     408.1
+    ],
+    [
+     537.0,
+     422.6
+    ],
+    [
+     539.6,
+     584.0
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b23",
+   "meters": 209,
+   "travel_minutes": 3,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     395.6,
+     576.5
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b25",
+   "meters": 396,
+   "travel_minutes": 5,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b26",
+   "meters": 243,
+   "travel_minutes": 3,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b28",
+   "meters": 307,
+   "travel_minutes": 4,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b30",
+   "meters": 324,
+   "travel_minutes": 4,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b31",
+   "meters": 929,
+   "travel_minutes": 12,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b32",
+   "meters": 428,
+   "travel_minutes": 5,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     266.8,
+     760.3
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b33",
+   "meters": 698,
+   "travel_minutes": 9,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b34",
+   "meters": 543,
+   "travel_minutes": 7,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     314.9,
+     774.1
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b37",
+   "meters": 661,
+   "travel_minutes": 8,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b40",
+   "meters": 727,
+   "travel_minutes": 9,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b21",
+   "to_place_id": "b41",
+   "meters": 703,
+   "travel_minutes": 9,
+   "path": [
+    [
+     217.3,
+     466.6
+    ],
+    [
+     264.4,
+     530.7
+    ],
+    [
+     252.3,
+     674.3
+    ],
+    [
+     314.9,
+     774.1
+    ],
+    [
+     403.7,
+     1044.5
+    ],
+    [
+     445.0,
+     1076.1
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b25",
+   "meters": 190,
+   "travel_minutes": 2,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     544.8,
+     620.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b26",
+   "meters": 207,
+   "travel_minutes": 3,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     281.7,
+     710.5
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b28",
+   "meters": 285,
+   "travel_minutes": 4,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     281.7,
+     710.5
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b30",
+   "meters": 256,
+   "travel_minutes": 3,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     358.4,
+     648.0
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b31",
+   "meters": 723,
+   "travel_minutes": 9,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b32",
+   "meters": 312,
+   "travel_minutes": 4,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     349.3,
+     690.2
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b33",
+   "meters": 492,
+   "travel_minutes": 6,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b34",
+   "meters": 382,
+   "travel_minutes": 5,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b37",
+   "meters": 473,
+   "travel_minutes": 6,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b40",
+   "meters": 537,
+   "travel_minutes": 7,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b23",
+   "to_place_id": "b41",
+   "meters": 541,
+   "travel_minutes": 7,
+   "path": [
+    [
+     395.6,
+     576.5
+    ],
+    [
+     442.6,
+     723.4
+    ],
+    [
+     466.9,
+     951.1
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b25",
+   "to_place_id": "b26",
+   "meters": 307,
+   "travel_minutes": 4,
+   "path": [
+    [
+     544.8,
+     620.3
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     281.7,
+     710.5
+    ],
+    [
+     264.6,
+     689.3
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b25",
+   "to_place_id": "b28",
+   "meters": 385,
+   "travel_minutes": 5,
+   "path": [
+    [
+     544.8,
+     620.3
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     281.7,
+     710.5
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b25",
+   "to_place_id": "b30",
+   "meters": 352,
+   "travel_minutes": 4,
+   "path": [
+    [
+     544.8,
+     620.3
+    ],
+    [
+     456.1,
+     651.4
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b25",
+   "to_place_id": "b31",
+   "meters": 574,
+   "travel_minutes": 7,
+   "path": [
+    [
+     544.8,
+     620.3
+    ],
+    [
+     558.9,
+     608.0
+    ],
+    [
+     607.6,
+     640.8
+    ],
+    [
+     1001.8,
+     885.3
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b25",
+   "to_place_id": "b32",
+   "meters": 358,
+   "travel_minutes": 4,
+   "path": [
+    [
+     544.8,
+     620.3
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b25",
+   "to_place_id": "b33",
+   "meters": 376,
+   "travel_minutes": 5,
+   "path": [
+    [
+     544.8,
+     620.3
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b25",
+   "to_place_id": "b34",
+   "meters": 356,
+   "travel_minutes": 4,
+   "path": [
+    [
+     544.8,
+     620.3
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b25",
+   "to_place_id": "b37",
+   "meters": 408,
+   "travel_minutes": 5,
+   "path": [
+    [
+     544.8,
+     620.3
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b25",
+   "to_place_id": "b40",
+   "meters": 455,
+   "travel_minutes": 6,
+   "path": [
+    [
+     544.8,
+     620.3
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     612.2,
+     1001.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b25",
+   "to_place_id": "b41",
+   "meters": 500,
+   "travel_minutes": 6,
+   "path": [
+    [
+     544.8,
+     620.3
+    ],
+    [
+     532.3,
+     631.1
+    ],
+    [
+     469.2,
+     1004.6
+    ],
+    [
+     470.3,
+     1042.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b26",
+   "to_place_id": "b28",
+   "meters": 99,
+   "travel_minutes": 1,
+   "path": [
+    [
+     264.6,
+     689.3
+    ],
+    [
+     181.5,
+     742.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b26",
+   "to_place_id": "b30",
+   "meters": 89,
+   "travel_minutes": 1,
+   "path": [
+    [
+     264.6,
+     689.3
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b26",
+   "to_place_id": "b31",
+   "meters": 825,
+   "travel_minutes": 10,
+   "path": [
+    [
+     264.6,
+     689.3
+    ],
+    [
+     281.7,
+     710.5
+    ],
+    [
+     367.0,
+     669.9
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b26",
+   "to_place_id": "b32",
+   "meters": 189,
+   "travel_minutes": 2,
+   "path": [
+    [
+     264.6,
+     689.3
+    ],
+    [
+     266.8,
+     760.3
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b26",
+   "to_place_id": "b33",
+   "meters": 553,
+   "travel_minutes": 7,
+   "path": [
+    [
+     264.6,
+     689.3
+    ],
+    [
+     353.4,
+     788.0
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b26",
+   "to_place_id": "b34",
+   "meters": 300,
+   "travel_minutes": 4,
+   "path": [
+    [
+     264.6,
+     689.3
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b26",
+   "to_place_id": "b37",
+   "meters": 441,
+   "travel_minutes": 6,
+   "path": [
+    [
+     264.6,
+     689.3
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b26",
+   "to_place_id": "b40",
+   "meters": 521,
+   "travel_minutes": 7,
+   "path": [
+    [
+     264.6,
+     689.3
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     533.4,
+     1033.2
+    ],
+    [
+     532.5,
+     1046.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b26",
+   "to_place_id": "b41",
+   "meters": 460,
+   "travel_minutes": 6,
+   "path": [
+    [
+     264.6,
+     689.3
+    ],
+    [
+     314.9,
+     774.1
+    ],
+    [
+     403.7,
+     1044.5
+    ],
+    [
+     445.0,
+     1076.1
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b28",
+   "to_place_id": "b30",
+   "meters": 64,
+   "travel_minutes": 1,
+   "path": [
+    [
+     181.5,
+     742.4
+    ],
+    [
+     226.3,
+     765.4
+    ],
+    [
+     236.7,
+     773.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b28",
+   "to_place_id": "b31",
+   "meters": 869,
+   "travel_minutes": 11,
+   "path": [
+    [
+     181.5,
+     742.4
+    ],
+    [
+     297.4,
+     791.4
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b28",
+   "to_place_id": "b32",
+   "meters": 190,
+   "travel_minutes": 2,
+   "path": [
+    [
+     181.5,
+     742.4
+    ],
+    [
+     226.3,
+     765.4
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b28",
+   "to_place_id": "b33",
+   "meters": 596,
+   "travel_minutes": 7,
+   "path": [
+    [
+     181.5,
+     742.4
+    ],
+    [
+     297.4,
+     791.4
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b28",
+   "to_place_id": "b34",
+   "meters": 314,
+   "travel_minutes": 4,
+   "path": [
+    [
+     181.5,
+     742.4
+    ],
+    [
+     226.3,
+     765.4
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b28",
+   "to_place_id": "b37",
+   "meters": 469,
+   "travel_minutes": 6,
+   "path": [
+    [
+     181.5,
+     742.4
+    ],
+    [
+     226.3,
+     765.4
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b28",
+   "to_place_id": "b40",
+   "meters": 549,
+   "travel_minutes": 7,
+   "path": [
+    [
+     181.5,
+     742.4
+    ],
+    [
+     226.3,
+     765.4
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     533.4,
+     1033.2
+    ],
+    [
+     532.5,
+     1046.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b28",
+   "to_place_id": "b41",
+   "meters": 465,
+   "travel_minutes": 6,
+   "path": [
+    [
+     181.5,
+     742.4
+    ],
+    [
+     226.3,
+     765.4
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     325.1,
+     867.3
+    ],
+    [
+     403.7,
+     1044.5
+    ],
+    [
+     445.0,
+     1076.1
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b30",
+   "to_place_id": "b31",
+   "meters": 807,
+   "travel_minutes": 10,
+   "path": [
+    [
+     236.7,
+     773.7
+    ],
+    [
+     297.4,
+     791.4
+    ],
+    [
+     374.8,
+     806.5
+    ],
+    [
+     1033.6,
+     894.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b30",
+   "to_place_id": "b32",
+   "meters": 126,
+   "travel_minutes": 2,
+   "path": [
+    [
+     236.7,
+     773.7
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b30",
+   "to_place_id": "b33",
+   "meters": 534,
+   "travel_minutes": 7,
+   "path": [
+    [
+     236.7,
+     773.7
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b30",
+   "to_place_id": "b34",
+   "meters": 251,
+   "travel_minutes": 3,
+   "path": [
+    [
+     236.7,
+     773.7
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b30",
+   "to_place_id": "b37",
+   "meters": 405,
+   "travel_minutes": 5,
+   "path": [
+    [
+     236.7,
+     773.7
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b30",
+   "to_place_id": "b40",
+   "meters": 485,
+   "travel_minutes": 6,
+   "path": [
+    [
+     236.7,
+     773.7
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     533.4,
+     1033.2
+    ],
+    [
+     532.5,
+     1046.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b30",
+   "to_place_id": "b41",
+   "meters": 401,
+   "travel_minutes": 5,
+   "path": [
+    [
+     236.7,
+     773.7
+    ],
+    [
+     296.1,
+     821.0
+    ],
+    [
+     325.1,
+     867.3
+    ],
+    [
+     403.7,
+     1044.5
+    ],
+    [
+     445.0,
+     1076.1
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b31",
+   "to_place_id": "b32",
+   "meters": 751,
+   "travel_minutes": 9,
+   "path": [
+    [
+     1033.6,
+     894.7
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     292.4,
+     870.9
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b31",
+   "to_place_id": "b33",
+   "meters": 284,
+   "travel_minutes": 4,
+   "path": [
+    [
+     1033.6,
+     894.7
+    ],
+    [
+     778.4,
+     907.8
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b31",
+   "to_place_id": "b34",
+   "meters": 635,
+   "travel_minutes": 8,
+   "path": [
+    [
+     1033.6,
+     894.7
+    ],
+    [
+     426.5,
+     924.7
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b31",
+   "to_place_id": "b37",
+   "meters": 503,
+   "travel_minutes": 6,
+   "path": [
+    [
+     1033.6,
+     894.7
+    ],
+    [
+     741.5,
+     968.9
+    ],
+    [
+     581.3,
+     992.5
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b31",
+   "to_place_id": "b40",
+   "meters": 479,
+   "travel_minutes": 6,
+   "path": [
+    [
+     1033.6,
+     894.7
+    ],
+    [
+     625.0,
+     1018.2
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b31",
+   "to_place_id": "b41",
+   "meters": 638,
+   "travel_minutes": 8,
+   "path": [
+    [
+     1033.6,
+     894.7
+    ],
+    [
+     625.0,
+     1018.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b32",
+   "to_place_id": "b33",
+   "meters": 472,
+   "travel_minutes": 6,
+   "path": [
+    [
+     292.4,
+     870.9
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     751.3,
+     915.7
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b32",
+   "to_place_id": "b34",
+   "meters": 168,
+   "travel_minutes": 2,
+   "path": [
+    [
+     292.4,
+     870.9
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b32",
+   "to_place_id": "b37",
+   "meters": 327,
+   "travel_minutes": 4,
+   "path": [
+    [
+     292.4,
+     870.9
+    ],
+    [
+     307.7,
+     852.7
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b32",
+   "to_place_id": "b40",
+   "meters": 403,
+   "travel_minutes": 5,
+   "path": [
+    [
+     292.4,
+     870.9
+    ],
+    [
+     276.0,
+     890.4
+    ],
+    [
+     293.4,
+     905.1
+    ],
+    [
+     400.0,
+     978.9
+    ],
+    [
+     492.5,
+     1016.6
+    ],
+    [
+     515.3,
+     1019.4
+    ],
+    [
+     533.4,
+     1033.2
+    ],
+    [
+     532.5,
+     1046.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b32",
+   "to_place_id": "b41",
+   "meters": 302,
+   "travel_minutes": 4,
+   "path": [
+    [
+     292.4,
+     870.9
+    ],
+    [
+     276.0,
+     890.4
+    ],
+    [
+     403.7,
+     1044.5
+    ],
+    [
+     445.0,
+     1076.1
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b33",
+   "to_place_id": "b34",
+   "meters": 353,
+   "travel_minutes": 4,
+   "path": [
+    [
+     751.3,
+     915.7
+    ],
+    [
+     426.5,
+     924.7
+    ],
+    [
+     414.3,
+     949.6
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b33",
+   "to_place_id": "b37",
+   "meters": 227,
+   "travel_minutes": 3,
+   "path": [
+    [
+     751.3,
+     915.7
+    ],
+    [
+     728.0,
+     922.5
+    ],
+    [
+     581.3,
+     992.5
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b33",
+   "to_place_id": "b40",
+   "meters": 217,
+   "travel_minutes": 3,
+   "path": [
+    [
+     751.3,
+     915.7
+    ],
+    [
+     728.0,
+     922.5
+    ],
+    [
+     625.0,
+     1018.2
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b33",
+   "to_place_id": "b41",
+   "meters": 372,
+   "travel_minutes": 5,
+   "path": [
+    [
+     751.3,
+     915.7
+    ],
+    [
+     728.0,
+     922.5
+    ],
+    [
+     515.3,
+     1019.4
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b34",
+   "to_place_id": "b37",
+   "meters": 192,
+   "travel_minutes": 2,
+   "path": [
+    [
+     414.3,
+     949.6
+    ],
+    [
+     426.5,
+     924.7
+    ],
+    [
+     515.0,
+     972.8
+    ],
+    [
+     554.4,
+     1022.1
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b34",
+   "to_place_id": "b40",
+   "meters": 258,
+   "travel_minutes": 3,
+   "path": [
+    [
+     414.3,
+     949.6
+    ],
+    [
+     400.0,
+     978.9
+    ],
+    [
+     492.5,
+     1016.6
+    ],
+    [
+     515.3,
+     1019.4
+    ],
+    [
+     533.4,
+     1033.2
+    ],
+    [
+     532.5,
+     1046.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b34",
+   "to_place_id": "b41",
+   "meters": 175,
+   "travel_minutes": 2,
+   "path": [
+    [
+     414.3,
+     949.6
+    ],
+    [
+     400.0,
+     978.9
+    ],
+    [
+     403.7,
+     1044.5
+    ],
+    [
+     445.0,
+     1076.1
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b37",
+   "to_place_id": "b40",
+   "meters": 99,
+   "travel_minutes": 1,
+   "path": [
+    [
+     554.4,
+     1022.1
+    ],
+    [
+     532.5,
+     1046.2
+    ],
+    [
+     554.0,
+     1065.7
+    ],
+    [
+     590.4,
+     1056.8
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b37",
+   "to_place_id": "b41",
+   "meters": 149,
+   "travel_minutes": 2,
+   "path": [
+    [
+     554.4,
+     1022.1
+    ],
+    [
+     498.0,
+     1079.8
+    ],
+    [
+     432.3,
+     1097.4
+    ]
+   ]
+  },
+  {
+   "from_place_id": "b40",
+   "to_place_id": "b41",
+   "meters": 163,
+   "travel_minutes": 2,
+   "path": [
+    [
+     590.4,
+     1056.8
+    ],
+    [
+     432.3,
+     1097.4
     ]
    ]
   }

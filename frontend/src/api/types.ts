@@ -295,12 +295,24 @@ export type ProjectView = {
 
 /* ===== Mapa kampusu (GET /api/map): metry, (0,0) w lewym górnym rogu, oś y w dół ===== */
 export type MapPoint = [number, number]
+export type BuildingPart = { polygon: MapPoint[]; heightM: number }
+export type CampusBuilding = {
+  id: string
+  name: string | null
+  address: string | null
+  polygon: MapPoint[]
+  holes: MapPoint[][]
+  heightM?: number | null
+  maxHeightM?: number | null
+  heightSource?: string | null
+  parts?: BuildingPart[]
+}
 export type CampusMapData = {
   width: number
   height: number
-  /** Atrybucje źródeł (OSM itd.) do pokazania pod mapą. */
+  /** Atrybucje źródeł (OSM, GUGiK itd.) do pokazania pod mapą. */
   attribution: string
-  buildings: { id: string; name: string | null; address: string | null; polygon: MapPoint[]; holes: MapPoint[][] }[]
+  buildings: CampusBuilding[]
   places: { id: string; label: string; point: MapPoint; buildingId: string | null }[]
   routes: { from: string; to: string; minutes: number; path: MapPoint[] }[]
 }
