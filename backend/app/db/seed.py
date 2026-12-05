@@ -234,6 +234,10 @@ NEEDS = (
           ["TOGETHER"], "pracownia", None, 8 * 60 + 45, 9 * 60, 10),
     _need("pocket_01", "u_adam", "Chcę zaszyć kieszeń", ["naprawa_odziezy"],
           ["TOGETHER"], "pracownia", None, 8 * 60 + 55, 9 * 60, 5),
+    # „Prawie pasuje” (AI-4): Tomek tylko odbiera rzeczy opłacone, a Michał chce coś kupić. Silnik tego
+    # nie dopasuje (inny tag), ale gospodarz widzi to osobno jako „wymaga uzgodnienia”.
+    _need("buy_01", "u_michal", "Kupić baterie AA w sklepie elektronicznym", ["zakupy"],
+          ["ALONG"], "sklep", "wydzial", 0, 45, 3),
     # Brak pasującego planu: stan oczekiwania, nie sztuczny match (§4.1).
     _need("need_lutownica", "u_kasia", "Pożyczyć lutownicę na 30 min", ["lutowanie"],
           ["TOGETHER"], "pracownia", None, 0, 4 * 60, 30),
