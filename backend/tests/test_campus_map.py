@@ -16,6 +16,14 @@ PLACES = {p["id"]: p for p in CAMPUS_MAP["places"]}
 ROUTES = CAMPUS_MAP["routes"]
 
 
+def _load_script(name):
+    script = Path(__file__).resolve().parents[1] / "scripts" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"{name}_script", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def walk(path, step=0.25):
     for a, b in zip(path, path[1:], strict=False):
         n = int(math.dist(a, b) / step) + 1
@@ -80,11 +88,7 @@ def test_seed_uses_exactly_the_map_points_and_minutes():
 
 def test_committed_file_is_what_the_script_builds():
     # Plik w repo to wynik skryptu (deterministycznie), nie ręczna edycja liczb.
-    script = Path(__file__).resolve().parents[1] / "scripts" / "campus_map.py"
-    spec = importlib.util.spec_from_file_location("campus_map_script", script)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    assert module.build() == CAMPUS_MAP
+    assert _load_script("campus_map").build() == CAMPUS_MAP
 
 
 def test_map_endpoint_serves_geometry_and_places_match(demo):
@@ -95,3 +99,35 @@ def test_map_endpoint_serves_geometry_and_places_match(demo):
     assert {pid: (p["x"], p["y"]) for pid, p in places.items()} == {
         pid: (p["x"], p["y"]) for pid, p in PLACES.items()
     }
+
+
+def test_heights_come_from_gugik_parts_that_overlap_the_outline():
+    with_height = [b for b in BUILDINGS if b["height_m"] is not None]
+    assert len(with_height) >= 35  # GUGiK pokrywa prawie cały kampus; brak danych to jawne null
+    share = _load_script("campus_map").overlap_share
+    shares = []
+    for b in BUILDINGS:
+        assert b["height_source"] in {"gugik", "gugik_nearest", None}
+        if b["height_m"] is None:
+            assert b["parts"] == [] and b["max_height_m"] is None
+            continue
+        assert 0 < b["height_m"] <= b["max_height_m"] == max(p["height_m"] for p in b["parts"])
+        if b["height_source"] == "gugik":
+            shares += [share(p["polygon"], b["polygon"]) for p in b["parts"]]
+    # Niezależne źródło (PUWG 1992) zgadza się z kalibracją z OSM: bryły leżą w obrysach Igora.
+    assert sorted(shares)[len(shares) // 2] > 0.75
+
+
+def test_aeii_tower_is_the_tallest_building_on_the_map():
+    # Wieża Wydziału AEiI (10 pięter) to najwyższy budynek kampusu: kontrola dopasowania brył do budynków.
+    tallest = max(BUILDINGS, key=lambda b: b["max_height_m"] or 0)
+    assert tallest["id"] == "B27" and tallest["max_height_m"] > 30
+
+
+def test_puwg92_projection_central_meridian():
+    module = _load_script("campus_heights")
+    lat, lon = module.puwg92_to_lat_lon(500000, 273500)
+    assert abs(lon - 19.0) < 1e-9 and 50.0 < lat < 50.5
+    # Kampus (ok. 18,676 E): na zachód od południka 19°, więc easting < 500 km.
+    lat, lon = module.puwg92_to_lat_lon(477000, 269300)
+    assert 18.67 < lon < 18.69 and 50.28 < lat < 50.30

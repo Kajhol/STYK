@@ -34,10 +34,12 @@ from app.campus.routing import (  # noqa: E402
     offset_vertices,
     outward_point,
     point_in_polygon,
+    signed_area,
     visibility_graph,
 )
 
 SOURCE = BACKEND / "data" / "campus" / "campus_nogo.json"
+HEIGHTS = BACKEND / "data" / "campus" / "heights_gugik.json"  # scripts/campus_heights.py (GUGiK LoD1)
 OUTPUT = BACKEND / "app" / "campus" / "campus_map.json"
 
 # Piksele Miro -> metry (lokalny układ: x na wschód, y na południe), dopasowanie ICP obrysów Igora
@@ -53,6 +55,11 @@ CALIBRATION = {
 }
 MARGIN_M = 20.0
 WALK_M_PER_MIN = 80  # ok. 4,8 km/h, spokojny marsz
+HEIGHT_SAMPLE_M = 1.0  # siatka do liczenia, jaka część bryły GUGiK leży w obrysie Igora
+MIN_OVERLAP = 0.3  # bryła należy do budynku, jeśli co najmniej 30% jej podstawy jest w obrysie
+# Gdy obrys z boardu jest przesunięty względem GUGiK: najbliższa wolna bryła o podobnej powierzchni.
+NEAREST_MAX_M = 20.0
+NEAREST_AREA_RATIO = (0.5, 2.0)
 NODE_OFFSET_M = 1.5  # węzły trzymamy półtora metra od ścian, żeby trasa nie szła „po murze”
 
 # Nazwy z OpenStreetMap (budynek OSM, w którym leży większość obrysu Igora). None = brak pewnej nazwy.
@@ -199,6 +206,71 @@ def to_meters(point: list[float]) -> tuple[float, float]:
     return (s * (math.cos(th) * x - math.sin(th) * y) + tx, s * (math.sin(th) * x + math.cos(th) * y) + ty)
 
 
+def overlap_share(footprint: list[tuple[float, float]], poly: list[tuple[float, float]]) -> float:
+    """Jaka część podstawy bryły leży w obrysie (próbkowanie siatką co ``HEIGHT_SAMPLE_M``)."""
+    xs = [x for x, _ in footprint]
+    ys = [y for _, y in footprint]
+    px = [x for x, _ in poly]
+    py = [y for _, y in poly]
+    if max(xs) < min(px) or min(xs) > max(px) or max(ys) < min(py) or min(ys) > max(py):
+        return 0.0
+    inside = hits = 0
+    step = HEIGHT_SAMPLE_M
+    y = min(ys) + step / 2
+    while y < max(ys):
+        x = min(xs) + step / 2
+        while x < max(xs):
+            if point_in_polygon((x, y), footprint):
+                inside += 1
+                hits += point_in_polygon((x, y), poly)
+            x += step
+        y += step
+    return hits / inside if inside else 0.0
+
+
+def _centroid(poly: list[tuple[float, float]]) -> tuple[float, float]:
+    return (sum(x for x, _ in poly) / len(poly), sum(y for _, y in poly) / len(poly))
+
+
+def attach_heights(buildings: list[dict], shift) -> None:
+    """Bryły GUGiK do budynków Igora: każda bryła do budynku, z którym ma największą część wspólną."""
+    parts = [
+        {"polygon": [shift((x, y)) for x, y in part["footprint"]], "height_m": part["height_m"]}
+        for part in json.loads(HEIGHTS.read_text(encoding="utf-8"))["parts"]
+    ]
+    for b in buildings:
+        b["parts"] = []
+        b["height_source"] = None
+    free = []
+    for part in parts:
+        share, best = max((overlap_share(part["polygon"], b["polygon"]), i) for i, b in enumerate(buildings))
+        if share >= MIN_OVERLAP:
+            buildings[best]["parts"].append(part)
+            buildings[best]["height_source"] = "gugik"
+        else:
+            free.append(part)
+    for b in buildings:
+        if b["parts"]:
+            continue
+        area = abs(signed_area(b["polygon"]))
+        candidates = [
+            (math.dist(_centroid(part["polygon"]), _centroid(b["polygon"])), i)
+            for i, part in enumerate(free)
+            if NEAREST_AREA_RATIO[0] <= abs(signed_area(part["polygon"])) / area <= NEAREST_AREA_RATIO[1]
+        ]
+        distance, i = min(candidates, default=(math.inf, -1))
+        if distance <= NEAREST_MAX_M:
+            b["parts"].append(free.pop(i))
+            b["height_source"] = "gugik_nearest"
+    for b in buildings:
+        weights = [(abs(signed_area(p["polygon"])), p["height_m"]) for p in b["parts"]]
+        total = sum(w for w, _ in weights)
+        # Jedna wysokość do wyciągnięcia obrysu: średnia ważona powierzchnią brył (None = brak danych).
+        b["height_m"] = round(sum(w * h for w, h in weights) / total, 1) if total else None
+        b["max_height_m"] = max((h for _, h in weights), default=None)
+        b["parts"].sort(key=lambda p: (p["polygon"][0][0], p["polygon"][0][1]))
+
+
 def r1(p: tuple[float, float]) -> list[float]:
     return [round(p[0], 1), round(p[1], 1)]
 
@@ -236,6 +308,7 @@ def build() -> dict:
         for e in b["entrances"]:
             e["door"] = [shift(p) for p in e["door"]]
             e["point"] = outward_point(tuple(e["door"]), b["polygon"], NODE_OFFSET_M)
+    attach_heights(converted, shift)
     by_id = {b["id"]: b for b in converted}
     # Dziedziniec (``holes``) jest dostępny tylko przez budynek, więc dla tras budynek to pełna przeszkoda.
     obstacles = [Obstacle.of(b["polygon"]) for b in converted]
@@ -291,6 +364,10 @@ def build() -> dict:
                 "Skala i nazwy budynków dopasowane do OpenStreetMap; © OpenStreetMap contributors (ODbL)."
             ),
             "places": "Punkty: wejścia z mapy Igora albo obiekty z OpenStreetMap (osm_node).",
+            "heights": (
+                "Wysokości: GUGiK, Modele 3D budynków LoD1 (BDOT10k, dachy ze skanowania laserowego); "
+                "height_m = dach - grunt, średnia ważona powierzchnią brył."
+            ),
             "routes": "A* na grafie widoczności wokół budynków (scripts/campus_map.py).",
             "estimate": "Minuty to szacunek: długość trasy / 80 m na minutę.",
         },
@@ -316,6 +393,13 @@ def build() -> dict:
                 "id": b["id"],
                 "name": NAMES.get(b["id"]),
                 "address": ADDRESSES.get(b["id"]),
+                "height_m": b["height_m"],
+                "max_height_m": b["max_height_m"],
+                "height_source": b["height_source"],
+                "parts": [
+                    {"polygon": [r1(p) for p in part["polygon"]], "height_m": part["height_m"]}
+                    for part in b["parts"]
+                ],
                 "polygon": [r1(p) for p in b["polygon"]],
                 "holes": [[r1(p) for p in hole] for hole in b["holes"]],
                 "entrances": [
