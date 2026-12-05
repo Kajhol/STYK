@@ -47,3 +47,17 @@ export function people(n: number): string {
   if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} osoby`
   return `${n} osób`
 }
+
+/** Biernik z „nowy”: „odblokuje 1 nową osobę / 2 nowe osoby / 5 nowych osób”. */
+export function newPeopleAcc(n: number): string {
+  if (n === 1) return '1 nową osobę'
+  const lastTwo = n % 100
+  const last = n % 10
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} nowe osoby`
+  return `${n} nowych osób`
+}
+
+/** „1 możliwość / 2 możliwości / 5 możliwości” (dopełniacz i mianownik mnogi mają tę samą formę). */
+export function possibilities(n: number): string {
+  return n === 1 ? '1 możliwość' : `${n} możliwości`
+}
