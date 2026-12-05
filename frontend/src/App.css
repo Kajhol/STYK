@@ -1,0 +1,73 @@
+.app-header {
+  height: var(--nav);
+  border-bottom: 1px solid var(--p-line);
+}
+.app-header .wrap {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--t-lg);
+  letter-spacing: -0.02em;
+  color: var(--p-ink);
+  text-decoration: none;
+}
+.wordmark span {
+  color: var(--p-accent);
+}
+
+.app-main {
+  padding-block: var(--s-8) var(--s-9);
+}
+.intro {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 40rem;
+}
+.intro h1 {
+  font-size: var(--t-2xl);
+}
+.intro p {
+  font-size: var(--t-lg);
+}
+
+.status {
+  margin-top: var(--s-7);
+  max-width: 40rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.status__label {
+  font-size: var(--t-sm);
+}
+.status__value {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 500;
+  margin-top: var(--s-1);
+}
+.status__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--p-muted);
+}
+.status__dot[data-state='ok'] {
+  background: var(--p-ok);
+}
+.status__dot[data-state='error'] {
+  background: var(--p-error);
+}
+
+@media (max-width: 639px) {
+  .status .btn {
+    width: 100%;
+  }
+}
