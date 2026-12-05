@@ -1,39 +1,53 @@
 /*
- * Design tokens STYK. Jedno źródło kolorów, kroju, odstępów, promieni i ruchu.
- * Paleta "card-pastels" + Onest, rozdane przez design-taste-frontend (kind: software, radius: round).
- * Zasady: jedna skala odstępów, jedna skala promieni, jeden styl przycisku i karty.
- * Bez fioletu. Nowy kolor dopisujesz TUTAJ, nie w komponencie.
+ * Design tokens STYK — jedno źródło kolorów, typografii, odstępów, promieni, cieni i ruchu.
+ * Kolory wg STYK_FINAL §7 (spokojna zieleń, ciepłe tło); „soft purple” z §7 zamieniony na jasny niebieski.
+ * Krój: Onest (polskie znaki, lokalnie przez @fontsource, działa offline).
+ * Nowy kolor dopisujesz TUTAJ, nie w komponencie. Bez fioletu.
+ *
+ * Kontrast (WCAG 2.x, policzony):
+ *   ink #172720 na bg 14.27:1, na surface 15.58:1
+ *   muted #55625B na bg 5.85:1, na surface 6.39:1
+ *   primary #397A60 jako tekst na bg 4.66:1, na surface 5.09:1
+ *   tekst #FFFFFF na primary 5.09:1, na primary-dark 9.77:1
+ *   primary-dark na soft-green 7.80:1, blue-ink na soft-blue 9.30:1, amber-ink na soft-amber 7.58:1
+ *   error #B42318 na surface 6.57:1, na bg 6.02:1
+ *   obramowanie pola #8A948E na surface 3.13:1 (elementy UI wymagają 3:1)
  */
 :root {
   /* paleta */
-  --p-bg: #f7f7f5;
-  --p-surface: #ebebe8;
-  --p-ink: #000000;
-  --p-muted: #666662;
-  --p-accent: #d0106f;
-  --p-accent-ink: #ffffff;
-  --p-action: #d0106f;
-  --p-action-ink: #ffffff;
-  --p-line: color-mix(in srgb, var(--p-ink) 12%, transparent);
-  --p-ok: #1f7a4d;
-  --p-error: #b42318;
+  --c-bg: #f6f5ef;
+  --c-surface: #ffffff;
+  --c-ink: #172720;
+  --c-muted: #55625b;
+  --c-primary: #397a60;
+  --c-primary-dark: #244b3d;
+  --c-on-primary: #ffffff;
+  --c-soft-green: #dce9df;
+  --c-soft-blue: #dde8f2;
+  --c-blue-ink: #1f3a5c;
+  --c-soft-amber: #f2e6cf;
+  --c-amber-ink: #5c4210;
+  --c-error: #b42318;
+  --c-soft-error: #fbe9e7;
+  --c-line: #e3e2da; /* dekoracyjne linie i karty (nie niesie informacji) */
+  --c-field-border: #8a948e; /* obramowanie pól: 3:1 */
 
-  /* krój */
-  --font-display: 'Onest Variable', system-ui, sans-serif;
-  --font-text: 'Onest Variable', system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --display-weight: 400;
-  --display-tracking: -0.035em;
+  /* typografia */
+  --font-text: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-text);
+  --display-weight: 500;
+  --display-tracking: -0.025em;
+  --t-xs: 0.8125rem; /* 13 */
+  --t-sm: 0.875rem; /* 14 */
+  --t-md: 1rem; /* 16: minimum dla treści i pól */
+  --t-lg: 1.125rem; /* 18 */
+  --t-xl: 1.5rem; /* 24 */
+  --t-2xl: clamp(1.75rem, 2.5vw + 1rem, 2.5rem);
+  --t-num: clamp(2.5rem, 5vw + 1rem, 4rem); /* duże liczby w momentach WOW */
+  --lh-tight: 1.15;
+  --lh-text: 1.5;
 
-  /* skala typografii (px przy 16px root) */
-  --t-xs: 0.8125rem;
-  --t-sm: 0.875rem;
-  --t-md: 1rem;
-  --t-lg: 1.25rem;
-  --t-xl: 1.75rem;
-  --t-2xl: clamp(2.25rem, 4vw + 1rem, 3.5rem);
-
-  /* odstępy: 4 8 12 16 24 32 48 64 96 128 */
+  /* odstępy: siatka 4/8 */
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
@@ -43,31 +57,35 @@
   --s-7: 48px;
   --s-8: 64px;
   --s-9: 96px;
-  --s-10: 128px;
 
-  /* promienie (round: aplikacja konsumencka) */
-  --r-sm: 10px;
-  --r-md: 16px;
-  --r-lg: 24px;
-  --r-btn: 999px;
+  /* promienie: 12–20 px wg §7 */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+
+  /* cienie: miękkie, tylko na warstwach nad treścią i na hover */
+  --shadow-sm: 0 1px 2px rgb(23 39 32 / 0.06);
+  --shadow-md: 0 4px 16px rgb(23 39 32 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(23 39 32 / 0.12);
 
   /* ruch */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --m-in: 150ms;
   --m-out: 120ms;
   --m-press: 90ms;
-  --m-card-in: 180ms;
+  --m-panel: 200ms;
 
-  /* układ */
-  --wrap: 1280px;
-  --gut: 24px;
-  --nav: 64px;
-  --btn-h: 44px;
+  /* rozmiary */
+  --tap: 44px; /* minimalny cel dotyku */
+  --wrap: 1120px;
+  --gut: 20px;
+  --nav-h: 64px; /* dolna nawigacja na mobile */
+  --side-w: 240px; /* boczna nawigacja od 1024 px */
 }
 
 @media (min-width: 640px) {
   :root {
-    --gut: 48px;
-    --nav: 72px;
+    --gut: 32px;
   }
 }

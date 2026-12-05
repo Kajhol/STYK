@@ -1,0 +1,70 @@
+.field {
+  display: grid;
+  gap: var(--s-1);
+}
+.field__label {
+  font-weight: 500;
+}
+.field__req {
+  font-weight: 400;
+  color: var(--c-muted);
+  font-size: var(--t-sm);
+}
+.field__hint {
+  color: var(--c-muted);
+  font-size: var(--t-sm);
+}
+.field__control {
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--c-field-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  font-size: var(--t-md); /* 16px: iOS nie przybliża */
+  transition:
+    border-color var(--m-out) var(--ease),
+    box-shadow var(--m-out) var(--ease);
+}
+.field__control--area {
+  resize: vertical;
+  min-height: 96px;
+}
+.field__control--select {
+  appearance: none;
+  padding-right: var(--s-7);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23172720' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--s-3) center;
+  background-size: 16px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .field__control:not(:disabled):hover {
+    border-color: var(--c-ink);
+  }
+}
+.field__control:focus-visible {
+  outline: none;
+  border-color: var(--c-primary-dark);
+  box-shadow: 0 0 0 3px rgb(57 122 96 / 0.35);
+  transition-duration: 140ms;
+}
+.field__control:disabled {
+  background: var(--c-bg);
+  color: var(--c-muted);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.field[data-invalid] .field__control {
+  border-color: var(--c-error);
+  border-width: 2px;
+}
+.field[data-invalid] .field__control:focus-visible {
+  box-shadow: 0 0 0 3px rgb(180 35 24 / 0.25);
+}
+.field__error {
+  color: var(--c-error);
+  font-size: var(--t-sm);
+  font-weight: 500;
+}

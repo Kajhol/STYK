@@ -1,0 +1,48 @@
+.card {
+  display: block;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  padding: var(--s-5);
+  color: inherit;
+  box-shadow: var(--shadow-sm);
+}
+.card--green {
+  background: var(--c-soft-green);
+  border-color: transparent;
+}
+.card--blue {
+  background: var(--c-soft-blue);
+  border-color: transparent;
+}
+.card--amber {
+  background: var(--c-soft-amber);
+  border-color: transparent;
+}
+.card--link {
+  text-decoration: none;
+  transition:
+    transform var(--m-out) var(--ease),
+    box-shadow var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card--link:hover {
+    transform: translateY(-2px);
+    border-color: var(--c-field-border);
+    box-shadow: var(--shadow-md);
+    transition-duration: 180ms;
+  }
+}
+.card--link:focus-visible {
+  outline-offset: 3px;
+}
+.card--invalid {
+  border: 2px solid var(--c-error);
+}
+.card--disabled {
+  background: var(--c-bg);
+  border-style: dashed;
+  color: var(--c-muted);
+  box-shadow: none;
+}

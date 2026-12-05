@@ -1,0 +1,74 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  border-radius: var(--r-pill);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.chip--static {
+  padding: var(--s-1) var(--s-3);
+  background: var(--c-bg);
+  color: var(--c-ink);
+  border: 1px solid var(--c-line);
+}
+.chip--green {
+  background: var(--c-soft-green);
+  color: var(--c-primary-dark);
+  border-color: transparent;
+}
+.chip--blue {
+  background: var(--c-soft-blue);
+  color: var(--c-blue-ink);
+  border-color: transparent;
+}
+.chip--amber {
+  background: var(--c-soft-amber);
+  color: var(--c-amber-ink);
+  border-color: transparent;
+}
+.chip--error {
+  background: var(--c-soft-error);
+  color: var(--c-error);
+  border-color: transparent;
+}
+
+.chip--toggle {
+  min-height: var(--tap);
+  padding: var(--s-2) var(--s-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-field-border);
+  font-size: var(--t-md);
+  cursor: pointer;
+  transition:
+    background-color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease);
+}
+.chip__check {
+  width: 1em;
+  text-align: center;
+}
+.chip--toggle[aria-pressed='true'] {
+  background: var(--c-primary-dark);
+  border-color: var(--c-primary-dark);
+  color: var(--c-on-primary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .chip--toggle:not(:disabled):hover {
+    border-color: var(--c-ink);
+    transition-duration: var(--m-in);
+  }
+  .chip--toggle[aria-pressed='true']:not(:disabled):hover {
+    background: var(--c-ink);
+  }
+}
+.chip--toggle:disabled {
+  cursor: not-allowed;
+  background: var(--c-bg);
+  color: var(--c-muted);
+  border-style: dashed;
+}
+.chip--invalid {
+  border: 2px solid var(--c-error);
+}
