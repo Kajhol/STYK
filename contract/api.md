@@ -55,7 +55,7 @@ Zawsze ten sam kształt ([`fixtures/errors.json`](fixtures/errors.json)):
 ## Kody przyczyn odrzucenia (`rejected[].code`)
 
 `MODE_MISMATCH`, `TAG_MISMATCH`, `PLACE_NOT_ALLOWED`, `TIME_WINDOW`, `OVER_BUDGET`, `OVER_COST`, `CAPACITY`, `PLAN_EXPIRED`, `NEED_RESERVED`, `BLOCKED`.
-Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutralny („Niedostępne”) i nie zdradza, kto kogo zablokował.
+Każde odrzucenie ma też `reason` po polsku. Tekst `reason` i `explanation` generuje silnik; w fixtures to przykłady, UI nie porównuje ich dosłownie (opiera się na `code`). Przy `BLOCKED` reason jest neutralny („Niedostępne”) i nie zdradza, kto kogo zablokował.
 
 ## Obiekty
 
@@ -92,7 +92,7 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
 | `GET /api/places` | nie | — | `places.json` (punkty + krawędzie schematu) |
 | `GET /api/presets` | nie | — | `presets.json` |
 | `GET /api/me/home` | tak | — | `{plans: Plan[], needs: Need[], assignments_to_decide: Assignment[]}`: aktywne rzeczy aktora |
-| `POST /api/plans` | tak | `{mode, preset_id?, title, start_at, place_ids[], capability_tags[], extra_budget_minutes, ttl_minutes, max_requests, max_cost_grosz, conditions[]}` | `201 {plan}` (`plan-along_01.json`) |
+| `POST /api/plans` | tak | `{mode, preset_id?, title, start_at, base_end_at?, place_ids[], allowed_detour_place_ids[]?, capability_tags[], extra_budget_minutes, ttl_minutes, max_requests, max_cost_grosz, conditions[]}` | `201 {plan}` (`plan-along_01.json`); zasady pól pod tabelą |
 | `PATCH /api/plans/{id}` | tak (gospodarz) | `{version, ...pola do zmiany}` | `{plan}`; unieważnia niepotwierdzone, niezgodne sugestie |
 | `GET /api/plans/{id}` | tak | — | `{plan}` |
 | `POST /api/needs` | tak | `{title, required_tags[], allowed_modes[], service_place_id, handover_place_id?, earliest_at, deadline_at, service_minutes, quantity, estimated_cost_grosz, max_cost_grosz}` | `201 {need}` |
@@ -110,6 +110,19 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
 | `GET /api/follow-ups/consents` | tak | — | `{consents: [{completed_assignment_id, other_user, opt_in, updated_at}]}`: **tylko zgody aktora** |
 | `POST /api/assignments/{id}/follow-up` | tak (strona, po `COMPLETED`) | `{opt_in: true\|false}` | `follow-up-consent-ola.json` |
 | `GET /api/follow-ups` | tak | — | `follow-ups-mutual.json` przy obustronnej zgodzie i realnym dopasowaniu; `follow-ups-one-sided.json` w każdym innym przypadku |
+
+### `POST /api/plans`: zasady pól
+
+- `base_end_at`, czyli do której gospodarz robi swoje:
+  - **Together: wymagane**, po `start_at`, najwyżej 12 godz. później. Bez niego `400 VALIDATION` z `details.base_end_at = "Podaj, do której robisz swoje."`. Kolejne osoby dołączają sekwencyjnie od tej chwili (§4.2).
+  - **Along: pomijane**, koniec trasy bazowej liczy serwer z grafu kampusu (`start_at` + suma krawędzi trasy).
+- `allowed_detour_place_ids[]` (opcjonalne, domyślnie `[]`): dodatkowe publiczne punkty, przez które gospodarz zgadza się zboczyć.
+- `capability_tags[]`: co najmniej jeden tag z katalogu zdolności presetów (`GET /api/presets`, `capabilities[].tag`), także przy planie bez presetu (`preset_id` pominięte). Pusta lista albo nieznany tag: `400` przy polu `capability_tags`.
+- `extra_budget_minutes`: 0–60. Gdy `preset_id` jest podane, jego `mode` musi się zgadzać z `mode` planu.
+
+### Rezerwacja (`reservation` w odpowiedzi na `accept`)
+
+`id, plan_id, need_id, assignment_id, start_at, end_at, extra_minutes, cost_grosz, status`. `status`: `CONFIRMED` (aktywna) albo `RELEASED` (zwolniona po anulowaniu).
 
 ### Odpowiedź `matches` (najważniejsza dla Radaru)
 
@@ -148,9 +161,10 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
   Limit 15: obie potrzeby, sekwencyjnie 18:45–18:55 i 18:55–19:00. Limit 10: tylko Julia, Adam `TIME_WINDOW`.
 - **Role Switch:** po `COMPLETED` Julia–Ola i obustronnej zgodzie: gotowanie Julii (następny dzień 13:00) + potrzeba Oli „nauczyć się taniego posiłku”, `roles_swapped: true`.
 
-## Otwarte pytania
+## Ustalenia (dawne otwarte pytania)
 
-1. Frontend ma dziś typy w `camelCase`: w 3.8 klient HTTP mapuje `snake_case` → `camelCase` w jednym miejscu (`frontend/src/api/`). Alternatywa: frontend przechodzi na `snake_case`.
-2. `GET /api/me/home`: nie ma go w §7; proponuję go dla ekranu Start (zamiast kilku zapytań). Do potwierdzenia przez B.
-3. Edycja limitu przy `POST /api/fusions` (`extra_budget_minutes`) zamiast osobnego `PATCH /plans`: prościej dla UI; serwer i tak waliduje cały plan.
-4. Czy `POST /api/demo/reset` ma być dostępny tylko przy `STYK_DEMO_MODE=1`? (proponuję tak).
+1. Klient HTTP frontendu mapuje `snake_case` → `camelCase` w jednym miejscu (`frontend/src/api/httpApi.ts`). API zostaje w `snake_case`.
+2. `GET /api/me/home` zostaje: jedno zapytanie dla ekranu Start (backend 2.6).
+3. Limit zmienia się przy `POST /api/fusions` (`extra_budget_minutes`); zmiana limitu podbija `version` planu. Serwer i tak waliduje cały plan.
+4. `POST /api/demo/reset` działa tylko przy `STYK_DEMO_MODE=1`.
+5. `created_at` planu Together w seedzie to `T` (moment resetu), więc `accept_until` liczy się od resetu, nie z wartości w fixture.
