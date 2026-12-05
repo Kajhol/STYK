@@ -67,13 +67,21 @@ cd frontend && npm run build    # tworzy frontend/dist
 cd ../backend && uvicorn app.main:app
 ```
 
-Backend serwuje wtedy zbudowany frontend pod <http://localhost:8000>.
+Backend serwuje wtedy zbudowany frontend pod <http://localhost:8000> (także trasy Reacta po odświeżeniu strony).
+
+### Konfiguracja i zegar demo
+
+Skopiuj `.env.example` do `.env` w katalogu głównym (opcjonalnie, domyślne wartości działają).
+Backend sam wczytuje `.env`; zmienne ustawione w terminalu mają pierwszeństwo.
+
+Na demo ustaw stały zegar, żeby dane seed nie były przeterminowane:
+`STYK_NOW=2026-12-06T08:00:00+01:00`. Aktualny zegar i tryb demo zwraca <http://localhost:8000/api/meta>.
 
 ## Testy
 
 ```bash
-cd backend && pytest                       # backend
-cd frontend && npm run lint && npm test    # frontend
+cd backend && pytest && ruff check . && ruff format --check .   # backend
+cd frontend && npm run lint && npm test                          # frontend
 ```
 
 CI (GitHub Actions) uruchamia to samo na każdym PR.

@@ -1,12 +1,31 @@
-"""Punkt wejścia API STYK. Logika silnika trafi do app/engine (osobne taski)."""
+"""Punkt wejścia API STYK.
+
+Nowe endpointy NIE trafiają tutaj, tylko do osobnych plików w app/api/ (patrz app/api/__init__.py).
+"""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import config
+from app import config, db
+from app.api import api_router
 
-app = FastAPI(title="STYK API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    conn = db.connect()
+    try:
+        db.init_db(conn)
+    finally:
+        conn.close()
+    yield
+
+
+app = FastAPI(title="STYK API", version=config.APP_VERSION, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -21,7 +40,28 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+app.include_router(api_router)
+
+
+class SpaStaticFiles(StaticFiles):
+    """Pliki frontendu + fallback na index.html dla tras Reacta (np. odświeżenie /potencjal).
+
+    Nieznane ścieżki /api/* zostają zwykłym 404, żeby błąd API nie udawał strony.
+    """
+
+    async def get_response(self, path: str, scope):  # type: ignore[override]
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            route = path.replace("\\", "/")  # Starlette podaje ścieżkę z separatorem systemu (Windows: \)
+            is_api = route == "api" or route.startswith("api/")
+            is_file = "." in route.rsplit("/", 1)[-1]  # brakujący plik (np. .js) to prawdziwe 404
+            if exc.status_code != 404 or is_api or is_file:
+                raise
+            return await super().get_response("index.html", scope)
+
+
 # Zbudowany frontend (frontend/dist) serwowany pod "/", jeśli istnieje: jeden serwer na demo.
 # Musi być zamontowany na końcu, żeby nie przykrywał tras /api i /health.
 if config.FRONTEND_DIST.is_dir():
-    app.mount("/", StaticFiles(directory=config.FRONTEND_DIST, html=True), name="frontend")
+    app.mount("/", SpaStaticFiles(directory=config.FRONTEND_DIST, html=True), name="frontend")

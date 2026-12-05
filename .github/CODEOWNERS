@@ -1,6 +1,9 @@
-# Wymusza review właściciela przy PR (po włączeniu "Require review from Code Owners").
-# TODO: wpisać loginy GitHub zamiast placeholderów i odkomentować.
-# /backend/   @login-B
-# /frontend/  @login-C
-# /contract/  @login-B @login-C
-# /docs/      @login-A
+# Automatycznie prosi właściciela o review, gdy PR dotyka jego folderu.
+# NIE włączaj w ochronie gałęzi "Require review from Code Owners": autor nie może zatwierdzić
+# własnego PR-a, więc B nie zmergowałby zmian w backend/ (i C we frontend/).
+# Wymagane review dotyczy tylko contract/ (umowa zespołu, patrz CLAUDE.md).
+/backend/    @Kajhol
+/frontend/   @hascilopiotr
+/contract/   @Kajhol @hascilopiotr
+/.github/    @Kajhol
+# /docs/     @<login-Igora>

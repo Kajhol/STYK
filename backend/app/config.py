@@ -1,17 +1,55 @@
-"""Konfiguracja z zmiennych środowiskowych (patrz .env.example w katalogu głównym)."""
+"""Konfiguracja ze zmiennych środowiskowych (patrz .env.example w katalogu głównym).
+
+Kolejność: zmienne ustawione w systemie/terminalu > plik ``.env`` w katalogu głównym > domyślne.
+Wartości czytane są przy imporcie. W testach podmieniaj je przez monkeypatch na module,
+np. ``monkeypatch.setattr(config, "NOW_OVERRIDE", "...")``.
+"""
 
 import os
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
+BACKEND_DIR = ROOT_DIR / "backend"
 
+
+def load_dotenv(path: Path) -> None:
+    """Minimalny loader ``KLUCZ=wartość`` (bez zależności). Nie nadpisuje zmiennych już ustawionych."""
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+
+
+if not os.getenv("STYK_SKIP_DOTENV"):
+    load_dotenv(ROOT_DIR / ".env")
+
+APP_VERSION = "0.1.0"
+
+# SQLite: "sqlite:///./styk.db" (ścieżka względem katalogu backend/) albo "sqlite:///C:/abs/styk.db".
 DATABASE_URL = os.getenv("STYK_DATABASE_URL", "sqlite:///./styk.db")
+
 # Zbudowany frontend (npm run build w frontend/). W dev frontend działa na Vite (:5173).
 FRONTEND_DIST = Path(os.getenv("STYK_FRONTEND_DIST", ROOT_DIR / "frontend" / "dist"))
+
 CORS_ORIGINS = [
     origin.strip()
-    for origin in os.getenv(
-        "STYK_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
-    ).split(",")
+    for origin in os.getenv("STYK_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
     if origin.strip()
 ]
+
+# Tryb demonstracyjny: dane są syntetyczne (seed) i UI musi to jawnie pokazywać (STYK_FINAL §1, §16).
+DEMO_MODE = os.getenv("STYK_DEMO_MODE", "1").strip().lower() not in {"0", "false", "no", ""}
+
+# Zegar aplikacji. Pusty = czas rzeczywisty. Na demo ustaw stałą chwilę (ISO 8601 z offsetem),
+# np. 2026-12-06T08:00:00+01:00, żeby dane seed nie były przeterminowane (STYK_FINAL §16).
+NOW_OVERRIDE = os.getenv("STYK_NOW", "").strip()
+
+# Strefa wyświetlania. Przechowujemy UTC, wyświetlamy Europe/Warsaw (STYK_FINAL §8).
+DISPLAY_TIMEZONE = "Europe/Warsaw"
+
+# Opcjonalny klucz LLM. Aplikacja MUSI działać bez niego (fallback regułowy).
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
