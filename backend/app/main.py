@@ -11,8 +11,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import config, db
+from app import clock, config, db
 from app.api import api_router
+from app.api.errors import install_error_handlers
+from app.db import seed
 
 
 @asynccontextmanager
@@ -20,6 +22,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     conn = db.connect()
     try:
         db.init_db(conn)
+        # Pusta baza w trybie demo dostaje jawnie fikcyjny seed (T = teraz), żeby demo działało od razu.
+        if config.DEMO_MODE and seed.is_empty(conn):
+            with db.transaction(conn):
+                seed.reset(conn, seed.seed_time(clock.now()))
     finally:
         conn.close()
     yield
@@ -40,6 +46,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+install_error_handlers(app)
 app.include_router(api_router)
 
 

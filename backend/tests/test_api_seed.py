@@ -1,0 +1,119 @@
+"""Seed demo i endpointy odczytu dają dokładnie to, co obiecuje contract/fixtures (§9, T13)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app import config
+from tests.conftest import as_user
+
+CONTRACT = Path(__file__).resolve().parents[2] / "contract" / "fixtures"
+
+
+def contract(name: str) -> dict:
+    return json.loads((CONTRACT / name).read_text(encoding="utf-8"))
+
+
+def without(data, keys: set[str]):
+    """Kopia bez pól tekstowych, które silnik formułuje sam (wyjaśnienia, powody)."""
+    if isinstance(data, dict):
+        return {k: without(v, keys) for k, v in data.items() if k not in keys}
+    if isinstance(data, list):
+        return [without(item, keys) for item in data]
+    return data
+
+
+def test_reset_reports_counts_from_the_database(demo):
+    assert demo.post("/api/demo/reset").json() == contract("demo-reset.json")
+
+
+def test_reset_only_in_demo_mode(client, monkeypatch):
+    monkeypatch.setattr(config, "DEMO_MODE", False)
+    response = client.post("/api/demo/reset")
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_empty_database_is_seeded_on_start(client):
+    assert len(client.get("/api/demo/users").json()["users"]) == 6
+
+
+@pytest.mark.parametrize(
+    ("url", "fixture"),
+    [
+        ("/api/demo/users", "demo-users.json"),
+        ("/api/places", "places.json"),
+        ("/api/presets", "presets.json"),
+    ],
+)
+def test_public_reads_match_contract(demo, url, fixture):
+    response = demo.get(url)
+    assert response.status_code == 200
+    assert response.json() == contract(fixture)
+
+
+def test_plan_along_matches_contract(demo):
+    response = demo.get("/api/plans/along_01", headers=as_user("u_julia"))
+    assert response.json() == contract("plan-along_01.json")
+
+
+def test_plan_together_matches_contract_except_publication_time(demo):
+    # Seed publikuje oba plany w chwili T (reset), żeby demo nie zawierało planu „z przyszłości”.
+    plan = demo.get("/api/plans/together_01", headers=as_user("u_julia")).json()["plan"]
+    assert plan["created_at"] == "2026-12-06T10:00:00+01:00"
+    assert without(plan, {"created_at"}) == without(contract("plan-together_01.json")["plan"], {"created_at"})
+
+
+@pytest.mark.parametrize(
+    ("url", "host", "fixture"),
+    [
+        ("/api/plans/along_01/matches", "u_tomek", "matches-along_01-budget8.json"),
+        ("/api/plans/along_01/matches?extra_budget_minutes=4", "u_tomek", "matches-along_01-budget4.json"),
+        ("/api/plans/together_01/matches", "u_ola", "matches-together_01-limit15.json"),
+        (
+            "/api/plans/together_01/matches?extra_budget_minutes=10",
+            "u_ola",
+            "matches-together_01-limit10.json",
+        ),
+    ],
+)
+def test_plan_matches_are_computed_live_and_match_contract(demo, url, host, fixture):
+    response = demo.get(url, headers=as_user(host))
+    assert response.status_code == 200
+    texts = {"explanation", "reason"}
+    assert without(response.json(), texts) == without(contract(fixture), texts)
+
+
+def test_need_matches_match_contract(demo):
+    body = demo.get("/api/needs/pants_01/matches", headers=as_user("u_julia")).json()
+    expected = contract("need-matches-pants_01.json")
+    ignore = {"explanation", "created_at"}
+    assert without(body, ignore) == without(expected, ignore)
+
+
+def test_need_without_matching_plan_waits_instead_of_fake_match(demo):
+    body = demo.get("/api/needs/need_lutownica/matches", headers=as_user("u_kasia")).json()
+    assert body["plans"] == []
+    assert body["need"] == contract("need-matches-waiting.json")["need"]
+
+
+def test_seed_is_relative_to_reset_time_so_demo_does_not_expire(client, monkeypatch):
+    monkeypatch.setattr(config, "NOW_OVERRIDE", "2027-03-01T08:30:45+01:00")
+    assert client.post("/api/demo/reset").json()["reset_at"] == "2027-03-01T08:30:00+01:00"
+    plan = client.get("/api/plans/along_01", headers=as_user("u_tomek")).json()["plan"]
+    assert (plan["start_at"], plan["accept_until"]) == (
+        "2027-03-01T08:45:00+01:00",
+        "2027-03-01T08:45:00+01:00",
+    )
+    best = client.get("/api/plans/along_01/matches", headers=as_user("u_tomek")).json()["best"]
+    assert best["delta_minutes"] == 6
+
+
+def test_t13_works_without_llm_key_maps_or_payments(demo, monkeypatch):
+    monkeypatch.setattr(config, "ANTHROPIC_API_KEY", "")
+    assert demo.get("/api/meta").json()["llm_enabled"] is False
+    places = demo.get("/api/places").json()
+    assert places["schematic"] is True  # schemat w bazie, bez zewnętrznego API map
+    best = demo.get("/api/plans/along_01/matches", headers=as_user("u_tomek")).json()["best"]
+    assert (best["delta_minutes"], best["proposed_minutes"]) == (6, 24)

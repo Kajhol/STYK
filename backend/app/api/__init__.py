@@ -9,7 +9,11 @@ Aktywny użytkownik (konto demo) zawsze z sesji, nigdy z body.
 
 from fastapi import APIRouter
 
-from app.api import meta
+from app.api import demo, meta, needs, places, plans
 
 api_router = APIRouter(prefix="/api")
 api_router.include_router(meta.router)
+api_router.include_router(demo.router)
+api_router.include_router(places.router)
+api_router.include_router(plans.router)
+api_router.include_router(needs.router)
