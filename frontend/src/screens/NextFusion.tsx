@@ -5,13 +5,17 @@ import type { FollowUpConsent } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
+import { RouteView } from '../components/domain/RouteView.tsx'
 import { TimelineView } from '../components/domain/TimelineView.tsx'
-import { Card, CheckboxField, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
+import { ButtonLink, Card, CheckboxField, EmptyState, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
 import './screens.css'
 
+const plusMinutes = (iso: string, mins: number) => new Date(new Date(iso).getTime() + mins * 60_000).toISOString()
+
 /**
- * Kolejna fuzja / Role Switch (§5). Widzisz tylko swoją zgodę; zgoda drugiej osoby nie jest ujawniana.
- * Sugestia pojawia się wyłącznie przy obustronnym opt-in i realnym dopasowaniu.
+ * Kolejna fuzja / Role Switch (§5).
+ * Widzisz tylko swoją zgodę; jednostronna chęć ponownego kontaktu nigdy nie jest ujawniana (T12).
+ * Sugestia pochodzi wyłącznie z GET /follow-ups i pojawia się tylko przy obustronnym opt-in i realnym dopasowaniu.
  */
 export function NextFusion() {
   usePageTitle('Kolejna fuzja')
@@ -21,12 +25,26 @@ export function NextFusion() {
   const consents = useAsync(() => api.listFollowUpConsents(userId), `fc-${userId}-${tick}`)
   const suggestions = useAsync(() => api.listFollowUps(userId), `fu-${userId}-${tick}`)
   const [saving, setSaving] = useState<string>()
+  const [feedback, setFeedback] = useState<{ tone: 'info' | 'error'; text: string }>()
 
   async function toggle(c: FollowUpConsent) {
+    const nextValue = !c.myOptIn
     setSaving(c.assignment.id)
-    await api.setFollowUp(userId, c.assignment.id, !c.myOptIn)
-    setSaving(undefined)
-    setTick((t) => t + 1)
+    setFeedback(undefined)
+    try {
+      await api.setFollowUp(userId, c.assignment.id, nextValue)
+      setFeedback({
+        tone: 'info',
+        text: nextValue
+          ? 'Zapisano prywatną zgodę. Druga osoba nie zobaczy tego wyboru.'
+          : 'Zgoda została wycofana. Możesz ją ponownie zaznaczyć w dowolnej chwili.',
+      })
+      setTick((t) => t + 1)
+    } catch (err) {
+      setFeedback({ tone: 'error', text: (err as Error).message })
+    } finally {
+      setSaving(undefined)
+    }
   }
 
   return (
@@ -39,19 +57,22 @@ export function NextFusion() {
       </header>
 
       <section className="section" aria-labelledby="consents-title">
-        <h2 id="consents-title">Twoje zgody</h2>
+        <h2 id="consents-title">Twoje prywatne zgody</h2>
+        <div aria-live="polite">{feedback ? <Notice tone={feedback.tone}>{feedback.text}</Notice> : null}</div>
         {consents.status === 'loading' ? <LoadingState lines={2} /> : null}
-        {consents.status === 'error' ? <ErrorState onRetry={consents.reload} /> : null}
+        {consents.status === 'error' ? <ErrorState onRetry={consents.reload}>{consents.error.message}</ErrorState> : null}
         {consents.status === 'success' ? (
           consents.data.length === 0 ? (
-            <EmptyState title="Brak wykonanych fuzji">Zgoda na kolejny kontakt pojawia się po tym, jak obie strony potwierdzą wykonanie.</EmptyState>
+            <EmptyState title="Brak wykonanych fuzji">
+              Zgoda na kolejny kontakt pojawia się dopiero po tym, jak obie strony potwierdzą wykonanie.
+            </EmptyState>
           ) : (
             <Card className="stack">
               {consents.data.map((c) => (
                 <CheckboxField
                   key={c.assignment.id}
                   label={`Chętnie spotkam się ponownie z: ${c.otherName}`}
-                  hint={`Po: „${c.assignment.need.title}”. Możesz to cofnąć w każdej chwili.`}
+                  hint={`Po: „${c.assignment.need.title}”. Wybór jest prywatny i możesz go cofnąć w każdej chwili.`}
                   checked={c.myOptIn}
                   disabled={saving === c.assignment.id}
                   onChange={() => void toggle(c)}
@@ -64,33 +85,60 @@ export function NextFusion() {
 
       <section className="section" aria-labelledby="suggest-title" aria-live="polite">
         <h2 id="suggest-title">Sugestie</h2>
+        {suggestions.status === 'loading' ? <LoadingState label="Sprawdzam zgodne okazje…" lines={2} /> : null}
+        {suggestions.status === 'error' ? <ErrorState onRetry={suggestions.reload}>{suggestions.error.message}</ErrorState> : null}
         {suggestions.status === 'success' && suggestions.data.length === 0 ? (
           <EmptyState title="Na razie brak sugestii">
-            Sugestia pojawi się tylko wtedy, gdy obie osoby się zgodzą i znajdzie się zgodna okazja. Pomoc jest dostępna niezależnie od tego wyboru.
+            Sugestia pojawi się tylko wtedy, gdy obie osoby się zgodzą i znajdzie się realna, zgodna okazja. Pomoc pozostaje dostępna niezależnie od tego wyboru.
           </EmptyState>
         ) : null}
         {suggestions.status === 'success'
-          ? suggestions.data.map((s) => (
-              <Card key={s.fromAssignmentId} tone="green" className="stack">
-                <div className="cluster">
-                  {s.rolesSwapped ? (
-                    <Tag tone="green">
-                      <Icon name="swap" size={14} /> Role Switch
-                    </Tag>
-                  ) : null}
-                  <Tag>{MODE_LABEL[s.plan.mode]}</Tag>
-                </div>
-                <h3>
-                  {s.plan.hostName}: {s.plan.title.toLowerCase()} · {s.need.requesterName}: {s.need.title.toLowerCase()}
-                </h3>
-                <p>{s.explanation}</p>
-                <p className="muted">
-                  {range(s.plan.startAt, s.plan.baseEndAt)} · {s.plan.places[0].label} · dodatkowo {minutes(s.option.deltaMinutes)} (szacunek)
-                </p>
-                <TimelineView schedule={s.option.schedule} windowEnd={s.plan.baseEndAt} />
-                <p className="muted">To okazja do kontaktu, nie obowiązek. Gospodarz zdecyduje w swoim Radarze.</p>
-              </Card>
-            ))
+          ? suggestions.data.map((s) => {
+              const isNewHost = s.plan.hostId === userId
+              return (
+                <Card key={s.fromAssignmentId} tone="green" className="stack">
+                  <div className="cluster">
+                    {s.rolesSwapped ? (
+                      <Tag tone="green">
+                        <Icon name="swap" size={14} /> Role Switch
+                      </Tag>
+                    ) : null}
+                    <Tag>{MODE_LABEL[s.plan.mode]}</Tag>
+                  </div>
+                  <h3>
+                    {s.plan.hostName}: {s.plan.title.toLowerCase()} · {s.need.requesterName}: {s.need.title.toLowerCase()}
+                  </h3>
+                  <p>{s.explanation}</p>
+                  <p className="muted">
+                    {range(s.plan.startAt, s.plan.baseEndAt)} · {s.plan.places[0].label} · dodatkowo {minutes(s.option.deltaMinutes)} (szacunek)
+                  </p>
+                  {s.plan.mode === 'ALONG' ? (
+                    <RouteView
+                      schedule={s.option.schedule}
+                      basePlaces={s.plan.places}
+                      baselineMinutes={s.option.baselineMinutes}
+                      proposedMinutes={s.option.proposedMinutes}
+                      deltaMinutes={s.option.deltaMinutes}
+                    />
+                  ) : (
+                    <TimelineView
+                      schedule={s.option.schedule}
+                      windowEnd={plusMinutes(s.plan.baseEndAt, s.plan.extraBudgetMinutes)}
+                    />
+                  )}
+                  <div className="actions">
+                    {isNewHost ? (
+                      <ButtonLink to={`/radar/plan/${s.plan.id}`}>Otwórz plan w Radarze</ButtonLink>
+                    ) : (
+                      <ButtonLink to={`/radar/potrzeba/${s.need.id}`} variant="secondary">
+                        Zobacz dopasowanie potrzeby
+                      </ButtonLink>
+                    )}
+                  </div>
+                  <p className="muted">To dobrowolna okazja do kontaktu, nie obowiązek. Odmowa lub wycofanie zgody nie ma żadnych konsekwencji.</p>
+                </Card>
+              )
+            })
           : null}
       </section>
     </div>
