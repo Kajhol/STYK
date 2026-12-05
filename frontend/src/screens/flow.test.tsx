@@ -85,7 +85,7 @@ describe('Scenariusz B: Together + Role Switch', () => {
     await screen.findByText('Obie strony potwierdziły wykonanie.')
 
     // T12: jednostronna zgoda nie daje sugestii i nie jest ujawniana
-    fireEvent.click(nav().getByRole('link', { name: /Kolejna/ }))
+    fireEvent.click(nav().getByRole('link', { name: /Powtórka/ }))
     fireEvent.click(await screen.findByLabelText('Chętnie spotkam się ponownie z: Julia'))
     expect(await screen.findByText('Na razie brak sugestii')).toBeInTheDocument()
 

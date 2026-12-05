@@ -14,12 +14,12 @@ import './screens.css'
 const plusMinutes = (iso: string, mins: number) => new Date(new Date(iso).getTime() + mins * 60_000).toISOString()
 
 /**
- * Kolejna fuzja / Role Switch (§5).
+ * Powtórka (w koncepcie: Kolejna fuzja) / Role Switch (§5).
  * Widzisz tylko swoją zgodę; jednostronna chęć ponownego kontaktu nigdy nie jest ujawniana (T12).
  * Sugestia pochodzi wyłącznie z GET /follow-ups i pojawia się tylko przy obustronnym opt-in i realnym dopasowaniu.
  */
 export function NextFusion() {
-  usePageTitle('Kolejna fuzja')
+  usePageTitle('Powtórka')
   const api = useApi()
   const { userId } = useSession()
   const [tick, setTick] = useState(0)
@@ -51,7 +51,7 @@ export function NextFusion() {
   return (
     <div className="page">
       <header className="page-head">
-        <h1>Kolejna fuzja</h1>
+        <h1>Powtórka</h1>
         <p className="page-head__lead">
           Po wykonanej pomocy możesz prywatnie zaznaczyć, że chętnie spotkasz się ponownie. Druga osoba nie zobaczy Twojej decyzji.
         </p>

@@ -343,8 +343,8 @@ export function FusionDetail() {
                 ) : null}
 
                 {party && a.status === 'COMPLETED' ? (
-                  <ButtonLink to="/kolejna" variant="secondary">
-                    Przejdź do kolejnej fuzji
+                  <ButtonLink to="/powtorka" variant="secondary">
+                    Przejdź do powtórki
                   </ButtonLink>
                 ) : null}
                 <p className="muted">Odmowa i anulowanie nie mają konsekwencji. Nie ma długu przysługi.</p>
