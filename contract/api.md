@@ -128,6 +128,19 @@ Każde odrzucenie ma też `reason` po polsku. Przy `BLOCKED` reason jest neutral
 | `POST /api/assignments/{id}/follow-up` | tak (strona, po `COMPLETED`) | `{opt_in: true\|false}` | `follow-up-consent-ola.json` |
 | `GET /api/follow-ups` | tak | — | `follow-ups-mutual.json` przy obustronnej zgodzie i realnym dopasowaniu; `follow-ups-one-sided.json` w każdym innym przypadku |
 
+### Asystent AI (`/api/ai/*`, PR #22)
+
+Zasada: **AI proponuje, silnik weryfikuje.** Nic nie jest zapisywane, nic nie zmienia dopasowań. `source` mówi uczciwie, kto dał podpowiedź: `llm`, `rules` (fallback regułowy, także bez `ANTHROPIC_API_KEY`) albo `engine`. Bez klucza wszystkie endpointy działają (T13). Tekst wejściowy: 1–300 znaków.
+
+| Metoda i ścieżka | `X-Demo-User` | Request | Odpowiedź |
+|---|---|---|---|
+| `POST /api/ai/need-draft` | tak | `{text}` | `{draft: {title, required_tags[], allowed_modes[], service_place_id\|null, handover_place_id\|null, earliest_at, deadline_at, service_minutes, max_cost_grosz}, filled_by: {pole: llm\|rules\|default}, source: llm\|rules, confirm_required: true}`. `draft` przechodzi walidację `POST /api/needs` bez zmian; użytkownik sprawdza pola i sam wysyła |
+| `POST /api/ai/plan-hints` | tak | `{text, preset_id?, capability_tags[]}` | `{hints: [{tag, label, type, conditions, reason}], source, confirm_required: true}`: najwyżej 3 zdolności z katalogu, których plan jeszcze nie ma; do `capability_tags` trafiają dopiero po kliknięciu „Dodaj” |
+| `GET /api/ai/plans/{id}/explanation?extra_budget_minutes=4` | tak (gospodarz) | parametr opcjonalny jak w `matches` | `{text, source: llm\|engine, estimated: true}`: wynik `matches` jednym zdaniem. Tekst LLM przechodzi walidator (tylko liczby z silnika, minuty jako szacunek, bez zakazanych twierdzeń), inaczej deterministyczny opis silnika |
+| `GET /api/ai/plans/{id}/near-misses` | tak (gospodarz) | — | `{near_misses: [{need, missing_tags[], similar_tags[], reasons[]}], requires_agreement: true, counts_as_match: false}`: potrzeby w trybie planu, którym brakuje tylko tagu podobnego do oferowanego (tabela `RELATED` w `app/ai/near.py` albo wspólne słowo). **Nigdy** nie trafiają do `best`, `alternatives`, `rejected` ani rankingu |
+
+Błędy jak w reszcie API: `401` bez `X-Demo-User`, `400 VALIDATION_ERROR` dla pustego lub za długiego tekstu, `403` dla nie-gospodarza, `404` dla nieznanego planu.
+
 ### Odpowiedź `matches` (najważniejsza dla Radaru)
 
 ```json
