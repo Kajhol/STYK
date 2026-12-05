@@ -196,6 +196,21 @@ def patch_plan(plan_id: str, body: PlanPatch, actor: Actor, conn: Conn) -> dict:
         _check_conditions(fields, body.conditions)
         if body.status is not None:
             fields.check(body.status is PlanStatus.CANCELLED, "status", "Plan możesz tylko anulować.")
+        # Potwierdzone rezerwacje zostają: limitów nie da się obniżyć poniżej tego, co już zajęte.
+        reserved = store.load_world(conn, plan.community_id).active_reservations(plan_id=plan.id)
+        if body.extra_budget_minutes is not None:
+            used = sum(r.extra_minutes for r in reserved)
+            fields.check(
+                body.extra_budget_minutes >= used,
+                "extra_budget_minutes",
+                f"Potwierdzone fuzje zajmują już {used} min.",
+            )
+        if body.max_requests is not None:
+            fields.check(
+                body.max_requests >= len(reserved),
+                "max_requests",
+                f"Masz już {len(reserved)} potwierdzone osoby.",
+            )
         fields.raise_if_any()
 
         for name in ("extra_budget_minutes", "max_requests", "max_cost_grosz", "status"):
