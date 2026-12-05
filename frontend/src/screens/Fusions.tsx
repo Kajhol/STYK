@@ -18,7 +18,7 @@ const GROUPS: { id: string; label: string; statuses: AssignmentStatus[]; empty: 
 ]
 
 function List({ items, empty, userId }: { items: Assignment[]; empty: string; userId: string }) {
-  if (!items.length) return <EmptyState title={empty} />
+  if (!items.length) return <EmptyState title={empty} compact />
   return (
     <ul role="list" className="list list--cols">
       {items.map((a) => (

@@ -1,74 +1,114 @@
 /*
- * Design tokens STYK — jedno źródło kolorów, typografii, odstępów, promieni, cieni i ruchu.
- * Trzy motywy (3.7 / T14): jasny (:root / data-theme="light"), ciemny (data-theme="dark"),
- * wysoki kontrast (data-theme="contrast"). Bez fioletu.
+ * STYK: „Schemat kampusu”. Trasa jest bohaterem ekranu: grube linie w kolorach trybu
+ * na spokojnym, chłodnym tle; reszta interfejsu cicha.
+ * Kolor zawsze coś znaczy:
+ *   zielony   = tryb Po drodze (ALONG)
+ *   niebieski = tryb Razem (TOGETHER)
+ *   żółty     = tylko dodatkowe minuty, dodatkowe przystanki i czas na dołączenie
+ *   czerwony  = tylko błędy
+ * Bez fioletu, bez gradientów, bez rozmycia.
  *
- * Kontrast (WCAG 2.1, zweryfikowany skryptem dla wszystkich 3 motywów):
- * Jasny (AA/AAA):
- *   ink #172720 na bg 14.27:1, na surface 15.58:1
- *   muted #55625B na bg 5.85:1, na surface 6.39:1
- *   primary #397A60 na surface 5.09:1, on-primary #FFFFFF na primary 5.09:1
- *   error #B42318 na surface 6.57:1, field-border #8A948E na surface 3.13:1
- * Ciemny (AAA):
- *   ink #EEF4F0 na bg 16.16:1, na surface 14.30:1; muted #B0BEB6 na surface 8.27:1
- *   primary #4DB886 na surface 6.47:1; on-primary #0B1611 na primary 7.49:1
- *   primary-dark #7CE0AE na surface 9.97:1, na soft-green 8.30:1
- *   blue-ink #9CC9F5 na soft-blue 8.31:1; amber-ink #F5CF7D na soft-amber 9.51:1
- *   error #FF948A na surface 7.48:1, na soft-error 7.30:1; field-border #72877D na surface 4.16:1
- * Wysoki kontrast (AAA):
- *   ink #FFFFFF na bg #000000 21.00:1, na surface #0A0A0A 19.80:1
- *   primary / primary-dark #FFE600 na bg 16.57:1, on-primary #000000 na primary 16.57:1
- *   error #FF8080 na soft-error 7.22:1, field-border #FFFFFF na surface 19.80:1
+ * Trzy motywy (3.7 / T14): jasny (:root), ciemny (data-theme="dark"), wysoki kontrast (data-theme="contrast").
+ * Kontrast (WCAG 2.1, zweryfikowany we wszystkich 3 motywach):
+ *   Jasny:    ink/paper 17.6, muted/paper 6.3, along/paper 4.9, together/paper 5.6, on-signal/signal 11.9, field/paper 3.5
+ *   Ciemny:   ink/paper 14.9, muted/paper 8.1, along/paper 7.4, together/paper 5.7, on-signal/signal 12.1, field/paper 4.1
+ *   Kontrast: ink/paper 19.8, muted/paper 15.7, along/paper 15.3, together/paper 10.2, on-signal/signal 16.6, field/paper 19.8
  */
 :root {
   color-scheme: light;
 
-  /* paleta — motyw jasny */
-  --c-bg: #f6f5ef;
-  --c-topbar-bg: rgb(246 245 239 / 0.92);
-  --c-surface: #ffffff;
-  --c-ink: #172720;
-  --c-muted: #55625b;
-  --c-primary: #397a60;
-  --c-primary-dark: #244b3d;
-  --c-on-primary: #ffffff;
-  --c-soft-green: #dce9df;
-  --c-soft-blue: #dde8f2;
-  --c-blue-ink: #1f3a5c;
-  --c-soft-amber: #f2e6cf;
-  --c-amber-ink: #5c4210;
-  --c-error: #b42318;
-  --c-soft-error: #fbe9e7;
-  --c-line: #e3e2da; /* dekoracyjne linie i karty (nie niesie informacji) */
-  --c-field-border: #8a948e; /* obramowanie pól: 3:1 */
-  --c-focus-ring: rgb(57 122 96 / 0.35);
-  --c-error-ring: rgb(180 35 24 / 0.25);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23172720' stroke-width='1.6'/%3E%3C/svg%3E");
+  /* kolory — motyw jasny */
+  --ground: #f1f3f2;
+  --paper: #ffffff;
+  --ink: #0f1a1c;
+  --ink-2: #263336; /* hover przycisku głównego */
+  --muted: #535f63;
+  --rule: #dfe4e3;
+  --field: #7f8a8c;
+  --along: #00875a;
+  --along-ink: #005c3d;
+  --along-soft: #ddf2e8;
+  --together: #2457d6;
+  --together-ink: #183e9c;
+  --together-soft: #e2e9fb;
+  --signal: #ffc21a;
+  --signal-soft: #fff3cc;
+  --on-signal: #0f1a1c;
+  --error: #c42b1c;
+  --error-soft: #fbe9e7;
+  --on-color: #ffffff;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%230f1a1c' stroke-width='2'/%3E%3C/svg%3E");
+
+  /* pas nagłówka (ciemny teal z rodziny zieleni trybu): biały tekst 11.6:1 */
+  --band: #12393a;
+  --band-2: #1b4a4b; /* hover na pasie */
+  --on-band: #ffffff;
+  --on-band-muted: rgb(255 255 255 / 0.78); /* 8.2:1 */
+  --along-on-band: #46d39a;
+  --together-on-band: #8fb3ff;
+
+  /* schemat kampusu */
+  --map-ground: #e6ebe9;
+  --map-grid: #d2dad8;
+  --map-point: #8d999a;
 
   /* próbki motywów w Ustawieniach */
-  --swatch-light-bg: #f6f5ef;
-  --swatch-light-fg: #397a60;
-  --swatch-dark-bg: #111815;
-  --swatch-dark-fg: #4db886;
+  --swatch-light-bg: #f1f3f2;
+  --swatch-light-fg: #12393a;
+  --swatch-dark-bg: #0f1618;
+  --swatch-dark-fg: #32c48d;
   --swatch-contrast-bg: #000000;
   --swatch-contrast-fg: #ffe600;
 
-  /* typografia (rem — skaluje się z rozmiarem czcionki w Ustawieniach) */
-  --font-text: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: var(--font-text);
-  --display-weight: 500;
-  --display-tracking: -0.025em;
-  --t-xs: 0.8125rem; /* 13 */
-  --t-sm: 0.875rem; /* 14 */
-  --t-md: 1rem; /* 16: minimum dla treści i pól */
-  --t-lg: 1.125rem; /* 18 */
-  --t-xl: 1.5rem; /* 24 */
-  --t-2xl: clamp(1.75rem, 2.5vw + 1rem, 2.5rem);
-  --t-num: clamp(2.5rem, 5vw + 1rem, 4rem); /* duże liczby w momentach WOW */
-  --lh-tight: 1.15;
-  --lh-text: 1.5;
+  /* odcienie kafli czynności i projektów */
+  --tint-ksero: #d2e7d9;
+  --tint-zakupy: #bfe3cc;
+  --tint-wydzial: #c7e0dc;
+  --tint-szycie: #cfddf6;
+  --tint-gotowanie: #c3d1ee;
+  --tint-nauka: #d6e1f3;
+  --tint-cad: #dfe4e8;
+  --tint-programowanie: #e2e6ea;
+  --tint-elektronika: #dde3e3;
+  --tile-go-bg: rgb(255 255 255 / 0.85);
 
-  /* odstępy: siatka 4/8 */
+  /* aliasy dla istniejących komponentów */
+  --c-bg: var(--ground);
+  --c-surface: var(--paper);
+  --c-ink: var(--ink);
+  --c-muted: var(--muted);
+  --c-line: var(--rule);
+  --c-field-border: var(--field);
+  --c-primary: var(--ink);
+  --c-primary-dark: var(--ink);
+  --c-on-primary: var(--on-color);
+  --c-soft-green: var(--along-soft);
+  --c-soft-blue: var(--together-soft);
+  --c-blue-ink: var(--together-ink);
+  --c-soft-amber: var(--signal-soft);
+  --c-amber-ink: var(--ink);
+  --c-error: var(--error);
+  --c-soft-error: var(--error-soft);
+
+  /* krój: Bricolage Grotesque (nagłówki, liczby, przyciski), Atkinson Hyperlegible Next (treść, projektowany dla czytelności) */
+  --font-sign: 'Bricolage Grotesque Variable', 'Arial Narrow', system-ui, sans-serif;
+  --font-text: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --stretch-display: 92%;
+
+  /* skala (kwarta, 17px treść; rem skaluje się w Ustawieniach) */
+  --t-xs: 0.8125rem; /* 13 */
+  --t-sm: 0.9375rem; /* 15 */
+  --t-md: 1.0625rem; /* 17: treść */
+  --t-lg: 1.3125rem; /* 21 */
+  --t-xl: 1.75rem; /* 28 */
+  --t-2xl: clamp(2.25rem, 3vw + 1.5rem, 3.5rem); /* 36–56: tytuł ekranu */
+  --t-hero: clamp(3rem, 5vw + 1.25rem, 5.5rem); /* 48–88: tylko Twój dzień */
+  --t-time: clamp(1.75rem, 2vw + 1.25rem, 2.25rem);
+  --t-big: clamp(3rem, 5vw + 1.5rem, 4.5rem);
+  --lh-text: 1.55;
+  --lh-tight: 1;
+
+  /* odstępy 4/8 */
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
@@ -79,86 +119,121 @@
   --s-8: 64px;
   --s-9: 96px;
 
-  /* promienie: 12–20 px wg §7 */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 20px;
+  /* kształt: hierarchia, nie jeden promień na wszystko */
+  --r-sm: 6px; /* chipy statusu */
+  --r-md: 12px; /* przyciski, pola */
+  --r-lg: 18px; /* karty */
+  --r-xl: 28px; /* schemat kampusu */
   --r-pill: 999px;
+  --stroke: 2px;
 
-  /* cienie: miękkie, tylko na warstwach nad treścią i na hover */
-  --shadow-sm: 0 1px 2px rgb(23 39 32 / 0.06);
-  --shadow-md: 0 4px 16px rgb(23 39 32 / 0.08);
-  --shadow-lg: 0 12px 32px rgb(23 39 32 / 0.12);
-
-  /* ruch */
+  /* ruch: tylko w odpowiedzi na działanie, plus jedno rysowanie trasy przy wejściu */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --m-in: 150ms;
+  --m-in: 160ms;
   --m-out: 120ms;
-  --m-press: 90ms;
-  --m-panel: 200ms;
+  --m-press: 80ms;
+  --m-draw: 1100ms;
 
   /* rozmiary */
-  --tap: 44px; /* minimalny cel dotyku */
-  --wrap: 1120px;
-  --gut: 20px;
-  --nav-h: 64px; /* dolna nawigacja na mobile */
-  --side-w: 240px; /* boczna nawigacja od 1024 px */
+  --tap: 48px;
+  --wrap: 1200px;
+  --gut: 16px;
+  --nav-h: 64px;
+  --head-h: 72px;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --c-bg: #111815;
-  --c-topbar-bg: rgb(17 24 21 / 0.92);
-  --c-surface: #1a2420;
-  --c-ink: #eef4f0;
-  --c-muted: #b0beb6;
-  --c-primary: #4db886;
-  --c-primary-dark: #7ce0ae;
-  --c-on-primary: #0b1611;
-  --c-soft-green: #193529;
-  --c-soft-blue: #192b3d;
-  --c-blue-ink: #9cc9f5;
-  --c-soft-amber: #362912;
-  --c-amber-ink: #f5cf7d;
-  --c-error: #ff948a;
-  --c-soft-error: #3d1918;
-  --c-line: #2d3c35;
-  --c-field-border: #72877d;
-  --c-focus-ring: rgb(124 224 174 / 0.35);
-  --c-error-ring: rgb(255 148 138 / 0.3);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23eef4f0' stroke-width='1.6'/%3E%3C/svg%3E");
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
-  --shadow-md: 0 4px 16px rgb(0 0 0 / 0.45);
-  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.55);
+  --ground: #0f1618;
+  --paper: #162023;
+  --ink: #eef4f5;
+  --ink-2: #d3e1e4;
+  --muted: #a9b8bc;
+  --rule: #2a393e;
+  --field: #6f8187;
+  --along: #32c48d;
+  --along-ink: #6ee7b7;
+  --along-soft: #123328;
+  --together: #6094ff;
+  --together-ink: #9ec0ff;
+  --together-soft: #162647;
+  --signal: #ffd043;
+  --signal-soft: #382c0e;
+  --on-signal: #0f1a1c;
+  --error: #ff8a80;
+  --error-soft: #3d1715;
+  --on-color: #0b1416;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23eef4f5' stroke-width='2'/%3E%3C/svg%3E");
+
+  --band: #0c2728;
+  --band-2: #153c3e;
+  --on-band: #ffffff;
+  --on-band-muted: rgb(255 255 255 / 0.8);
+  --along-on-band: #46d39a;
+  --together-on-band: #8fb3ff;
+
+  --map-ground: #131e21;
+  --map-grid: #253439;
+  --map-point: #6f8187;
+
+  --tint-ksero: #143227;
+  --tint-zakupy: #123829;
+  --tint-wydzial: #143230;
+  --tint-szycie: #162645;
+  --tint-gotowanie: #19294d;
+  --tint-nauka: #1a2d4c;
+  --tint-cad: #1d292e;
+  --tint-programowanie: #202c32;
+  --tint-elektronika: #1c2a2c;
+  --tile-go-bg: rgb(15 22 24 / 0.78);
 }
 
 :root[data-theme='contrast'] {
   color-scheme: dark;
 
-  --c-bg: #000000;
-  --c-topbar-bg: #000000;
-  --c-surface: #0a0a0a;
-  --c-ink: #ffffff;
-  --c-muted: #e5e5e5;
-  --c-primary: #ffe600;
-  --c-primary-dark: #ffe600;
-  --c-on-primary: #000000;
-  --c-soft-green: #002b1a;
-  --c-soft-blue: #002140;
-  --c-blue-ink: #8cd3ff;
-  --c-soft-amber: #332600;
-  --c-amber-ink: #ffe600;
-  --c-error: #ff8080;
-  --c-soft-error: #3d0000;
-  --c-line: #ffffff;
-  --c-field-border: #ffffff;
-  --c-focus-ring: rgb(255 230 0 / 0.5);
-  --c-error-ring: rgb(255 128 128 / 0.45);
+  --ground: #000000;
+  --paper: #0a0a0a;
+  --ink: #ffffff;
+  --ink-2: #e5e5e5;
+  --muted: #e5e5e5;
+  --rule: #ffffff;
+  --field: #ffffff;
+  --along: #52ffa8;
+  --along-ink: #52ffa8;
+  --along-soft: #002b18;
+  --together: #80bfff;
+  --together-ink: #80bfff;
+  --together-soft: #001e40;
+  --signal: #ffe600;
+  --signal-soft: #332600;
+  --on-signal: #000000;
+  --error: #ff8080;
+  --error-soft: #3d0000;
+  --on-color: #000000;
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E");
-  --shadow-sm: none;
-  --shadow-md: none;
-  --shadow-lg: none;
+
+  --band: #000000;
+  --band-2: #1a1a1a;
+  --on-band: #ffffff;
+  --on-band-muted: #e5e5e5;
+  --along-on-band: #52ffa8;
+  --together-on-band: #80bfff;
+
+  --map-ground: #0a0a0a;
+  --map-grid: #404040;
+  --map-point: #e5e5e5;
+
+  --tint-ksero: #002b18;
+  --tint-zakupy: #002b18;
+  --tint-wydzial: #002b18;
+  --tint-szycie: #001e40;
+  --tint-gotowanie: #001e40;
+  --tint-nauka: #001e40;
+  --tint-cad: #121212;
+  --tint-programowanie: #121212;
+  --tint-elektronika: #121212;
+  --tile-go-bg: #000000;
 }
 
 /* Rozmiar czcionki — 3 stopnie w rem (3.7 / T14) */
@@ -174,6 +249,6 @@
 
 @media (min-width: 640px) {
   :root {
-    --gut: 32px;
+    --gut: 28px;
   }
 }

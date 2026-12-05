@@ -1,10 +1,11 @@
 import { Link, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_LABEL, minutes, time } from '../api/format.ts'
+import { MODE_LABEL, MODE_TONE, minutes, time } from '../api/format.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { Card, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
+import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
 import './screens.css'
 
 /** Radar osoby potrzebującej: pasujące plany albo czytelny stan oczekiwania (§4.1). */
@@ -38,11 +39,11 @@ export function NeedRadar() {
             <Tag tone="blue">Twoja potrzeba</Tag>
             <h1>{m.need.title}</h1>
             <p className="muted">
-              Do {time(m.need.deadlineAt)} · {m.need.allowedModes.map((x) => MODE_LABEL[x]).join(' lub ')}
+              Do {time(m.need.deadlineAt)}, tryb: {m.need.allowedModes.map((x) => MODE_LABEL[x].toLowerCase()).join(' lub ')}
             </p>
           </header>
           {m.plans.length === 0 ? (
-            <EmptyState title="Czekamy na pasujący plan">
+            <EmptyState title="Czekamy na pasujący plan" art={<PresetPair a="ksero" b="zakupy" />}>
               Nie pokazujemy sztucznych dopasowań. Gdy ktoś opublikuje plan, w którym da się Ci pomóc, propozycja pojawi się tutaj i w zakładce Fuzje.
             </EmptyState>
           ) : (
@@ -50,13 +51,14 @@ export function NeedRadar() {
               {m.plans.map(({ plan, option }) => (
                 <li key={plan.id}>
                   <Card className="stack">
-                    <Tag tone="green">{MODE_LABEL[plan.mode]}</Tag>
+                    <PresetThumb tag={plan.actionTag} mode={plan.mode} size="lg" />
+                    <Tag tone={MODE_TONE[plan.mode]}>{MODE_LABEL[plan.mode]}</Tag>
                     <h2>
                       {plan.hostName}: {plan.title}
                     </h2>
                     <p>{option.explanation}</p>
                     <p className="muted">
-                      {time(plan.startAt)} · {plan.places[0].label} · dodatkowo dla gospodarza {minutes(option.deltaMinutes)} (szacunek)
+                      Start {time(plan.startAt)}, {plan.places[0].label}. Dla gospodarza dodatkowo <span className="delta delta--sm">+{minutes(option.deltaMinutes)}</span> (szacunek)
                     </p>
                     <p className="muted">Gospodarz wybiera, komu pomoże. Gdy Cię wybierze, potwierdzisz to w zakładce Fuzje.</p>
                   </Card>

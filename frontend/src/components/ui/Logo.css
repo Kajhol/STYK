@@ -1,0 +1,23 @@
+.logo-mark {
+  flex: none;
+}
+.logo-mark__ring {
+  fill: none;
+  stroke-width: 2.6;
+}
+.logo-mark__ring--a {
+  stroke: var(--along);
+}
+.logo-mark__ring--b {
+  stroke: var(--together);
+}
+.logo-mark__lens {
+  fill: var(--ink);
+}
+.logo-mark__check {
+  fill: none;
+  stroke: var(--on-color);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

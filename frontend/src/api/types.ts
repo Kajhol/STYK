@@ -194,3 +194,53 @@ export type Home = {
   myNeeds: Need[]
   assignmentsToDecide: Assignment[]
 }
+
+/* ===== Projekty: szukanie ludzi do projektów technicznych ===== */
+
+export type ProjectCategory = 'cad' | 'programowanie' | 'elektronika'
+
+export type ProjectStatus = 'OPEN' | 'FULL' | 'CLOSED'
+
+export type Project = {
+  id: string
+  ownerId: string
+  ownerName: string
+  category: ProjectCategory
+  title: string
+  description: string
+  /** Umiejętności, których autor szuka. */
+  lookingFor: string[]
+  /** Ilu osób szuka łącznie. */
+  spots: number
+  /** Szacowany czas w tygodniu (godziny). Szacunek autora, nie pomiar. */
+  weeklyHours: number
+  /** Publiczny punkt spotkań (bez pokoi i adresów prywatnych). */
+  place: Place
+  members: { userId: string; name: string }[]
+  status: ProjectStatus
+  createdAt: IsoDateTime
+}
+
+export type ProjectDraft = Pick<Project, 'category' | 'title' | 'description' | 'lookingFor' | 'spots' | 'weeklyHours'> & { placeId: string }
+
+export type JoinRequestStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'WITHDRAWN'
+
+/** Zgłoszenie do projektu. Widzi je tylko autor i osoba zgłaszająca. Odmowa bez konsekwencji. */
+export type JoinRequest = {
+  id: string
+  projectId: string
+  userId: string
+  userName: string
+  message: string
+  skills: string[]
+  status: JoinRequestStatus
+  createdAt: IsoDateTime
+}
+
+export type ProjectView = {
+  project: Project
+  /** Zgłoszenie aktywnego konta (gdy nie jest autorem). */
+  myRequest: JoinRequest | null
+  /** Zgłoszenia do projektu: tylko dla autora, inaczej pusta lista. */
+  requests: JoinRequest[]
+}

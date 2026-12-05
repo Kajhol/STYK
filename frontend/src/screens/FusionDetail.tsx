@@ -6,7 +6,7 @@ import {
   DECISION_ICON,
   DECISION_LABEL,
   MODE_LABEL,
-  STATUS_ICON,
+  MODE_TONE,
   STATUS_LABEL,
   STATUS_TONE,
   minutes,
@@ -14,10 +14,13 @@ import {
   range,
 } from '../api/format.ts'
 import { ApiError } from '../api/services.ts'
-import type { Assignment } from '../api/types.ts'
+import type { Assignment, Place } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
+import { CampusMap, MapLegend } from '../components/domain/CampusMap.tsx'
+import { PresetThumb } from '../components/domain/PresetThumb.tsx'
+import { StatusIcon } from '../components/domain/StatusIcon.tsx'
 import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
 import { Button, ButtonLink, Card, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
 import './screens.css'
@@ -29,6 +32,31 @@ type Feedback = {
   refreshable?: boolean
 }
 
+/** Gdzie to się dzieje: trasa gospodarza i punkt tej potrzeby (żółty), albo miejsce wspólnej czynności. */
+function FusionMap({ a, places }: { a: Assignment; places: Place[] }) {
+  const at = a.need.handoverPlace ?? a.need.servicePlace
+  const along = a.plan.mode === 'ALONG'
+  return (
+    <div>
+      <CampusMap
+        places={places}
+        lines={along ? [{ mode: 'ALONG', stops: a.plan.places }] : []}
+        markers={[
+          ...a.plan.places.map((p) => ({ place: p, kind: along ? ('stop' as const) : ('together' as const) })),
+          ...(at ? [{ place: at, kind: 'extra' as const }] : []),
+        ]}
+        summary={`Schemat: ${along ? `trasa ${a.plan.places.map((p) => p.label).join(', potem ')}` : `miejsce ${a.plan.places[0]?.label}`}${at ? `, punkt tej potrzeby: ${at.label}` : ''}.`}
+      />
+      <MapLegend
+        items={[
+          along ? { kind: 'along', label: 'Trasa gospodarza' } : { kind: 'together', label: 'Miejsce wspólnej czynności' },
+          { kind: 'extra', label: 'Punkt tej potrzeby' },
+        ]}
+      />
+    </div>
+  )
+}
+
 export function FusionDetail() {
   const { id = '' } = useParams()
   const api = useApi()
@@ -38,6 +66,7 @@ export function FusionDetail() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<Feedback>()
   const a = override?.forId === id ? override.data : res.status === 'success' ? res.data : undefined
+  const places = useAsync(() => api.listPlaces(), 'places')
   usePageTitle(a ? a.need.title : 'Fuzja')
 
   const host = a?.plan.hostId === userId
@@ -93,12 +122,12 @@ export function FusionDetail() {
       {a ? (
         <>
           <header className="page-head">
+            <PresetThumb tag={a.plan.actionTag} mode={a.plan.mode} />
             <div className="cluster">
               <Tag tone={STATUS_TONE[a.status]}>
-                <Icon name={STATUS_ICON[a.status]} size={14} />
-                {STATUS_LABEL[a.status]}
+                <StatusIcon status={a.status} /> {STATUS_LABEL[a.status]}
               </Tag>
-              <Tag>{MODE_LABEL[a.plan.mode]}</Tag>
+              <Tag tone={MODE_TONE[a.plan.mode]}>{MODE_LABEL[a.plan.mode]}</Tag>
             </div>
             <h1>{a.need.title}</h1>
             <p className="page-head__lead">
@@ -110,6 +139,7 @@ export function FusionDetail() {
           <div className="detail">
             <Card className="stack">
               <h2>Kto, co, gdzie, kiedy</h2>
+              {places.status === 'success' ? <FusionMap a={a} places={places.data} /> : null}
               <dl className="facts">
                 <div>
                   <dt>Gospodarz</dt>

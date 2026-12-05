@@ -1,13 +1,32 @@
+import { LogoMark } from './Logo.tsx'
 import type { ReactNode } from 'react'
 import { Button } from './Button.tsx'
 import './States.css'
 
-/** Stan pusty: co tu będzie i co zrobić dalej. */
-export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+/** Stan pusty: obraz (para kafli czynności albo znak STYK), co tu będzie i jedna akcja. */
+export function EmptyState({
+  title,
+  children,
+  action,
+  art,
+  level = 2,
+  compact = false,
+}: {
+  title: string
+  children?: ReactNode
+  action?: ReactNode
+  /** Dekoracja zamiast znaku STYK, np. para kafli czynności. */
+  art?: ReactNode
+  /** Poziom nagłówka: 3, gdy stan siedzi w sekcji z własnym h2. */
+  level?: 2 | 3
+  /** Krótki stan wewnątrz listy (np. zakładki): bez obrazu. */
+  compact?: boolean
+}) {
+  const Heading = level === 3 ? 'h3' : 'h2'
   return (
-    <div className="state state--empty">
-      <Circles />
-      <h2 className="state__title">{title}</h2>
+    <div className={`state state--empty${compact ? ' state--compact' : ''}`}>
+      {compact ? null : <div className="state__art">{art ?? <Circles />}</div>}
+      <Heading className="state__title">{title}</Heading>
       {children ? <div className="state__text muted">{children}</div> : null}
       {action ? <div className="state__action">{action}</div> : null}
     </div>
@@ -53,12 +72,7 @@ export function LoadingState({ label = 'Wczytuję…', lines = 3 }: { label?: st
   )
 }
 
-/** Motyw przenikających się okręgów (§7). Dekoracja. */
+/** Znak STYK w stanach pustych: ten sam co w pasku, większy. Dekoracja. */
 export function Circles({ size = 72 }: { size?: number }) {
-  return (
-    <svg className="circles" width={size} height={size * 0.62} viewBox="0 0 116 72" aria-hidden="true">
-      <circle cx="36" cy="36" r="34" className="circles__first" />
-      <circle cx="80" cy="36" r="34" className="circles__second" />
-    </svg>
-  )
+  return <LogoMark size={size} className="circles" />
 }

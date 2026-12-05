@@ -3,6 +3,7 @@
   gap: var(--s-1);
 }
 .field__label {
+  font-family: var(--font-sign);
   font-weight: 500;
 }
 .field__req {
@@ -18,11 +19,11 @@
   width: 100%;
   min-height: var(--tap);
   margin-top: var(--s-1);
-  padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--c-field-border);
+  padding: var(--s-2) var(--s-4);
+  border: var(--stroke) solid var(--field);
   border-radius: var(--r-md);
-  background: var(--c-surface);
-  font-size: var(--t-md); /* 16px: iOS nie przybliża */
+  background: var(--paper);
+  font-size: var(--t-md); /* 16px+: iOS nie przybliża */
   transition:
     border-color var(--m-out) var(--ease),
     box-shadow var(--m-out) var(--ease);
@@ -46,8 +47,8 @@
 }
 .field__control:focus-visible {
   outline: none;
-  border-color: var(--c-primary-dark);
-  box-shadow: 0 0 0 3px var(--c-focus-ring);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px var(--signal);
   transition-duration: 140ms;
 }
 .field__control:disabled {
@@ -57,11 +58,10 @@
   cursor: not-allowed;
 }
 .field[data-invalid] .field__control {
-  border-color: var(--c-error);
-  border-width: 2px;
+  border-color: var(--error);
 }
 .field[data-invalid] .field__control:focus-visible {
-  box-shadow: 0 0 0 3px var(--c-error-ring);
+  box-shadow: 0 0 0 3px var(--error-soft);
 }
 .field__error {
   color: var(--c-error);
@@ -80,7 +80,7 @@
   width: 22px;
   height: 22px;
   margin: 0;
-  accent-color: var(--c-primary-dark);
+  accent-color: var(--ink);
   cursor: pointer;
 }
 .check__box:disabled,

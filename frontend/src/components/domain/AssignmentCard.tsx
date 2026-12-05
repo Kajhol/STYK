@@ -1,34 +1,33 @@
-import { MODE_LABEL, range, STATUS_ICON, STATUS_LABEL, STATUS_TONE, minutes } from '../../api/format.ts'
+import { MODE_LABEL, MODE_TONE, STATUS_LABEL, STATUS_TONE, time } from '../../api/format.ts'
 import type { Assignment } from '../../api/types.ts'
-import { CardLink, Icon, Tag } from '../ui/index.ts'
+import { CardLink, Tag } from '../ui/index.ts'
+import { PresetThumb } from './PresetThumb.tsx'
+import { StatusIcon } from './StatusIcon.tsx'
 import './domain.css'
 
-/** Karta przypisania: kto, co, kiedy, status. Cała karta prowadzi do szczegółów. */
+/** Karta fuzji: zdjęcie czynności gospodarza, godzina, co i z kim, status słowem i ikoną. */
 export function AssignmentCard({ assignment: a, userId }: { assignment: Assignment; userId: string }) {
   const host = a.plan.hostId === userId
+  const place = a.need.handoverPlace ?? a.need.servicePlace ?? a.plan.places[0]
   return (
-    <CardLink to={`/fuzje/${a.id}`} className="asg-card">
-      <div className="asg-card__head">
-        <h3 className="asg-card__title">{a.need.title}</h3>
-        <Tag tone={STATUS_TONE[a.status]}>
-          <Icon name={STATUS_ICON[a.status]} size={14} />
-          {STATUS_LABEL[a.status]}
-        </Tag>
-      </div>
-      <p className="muted">
-        {host ? `Pomagasz: ${a.need.requesterName}` : `Pomaga: ${a.plan.hostName}`} · {MODE_LABEL[a.plan.mode]} · „{a.plan.title}”
-      </p>
-      <ul role="list" className="meta">
-        <li>
-          <Icon name="clock" size={16} />
-          {range(a.proposedStartAt, a.proposedEndAt)}
-        </li>
-        <li>
-          <Icon name="place" size={16} />
-          {(a.need.handoverPlace ?? a.need.servicePlace ?? a.plan.places[0]).label}
-        </li>
-        <li>Dodatkowo: {minutes(a.extraMinutes)} (szacunek)</li>
-      </ul>
+    <CardLink to={`/fuzje/${a.id}`} className={`trip trip--${a.plan.mode.toLowerCase()}`}>
+      <PresetThumb tag={a.plan.actionTag} mode={a.plan.mode} />
+      <span className="trip__body">
+        <time className="trip__time" dateTime={a.proposedStartAt}>
+          {time(a.proposedStartAt)}
+        </time>
+        <span className="trip__title">{a.need.title}</span>
+        <span className="trip__meta">
+          {host ? `Pomagasz osobie: ${a.need.requesterName}` : `Pomaga: ${a.plan.hostName}`}, {place.label}
+        </span>
+        <span className="cluster">
+          <Tag tone={STATUS_TONE[a.status]}>
+            <StatusIcon status={a.status} /> {STATUS_LABEL[a.status]}
+          </Tag>
+          <Tag tone={MODE_TONE[a.plan.mode]}>{MODE_LABEL[a.plan.mode]}</Tag>
+          <span className="delta delta--sm">+{a.extraMinutes} min</span>
+        </span>
+      </span>
     </CardLink>
   )
 }

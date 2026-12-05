@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_LABEL } from '../api/format.ts'
+import { MODE_LABEL, MODE_TONE } from '../api/format.ts'
 import type { Mode, Place, Preset } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
-import { Button, ErrorState, Icon, LoadingState, Notice, SelectField, TextAreaField, TextField, ToggleChip } from '../components/ui/index.ts'
+import { CampusMap } from '../components/domain/CampusMap.tsx'
+import { Button, ErrorState, Icon, LoadingState, Notice, SelectField, Tag, TextAreaField, TextField, ToggleChip } from '../components/ui/index.ts'
 import './screens.css'
 
 /** Dzisiejsza data z godziną „HH:MM” (czas lokalny) jako ISO z offsetem. */
@@ -86,85 +87,135 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
 
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
+  const spot = places.find((p) => p.id === placeId)
+
   return (
-    <form className="add-form stack" onSubmit={submit} noValidate>
-      {error ? <Notice tone="error" title="Nie udało się dodać potrzeby">{error}</Notice> : null}
-      <TextAreaField
-        label="Czego potrzebujesz?"
-        hint="Opisz rezultat, nie musisz znać nazwy narzędzia. Np. „Chcę naprawić spodnie”."
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        error={errors.title}
-        required
-      />
-
-      <fieldset className="plain-fieldset">
-        <legend className="field__label">Rodzaj pomocy (opcjonalnie)</legend>
-        <p className="field__hint">Ułatwia dopasowanie. Możesz wybrać kilka albo żaden.</p>
-        <div className="cluster">
-          {tags.map((t) => (
-            <ToggleChip key={t} pressed={chosenTags.includes(t)} onClick={() => setChosenTags(toggle(chosenTags, t))}>
-              {TAG_LABEL[t] ?? t}
-            </ToggleChip>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="plain-fieldset" aria-describedby={errors.modes ? 'modes-error' : undefined}>
-        <legend className="field__label">Jak może się odbyć</legend>
-        <p className="field__hint">Po drodze: ktoś zabierze to przy okazji. Razem: skorzystasz z czyjegoś sprzętu lub umiejętności.</p>
-        <div className="cluster">
-          {(['ALONG', 'TOGETHER'] as Mode[]).map((m) => (
-            <ToggleChip key={m} pressed={modes.includes(m)} invalid={Boolean(errors.modes)} onClick={() => setModes(toggle(modes, m))}>
-              {MODE_LABEL[m]}
-            </ToggleChip>
-          ))}
-        </div>
-        {errors.modes ? (
-          <p id="modes-error" className="field__error" role="alert">
-            <span aria-hidden="true">! </span>
-            {errors.modes}
-          </p>
+    <div className="compose">
+      <form className="add-form stack" onSubmit={submit} noValidate>
+        {error ? (
+          <Notice tone="error" title="Nie udało się dodać potrzeby">
+            {error}
+          </Notice>
         ) : null}
-      </fieldset>
-
-      <SelectField label="Gdzie (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
-        {places.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.label}
-          </option>
-        ))}
-      </SelectField>
-
-      <div className="add-form__row add-form__row--2">
-        <TextField label="Najwcześniej (dziś)" type="time" value={from} onChange={(e) => setFrom(e.target.value)} error={errors.window} />
-        <TextField label="Najpóźniej (dziś)" type="time" value={to} onChange={(e) => setTo(e.target.value)} />
-      </div>
-      <div className="add-form__row add-form__row--2">
-        <TextField
-          label="Ile to zajmie (min)"
-          hint="Szacunek."
-          type="number"
-          inputMode="numeric"
-          min={1}
-          value={service}
-          onChange={(e) => setService(e.target.valueAsNumber || 1)}
+        <TextAreaField
+          label="Czego potrzebujesz?"
+          hint="Opisz rezultat, nie musisz znać nazwy narzędzia. Np. „Chcę naprawić spodnie”."
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          error={errors.title}
+          required
         />
-        <TextField
-          label="Koszt zakupu (zł)"
-          hint="0, jeśli nic nie trzeba kupować."
-          inputMode="decimal"
-          value={cost}
-          error={errors.cost}
-          onChange={(e) => setCost(e.target.value)}
+
+        <fieldset className="plain-fieldset">
+          <legend className="field__label">Rodzaj pomocy (opcjonalnie)</legend>
+          <p className="field__hint">Ułatwia dopasowanie. Możesz wybrać kilka albo żaden.</p>
+          <div className="cluster">
+            {tags.map((t) => (
+              <ToggleChip key={t} pressed={chosenTags.includes(t)} onClick={() => setChosenTags(toggle(chosenTags, t))}>
+                {TAG_LABEL[t] ?? t}
+              </ToggleChip>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="plain-fieldset" aria-describedby={errors.modes ? 'modes-error' : undefined}>
+          <legend className="field__label">Jak może się odbyć</legend>
+          <p className="field__hint">Po drodze: ktoś zabierze to przy okazji. Razem: skorzystasz z czyjegoś sprzętu lub umiejętności.</p>
+          <div className="cluster">
+            {(['ALONG', 'TOGETHER'] as Mode[]).map((m) => (
+              <ToggleChip key={m} pressed={modes.includes(m)} invalid={Boolean(errors.modes)} onClick={() => setModes(toggle(modes, m))}>
+                {MODE_LABEL[m]}
+              </ToggleChip>
+            ))}
+          </div>
+          {errors.modes ? (
+            <p id="modes-error" className="field__error" role="alert">
+              <span aria-hidden="true">! </span>
+              {errors.modes}
+            </p>
+          ) : null}
+        </fieldset>
+
+        <SelectField label="Gdzie (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+          {places.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
+        </SelectField>
+
+        <div className="add-form__row add-form__row--2">
+          <TextField label="Najwcześniej (dziś)" type="time" value={from} onChange={(e) => setFrom(e.target.value)} error={errors.window} />
+          <TextField label="Najpóźniej (dziś)" type="time" value={to} onChange={(e) => setTo(e.target.value)} />
+        </div>
+        <div className="add-form__row add-form__row--2">
+          <TextField
+            label="Ile to zajmie (min)"
+            hint="Szacunek."
+            type="number"
+            inputMode="numeric"
+            min={1}
+            value={service}
+            onChange={(e) => setService(e.target.valueAsNumber || 1)}
+          />
+          <TextField
+            label="Koszt zakupu (zł)"
+            hint="0, jeśli nic nie trzeba kupować."
+            inputMode="decimal"
+            value={cost}
+            error={errors.cost}
+            onChange={(e) => setCost(e.target.value)}
+          />
+        </div>
+        <div className="actions">
+          <Button type="submit" disabled={busy}>
+            {busy ? 'Dodaję…' : 'Dodaj potrzebę'}
+          </Button>
+        </div>
+      </form>
+
+      <aside className="preview" aria-labelledby="preview-title">
+        <h2 id="preview-title" className="preview__label">
+          Podgląd potrzeby
+        </h2>
+        <div className="preview__head">
+          <div className="cluster">
+            {modes.map((m) => (
+              <Tag key={m} tone={MODE_TONE[m]}>
+                {MODE_LABEL[m]}
+              </Tag>
+            ))}
+          </div>
+          <p className={`preview__title ${title.trim() ? '' : 'preview__title--empty'}`}>{title.trim() || 'Opisz, czego potrzebujesz'}</p>
+        </div>
+        <CampusMap
+          places={places}
+          markers={spot ? [{ place: spot, kind: 'need' as const }] : []}
+          summary={`Podgląd miejsca: ${spot?.label ?? 'nie wybrano'}.`}
         />
-      </div>
-      <div className="actions">
-        <Button type="submit" disabled={busy}>
-          {busy ? 'Dodaję…' : 'Dodaj potrzebę'}
-        </Button>
-      </div>
-    </form>
+        <dl className="preview__facts">
+          <div>
+            <dt>Okno</dt>
+            <dd>
+              {from}–{to}
+            </dd>
+          </div>
+          <div>
+            <dt>Obsługa</dt>
+            <dd>{service} min, szacunek</dd>
+          </div>
+          <div>
+            <dt>Koszt zakupu</dt>
+            <dd>{cost.trim() === '' || cost.trim() === '0' ? 'brak' : `${cost} zł`}</dd>
+          </div>
+          <div>
+            <dt>W zamian</dt>
+            <dd>nic nie musisz</dd>
+          </div>
+        </dl>
+        <p className="muted">Miejsce to zawsze publiczny punkt kampusu. Nie wpisuj kodów odbioru, haseł ani danych płatniczych.</p>
+      </aside>
+    </div>
   )
 }
 

@@ -12,6 +12,10 @@ import type {
   PlanDraft,
   PlanMatches,
   Preset,
+  Project,
+  ProjectDraft,
+  ProjectView,
+  JoinRequest,
 } from './types.ts'
 
 /**
@@ -55,6 +59,20 @@ export interface StykApi {
   setFollowUp(userId: string, assignmentId: string, optIn: boolean): Promise<FollowUpConsent>
   /** GET /follow-ups — wyłącznie obustronnie dozwolone, wykonalne sugestie. */
   listFollowUps(userId: string): Promise<FollowUpSuggestion[]>
+
+  /* Projekty (zakładka Projekty). Endpointy do uzgodnienia w contract/ (osobny PR). */
+  /** GET /projects */
+  listProjects(userId: string): Promise<ProjectView[]>
+  /** GET /projects/{id} */
+  getProject(userId: string, id: string): Promise<ProjectView>
+  /** POST /projects */
+  createProject(userId: string, draft: ProjectDraft): Promise<Project>
+  /** POST /projects/{id}/requests */
+  requestToJoin(userId: string, projectId: string, message: string, skills: string[]): Promise<JoinRequest>
+  /** POST /project-requests/{id}/withdraw */
+  withdrawRequest(userId: string, requestId: string): Promise<JoinRequest>
+  /** POST /project-requests/{id}/accept | decline — tylko autor projektu. */
+  decideRequest(userId: string, requestId: string, action: 'accept' | 'decline'): Promise<JoinRequest>
 }
 
 export class ApiError extends Error {

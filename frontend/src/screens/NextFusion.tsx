@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_LABEL, minutes, range } from '../api/format.ts'
+import { MODE_LABEL, MODE_TONE, minutes, range } from '../api/format.ts'
 import type { FollowUpConsent } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
+import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { RouteView } from '../components/domain/RouteView.tsx'
 import { TimelineView } from '../components/domain/TimelineView.tsx'
 import { ButtonLink, Card, CheckboxField, EmptyState, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
@@ -63,7 +64,7 @@ export function NextFusion() {
         {consents.status === 'error' ? <ErrorState onRetry={consents.reload}>{consents.error.message}</ErrorState> : null}
         {consents.status === 'success' ? (
           consents.data.length === 0 ? (
-            <EmptyState title="Brak wykonanych fuzji">
+            <EmptyState title="Brak wykonanych fuzji" level={3} art={<PresetPair a="szycie" b="gotowanie" />}>
               Zgoda na kolejny kontakt pojawia się dopiero po tym, jak obie strony potwierdzą wykonanie.
             </EmptyState>
           ) : (
@@ -88,7 +89,7 @@ export function NextFusion() {
         {suggestions.status === 'loading' ? <LoadingState label="Sprawdzam zgodne okazje…" lines={2} /> : null}
         {suggestions.status === 'error' ? <ErrorState onRetry={suggestions.reload}>{suggestions.error.message}</ErrorState> : null}
         {suggestions.status === 'success' && suggestions.data.length === 0 ? (
-          <EmptyState title="Na razie brak sugestii">
+          <EmptyState title="Na razie brak sugestii" level={3} compact>
             Sugestia pojawi się tylko wtedy, gdy obie osoby się zgodzą i znajdzie się realna, zgodna okazja. Pomoc pozostaje dostępna niezależnie od tego wyboru.
           </EmptyState>
         ) : null}
@@ -97,29 +98,25 @@ export function NextFusion() {
               const isNewHost = s.plan.hostId === userId
               return (
                 <Card key={s.fromAssignmentId} tone="green" className="stack">
+                  <PresetThumb tag={s.plan.actionTag} mode={s.plan.mode} size="lg" />
                   <div className="cluster">
                     {s.rolesSwapped ? (
                       <Tag tone="green">
                         <Icon name="swap" size={14} /> Role Switch
                       </Tag>
                     ) : null}
-                    <Tag>{MODE_LABEL[s.plan.mode]}</Tag>
+                    <Tag tone={MODE_TONE[s.plan.mode]}>{MODE_LABEL[s.plan.mode]}</Tag>
                   </div>
                   <h3>
                     {s.plan.hostName}: {s.plan.title.toLowerCase()} · {s.need.requesterName}: {s.need.title.toLowerCase()}
                   </h3>
                   <p>{s.explanation}</p>
                   <p className="muted">
-                    {range(s.plan.startAt, s.plan.baseEndAt)} · {s.plan.places[0].label} · dodatkowo {minutes(s.option.deltaMinutes)} (szacunek)
+                    {range(s.plan.startAt, s.plan.baseEndAt)}, {s.plan.places[0].label}. Dodatkowo{' '}
+                    <span className="delta delta--sm">+{minutes(s.option.deltaMinutes)}</span> (szacunek)
                   </p>
                   {s.plan.mode === 'ALONG' ? (
-                    <RouteView
-                      schedule={s.option.schedule}
-                      basePlaces={s.plan.places}
-                      baselineMinutes={s.option.baselineMinutes}
-                      proposedMinutes={s.option.proposedMinutes}
-                      deltaMinutes={s.option.deltaMinutes}
-                    />
+                    <RouteView mode="ALONG" schedule={s.option.schedule} />
                   ) : (
                     <TimelineView
                       schedule={s.option.schedule}

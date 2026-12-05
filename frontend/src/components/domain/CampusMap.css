@@ -1,0 +1,264 @@
+/* ===== Schemat kampusu ===== */
+.cmap {
+  margin: 0;
+  container-type: inline-size;
+}
+.cmap__canvas {
+  position: relative;
+  aspect-ratio: 100 / 72;
+  border-radius: var(--r-xl);
+  background: var(--map-ground);
+  overflow: hidden;
+}
+.cmap__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cmap__grid-dot {
+  fill: var(--map-grid);
+}
+
+/* Linie: biała obwódka pod kolorem, jak na planie metra */
+.cmap__casing,
+.cmap__line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cmap__casing {
+  stroke: var(--map-ground);
+  stroke-width: 3.6;
+}
+.cmap__line {
+  stroke-width: 2.1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: cmap-draw var(--m-draw) var(--ease) both;
+}
+.cmap__route--along .cmap__line {
+  stroke: var(--along);
+}
+.cmap__route--together .cmap__line {
+  stroke: var(--together);
+}
+.cmap__line--base {
+  stroke: var(--map-point);
+  stroke-width: 0.9;
+  stroke-dasharray: 0.012 0.014;
+  animation: none;
+}
+@keyframes cmap-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Punkty kampusu w tle */
+.cmap__point {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--map-point);
+}
+
+/* Znaczniki z podpisem */
+.cmap__marker {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-11px, -50%);
+}
+.cmap__marker--flip {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + 11px), -50%);
+}
+.cmap__dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 0 5px var(--ink),
+    0 0 0 3px var(--map-ground);
+}
+.cmap__marker--extra .cmap__dot {
+  background: var(--signal);
+}
+.cmap__marker--extra .cmap__num {
+  color: var(--on-signal);
+}
+.cmap__marker--together .cmap__dot {
+  width: 26px;
+  height: 26px;
+  box-shadow:
+    inset 0 0 0 6px var(--together),
+    0 0 0 3px var(--map-ground);
+}
+.cmap__marker--need .cmap__dot {
+  background: var(--paper);
+  box-shadow: none;
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}
+.cmap__marker--outside .cmap__dot {
+  width: 16px;
+  height: 16px;
+  margin-inline: 3px;
+  background: transparent;
+  box-shadow: none;
+  outline: 2px dashed var(--muted);
+  outline-offset: -2px;
+}
+.cmap__label {
+  width: max-content;
+  max-width: 15rem;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 var(--t-xs) / 1.25 var(--font-text);
+}
+.cmap__marker--outside .cmap__label {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 400;
+}
+/* Numer i klucz: tylko na wąskim schemacie */
+.cmap__num {
+  display: none;
+  font: 800 0.6875rem / 1 var(--font-sign);
+  color: var(--ink);
+}
+.cmap__key {
+  display: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  gap: var(--s-1) var(--s-4);
+  font-size: var(--t-sm);
+}
+.cmap__key li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.cmap__key-num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-color);
+  font: 800 0.75rem / 1 var(--font-sign);
+}
+@container (max-width: 480px) {
+  .cmap__label {
+    display: none;
+  }
+  .cmap__num {
+    display: block;
+  }
+  .cmap__key {
+    display: grid;
+  }
+  .cmap__dot {
+    width: 24px;
+    height: 24px;
+    box-shadow:
+      inset 0 0 0 3px var(--ink),
+      0 0 0 2px var(--map-ground);
+  }
+  .cmap__marker {
+    transform: translate(-12px, -50%);
+  }
+  .cmap__marker--flip {
+    transform: translate(calc(-100% + 12px), -50%);
+  }
+}
+.cmap__marker--place .cmap__dot {
+  width: 14px;
+  height: 14px;
+  margin-inline: 5px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 3px var(--map-point);
+}
+.cmap__marker--place .cmap__label {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.cmap__empty {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-3);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 26ch;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  text-align: center;
+  font-size: var(--t-sm);
+}
+
+/* Legenda */
+.cmap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  margin-top: var(--s-3);
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.cmap-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.cmap-legend__swatch {
+  flex: none;
+  width: 28px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--along);
+}
+.cmap-legend__swatch--together {
+  background: var(--together);
+}
+.cmap-legend__swatch--base {
+  height: 0;
+  border-top: 3px dashed var(--map-point);
+  background: none;
+}
+.cmap-legend__swatch--extra,
+.cmap-legend__swatch--need,
+.cmap-legend__swatch--outside {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: inset 0 0 0 4px var(--ink);
+}
+.cmap-legend__swatch--need {
+  background: var(--paper);
+  box-shadow: none;
+  outline: 2px dashed var(--ink);
+  outline-offset: -2px;
+}
+.cmap-legend__swatch--outside {
+  background: transparent;
+  box-shadow: none;
+  outline: 2px dashed var(--muted);
+  outline-offset: -2px;
+}

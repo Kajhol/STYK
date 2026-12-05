@@ -1,45 +1,48 @@
+/* Tabliczki statusu (statyczne) i przełączniki wyboru. */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: var(--s-1);
-  border-radius: var(--r-pill);
-  font-size: var(--t-sm);
+  font-family: var(--font-sign);
   font-weight: 500;
   line-height: 1.2;
 }
 .chip--static {
-  padding: var(--s-1) var(--s-3);
-  background: var(--c-bg);
-  color: var(--c-ink);
-  border: 1px solid var(--c-line);
+  padding: 3px var(--s-2);
+  border-radius: var(--r-sm);
+  font-size: var(--t-xs);
+  background: var(--ground);
+  color: var(--ink);
+  border: 1px solid var(--rule);
 }
 .chip--green {
-  background: var(--c-soft-green);
-  color: var(--c-primary-dark);
+  background: var(--along-soft);
+  color: var(--along-ink);
   border-color: transparent;
 }
 .chip--blue {
-  background: var(--c-soft-blue);
-  color: var(--c-blue-ink);
+  background: var(--together-soft);
+  color: var(--together-ink);
   border-color: transparent;
 }
 .chip--amber {
-  background: var(--c-soft-amber);
-  color: var(--c-amber-ink);
+  background: var(--signal);
+  color: var(--on-signal);
   border-color: transparent;
 }
 .chip--error {
-  background: var(--c-soft-error);
-  color: var(--c-error);
+  background: var(--error-soft);
+  color: var(--error);
   border-color: transparent;
 }
 
 .chip--toggle {
   min-height: var(--tap);
   padding: var(--s-2) var(--s-4);
-  background: var(--c-surface);
-  border: 1px solid var(--c-field-border);
-  font-size: var(--t-md);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  border: var(--stroke) solid var(--field);
+  font-size: var(--t-sm);
   cursor: pointer;
   transition:
     background-color var(--m-out) var(--ease),
@@ -50,25 +53,21 @@
   text-align: center;
 }
 .chip--toggle[aria-pressed='true'] {
-  background: var(--c-primary-dark);
-  border-color: var(--c-primary-dark);
-  color: var(--c-on-primary);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-color);
 }
 @media (hover: hover) and (pointer: fine) {
   .chip--toggle:not(:disabled):hover {
-    border-color: var(--c-ink);
-    transition-duration: var(--m-in);
-  }
-  .chip--toggle[aria-pressed='true']:not(:disabled):hover {
-    background: var(--c-ink);
+    border-color: var(--ink);
   }
 }
 .chip--toggle:disabled {
   cursor: not-allowed;
-  background: var(--c-bg);
-  color: var(--c-muted);
+  background: var(--ground);
+  color: var(--muted);
   border-style: dashed;
 }
 .chip--invalid {
-  border: 2px solid var(--c-error);
+  border-color: var(--error);
 }

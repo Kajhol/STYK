@@ -3,10 +3,13 @@ import { ApiError, type StykApi } from './services.ts'
 import type {
   Assignment,
   FollowUpConsent,
+  JoinRequest,
   MatchOption,
   Need,
   Plan,
   PlanMatches,
+  Project,
+  ProjectView,
   RejectedNeed,
   ScheduleItem,
 } from './types.ts'
@@ -27,8 +30,20 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
     needs: clone([...demo.needsA, ...demo.needsB, demo.needCooking]) as Need[],
     assignments: [] as Assignment[],
     followUp: new Map<string, boolean>(), // `${assignmentId}:${userId}` → opt-in
+    projects: clone(demo.projects) as Project[],
+    requests: clone(demo.projectRequests) as JoinRequest[],
     seq: 1,
   }
+  const userName = (id: string) => demo.users.find((u) => u.id === id)?.displayName ?? id
+  /** Widok projektu dla konta: autor widzi zgłoszenia, inni tylko swoje. */
+  const projectView = (p: Project, userId: string): ProjectView => ({
+    project: p,
+    myRequest:
+      p.ownerId === userId
+        ? null
+        : ([...state.requests].reverse().find((r) => r.projectId === p.id && r.userId === userId && r.status !== 'WITHDRAWN') ?? null),
+    requests: p.ownerId === userId ? state.requests.filter((r) => r.projectId === p.id && r.status !== 'WITHDRAWN') : [],
+  })
   const wait = <T,>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(clone(value)), delayMs))
   const fail = (status: number, message: string, code?: string) =>
     new Promise<never>((_, reject) => setTimeout(() => reject(new ApiError(status, message, code)), delayMs))
@@ -408,6 +423,81 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
         ]
       })
       return wait(suggestions)
+    },
+
+    listProjects: (userId) =>
+      wait([...state.projects].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((p) => projectView(p, userId))),
+
+    getProject: (userId, id) => {
+      const p = state.projects.find((x) => x.id === id)
+      return p ? wait(projectView(p, userId)) : fail(404, 'Nie ma takiego projektu.')
+    },
+
+    createProject: (userId, draft) => {
+      if (!draft.title.trim()) return fail(422, 'Podaj tytuł projektu.')
+      if (draft.lookingFor.length === 0) return fail(422, 'Wpisz przynajmniej jedną umiejętność, której szukasz.')
+      const project: Project = {
+        id: `proj_${state.seq++}`,
+        ownerId: userId,
+        ownerName: userName(userId),
+        category: draft.category,
+        title: draft.title.trim(),
+        description: draft.description.trim(),
+        lookingFor: draft.lookingFor,
+        spots: draft.spots,
+        weeklyHours: draft.weeklyHours,
+        place: demo.place(draft.placeId),
+        members: [],
+        status: 'OPEN',
+        createdAt: now().toISOString(),
+      }
+      state.projects.push(project)
+      return wait(project)
+    },
+
+    requestToJoin: (userId, projectId, message, skills) => {
+      const p = state.projects.find((x) => x.id === projectId)
+      if (!p) return fail(404, 'Nie ma takiego projektu.')
+      if (p.ownerId === userId) return fail(409, 'To Twój projekt.')
+      if (p.status !== 'OPEN') return fail(409, 'Autor ma już komplet osób.')
+      const active = state.requests.find((r) => r.projectId === projectId && r.userId === userId && (r.status === 'PENDING' || r.status === 'ACCEPTED'))
+      if (active) return wait(active) // idempotencja: drugie kliknięcie nie tworzy duplikatu
+      const req: JoinRequest = {
+        id: `req_${state.seq++}`,
+        projectId,
+        userId,
+        userName: userName(userId),
+        message: message.trim(),
+        skills,
+        status: 'PENDING',
+        createdAt: now().toISOString(),
+      }
+      state.requests.push(req)
+      return wait(req)
+    },
+
+    withdrawRequest: (userId, requestId) => {
+      const r = state.requests.find((x) => x.id === requestId)
+      if (!r || r.userId !== userId) return fail(403, 'To zgłoszenie nie należy do Ciebie.')
+      if (r.status !== 'PENDING') return fail(409, 'Można wycofać tylko zgłoszenie, które czeka na decyzję.')
+      r.status = 'WITHDRAWN'
+      return wait(r)
+    },
+
+    decideRequest: (userId, requestId, action) => {
+      const r = state.requests.find((x) => x.id === requestId)
+      const p = r && state.projects.find((x) => x.id === r.projectId)
+      if (!r || !p || p.ownerId !== userId) return fail(403, 'O zgłoszeniach decyduje autor projektu.')
+      if (r.status !== 'PENDING') return fail(409, 'To zgłoszenie jest już rozpatrzone.')
+      if (action === 'accept') {
+        if (p.members.length >= p.spots) return fail(409, 'Projekt ma już komplet osób.')
+        r.status = 'ACCEPTED'
+        p.members.push({ userId: r.userId, name: r.userName })
+        if (p.members.length >= p.spots) p.status = 'FULL'
+      } else {
+        r.status = 'DECLINED'
+      }
+      return wait(r)
     },
   }
 }
