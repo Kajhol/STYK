@@ -1,38 +1,189 @@
+import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_HINT, time } from '../api/format.ts'
-import type { Plan } from '../api/types.ts'
-import { useAsync } from '../api/useAsync.ts'
+import { MODE_HINT, MODE_LABEL, STATUS_LABEL, time } from '../api/format.ts'
+import type { Assignment, Home, MatchOption, Mode, Need, Plan, Preset } from '../api/types.ts'
+import { useAsync, type AsyncState } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
-import { AssignmentCard } from '../components/domain/AssignmentCard.tsx'
-import { CardLink, ErrorState, Icon, LoadingState } from '../components/ui/index.ts'
+import { CampusMap, MapLegend, type MapLine, type MapMarker } from '../components/domain/CampusMap.tsx'
+import { StatusIcon } from '../components/domain/StatusIcon.tsx'
+import { ErrorState, Icon, LoadingState } from '../components/ui/index.ts'
+import { PRESET_IMAGE } from '../components/domain/presetArt.ts'
+import '../components/domain/PresetThumb.css'
 import './screens.css'
 
 // Data liczona raz przy wczytaniu modułu (render musi być czysty).
 const TODAY = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
-/** Wiersz rozkładu dla planu: godzina, mini-linia przystanków, tytuł, limit. */
-function PlanRow({ plan }: { plan: Plan }) {
+/** Wiersz panelu „Dziś”: godzina, co, szczegół. Cały wiersz jest linkiem. */
+function DayRow({ to, at, pre, title, meta, mode }: { to: string; at: string; pre?: string; title: string; meta: ReactNode; mode?: Mode }) {
   return (
-    <CardLink to={`/radar/plan/${plan.id}`} className={`trip trip--${plan.mode.toLowerCase()}`}>
-      <time className="trip__time" dateTime={plan.startAt}>
-        {time(plan.startAt)}
-      </time>
-      <span className="trip__body">
-        <span className="trip__title">{plan.title}</span>
-        <span className={`mini-line ${plan.places.length < 2 ? 'mini-line--single' : ''}`} aria-hidden="true">
-          {plan.places.map((p) => (
-            <span key={p.id} className="mini-line__stop" />
+    <li>
+      <Link to={to} className={`day-row ${mode ? `day-row--${mode.toLowerCase()}` : 'day-row--need'}`}>
+        <span className="day-row__time">
+          {pre ? <span className="day-row__pre">{pre} </span> : null}
+          <time dateTime={at}>{time(at)}</time>
+        </span>
+        <span className="day-row__body">
+          <span className="day-row__title">{title}</span>
+          <span className="day-row__meta">{meta}</span>
+        </span>
+        <Icon name="arrow" size={18} />
+      </Link>
+    </li>
+  )
+}
+
+function assignmentRow(a: Assignment, userId: string) {
+  const host = a.plan.hostId === userId
+  return (
+    <DayRow
+      key={a.id}
+      to={`/fuzje/${a.id}`}
+      at={a.proposedStartAt}
+      title={a.need.title}
+      mode={a.plan.mode}
+      meta={
+        <>
+          <StatusIcon status={a.status} /> {STATUS_LABEL[a.status]}. {host ? `Pomagasz osobie ${a.need.requesterName}` : `Pomaga ${a.plan.hostName}`},
+          +{a.extraMinutes} min
+        </>
+      }
+    />
+  )
+}
+
+function planRow(p: Plan) {
+  return (
+    <DayRow
+      key={p.id}
+      to={`/radar/plan/${p.id}`}
+      at={p.startAt}
+      title={p.title}
+      mode={p.mode}
+      meta={`${MODE_LABEL[p.mode]}, limit +${p.extraBudgetMinutes} min, dołączanie do ${time(p.acceptUntil)}`}
+    />
+  )
+}
+
+function needRow(n: Need, m?: NeedMatch) {
+  return (
+    <DayRow
+      key={n.id}
+      to={`/radar/potrzeba/${n.id}`}
+      at={n.deadlineAt}
+      pre="do"
+      title={n.title}
+      mode={m?.plan.mode}
+      meta={
+        n.status === 'RESERVED'
+          ? 'Zarezerwowana, szczegóły w Fuzjach'
+          : m
+            ? `Pasuje plan: ${m.plan.hostName}, „${m.plan.title}”, +${m.option.deltaMinutes} min dla gospodarza`
+            : 'Czeka na pasujący plan'
+      }
+    />
+  )
+}
+
+/** Co narysować na schemacie: Twoje trasy, miejsca „Razem”, potrzeby i propozycje do decyzji. */
+type NeedMatch = { plan: Plan; option: MatchOption }
+
+function mapOf(h: Home, matched: Map<string, NeedMatch>) {
+  const lines: MapLine[] = []
+  const markers: MapMarker[] = []
+  for (const p of h.myPlans) {
+    if (p.mode === 'ALONG') lines.push({ mode: 'ALONG', stops: p.places })
+    for (const pl of p.places) markers.push({ place: pl, kind: p.mode === 'ALONG' ? 'stop' : 'together' })
+  }
+  for (const a of h.assignmentsToDecide) {
+    if (a.plan.mode === 'ALONG') {
+      lines.push({ mode: 'ALONG', stops: a.plan.places })
+      for (const pl of a.plan.places) markers.push({ place: pl, kind: 'stop' })
+    } else {
+      for (const pl of a.plan.places) markers.push({ place: pl, kind: 'together' })
+    }
+    const at = a.need.handoverPlace ?? a.need.servicePlace
+    if (at) markers.push({ place: at, kind: 'extra' })
+  }
+  for (const n of h.myNeeds) {
+    const at = n.handoverPlace ?? n.servicePlace
+    const m = matched.get(n.id)
+    if (m && m.plan.mode === 'ALONG') {
+      lines.push({ mode: 'ALONG', stops: m.option.schedule.map((s) => s.place) })
+      for (const s of m.option.schedule) markers.push({ place: s.place, kind: s.kind === 'EXTRA' ? 'extra' : 'stop' })
+    } else if (m) {
+      for (const pl of m.plan.places) markers.push({ place: pl, kind: 'together' })
+    }
+    if (at) markers.push({ place: at, kind: m ? 'extra' : 'need' })
+  }
+  const routes = lines.length
+  const together = markers.filter((m) => m.kind === 'together').length
+  const needs = h.myNeeds.length
+  const parts = [
+    routes ? `${routes} ${routes === 1 ? 'trasa' : 'trasy'} po drodze` : null,
+    together ? `${together} ${together === 1 ? 'miejsce' : 'miejsca'} wspólnej czynności` : null,
+    needs ? `${needs} ${needs === 1 ? 'potrzeba czeka' : 'potrzeby czekają'}` : null,
+  ].filter(Boolean)
+  const summary = parts.length
+    ? `Schemat kampusu na dziś: ${parts.join(', ')}. Szczegóły na liście „Dziś”.`
+    : 'Schemat kampusu: na dziś nic nie jest zaznaczone.'
+  return { lines, markers, summary }
+}
+
+/** Rząd kafli czynności: jak półka w aplikacji z filmami, przewijany palcem, kółkiem, klawiaturą (Tab) lub strzałkami. */
+function PresetRail({ presets }: { presets: AsyncState<Preset[]> & { reload: () => void } }) {
+  const rail = useRef<HTMLUListElement>(null)
+  const scroll = (dir: 1 | -1) => {
+    const el = rail.current
+    if (!el) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' })
+  }
+  return (
+    <section className="shelf" aria-labelledby="presets-title">
+      <div className="shelf__head">
+        <div className="shelf__titles">
+          <h2 id="presets-title">Co i tak dziś robisz?</h2>
+          <p className="muted">Wybierz czynność. Podpowiemy trasę i to, w czym możesz przy okazji pomóc.</p>
+        </div>
+        <div className="shelf__nav">
+          <button type="button" className="round-btn" onClick={() => scroll(-1)} aria-label="Przewiń czynności w lewo">
+            <Icon name="back" size={20} />
+          </button>
+          <button type="button" className="round-btn" onClick={() => scroll(1)} aria-label="Przewiń czynności w prawo">
+            <Icon name="arrow" size={20} />
+          </button>
+        </div>
+      </div>
+      {presets.status === 'loading' ? <LoadingState lines={2} label="Wczytuję gotowe czynności…" /> : null}
+      {presets.status === 'error' ? <ErrorState onRetry={presets.reload}>{presets.error.message}</ErrorState> : null}
+      {presets.status === 'success' ? (
+        <ul role="list" className="shelf__rail" ref={rail}>
+          {presets.data.map((p) => (
+            <li key={p.id}>
+              <Link to={`/plan/nowy?preset=${p.id}`} className={`tile tint--${p.id} tile--${p.mode.toLowerCase()}`}>
+                <span className="tile__mode">{MODE_LABEL[p.mode]}</span>
+                <span className="tile__title">{p.label}</span>
+                <span className="visually-hidden">, {MODE_HINT[p.mode]}</span>
+                <img src={PRESET_IMAGE[p.id]} alt="" className="tile__img" width={280} height={280} decoding="async" />
+              </Link>
+            </li>
           ))}
-        </span>
-        <span className="trip__meta">{plan.places.map((p) => p.label).join(', potem ')}</span>
-        <span className="cluster">
-          <span className="delta delta--sm">do +{plan.extraBudgetMinutes} min</span>
-          <span className="muted">Dołączanie do {time(plan.acceptUntil)}</span>
-        </span>
-      </span>
-    </CardLink>
+          <li>
+            <Link to="/plan/nowy" className="tile tile--other">
+              <span className="tile__mode">Dowolny tryb</span>
+              <span className="tile__title">Coś innego</span>
+              <span className="tile__hint">Opisz inny plan</span>
+              <span className="tile__plus" aria-hidden="true">
+                <Icon name="plus" size={32} />
+              </span>
+            </Link>
+          </li>
+        </ul>
+      ) : null}
+    </section>
   )
 }
 
@@ -41,86 +192,80 @@ export function Start() {
   const api = useApi()
   const { userId } = useSession()
   const presets = useAsync(() => api.listPresets(), 'presets')
+  const places = useAsync(() => api.listPlaces(), 'places')
   const home = useAsync(() => api.getHome(userId), `home-${userId}`)
-  const hasAny =
-    home.status === 'success' && home.data.myPlans.length + home.data.myNeeds.length + home.data.assignmentsToDecide.length > 0
+  const openNeeds = home.status === 'success' ? home.data.myNeeds.filter((n) => n.status === 'OPEN') : []
+  const needMatches = useAsync(
+    () => Promise.all(openNeeds.map((n) => api.getNeedMatches(n.id))),
+    `needs-${userId}-${home.status}-${openNeeds.map((n) => n.id).join(',')}`,
+  )
+  // Najlepszy pasujący plan dla każdej potrzeby: najmniej dodatkowych minut (liczy silnik).
+  const matched = new Map<string, NeedMatch>()
+  if (needMatches.status === 'success') {
+    for (const r of needMatches.data) {
+      const best = [...r.plans].sort((a, b) => a.option.deltaMinutes - b.option.deltaMinutes)[0]
+      if (best) matched.set(r.need.id, best)
+    }
+  }
+  const count = home.status === 'success' ? home.data.myPlans.length + home.data.myNeeds.length + home.data.assignmentsToDecide.length : 0
 
   return (
-    <div className="page">
-      <header className="page-head">
-        <h1>Twój dzień</h1>
-        <p className="page-head__date">{TODAY}</p>
+    <div className="page start">
+      <header className="start__head">
+        <p className="start__date">{TODAY}</p>
+        <h1 className="start__title">Twój dzień</h1>
       </header>
 
-      {home.status === 'loading' ? <LoadingState label="Wczytuję Twój rozkład…" /> : null}
-      {home.status === 'error' ? <ErrorState onRetry={home.reload}>{home.error.message}</ErrorState> : null}
-      {hasAny && home.status === 'success' ? (
-        <section className="section" aria-labelledby="timetable-title">
-          <h2 id="timetable-title">Rozkład</h2>
-          <ul role="list" className="timetable">
-            {home.data.assignmentsToDecide.map((a) => (
-              <li key={a.id}>
-                <AssignmentCard assignment={a} userId={userId} />
-              </li>
-            ))}
-            {home.data.myPlans.map((p) => (
-              <li key={p.id}>
-                <PlanRow plan={p} />
-              </li>
-            ))}
-            {home.data.myNeeds.map((n) => (
-              <li key={n.id}>
-                <CardLink to={`/radar/potrzeba/${n.id}`} className="trip trip--need">
-                  <span className="trip__time">
-                    <span className="trip__pre">do</span>
-                    <time dateTime={n.deadlineAt}>{time(n.deadlineAt)}</time>
-                  </span>
-                  <span className="trip__body">
-                    <span className="trip__title">{n.title}</span>
-                    <span className="trip__meta">
-                      {n.status === 'RESERVED' ? 'Zarezerwowana. Szczegóły w zakładce Fuzje.' : 'Twoja potrzeba czeka na pasujący plan.'}
-                    </span>
-                  </span>
-                </CardLink>
-              </li>
-            ))}
-          </ul>
+      <PresetRail presets={presets} />
+
+      <div className="start__today">
+        <section className="day" aria-labelledby="timetable-title">
+          <h2 id="timetable-title" className="day__title">
+            Dziś
+          </h2>
+          {home.status === 'loading' ? <LoadingState lines={2} label="Wczytuję Twój dzień…" /> : null}
+          {home.status === 'error' ? <ErrorState onRetry={home.reload}>{home.error.message}</ErrorState> : null}
+          {home.status === 'success' && count > 0 ? (
+            <ul role="list" className="day__list">
+              {home.data.assignmentsToDecide.map((a) => assignmentRow(a, userId))}
+              {home.data.myPlans.map(planRow)}
+              {home.data.myNeeds.map((n) => needRow(n, matched.get(n.id)))}
+            </ul>
+          ) : null}
+          {home.status === 'success' && count === 0 ? (
+            <p className="day__empty">Na dziś nic tu nie ma. Wybierz czynność powyżej, a pokażemy, komu możesz pomóc przy okazji.</p>
+          ) : null}
         </section>
-      ) : null}
 
-      <section className="section" aria-labelledby="presets-title">
-        <h2 id="presets-title">Co i tak dziś robisz?</h2>
-        {presets.status === 'loading' ? <LoadingState lines={2} label="Wczytuję gotowe czynności…" /> : null}
-        {presets.status === 'error' ? <ErrorState onRetry={presets.reload}>{presets.error.message}</ErrorState> : null}
-        {presets.status === 'success' ? (
-          <ul role="list" className="presets">
-            {presets.data.map((p) => (
-              <li key={p.id}>
-                <Link to={`/plan/nowy?preset=${p.id}`} className={`preset preset--${p.mode.toLowerCase()}`}>
-                  <span className="preset__label">{p.label}</span>
-                  <span className="preset__mode">{MODE_HINT[p.mode]}</span>
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link to="/plan/nowy" className="preset preset--other">
-                <span className="preset__label">Coś innego</span>
-                <span className="preset__mode">Opisz inny plan</span>
-              </Link>
-            </li>
-          </ul>
-        ) : null}
-      </section>
+        <div className="start__map">
+          {home.status === 'success' && places.status === 'success' ? (
+            <>
+              <CampusMap places={places.data} {...mapOf(home.data, matched)} emptyHint="Tu pojawi się Twoja trasa." />
+              <MapLegend
+                items={[
+                  { kind: 'along', label: 'Po drodze' },
+                  { kind: 'together', label: 'Razem' },
+                  { kind: 'extra', label: 'Przystanek z fuzji' },
+                  { kind: 'need', label: 'Twoja potrzeba' },
+                ]}
+              />
+            </>
+          ) : (
+            <div className="cmap__canvas cmap__canvas--loading" aria-hidden="true" />
+          )}
+        </div>
+      </div>
 
-      <section className="section" aria-labelledby="need-title">
-        <h2 id="need-title">Czego potrzebujesz?</h2>
-        <Link to="/potrzeba/nowa" className="need-cta">
-          <span className="need-cta__field">Np. naprawić spodnie, odebrać wydruk, pożyczyć ładowarkę</span>
-          <span className="need-cta__btn">
-            Dodaj potrzebę <Icon name="arrow" size={18} />
-          </span>
+      <section className="need-band" aria-labelledby="need-title">
+        <div className="need-band__text">
+          <h2 id="need-title">Czego potrzebujesz?</h2>
+          <p>
+            Odbiór wydruku, drobne zakupy, pożyczona maszyna. Nie musisz niczego oferować w zamian. Potrzeba poczeka, aż pojawi się pasujący plan.
+          </p>
+        </div>
+        <Link to="/potrzeba/nowa" className="btn need-band__btn">
+          Dodaj potrzebę
         </Link>
-        <p className="muted">Nie musisz niczego oferować w zamian. Potrzeba poczeka, aż pojawi się pasujący plan.</p>
       </section>
     </div>
   )

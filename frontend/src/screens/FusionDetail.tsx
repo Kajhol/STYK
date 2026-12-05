@@ -2,13 +2,39 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { DECISION_LABEL, MODE_LABEL, MODE_TONE, money, range, STATUS_LABEL, STATUS_TONE, minutes } from '../api/format.ts'
-import type { Assignment } from '../api/types.ts'
+import type { Assignment, Place } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { Button, ButtonLink, Card, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
 import { StatusIcon } from '../components/domain/StatusIcon.tsx'
+import { CampusMap, MapLegend } from '../components/domain/CampusMap.tsx'
 import './screens.css'
+
+/** Gdzie to się dzieje: trasa gospodarza i punkt tej potrzeby (żółty), albo miejsce wspólnej czynności. */
+function FusionMap({ a, places }: { a: Assignment; places: Place[] }) {
+  const at = a.need.handoverPlace ?? a.need.servicePlace
+  const along = a.plan.mode === 'ALONG'
+  return (
+    <div>
+      <CampusMap
+        places={places}
+        lines={along ? [{ mode: 'ALONG', stops: a.plan.places }] : []}
+        markers={[
+          ...a.plan.places.map((p) => ({ place: p, kind: along ? ('stop' as const) : ('together' as const) })),
+          ...(at ? [{ place: at, kind: 'extra' as const }] : []),
+        ]}
+        summary={`Schemat: ${along ? `trasa ${a.plan.places.map((p) => p.label).join(', potem ')}` : `miejsce ${a.plan.places[0]?.label}`}${at ? `, punkt tej potrzeby: ${at.label}` : ''}.`}
+      />
+      <MapLegend
+        items={[
+          along ? { kind: 'along', label: 'Trasa gospodarza' } : { kind: 'together', label: 'Miejsce wspólnej czynności' },
+          { kind: 'extra', label: 'Punkt tej potrzeby' },
+        ]}
+      />
+    </div>
+  )
+}
 
 export function FusionDetail() {
   const { id = '' } = useParams()
@@ -19,6 +45,7 @@ export function FusionDetail() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ tone: 'success' | 'info' | 'error'; text: string }>()
   const a = override ?? (res.status === 'success' ? res.data : undefined)
+  const places = useAsync(() => api.listPlaces(), 'places')
   usePageTitle(a ? a.need.title : 'Fuzja')
 
   const host = a?.plan.hostId === userId
@@ -75,6 +102,7 @@ export function FusionDetail() {
           <div className="detail">
             <Card className="stack">
               <h2>Kto, co, gdzie, kiedy</h2>
+              {places.status === 'success' ? <FusionMap a={a} places={places.data} /> : null}
               <dl className="facts">
                 <div>
                   <dt>Gospodarz</dt>

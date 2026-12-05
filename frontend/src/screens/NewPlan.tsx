@@ -6,8 +6,11 @@ import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { ModePicker } from '../components/domain/ModePicker.tsx'
+import { CampusMap } from '../components/domain/CampusMap.tsx'
+import { PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { RouteEditor } from '../components/domain/RouteEditor.tsx'
-import { Button, CheckboxField, ErrorState, Icon, LoadingState, Notice, SelectField, TextField } from '../components/ui/index.ts'
+import { Button, CheckboxField, ErrorState, Icon, LoadingState, Notice, SelectField, Tag, TextField } from '../components/ui/index.ts'
+import { MODE_LABEL, MODE_TONE } from '../api/format.ts'
 import './screens.css'
 
 const minutesFromNow = (n: number) => new Date(Date.now() + n * 60_000).toISOString()
@@ -84,77 +87,166 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
 
   const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
-  return (
-    <form className="add-form stack" onSubmit={submit} noValidate>
-      {error ? <Notice tone="error" title="Nie udało się opublikować planu">{error}</Notice> : null}
-      <SelectField label="Gotowa czynność" hint="Podpowie tryb, trasę i to, czym możesz się podzielić." value={presetId} onChange={(e) => applyPreset(e.target.value as PresetId | '')}>
-        <option value="">Bez szablonu</option>
-        {presets.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.label}
-          </option>
-        ))}
-      </SelectField>
-      <ModePicker value={mode} onChange={setMode} />
-      <TextField label="Co robisz?" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} required />
+  const byId = (id: string) => places.find((p) => p.id === id)
+  const routePlaces = route.map(byId).filter((p): p is Place => Boolean(p))
+  const spot = byId(placeId)
 
-      {mode === 'ALONG' ? (
-        <RouteEditor places={places} value={route} onChange={setRoute} error={errors.route} />
-      ) : (
-        <SelectField label="Miejsce (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
-          {places.map((p) => (
+  return (
+    <div className="compose">
+      <form className="add-form stack" onSubmit={submit} noValidate>
+        {error ? (
+          <Notice tone="error" title="Nie udało się opublikować planu">
+            {error}
+          </Notice>
+        ) : null}
+        <SelectField
+          label="Gotowa czynność"
+          hint="Podpowie tryb, trasę i to, czym możesz się podzielić."
+          value={presetId}
+          onChange={(e) => applyPreset(e.target.value as PresetId | '')}
+        >
+          <option value="">Bez szablonu</option>
+          {presets.map((p) => (
             <option key={p.id} value={p.id}>
               {p.label}
             </option>
           ))}
         </SelectField>
-      )}
+        <ModePicker value={mode} onChange={setMode} />
+        <TextField label="Co robisz?" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} required />
 
-      {preset && preset.capabilities.length ? (
+        {mode === 'ALONG' ? (
+          <RouteEditor places={places} value={route} onChange={setRoute} error={errors.route} />
+        ) : (
+          <SelectField label="Miejsce (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+            {places.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </SelectField>
+        )}
+
+        {preset && preset.capabilities.length ? (
+          <fieldset className="plain-fieldset">
+            <legend className="field__label">Czym się dzielisz</legend>
+            {preset.capabilities.map((c) => (
+              <CheckboxField
+                key={c.tag}
+                label={c.label}
+                hint={c.conditions}
+                checked={caps.includes(c.tag)}
+                onChange={() => setCaps(toggle(caps, c.tag))}
+              />
+            ))}
+          </fieldset>
+        ) : null}
+
+        <div className="add-form__row">
+          <TextField
+            label="Start za (min)"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={5}
+            value={inMinutes}
+            onChange={(e) => setInMinutes(e.target.valueAsNumber || 0)}
+          />
+          <TextField
+            label="Limit dodatkowego czasu"
+            hint="Twardy limit, w minutach."
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={60}
+            value={budget}
+            error={errors.budget}
+            onChange={(e) => setBudget(e.target.valueAsNumber)}
+          />
+          <TextField
+            label="Dołączanie przez (min)"
+            hint="TTL, domyślnie 15."
+            type="number"
+            inputMode="numeric"
+            min={5}
+            max={240}
+            step={5}
+            value={ttl}
+            onChange={(e) => setTtl(e.target.valueAsNumber || 15)}
+          />
+        </div>
+        <SelectField label="Ile osób najwyżej" value={maxRequests} onChange={(e) => setMaxRequests(Number(e.target.value))}>
+          {[1, 2, 3, 4].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </SelectField>
+
         <fieldset className="plain-fieldset">
-          <legend className="field__label">Czym się dzielisz</legend>
-          {preset.capabilities.map((c) => (
-            <CheckboxField key={c.tag} label={c.label} hint={c.conditions} checked={caps.includes(c.tag)} onChange={() => setCaps(toggle(caps, c.tag))} />
+          <legend className="field__label">Warunki</legend>
+          {CONDITIONS.map((c) => (
+            <CheckboxField key={c} label={c} checked={conditions.includes(c)} onChange={() => setConditions(toggle(conditions, c))} />
           ))}
         </fieldset>
-      ) : null}
 
-      <div className="add-form__row">
-        <TextField label="Start za (min)" type="number" inputMode="numeric" min={0} step={5} value={inMinutes} onChange={(e) => setInMinutes(e.target.valueAsNumber || 0)} />
-        <TextField
-          label="Limit dodatkowego czasu"
-          hint="Twardy limit, w minutach."
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={60}
-          value={budget}
-          error={errors.budget}
-          onChange={(e) => setBudget(e.target.valueAsNumber)}
+        <div className="actions">
+          <Button type="submit" disabled={busy}>
+            {busy ? 'Publikuję…' : 'Opublikuj plan'}
+          </Button>
+        </div>
+      </form>
+
+      <aside className="preview" aria-labelledby="preview-title">
+        <h2 id="preview-title" className="preview__label">
+          Podgląd planu
+        </h2>
+        {presetId ? <PresetThumb tag={presetId} mode={mode} size="lg" /> : null}
+        <div className="preview__head">
+          <Tag tone={MODE_TONE[mode]}>{MODE_LABEL[mode]}</Tag>
+          <p className={`preview__title ${title.trim() ? '' : 'preview__title--empty'}`}>{title.trim() || 'Napisz, co i tak robisz'}</p>
+        </div>
+        <CampusMap
+          places={places}
+          lines={mode === 'ALONG' && routePlaces.length > 1 ? [{ mode: 'ALONG', stops: routePlaces }] : []}
+          markers={
+            mode === 'ALONG'
+              ? routePlaces.map((p) => ({ place: p, kind: 'stop' as const }))
+              : spot
+                ? [{ place: spot, kind: 'together' as const }]
+                : []
+          }
+          summary={
+            mode === 'ALONG'
+              ? `Podgląd trasy: ${routePlaces.map((p) => p.label).join(', potem ') || 'brak punktów'}.`
+              : `Podgląd miejsca: ${spot?.label ?? 'nie wybrano'}.`
+          }
+          emptyHint="Dodaj punkty trasy"
         />
-        <TextField label="Dołączanie przez (min)" hint="TTL, domyślnie 15." type="number" inputMode="numeric" min={5} max={240} step={5} value={ttl} onChange={(e) => setTtl(e.target.valueAsNumber || 15)} />
-      </div>
-      <SelectField label="Ile osób najwyżej" value={maxRequests} onChange={(e) => setMaxRequests(Number(e.target.value))}>
-        {[1, 2, 3, 4].map((n) => (
-          <option key={n} value={n}>
-            {n}
-          </option>
-        ))}
-      </SelectField>
-
-      <fieldset className="plain-fieldset">
-        <legend className="field__label">Warunki</legend>
-        {CONDITIONS.map((c) => (
-          <CheckboxField key={c} label={c} checked={conditions.includes(c)} onChange={() => setConditions(toggle(conditions, c))} />
-        ))}
-      </fieldset>
-
-      <div className="actions">
-        <Button type="submit" disabled={busy}>
-          {busy ? 'Publikuję…' : 'Opublikuj plan'}
-        </Button>
-      </div>
-    </form>
+        <dl className="preview__facts">
+          <div>
+            <dt>Start</dt>
+            <dd>za {inMinutes} min</dd>
+          </div>
+          <div>
+            <dt>Limit</dt>
+            <dd>
+              <span className="delta delta--sm">+{Number.isFinite(budget) ? budget : 0} min</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Dołączanie</dt>
+            <dd>przez {ttl} min</dd>
+          </div>
+          <div>
+            <dt>Najwyżej</dt>
+            <dd>
+              {maxRequests} {maxRequests === 1 ? 'osoba' : 'osoby'}
+            </dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
   )
 }
 

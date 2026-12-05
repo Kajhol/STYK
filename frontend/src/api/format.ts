@@ -56,7 +56,7 @@ export const STATUS_TONE: Record<AssignmentStatus, 'neutral' | 'green' | 'blue' 
 }
 
 export const DECISION_LABEL: Record<Decision, string> = {
-  PENDING: 'jeszcze nie zdecydował(a)',
+  PENDING: 'decyzja jeszcze nie zapadła',
   ACCEPTED: 'zgoda',
   DECLINED: 'odmowa',
 }

@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { MODE_LABEL, MODE_TONE, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
-import type { MatchOption, PlanMatches } from '../api/types.ts'
+import type { MatchOption, Place, PlanMatches } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { BudgetSlider } from '../components/domain/BudgetSlider.tsx'
+import { CampusMap, MapLegend } from '../components/domain/CampusMap.tsx'
 import { RouteView } from '../components/domain/RouteView.tsx'
 import { TimelineView } from '../components/domain/TimelineView.tsx'
 import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
@@ -16,7 +17,9 @@ import './screens.css'
 const endOf = (o: MatchOption) => o.schedule[o.schedule.length - 1].endAt
 
 /** Karta najlepszej paczki: liczba potrzeb, delta, czas łączny, koniec (wszystko z API). */
-function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption; overBudget: boolean }) {
+function Bundle({ m, option, overBudget, places }: { m: PlanMatches; option: MatchOption; overBudget: boolean; places: Place[] }) {
+  const outside = m.rejected.filter((r) => r.code === 'PLACE_NOT_ALLOWED').flatMap((r) => (r.need.servicePlace ? [r.need.servicePlace] : []))
+  const extras = option.schedule.filter((s) => s.kind === 'EXTRA')
   return (
     <div className="bundle">
       <div aria-live="polite" className="stack">
@@ -53,11 +56,31 @@ function Bundle({ m, option, overBudget }: { m: PlanMatches; option: MatchOption
       </div>
       <p>{option.explanation}</p>
       {m.plan.mode === 'ALONG' ? (
-        <RouteView
-          mode={m.plan.mode}
-          schedule={option.schedule}
-          outside={m.rejected.filter((r) => r.code === 'PLACE_NOT_ALLOWED').flatMap((r) => (r.need.servicePlace ? [r.need.servicePlace] : []))}
-        />
+        <>
+          <div>
+            <CampusMap
+              places={places}
+              lines={[
+                { mode: 'ALONG', stops: m.plan.places, variant: 'base' },
+                { mode: 'ALONG', stops: option.schedule.map((s) => s.place) },
+              ]}
+              markers={[
+                ...option.schedule.map((s) => ({ place: s.place, kind: s.kind === 'EXTRA' ? ('extra' as const) : ('stop' as const) })),
+                ...outside.map((p) => ({ place: p, kind: 'outside' as const })),
+              ]}
+              summary={`Schemat trasy: bez fuzji ${option.baselineMinutes} min, z fuzją ${option.proposedMinutes} min, dodatkowe przystanki: ${extras.length}. Kolejne kroki są na liście poniżej.`}
+            />
+            <MapLegend
+              items={[
+                { kind: 'along', label: 'Trasa z fuzją' },
+                { kind: 'base', label: 'Trasa bez fuzji' },
+                { kind: 'extra', label: 'Dodatkowy przystanek' },
+                ...(outside.length ? [{ kind: 'outside' as const, label: 'Poza trasą' }] : []),
+              ]}
+            />
+          </div>
+          <RouteView mode={m.plan.mode} schedule={option.schedule} outside={outside} />
+        </>
       ) : (
         <TimelineView schedule={option.schedule} windowEnd={new Date(new Date(m.plan.baseEndAt).getTime() + m.budgetMinutes * 60_000).toISOString()} />
       )}
@@ -76,6 +99,7 @@ export function PlanRadar() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const res = useAsync(() => api.getPlanMatches(id, { budgetMinutes: budget, needIds: chosen }), `${id}|${budget}|${chosen?.join(',')}`)
+  const places = useAsync(() => api.listPlaces(), 'places')
   const m = res.status === 'success' ? res.data : undefined
   usePageTitle(m ? `Radar: ${m.plan.title}` : 'Fusion Radar')
 
@@ -136,7 +160,7 @@ export function PlanRadar() {
                   <Tag>Dane przykładowe</Tag>
                 </div>
                 {m.best ? (
-                  <Bundle m={m} option={m.best} overBudget={overBudget} />
+                  <Bundle m={m} option={m.best} overBudget={overBudget} places={places.status === 'success' ? places.data : []} />
                 ) : (
                   <EmptyState title="Na razie nic nie pasuje">Plan czeka. Gdy pojawi się pasująca potrzeba, zobaczysz ją tutaj.</EmptyState>
                 )}
