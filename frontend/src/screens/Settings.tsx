@@ -141,7 +141,7 @@ export function Settings() {
         <h2>Źródło danych i reset demo</h2>
         <p className="muted">
           Aktywny tryb: <strong>{api.demo ? 'Fixtures (dane przykładowe w pamięci)' : 'HTTP API (prawdziwy silnik STYK)'}</strong>.
-          Przełącznik: zmienna <code>VITE_API_MODE=http</code> lub <code>fixture</code>.
+          Domyślnie prawdziwe API (backend). Atrapa bez backendu tylko po ustawieniu <code>VITE_API_MODE=fixture</code>.
         </p>
         <div aria-live="polite">{resetMsg ? <Notice tone={resetMsg.tone}>{resetMsg.text}</Notice> : null}</div>
         {api.resetDemo ? (
