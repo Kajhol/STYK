@@ -68,3 +68,35 @@
   font-size: var(--t-sm);
   font-weight: 500;
 }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--tap);
+}
+.check__box {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--c-primary-dark);
+  cursor: pointer;
+}
+.check__box:disabled,
+.check__box:disabled + .check__label {
+  cursor: not-allowed;
+  color: var(--c-muted);
+}
+.check__label {
+  font-weight: 500;
+  cursor: pointer;
+  padding-block: var(--s-2);
+}
+.check__hint {
+  padding-left: calc(22px + var(--s-3));
+}
+.field--check[data-invalid] .check__box {
+  outline: 2px solid var(--c-error);
+  outline-offset: 2px;
+}

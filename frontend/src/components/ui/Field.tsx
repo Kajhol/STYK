@@ -118,3 +118,41 @@ export function SelectField({
     </Shell>
   )
 }
+
+/** Pole wyboru (natywny checkbox) z etykietą; cały wiersz ma co najmniej 44 px. */
+export function CheckboxField({
+  label,
+  hint,
+  error,
+  ...rest
+}: Omit<FieldShellProps, 'hideLabel'> & Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  const ids = useFieldIds(hint, error)
+  return (
+    <div className="field field--check" data-invalid={error ? 'true' : undefined}>
+      <div className="check">
+        <input
+          id={ids.id}
+          type="checkbox"
+          className="check__box"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={ids.describedBy}
+          {...rest}
+        />
+        <label htmlFor={ids.id} className="check__label">
+          {label}
+        </label>
+      </div>
+      {hint ? (
+        <p id={ids.hintId} className="field__hint check__hint">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={ids.errorId} className="field__error" role="alert">
+          <span aria-hidden="true">! </span>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  )
+}
