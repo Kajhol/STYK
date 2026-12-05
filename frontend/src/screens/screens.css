@@ -22,10 +22,10 @@
   right: -100vw; /* przycina .shell (overflow-x: clip) */
   background: var(--band);
 }
-/* Pas zaczyna się tuż pod menu (zakrywa górny odstęp .main) */
+/* Pas sięga pod przezroczyste menu i baner demo (zakrywa też górny odstęp .main), więc góra strony to jeden kolor */
 .page > .page-head:first-child::before,
 .page > .back-link::before {
-  top: calc(-1 * var(--s-5));
+  top: calc(-1 * (var(--s-5) + var(--chrome-h)));
 }
 /* Link powrotu i nagłówek: jeden pas bez szczeliny */
 .page > .back-link::before {
@@ -178,11 +178,11 @@
 .page > .start__head::before {
   bottom: 44px;
 }
-/* Rozmyty znak STYK za tytułem: dwa kręgi trybów jako światło, bez tła. Przycięty do pasa, nie wychodzi na jasne tło. */
-.start__glow {
+/* Aura: ciemny pas, na którym szeroko świecą kolory dwóch kręgów znaku STYK (zielony i niebieski). Przycięta do pasa. */
+.start__aura {
   position: absolute;
   z-index: -1;
-  top: calc(-1 * var(--s-5));
+  top: calc(-1 * (var(--s-5) + var(--chrome-h)));
   bottom: 44px;
   left: calc(50% - 50vw);
   right: calc(50% - 50vw);
@@ -190,14 +190,41 @@
   max-width: none; /* .page-head > * ogranicza szerokość dzieci */
   pointer-events: none;
 }
-/* Cały znak mieści się w pasie (object-fit: contain), nic nie jest ucięte */
-.start__glow .logo-mark {
+/* Dwa koła światła ułożone jak kręgi w znaku STYK: środki rozsunięte o 1,25 promienia (12 i 24 na 36 w logo), więc nakładają się za tytułem */
+.start__aura {
+  --aura-d: min(760px, 130vw);
+}
+.aura {
   position: absolute;
-  inset: var(--s-6) 0;
-  width: 100%;
-  height: calc(100% - 2 * var(--s-6)); /* SVG skaluje się jak contain: cały znak w pasie */
-  filter: blur(10px);
-  opacity: 0.45;
+  top: calc(50% + var(--chrome-h) / 2);
+  width: var(--aura-d);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  mix-blend-mode: screen;
+  animation: aura-breathe var(--m-aura) ease-in-out infinite alternate;
+}
+.aura--along {
+  left: calc(50% - var(--aura-d) * 0.3125);
+  background: radial-gradient(circle closest-side, color-mix(in srgb, var(--along) 70%, transparent), color-mix(in srgb, var(--along) 30%, transparent) 55%, transparent);
+}
+.aura--together {
+  left: calc(50% + var(--aura-d) * 0.3125);
+  background: radial-gradient(circle closest-side, color-mix(in srgb, var(--together) 75%, transparent), color-mix(in srgb, var(--together) 32%, transparent) 55%, transparent);
+  animation-delay: calc(var(--m-aura) / -2);
+}
+@keyframes aura-breathe {
+  from {
+    scale: 0.94;
+  }
+  to {
+    scale: 1.04;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura {
+    animation: none;
+  }
 }
 .start__date {
   font: 500 var(--t-lg) / 1.2 var(--font-sign);

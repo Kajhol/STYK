@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { useAsync } from '../api/useAsync.ts'
@@ -21,6 +21,14 @@ export function AppShell() {
   const { pathname } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const previousPath = useRef(pathname)
+  // Menu jest przezroczyste nad pasem nagłówka; po przewinięciu dostaje tło, żeby było czytelne nad jasną treścią.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Jeśli lista kont z API ma inny format ID (np. u_tomek w HTTP API vs u-tomek w fixtures), dopasuj aktywne konto.
   useEffect(() => {
@@ -50,7 +58,7 @@ export function AppShell() {
         Przejdź do treści
       </a>
 
-      <header className="topbar">
+      <header className="topbar" data-scrolled={scrolled ? 'true' : undefined}>
         <Link to="/" className="brand" aria-label="STYK, Twój dzień">
           <LogoMark size={42} />
           <span className="brand__name">STYK</span>

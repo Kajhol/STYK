@@ -1,6 +1,8 @@
 /* Telefon: pasek u góry (logo, ustawienia, konto), treść, pływająca nawigacja u dołu. Od 900 px nawigacja w pasku jako pigułki. */
 .shell {
   min-height: 100dvh;
+  /* Pod przezroczystym menu zawsze jest kolor pasa (także zanim ekran się wczyta albo gdy nie ma nagłówka) */
+  background: linear-gradient(var(--band), var(--band)) top / 100% var(--chrome-h) no-repeat, var(--ground);
   overflow-x: clip; /* pas na pełną szerokość nie tworzy poziomego przewijania (Windows liczy pasek w 100vw) */
 }
 
@@ -14,8 +16,18 @@
   gap: var(--s-3) var(--s-4);
   min-height: var(--head-h);
   padding: var(--s-2) max(var(--gut), calc((100% - var(--wrap)) / 2));
-  background: var(--band);
+  /* Przezroczyste: pod spodem widać pas nagłówka ekranu (i aurę na „Twój dzień”), bez szwu kolorów */
+  background: transparent;
   color: var(--on-band);
+  transition:
+    background-color var(--m-in) var(--ease),
+    box-shadow var(--m-in) var(--ease);
+}
+/* Po przewinięciu: pełny kolor pasa (czytelny biały tekst nad jasną treścią). Bez backdrop-filter: tworzy blok
+   zawierający dla position: fixed, przez co dolna nawigacja na telefonie przeskakiwała pod pasek u góry. */
+.topbar[data-scrolled='true'] {
+  background: var(--band);
+  box-shadow: 0 8px 24px -16px rgb(15 26 28 / 0.6);
 }
 .brand {
   display: inline-flex;
@@ -140,7 +152,8 @@
 }
 
 .demo-banner-wrap {
-  background: var(--band);
+  position: relative;
+  z-index: 1; /* nad pasem nagłówka, który sięga pod menu */
 }
 .demo-banner {
   display: flex;

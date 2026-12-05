@@ -8,7 +8,7 @@ import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { CampusMap, MapLegend, type MapLine, type MapMarker } from '../components/domain/CampusMap.tsx'
 import { StatusIcon } from '../components/domain/StatusIcon.tsx'
-import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState, LogoMark } from '../components/ui/index.ts'
+import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState } from '../components/ui/index.ts'
 import { PRESET_IMAGE } from '../components/domain/presetArt.ts'
 import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
 import './screens.css'
@@ -219,9 +219,10 @@ export function Start() {
   return (
     <div className="page start">
       <header className="page-head start__head">
-        {/* Znak STYK jako rozmyte tło nagłówka (dekoracja); rozmycie liczy przeglądarka, więc jest gładkie w każdej rozdzielczości */}
-        <span className="start__glow" aria-hidden="true">
-          <LogoMark size={720} />
+        {/* Aura: kolory dwóch kręgów znaku STYK (zielony Po drodze, niebieski Razem) świecą szeroko na ciemnym pasie. Dekoracja. */}
+        <span className="start__aura" aria-hidden="true">
+          <span className="aura aura--along" />
+          <span className="aura aura--together" />
         </span>
         <p className="start__date">{TODAY}</p>
         <h1 className="start__title">Twój dzień</h1>
