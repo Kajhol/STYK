@@ -22,6 +22,15 @@ export function AppShell() {
   const mainRef = useRef<HTMLElement>(null)
   const previousPath = useRef(pathname)
 
+  // Jeśli lista kont z API ma inny format ID (np. u_tomek w HTTP API vs u-tomek w fixtures), dopasuj aktywne konto.
+  useEffect(() => {
+    if (users.status !== 'success' || users.data.length === 0) return
+    if (users.data.some((u) => u.id === userId)) return
+    const normalized = userId.replaceAll('-', '_')
+    const matched = users.data.find((u) => u.id.replaceAll('-', '_') === normalized) ?? users.data[0]
+    setUserId(matched.id)
+  }, [users, userId, setUserId])
+
   // Po zmianie ekranu przenieś focus na nagłówek h1, żeby czytnik ekranu ogłosił nowy widok.
   // Przy pierwszym wczytaniu nic nie robimy (porównanie ścieżek działa też przy podwójnym efekcie w StrictMode).
   useEffect(() => {
@@ -78,9 +87,13 @@ export function AppShell() {
 
       {api.demo ? (
         <p className="demo-banner" role="note">
-          <strong>Tryb demo.</strong> Fikcyjne osoby i dane przykładowe, nie wynik silnika. Konto zmienisz w prawym górnym rogu.
+          <strong>Tryb demo.</strong> Fikcyjne osoby i dane przykładowe (fixtures). Konto zmienisz w prawym górnym rogu.
         </p>
-      ) : null}
+      ) : (
+        <p className="demo-banner" role="note">
+          <strong>Konta demo (dane fikcyjne).</strong> Dopasowania liczy silnik HTTP API. Konto zmienisz w prawym górnym rogu.
+        </p>
+      )}
 
       <nav className="tabbar" aria-label="Główna nawigacja">
         <ul role="list" className="tabbar__list">

@@ -182,6 +182,14 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
     demo: true,
 
     listDemoUsers: () => wait(demo.users),
+    resetDemo: () => {
+      state.plans = [clone(demo.planB), clone(demo.planCooking)]
+      state.needs = clone([...demo.needsA, ...demo.needsB, demo.needCooking])
+      state.assignments = []
+      state.followUp.clear()
+      state.seq = 1
+      return wait(undefined)
+    },
     listPlaces: () => wait(demo.places),
     listPresets: () => wait(demo.presets),
 

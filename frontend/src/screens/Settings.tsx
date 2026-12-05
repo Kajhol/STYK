@@ -1,6 +1,8 @@
+import { useState } from 'react'
+import { useApi } from '../api/ApiContext.tsx'
 import { usePreferences, type FontSize, type Theme } from '../app/preferences.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
-import { Button, Card, Icon, Tag } from '../components/ui/index.ts'
+import { Button, Card, Icon, Notice, Tag } from '../components/ui/index.ts'
 import './screens.css'
 
 const THEMES: { id: Theme; label: string; hint: string }[] = [
@@ -18,7 +20,24 @@ const FONT_SIZES: { id: FontSize; label: string; hint: string }[] = [
 /** Ustawienia dostępności (3.7 / T14): motyw, rozmiar tekstu w rem, skróty klawiaturowe. */
 export function Settings() {
   usePageTitle('Ustawienia')
+  const api = useApi()
   const { theme, fontSize, setTheme, setFontSize, resetPreferences } = usePreferences()
+  const [resetting, setResetting] = useState(false)
+  const [resetMsg, setResetMsg] = useState<{ tone: 'success' | 'error'; text: string }>()
+
+  async function handleResetDemo() {
+    if (!api.resetDemo) return
+    setResetting(true)
+    setResetMsg(undefined)
+    try {
+      await api.resetDemo()
+      setResetMsg({ tone: 'success', text: 'Przywrócono początkowe dane demo (scenariusze A i B).' })
+    } catch (err) {
+      setResetMsg({ tone: 'error', text: (err as Error).message })
+    } finally {
+      setResetting(false)
+    }
+  }
 
   return (
     <div className="page">
@@ -131,6 +150,22 @@ export function Settings() {
             <strong>Licznik TTL:</strong> odświeża się wizualnie bez ciągłego przerywania czytnika ekranu.
           </li>
         </ul>
+      </Card>
+
+      <Card className="stack">
+        <h2>Źródło danych i reset demo</h2>
+        <p className="muted">
+          Aktywny tryb: <strong>{api.demo ? 'Fixtures (dane przykładowe w pamięci)' : 'HTTP API (prawdziwy silnik STYK)'}</strong>.
+          Przełącznik: zmienna <code>VITE_API_MODE=http</code> lub <code>fixture</code>.
+        </p>
+        <div aria-live="polite">{resetMsg ? <Notice tone={resetMsg.tone}>{resetMsg.text}</Notice> : null}</div>
+        {api.resetDemo ? (
+          <div className="actions">
+            <Button variant="secondary" disabled={resetting} onClick={() => void handleResetDemo()}>
+              {resetting ? 'Resetuję…' : 'Resetuj dane demo'}
+            </Button>
+          </div>
+        ) : null}
       </Card>
     </div>
   )

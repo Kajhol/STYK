@@ -78,7 +78,10 @@ export function PlanRadar() {
   const [chosen, setChosen] = useState<string[]>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
-  const res = useAsync(() => api.getPlanMatches(id, { budgetMinutes: budget, needIds: chosen }), `${id}|${budget}|${chosen?.join(',')}`)
+  const res = useAsync(
+    () => api.getPlanMatches(id, { budgetMinutes: budget, needIds: chosen, userId }),
+    `${id}|${userId}|${budget}|${chosen?.join(',')}`,
+  )
   const m = res.status === 'success' ? res.data : undefined
   usePageTitle(m ? `Radar: ${m.plan.title}` : 'Fusion Radar')
 

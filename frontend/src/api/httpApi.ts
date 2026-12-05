@@ -1,0 +1,527 @@
+import { ApiError, type StykApi } from './services.ts'
+import type {
+  Assignment,
+  AssignmentStatus,
+  Capability,
+  Decision,
+  DemoUser,
+  FollowUpConsent,
+  FollowUpSuggestion,
+  Home,
+  MatchOption,
+  Mode,
+  Need,
+  NeedDraft,
+  NeedMatches,
+  NeedStatus,
+  Place,
+  Plan,
+  PlanDraft,
+  PlanMatches,
+  PlanStatus,
+  Preset,
+  PresetId,
+  RejectedNeed,
+  RejectionCode,
+  ScheduleItem,
+} from './types.ts'
+
+// ---------- typy odpowiedzi HTTP wg contract/api.md (snake_case) ----------
+
+type RawUser = { id: string; display_name: string }
+type RawPlace = { id: string; label: string; x: number; y: number }
+type RawCapability = { tag: string; type: 'TASK' | 'ITEM' | 'SKILL'; label: string; conditions?: string }
+type RawPreset = {
+  id: PresetId
+  label: string
+  mode: Mode
+  title: string
+  tags: string[]
+  place_ids: string[]
+  capabilities: RawCapability[]
+}
+type RawPlan = {
+  id: string
+  host: RawUser
+  mode: Mode
+  action_tag: string
+  title: string
+  created_at: string
+  start_at: string
+  base_end_at: string
+  accept_until: string
+  extra_budget_minutes: number
+  max_requests: number
+  max_cost_grosz: number
+  place_ids: string[]
+  capabilities: RawCapability[]
+  conditions: string[]
+  status: PlanStatus
+  version: number
+}
+type RawNeed = {
+  id: string
+  requester: RawUser
+  title: string
+  required_tags: string[]
+  allowed_modes: Mode[]
+  service_place_id: string | null
+  handover_place_id: string | null
+  earliest_at: string
+  deadline_at: string
+  service_minutes: number
+  estimated_cost_grosz: number
+  status: NeedStatus
+  version: number
+}
+type RawStep = {
+  kind: 'BASE' | 'EXTRA'
+  place_id: string
+  start_at: string
+  end_at: string
+  label: string
+  need_ids?: string[]
+}
+type RawOption = {
+  needs: RawNeed[]
+  baseline_minutes: number
+  proposed_minutes: number
+  delta_minutes: number
+  estimated: true
+  steps: RawStep[]
+  explanation: string
+}
+type RawMatches = {
+  plan_id: string
+  mode: Mode
+  extra_budget_minutes: number
+  best: RawOption | null
+  alternatives: RawOption[]
+  rejected: { need: RawNeed; code: RejectionCode; reason: string }[]
+  searched: { candidates: number; subsets: number }
+}
+type RawAssignment = {
+  id: string
+  fusion_id: string
+  plan: RawPlan
+  need: RawNeed
+  status: AssignmentStatus
+  host_decision: Decision
+  requester_decision: Decision
+  proposed_start_at: string
+  proposed_end_at: string
+  extra_minutes: number
+  estimated_cost_grosz: number
+  host_confirmed_at: string | null
+  requester_confirmed_at: string | null
+  version: number
+}
+type RawConsent = {
+  completed_assignment_id: string
+  other_user: RawUser
+  opt_in: boolean
+  updated_at: string
+}
+type RawFollowUp = {
+  from_assignment_id: string
+  other_user: RawUser
+  roles_swapped: boolean
+  plan: RawPlan
+  need: RawNeed
+  option: RawOption
+  explanation: string
+}
+type RawError = { error?: { status?: number; code?: string; message?: string; details?: Record<string, unknown> } }
+
+export type HttpApiOptions = {
+  /** Bazowy adres API (domyślnie '' — ten sam origin, Vite proxy /api → :8000 lub pojedynczy serwer FastAPI). */
+  baseUrl?: string
+  /** Zwraca aktualne konto demo dla żądań bez jawnego userId. */
+  getActiveUserId?: () => string | undefined
+  fetchImpl?: typeof fetch
+}
+
+/**
+ * Klient HTTP API STYK wg contract/api.md (v0.1).
+ * Mapuje snake_case ↔ camelCase w jednym miejscu i przekazuje nagłówek X-Demo-User.
+ */
+export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch }: HttpApiOptions = {}): StykApi {
+  let placesCache: Map<string, Place> | null = null
+
+  async function request<T>(path: string, init: RequestInit = {}, userId?: string): Promise<T> {
+    const headers = new Headers(init.headers)
+    if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+    const actor = userId ?? getActiveUserId?.()
+    if (actor) headers.set('X-Demo-User', actor)
+
+    let res: Response
+    try {
+      res = await fetchImpl(`${baseUrl}${path}`, { ...init, headers })
+    } catch {
+      throw new ApiError(0, 'Nie udało się połączyć z serwerem STYK. Sprawdź, czy backend działa.', 'NETWORK')
+    }
+
+    if (!res.ok) {
+      let body: RawError | null = null
+      try {
+        body = (await res.json()) as RawError
+      } catch {
+        // brak JSON w odpowiedzi błędu
+      }
+      const err = body?.error
+      throw new ApiError(
+        err?.status ?? res.status,
+        err?.message ?? `Błąd serwera (${res.status}).`,
+        err?.code,
+        err?.details,
+      )
+    }
+    return (await res.json()) as T
+  }
+
+  async function ensurePlaces(): Promise<Map<string, Place>> {
+    if (placesCache) return placesCache
+    const data = await request<{ places: RawPlace[] }>('/api/places')
+    placesCache = new Map(data.places.map((p) => [p.id, { id: p.id, label: p.label, x: p.x, y: p.y }]))
+    return placesCache
+  }
+
+  const resolvePlace = (map: Map<string, Place>, id: string): Place =>
+    map.get(id) ?? { id, label: id, x: 50, y: 50 }
+
+  const mapCapability = (c: RawCapability): Capability => ({
+    tag: c.tag,
+    type: c.type,
+    label: c.label,
+    conditions: c.conditions || undefined,
+  })
+
+  const mapPlan = (p: RawPlan, places: Map<string, Place>): Plan => ({
+    id: p.id,
+    hostId: p.host.id,
+    hostName: p.host.display_name,
+    mode: p.mode,
+    actionTag: p.action_tag,
+    title: p.title,
+    createdAt: p.created_at,
+    startAt: p.start_at,
+    baseEndAt: p.base_end_at,
+    acceptUntil: p.accept_until,
+    extraBudgetMinutes: p.extra_budget_minutes,
+    maxRequests: p.max_requests,
+    maxCostGrosz: p.max_cost_grosz,
+    places: p.place_ids.map((id) => resolvePlace(places, id)),
+    capabilities: p.capabilities.map(mapCapability),
+    conditions: p.conditions,
+    status: p.status,
+    version: p.version,
+  })
+
+  const mapNeed = (n: RawNeed, places: Map<string, Place>): Need => ({
+    id: n.id,
+    requesterId: n.requester.id,
+    requesterName: n.requester.display_name,
+    title: n.title,
+    requiredTags: n.required_tags,
+    allowedModes: n.allowed_modes,
+    servicePlace: n.service_place_id ? resolvePlace(places, n.service_place_id) : null,
+    handoverPlace: n.handover_place_id ? resolvePlace(places, n.handover_place_id) : null,
+    earliestAt: n.earliest_at,
+    deadlineAt: n.deadline_at,
+    serviceMinutes: n.service_minutes,
+    estimatedCostGrosz: n.estimated_cost_grosz,
+    status: n.status,
+    version: n.version,
+  })
+
+  const mapStep = (s: RawStep, places: Map<string, Place>): ScheduleItem => ({
+    kind: s.kind,
+    startAt: s.start_at,
+    endAt: s.end_at,
+    place: resolvePlace(places, s.place_id),
+    label: s.label,
+    needId: s.need_ids?.[0],
+  })
+
+  const mapOption = (o: RawOption, places: Map<string, Place>): MatchOption => ({
+    needs: o.needs.map((n) => mapNeed(n, places)),
+    deltaMinutes: o.delta_minutes,
+    baselineMinutes: o.baseline_minutes,
+    proposedMinutes: o.proposed_minutes,
+    schedule: o.steps.map((s) => mapStep(s, places)),
+    explanation: o.explanation,
+    estimated: true,
+  })
+
+  const mapAssignment = (a: RawAssignment, places: Map<string, Place>): Assignment => ({
+    id: a.id,
+    fusionId: a.fusion_id,
+    plan: mapPlan(a.plan, places),
+    need: mapNeed(a.need, places),
+    status: a.status,
+    hostDecision: a.host_decision,
+    requesterDecision: a.requester_decision,
+    proposedStartAt: a.proposed_start_at,
+    proposedEndAt: a.proposed_end_at,
+    extraMinutes: a.extra_minutes,
+    estimatedCostGrosz: a.estimated_cost_grosz,
+    hostConfirmedAt: a.host_confirmed_at,
+    requesterConfirmedAt: a.requester_confirmed_at,
+    version: a.version,
+  })
+
+  return {
+    demo: false,
+
+    async listDemoUsers(): Promise<DemoUser[]> {
+      const data = await request<{ users: RawUser[] }>('/api/demo/users')
+      return data.users.map((u) => ({ id: u.id, displayName: u.display_name }))
+    },
+
+    async resetDemo(): Promise<void> {
+      placesCache = null
+      await request('/api/demo/reset', { method: 'POST' })
+    },
+
+    async listPlaces(): Promise<Place[]> {
+      const places = await ensurePlaces()
+      return Array.from(places.values())
+    },
+
+    async listPresets(): Promise<Preset[]> {
+      const data = await request<{ presets: RawPreset[] }>('/api/presets')
+      return data.presets.map((p) => ({
+        id: p.id,
+        label: p.label,
+        mode: p.mode,
+        title: p.title,
+        tags: p.tags,
+        placeIds: p.place_ids,
+        capabilities: p.capabilities.map(mapCapability),
+      }))
+    },
+
+    async getHome(userId: string): Promise<Home> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ plans: RawPlan[]; needs: RawNeed[]; assignments_to_decide: RawAssignment[] }>('/api/me/home', {}, userId),
+      ])
+      return {
+        myPlans: data.plans.map((p) => mapPlan(p, places)),
+        myNeeds: data.needs.map((n) => mapNeed(n, places)),
+        assignmentsToDecide: data.assignments_to_decide.map((a) => mapAssignment(a, places)),
+      }
+    },
+
+    async createPlan(userId: string, d: PlanDraft): Promise<Plan> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ plan: RawPlan }>(
+          '/api/plans',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              mode: d.mode,
+              preset_id: d.presetId,
+              title: d.title,
+              start_at: d.startAt,
+              place_ids: d.placeIds,
+              capability_tags: d.capabilityTags,
+              extra_budget_minutes: d.extraBudgetMinutes,
+              ttl_minutes: d.ttlMinutes,
+              max_requests: d.maxRequests,
+              max_cost_grosz: d.maxCostGrosz,
+              conditions: d.conditions,
+            }),
+          },
+          userId,
+        ),
+      ])
+      return mapPlan(data.plan, places)
+    },
+
+    async createNeed(userId: string, d: NeedDraft): Promise<Need> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ need: RawNeed }>(
+          '/api/needs',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              title: d.title,
+              required_tags: d.requiredTags,
+              allowed_modes: d.allowedModes,
+              service_place_id: d.placeId,
+              handover_place_id: null,
+              earliest_at: d.earliestAt,
+              deadline_at: d.deadlineAt,
+              service_minutes: d.serviceMinutes,
+              quantity: 1,
+              estimated_cost_grosz: 0,
+              max_cost_grosz: d.maxCostGrosz,
+            }),
+          },
+          userId,
+        ),
+      ])
+      return mapNeed(data.need, places)
+    },
+
+    async getPlanMatches(
+      planId: string,
+      opts: { budgetMinutes?: number; needIds?: string[]; userId?: string } = {},
+    ): Promise<PlanMatches> {
+      const params = new URLSearchParams()
+      if (opts.budgetMinutes !== undefined) params.set('extra_budget_minutes', String(opts.budgetMinutes))
+      if (opts.needIds !== undefined) params.set('need_ids', opts.needIds.join(','))
+      const qs = params.toString() ? `?${params.toString()}` : ''
+
+      const [places, planRes, matchRes] = await Promise.all([
+        ensurePlaces(),
+        request<{ plan: RawPlan }>(`/api/plans/${encodeURIComponent(planId)}`, {}, opts.userId),
+        request<RawMatches>(`/api/plans/${encodeURIComponent(planId)}/matches${qs}`, {}, opts.userId),
+      ])
+
+      return {
+        plan: mapPlan(planRes.plan, places),
+        budgetMinutes: matchRes.extra_budget_minutes,
+        best: matchRes.best ? mapOption(matchRes.best, places) : null,
+        alternatives: matchRes.alternatives.map((o) => mapOption(o, places)),
+        rejected: matchRes.rejected.map<RejectedNeed>((r) => ({
+          need: mapNeed(r.need, places),
+          code: r.code,
+          reason: r.reason,
+        })),
+        searchedCandidates: matchRes.searched.candidates,
+        searchedSubsets: matchRes.searched.subsets,
+      }
+    },
+
+    async getNeedMatches(needId: string, userId?: string): Promise<NeedMatches> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ need: RawNeed; plans: { plan: RawPlan; option: RawOption }[] }>(
+          `/api/needs/${encodeURIComponent(needId)}/matches`,
+          {},
+          userId,
+        ),
+      ])
+      return {
+        need: mapNeed(data.need, places),
+        plans: data.plans.map((entry) => ({
+          plan: mapPlan(entry.plan, places),
+          option: mapOption(entry.option, places),
+        })),
+      }
+    },
+
+    async proposeFusion(userId: string, planId: string, needIds: string[], budgetMinutes: number): Promise<Assignment[]> {
+      const [places, planRes] = await Promise.all([
+        ensurePlaces(),
+        request<{ plan: RawPlan }>(`/api/plans/${encodeURIComponent(planId)}`, {}, userId),
+      ])
+      const data = await request<{ assignments: RawAssignment[] }>(
+        '/api/fusions',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            plan_id: planId,
+            plan_version: planRes.plan.version,
+            need_ids: needIds,
+            extra_budget_minutes: budgetMinutes,
+          }),
+        },
+        userId,
+      )
+      return data.assignments.map((a) => mapAssignment(a, places))
+    },
+
+    async listAssignments(userId: string): Promise<Assignment[]> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ assignments: RawAssignment[] }>('/api/assignments', {}, userId),
+      ])
+      return data.assignments.map((a) => mapAssignment(a, places))
+    },
+
+    async getAssignment(id: string, userId?: string): Promise<Assignment> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ assignment: RawAssignment }>(`/api/assignments/${encodeURIComponent(id)}`, {}, userId),
+      ])
+      return mapAssignment(data.assignment, places)
+    },
+
+    async decide(userId: string, id: string, action: 'accept' | 'decline' | 'cancel', version: number): Promise<Assignment> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ assignment: RawAssignment }>(
+          `/api/assignments/${encodeURIComponent(id)}/${action}`,
+          {
+            method: 'POST',
+            body: JSON.stringify({ version }),
+          },
+          userId,
+        ),
+      ])
+      return mapAssignment(data.assignment, places)
+    },
+
+    async complete(userId: string, id: string): Promise<Assignment> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ assignment: RawAssignment }>(`/api/assignments/${encodeURIComponent(id)}/complete`, { method: 'POST' }, userId),
+      ])
+      return mapAssignment(data.assignment, places)
+    },
+
+    async listFollowUpConsents(userId: string): Promise<FollowUpConsent[]> {
+      const [places, consentsRes, assignmentsRes] = await Promise.all([
+        ensurePlaces(),
+        request<{ consents: RawConsent[] }>('/api/follow-ups/consents', {}, userId),
+        request<{ assignments: RawAssignment[] }>('/api/assignments', {}, userId),
+      ])
+      const byId = new Map(assignmentsRes.assignments.map((a) => [a.id, mapAssignment(a, places)]))
+      const consentByAsg = new Map(consentsRes.consents.map((c) => [c.completed_assignment_id, c]))
+      const completed = Array.from(byId.values()).filter((a) => a.status === 'COMPLETED')
+      return completed.map((a) => {
+        const c = consentByAsg.get(a.id)
+        const otherName = c?.other_user.display_name ?? (a.plan.hostId === userId ? a.need.requesterName : a.plan.hostName)
+        return { assignment: a, otherName, myOptIn: c?.opt_in ?? false }
+      })
+    },
+
+    async setFollowUp(userId: string, assignmentId: string, optIn: boolean): Promise<FollowUpConsent> {
+      const [places, consentRes, asgRes] = await Promise.all([
+        ensurePlaces(),
+        request<{ consent: RawConsent }>(
+          `/api/assignments/${encodeURIComponent(assignmentId)}/follow-up`,
+          { method: 'POST', body: JSON.stringify({ opt_in: optIn }) },
+          userId,
+        ),
+        request<{ assignment: RawAssignment }>(`/api/assignments/${encodeURIComponent(assignmentId)}`, {}, userId),
+      ])
+      return {
+        assignment: mapAssignment(asgRes.assignment, places),
+        otherName: consentRes.consent.other_user.display_name,
+        myOptIn: consentRes.consent.opt_in,
+      }
+    },
+
+    async listFollowUps(userId: string): Promise<FollowUpSuggestion[]> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ suggestions: RawFollowUp[] }>('/api/follow-ups', {}, userId),
+      ])
+      return data.suggestions.map((s) => ({
+        fromAssignmentId: s.from_assignment_id,
+        otherName: s.other_user.display_name,
+        plan: mapPlan(s.plan, places),
+        need: mapNeed(s.need, places),
+        option: mapOption(s.option, places),
+        rolesSwapped: s.roles_swapped,
+        explanation: s.explanation,
+      }))
+    },
+  }
+}

@@ -20,9 +20,11 @@ import type {
  * `userId` to aktywne konto demo; w prawdziwym API wynika z sesji.
  */
 export interface StykApi {
-  /** Dane syntetyczne (tryb demo): UI pokazuje baner. */
+  /** Dane syntetyczne z fixtures (true) vs prawdziwe HTTP API (false). */
   readonly demo: boolean
   listDemoUsers(): Promise<DemoUser[]>
+  /** POST /demo/reset — przywraca początkowe dane scenariuszy demo A i B. */
+  resetDemo?(): Promise<void>
   /** GET /places */
   listPlaces(): Promise<Place[]>
   /** GET /presets */
@@ -33,16 +35,16 @@ export interface StykApi {
   /** POST /needs */
   createNeed(userId: string, draft: NeedDraft): Promise<Need>
   /** GET /plans/{id}/matches — opcjonalnie inny budżet (podgląd) i wybór potrzeb gospodarza. */
-  getPlanMatches(planId: string, opts?: { budgetMinutes?: number; needIds?: string[] }): Promise<PlanMatches>
+  getPlanMatches(planId: string, opts?: { budgetMinutes?: number; needIds?: string[]; userId?: string }): Promise<PlanMatches>
   /** GET /needs/{id}/matches */
-  getNeedMatches(needId: string): Promise<NeedMatches>
+  getNeedMatches(needId: string, userId?: string): Promise<NeedMatches>
   /**
    * POST /fusions — gospodarz wybiera potrzeby (i ewentualnie nowy limit dodatkowego czasu, PATCH /plans);
    * powstają przypisania do akceptacji przez osoby potrzebujące.
    */
   proposeFusion(userId: string, planId: string, needIds: string[], budgetMinutes: number): Promise<Assignment[]>
   listAssignments(userId: string): Promise<Assignment[]>
-  getAssignment(id: string): Promise<Assignment>
+  getAssignment(id: string, userId?: string): Promise<Assignment>
   /** POST /assignments/{id}/accept | decline | cancel */
   decide(userId: string, id: string, action: 'accept' | 'decline' | 'cancel', version: number): Promise<Assignment>
   /** POST /assignments/{id}/complete */

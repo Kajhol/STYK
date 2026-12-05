@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { MODE_LABEL, minutes, time } from '../api/format.ts'
 import { useAsync } from '../api/useAsync.ts'
+import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { Card, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
 import './screens.css'
@@ -10,7 +11,8 @@ import './screens.css'
 export function NeedRadar() {
   const { id = '' } = useParams()
   const api = useApi()
-  const res = useAsync(() => api.getNeedMatches(id), id)
+  const { userId } = useSession()
+  const res = useAsync(() => api.getNeedMatches(id, userId), `${id}|${userId}`)
   const m = res.status === 'success' ? res.data : undefined
   usePageTitle(m ? `Radar: ${m.need.title}` : 'Fusion Radar')
   return (

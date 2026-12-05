@@ -33,7 +33,7 @@ export function FusionDetail() {
   const { id = '' } = useParams()
   const api = useApi()
   const { userId, setUserId } = useSession()
-  const res = useAsync(() => api.getAssignment(id), id)
+  const res = useAsync(() => api.getAssignment(id, userId), `${id}|${userId}`)
   const [override, setOverride] = useState<{ forId: string; data: Assignment }>()
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<Feedback>()
