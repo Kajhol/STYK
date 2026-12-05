@@ -130,6 +130,14 @@ export type PlanExplanation = { text: string; source: 'llm' | 'engine' }
  * GET /ai/plans/{id}/near-misses — „prawie pasuje”: potrzeba różni się od planu tylko podobnym tagiem.
  * To nie jest dopasowanie (silnik ją odrzuca); gospodarz może najwyżej uzgodnić i rozszerzyć plan.
  */
+/**
+ * GET /ai/habits — powtarzalny wpis z ostatnich 7 dni („znowu wydruk?”). Tylko własna historia;
+ * skrót wypełnia formularz jak ostatnio, nic nie wysyła i nie wpływa na dopasowania.
+ */
+export type Habit =
+  | { kind: 'need'; count: number; need: Need }
+  | { kind: 'plan'; count: number; plan: { title: string; actionTag: string; presetId: string | null } }
+
 export type NearMiss = { need: Need; missingTags: string[]; similarTags: string[]; reasons: string[] }
 
 /** Krok trasy (Along) albo okno na osi czasu (Together). */

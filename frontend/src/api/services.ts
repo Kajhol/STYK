@@ -4,6 +4,7 @@ import type {
   DemoUser,
   FollowUpConsent,
   FollowUpSuggestion,
+  Habit,
   Home,
   NearMiss,
   Need,
@@ -66,6 +67,8 @@ export interface StykApi {
   explainPlan?(userId: string, planId: string, budgetMinutes?: number): Promise<PlanExplanation>
   /** GET /ai/plans/{id}/near-misses — tylko dla gospodarza; nigdy nie trafia do dopasowań. */
   listNearMisses?(userId: string, planId: string): Promise<NearMiss[]>
+  /** GET /ai/habits — skróty „jak ostatnio” z własnej historii (≥3 podobne wpisy w 7 dni). */
+  listHabits?(userId: string): Promise<Habit[]>
   /** GET /plans/{id}/matches — opcjonalnie inny budżet (podgląd) i wybór potrzeb gospodarza. */
   getPlanMatches(planId: string, opts?: { budgetMinutes?: number; needIds?: string[]; userId?: string }): Promise<PlanMatches>
   /** GET /needs/{id}/matches */

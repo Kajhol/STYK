@@ -8,6 +8,7 @@ import type {
   DemoUser,
   FollowUpConsent,
   FollowUpSuggestion,
+  Habit,
   Home,
   JoinRequest,
   Me,
@@ -474,6 +475,18 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
       const q = budgetMinutes === undefined ? '' : `?extra_budget_minutes=${budgetMinutes}`
       const data = await request<{ text: string; source: 'llm' | 'engine' }>(`/api/ai/plans/${encodeURIComponent(planId)}/explanation${q}`, {}, userId)
       return { text: data.text, source: data.source }
+    },
+
+    async listHabits(userId: string): Promise<Habit[]> {
+      type RawHabit = { kind: 'need' | 'plan'; count: number; need: RawNeed | null; plan: { title: string; action_tag: string; preset_id: string | null } | null }
+      const [data, places] = await Promise.all([request<{ habits: RawHabit[] }>('/api/ai/habits', {}, userId), ensurePlaces()])
+      return data.habits.flatMap<Habit>((h) => {
+        if (h.kind === 'need' && h.need) return [{ kind: 'need', count: h.count, need: mapNeed(h.need, places) }]
+        if (h.kind === 'plan' && h.plan) {
+          return [{ kind: 'plan', count: h.count, plan: { title: h.plan.title, actionTag: h.plan.action_tag, presetId: h.plan.preset_id } }]
+        }
+        return []
+      })
     },
 
     async listNearMisses(userId: string, planId: string): Promise<NearMiss[]> {
