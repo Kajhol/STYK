@@ -1,0 +1,134 @@
+{
+  "suggestions": [
+    {
+      "from_assignment_id": "asg_01",
+      "other_user": {
+        "id": "u_julia",
+        "display_name": "Julia"
+      },
+      "roles_swapped": true,
+      "plan": {
+        "id": "together_cook_01",
+        "host": {
+          "id": "u_julia",
+          "display_name": "Julia"
+        },
+        "community_id": "kampus_demo",
+        "mode": "TOGETHER",
+        "action_tag": "gotowanie",
+        "title": "Gotuję tani obiad",
+        "created_at": "2026-12-06T20:00:00+01:00",
+        "start_at": "2026-12-07T13:00:00+01:00",
+        "base_end_at": "2026-12-07T13:45:00+01:00",
+        "accept_until": "2026-12-07T12:30:00+01:00",
+        "extra_budget_minutes": 20,
+        "max_requests": 1,
+        "max_cost_grosz": 0,
+        "place_ids": [
+          "kuchnia"
+        ],
+        "allowed_detour_place_ids": [],
+        "capabilities": [
+          {
+            "tag": "nauka_gotowania",
+            "type": "SKILL",
+            "label": "Podstawy gotowania",
+            "quantity": 1,
+            "conditions": ""
+          }
+        ],
+        "conditions": [
+          "Składniki na własną porcję przynosisz sam(a)",
+          "Kuchnia wspólna akademika"
+        ],
+        "status": "OPEN",
+        "version": 1
+      },
+      "need": {
+        "id": "cook_need_01",
+        "requester": {
+          "id": "u_ola",
+          "display_name": "Ola"
+        },
+        "community_id": "kampus_demo",
+        "title": "Chcę nauczyć się taniego posiłku",
+        "required_tags": [
+          "nauka_gotowania"
+        ],
+        "allowed_modes": [
+          "TOGETHER"
+        ],
+        "service_place_id": "kuchnia",
+        "handover_place_id": null,
+        "earliest_at": "2026-12-07T13:00:00+01:00",
+        "deadline_at": "2026-12-07T14:30:00+01:00",
+        "service_minutes": 20,
+        "quantity": 1,
+        "estimated_cost_grosz": 0,
+        "max_cost_grosz": 0,
+        "status": "OPEN",
+        "version": 1
+      },
+      "option": {
+        "need_ids": [
+          "cook_need_01"
+        ],
+        "needs": [
+          {
+            "id": "cook_need_01",
+            "requester": {
+              "id": "u_ola",
+              "display_name": "Ola"
+            },
+            "community_id": "kampus_demo",
+            "title": "Chcę nauczyć się taniego posiłku",
+            "required_tags": [
+              "nauka_gotowania"
+            ],
+            "allowed_modes": [
+              "TOGETHER"
+            ],
+            "service_place_id": "kuchnia",
+            "handover_place_id": null,
+            "earliest_at": "2026-12-07T13:00:00+01:00",
+            "deadline_at": "2026-12-07T14:30:00+01:00",
+            "service_minutes": 20,
+            "quantity": 1,
+            "estimated_cost_grosz": 0,
+            "max_cost_grosz": 0,
+            "status": "OPEN",
+            "version": 1
+          }
+        ],
+        "baseline_minutes": 45,
+        "proposed_minutes": 65,
+        "delta_minutes": 20,
+        "estimated": true,
+        "start_at": "2026-12-07T13:00:00+01:00",
+        "end_at": "2026-12-07T14:05:00+01:00",
+        "steps": [
+          {
+            "kind": "BASE",
+            "place_id": "kuchnia",
+            "start_at": "2026-12-07T13:00:00+01:00",
+            "end_at": "2026-12-07T13:45:00+01:00",
+            "label": "Julia: gotuję tani obiad",
+            "need_ids": []
+          },
+          {
+            "kind": "EXTRA",
+            "place_id": "kuchnia",
+            "start_at": "2026-12-07T13:45:00+01:00",
+            "end_at": "2026-12-07T14:05:00+01:00",
+            "label": "Ola: nauka taniego posiłku",
+            "need_ids": [
+              "cook_need_01"
+            ]
+          }
+        ],
+        "explanation": "Nauka po gotowaniu, które i tak się odbywa."
+      },
+      "explanation": "Teraz Julia jest gospodarzem, a Ola zgłasza potrzebę. To okazja do kontaktu, nie obowiązek."
+    }
+  ]
+}

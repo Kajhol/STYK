@@ -1,0 +1,71 @@
+{
+  "validation_400": {
+    "error": {
+      "status": 400,
+      "code": "VALIDATION",
+      "message": "Popraw zaznaczone pola.",
+      "details": {
+        "fields": {
+          "title": "Opisz, czego potrzebujesz.",
+          "extra_budget_minutes": "Limit od 0 do 60 minut."
+        }
+      }
+    }
+  },
+  "no_demo_user_401": {
+    "error": {
+      "status": 401,
+      "code": "UNAUTHENTICATED",
+      "message": "Wybierz konto demo."
+    }
+  },
+  "forbidden_403": {
+    "error": {
+      "status": 403,
+      "code": "FORBIDDEN",
+      "message": "Ta fuzja Cię nie dotyczy."
+    }
+  },
+  "not_found_404": {
+    "error": {
+      "status": 404,
+      "code": "NOT_FOUND",
+      "message": "Nie ma takiego planu."
+    }
+  },
+  "ttl_expired_409": {
+    "error": {
+      "status": 409,
+      "code": "PLAN_EXPIRED",
+      "message": "Czas na dołączenie minął. Potrzeba wraca do puli."
+    }
+  },
+  "need_reserved_409": {
+    "error": {
+      "status": 409,
+      "code": "NEED_RESERVED",
+      "message": "Ta potrzeba ma już potwierdzoną fuzję."
+    }
+  },
+  "version_conflict_409": {
+    "error": {
+      "status": 409,
+      "code": "VERSION_CONFLICT",
+      "message": "Propozycja się zmieniła. Sprawdź nowe warunki i zdecyduj ponownie.",
+      "details": {
+        "current_version": 3
+      }
+    }
+  },
+  "over_budget_409": {
+    "error": {
+      "status": 409,
+      "code": "OVER_BUDGET",
+      "message": "Ten wybór przekracza Twój limit dodatkowego czasu.",
+      "details": {
+        "delta_minutes": 6,
+        "extra_budget_minutes": 4
+      }
+    }
+  }
+}

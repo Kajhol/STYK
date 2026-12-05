@@ -1,0 +1,29 @@
+{
+  "users": [
+    {
+      "id": "u_tomek",
+      "display_name": "Tomek"
+    },
+    {
+      "id": "u_julia",
+      "display_name": "Julia"
+    },
+    {
+      "id": "u_adam",
+      "display_name": "Adam"
+    },
+    {
+      "id": "u_michal",
+      "display_name": "Michał"
+    },
+    {
+      "id": "u_kasia",
+      "display_name": "Kasia"
+    },
+    {
+      "id": "u_ola",
+      "display_name": "Ola"
+    }
+  ],
+  "fictional": true
+}
