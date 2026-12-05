@@ -124,10 +124,10 @@ Każde odrzucenie ma też `reason` po polsku. Tekst `reason` i `explanation` gen
 | `POST /api/assignments/{id}/accept` | tak (strona) | `{version}` | `assignment-partially_accepted.json` albo `assignment-confirmed.json` (+ `reservation`) |
 | `POST /api/assignments/{id}/decline` | tak (strona) | `{version}` | `{assignment}` ze statusem `DECLINED` |
 | `POST /api/assignments/{id}/cancel` | tak (strona) | `{version}` | `{assignment}` `CANCELLED`; potrzeba wraca do `OPEN`, jeśli deadline nie minął |
-| `POST /api/assignments/{id}/complete` | tak (strona) | — | `{assignment}`; `COMPLETED` dopiero po obu stronach (`assignment-completed.json`) |
+| `POST /api/assignments/{id}/complete` | tak (strona) | — | `{assignment}`; `COMPLETED` dopiero po obu stronach (`assignment-completed.json`). Tylko z `CONFIRMED`, inaczej `409 NOT_CONFIRMED`. Drugie potwierdzenie tej samej osoby nic nie zmienia |
 | `GET /api/follow-ups/consents` | tak | — | `{consents: [{completed_assignment_id, other_user, opt_in, updated_at}]}`: **tylko zgody aktora** |
-| `POST /api/assignments/{id}/follow-up` | tak (strona, po `COMPLETED`) | `{opt_in: true\|false}` | `follow-up-consent-ola.json` |
-| `GET /api/follow-ups` | tak | — | `follow-ups-mutual.json` przy obustronnej zgodzie i realnym dopasowaniu; `follow-ups-one-sided.json` w każdym innym przypadku |
+| `POST /api/assignments/{id}/follow-up` | tak (strona, po `COMPLETED`) | `{opt_in: true\|false}` | `follow-up-consent-ola.json`; przed `COMPLETED` `409 NOT_COMPLETED`; `opt_in: false` wycofuje zgodę |
+| `GET /api/follow-ups` | tak | — | `follow-ups-mutual.json` przy obustronnej zgodzie i realnym dopasowaniu; w każdym innym przypadku dokładnie `{"suggestions": []}` (`follow-ups-one-sided.json` bez pola `note`, które jest tylko opisem fixture). Najwyżej jedna sugestia na parę osób, odwrócenie ról ma pierwszeństwo |
 
 ### Asystent AI (`/api/ai/*`, PR #22)
 
