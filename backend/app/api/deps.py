@@ -1,6 +1,7 @@
-"""Zależności endpointów: połączenie z bazą na żądanie i aktor z nagłówka ``X-Demo-User``.
+"""Zależności endpointów: połączenie z bazą na żądanie i aktor z sesji albo nagłówka ``X-Demo-User``.
 
-Aktor zawsze z nagłówka, nigdy z body (contract/api.md „Konto demo”). W produkcji zastąpi go sesja.
+Aktor nigdy z body (contract/api.md „Konto demo”). Najpierw sesja po logowaniu kontem Polsl
+(ciasteczko HttpOnly ``styk_session``, app/api/auth.py), potem konto demo z nagłówka.
 """
 
 from __future__ import annotations
@@ -9,11 +10,11 @@ import sqlite3
 from collections.abc import Iterator
 from typing import Annotated
 
-from fastapi import Depends, Header
+from fastapi import Cookie, Depends, Header
 
-from app import db
+from app import clock, db
 from app.api.errors import ApiError
-from app.db import store
+from app.db import accounts, store
 from app.engine.model import User
 
 
@@ -28,8 +29,17 @@ def get_conn() -> Iterator[sqlite3.Connection]:
 Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 
 
-def current_user(conn: Conn, x_demo_user: Annotated[str | None, Header()] = None) -> User:
-    user = store.get_user(conn, x_demo_user) if x_demo_user else None
+SESSION_COOKIE = "styk_session"
+
+
+def current_user(
+    conn: Conn,
+    x_demo_user: Annotated[str | None, Header()] = None,
+    styk_session: Annotated[str | None, Cookie()] = None,
+) -> User:
+    user = accounts.session_user(conn, styk_session, clock.now()) if styk_session else None
+    if user is None and x_demo_user:
+        user = store.get_user(conn, x_demo_user)
     if user is None or not user.active:
         raise ApiError(401, "UNAUTHENTICATED", "Wybierz konto demo.")
     return user

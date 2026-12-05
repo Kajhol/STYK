@@ -183,3 +183,24 @@ CREATE TABLE IF NOT EXISTS follow_up_consents (
 
 CREATE INDEX IF NOT EXISTS needs_by_community ON needs (community_id, status);
 CREATE INDEX IF NOT EXISTS plans_by_community ON plans (community_id, status);
+
+-- Logowanie kontem uczelnianym (Microsoft Entra ID). Tabela users zostaje bez zmian:
+-- dowód afiliacji trzymamy tutaj, żeby konta demo i stare bazy działały bez migracji.
+-- Zapisujemy tylko identyfikator konta, e-mail i afiliację. Bez haseł i tokenów Microsoft.
+CREATE TABLE IF NOT EXISTS auth_identities (
+    provider     TEXT NOT NULL CHECK (provider IN ('microsoft')),
+    subject      TEXT NOT NULL,
+    user_id      TEXT NOT NULL UNIQUE REFERENCES users (id),
+    email        TEXT NOT NULL,
+    affiliation  TEXT NOT NULL CHECK (affiliation IN ('student', 'staff')),
+    verified_at  TEXT NOT NULL,
+    PRIMARY KEY (provider, subject)
+);
+
+-- Sesja w ciasteczku HttpOnly. W bazie tylko skrót SHA-256 tokenu, nigdy sam token.
+CREATE TABLE IF NOT EXISTS auth_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL REFERENCES users (id),
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL
+);
