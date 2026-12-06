@@ -84,6 +84,7 @@ Backend sam wczytuje `.env`; zmienne ustawione w terminalu mają pierwszeństwo.
 
 Na demo ustaw stały zegar, żeby dane seed nie były przeterminowane:
 `STYK_NOW=2026-12-06T10:00:00+01:00`. Aktualny zegar i tryb demo zwraca <http://localhost:8000/api/meta>.
+Pusta baza przy starcie dostaje bogaty seed kampusu (`POST /api/demo/showcase`); do samego minimalnego resetu scenariuszy A/B służy `POST /api/demo/reset` lub przycisk w Ustawieniach.
 
 Szybka kontrola przed prezentacją (przy uruchomionym backendzie i zbudowanym `frontend/dist`):
 

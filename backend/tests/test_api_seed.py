@@ -138,3 +138,30 @@ def test_demo_clock_advances_time_for_ttl_and_resets_with_demo_reset(demo, monke
 
     monkeypatch.setattr(config, "DEMO_MODE", False)
     assert demo.post("/api/demo/clock", json={"delta_minutes": 5}).status_code == 403
+
+
+def test_showcase_seed_populates_all_tabs_while_keeping_scenarios_a_and_b_intact(demo, monkeypatch):
+    res = demo.post("/api/demo/showcase")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["seed"] == "showcase"
+    assert body["plans_open"] >= 6
+    assert body["projects_open"] >= 7
+
+    # Scenariusz A i B nadal liczą dokładnie takie same najlepsze dopasowanie.
+    best_a = demo.get("/api/plans/along_01/matches", headers=as_user("u_tomek")).json()["best"]
+    assert best_a["need_ids"] == ["battery_01", "handover_01", "print_01"]
+    assert best_a["delta_minutes"] == 6
+
+    best_b = demo.get("/api/plans/together_01/matches", headers=as_user("u_ola")).json()["best"]
+    assert best_b["delta_minutes"] == 15
+
+    assignments = demo.get("/api/assignments", headers=as_user("u_tomek")).json()["assignments"]
+    statuses = {item["status"] for item in assignments}
+    assert {"PARTIALLY_ACCEPTED", "CONFIRMED", "COMPLETED", "DECLINED"} <= statuses
+
+    follow_ups = demo.get("/api/follow-ups", headers=as_user("u_tomek")).json()
+    assert any(item["roles_swapped"] is True for item in follow_ups["suggestions"])
+
+    monkeypatch.setattr(config, "DEMO_MODE", False)
+    assert demo.post("/api/demo/showcase").status_code == 403

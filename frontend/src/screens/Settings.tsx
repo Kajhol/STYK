@@ -54,6 +54,20 @@ export function Settings() {
     }
   }
 
+  async function handleShowcaseDemo() {
+    if (!api.loadShowcaseDemo) return
+    setResetting(true)
+    setResetMsg(undefined)
+    try {
+      await api.loadShowcaseDemo()
+      setResetMsg({ tone: 'success', text: 'Wczytano bogaty kampus demo (Fuzje, Powtórka, Radar i Projekty).' })
+    } catch (err) {
+      setResetMsg({ tone: 'error', text: (err as Error).message })
+    } finally {
+      setResetting(false)
+    }
+  }
+
   return (
     <div className="page">
       <header className="page-head">
@@ -164,8 +178,13 @@ export function Settings() {
           Domyślnie prawdziwe API (backend). Atrapa bez backendu tylko po ustawieniu <code>VITE_API_MODE=fixture</code>.
         </p>
         <div aria-live="polite">{resetMsg ? <Notice tone={resetMsg.tone}>{resetMsg.text}</Notice> : null}</div>
-        {api.resetDemo || api.shiftDemoClock ? (
+        {api.resetDemo || api.loadShowcaseDemo || api.shiftDemoClock ? (
           <div className="actions">
+            {api.loadShowcaseDemo ? (
+              <Button variant="primary" disabled={resetting} onClick={() => void handleShowcaseDemo()}>
+                {resetting ? 'Wczytuję…' : 'Wczytaj bogaty kampus demo'}
+              </Button>
+            ) : null}
             {api.resetDemo ? (
               <Button variant="secondary" disabled={resetting} onClick={() => void handleResetDemo()}>
                 {resetting ? 'Resetuję…' : 'Resetuj dane demo'}

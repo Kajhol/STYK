@@ -16,9 +16,19 @@ from datetime import datetime, timedelta
 
 from app import clock
 from app.campus.data import CAMPUS_MAP
-from app.db import projects
+from app.db import projects, store
+from app.engine import cluster, fusion
 from app.engine.graph import CampusGraph
-from app.engine.model import Edge
+from app.engine.model import (
+    Capability,
+    CapabilityType,
+    Edge,
+    Mode,
+    Need,
+    NeedStatus,
+    Plan,
+    PlanStop,
+)
 
 COMMUNITY = "kampus_demo"
 
@@ -525,6 +535,732 @@ def reset(conn: sqlite3.Connection, t: datetime) -> None:
         projects.insert(conn, {**project, "community_id": COMMUNITY, "created_at": at(project["created"])})
     for request in PROJECT_REQUESTS:
         projects.insert_request(conn, {**request, "created_at": at(request["created"])})
+
+
+PROJECTS_SHOWCASE = (
+    {
+        "id": "proj_cad_02",
+        "owner_id": "u_adam",
+        "category": "cad",
+        "title": "Uchwyt do kamery na drona wyścigowego (TPU + żywica)",
+        "description": (
+            "Projektujemy lekki tłumiący drgania uchwyt pod GoPro/O3. "
+            "Mamy wymiary ramy i dostęp do drukarki żywicznej."
+        ),
+        "looking_for": ["Fusion 360 / SolidWorks", "Druk 3D"],
+        "spots": 2,
+        "weekly_hours": 3,
+        "place_id": "pracownia",
+        "created": -240,
+    },
+    {
+        "id": "proj_prog_02",
+        "owner_id": "u_ola",
+        "category": "programowanie",
+        "title": "Wtyczka do planu zajęć z mapą wolnych sal na kampusie",
+        "description": (
+            "Mała aplikacja webowa dla studentów: pokazuje puste sale między wykładami "
+            "na podstawie publicznego rozkładu."
+        ),
+        "looking_for": ["React lub HTML/CSS", "Python / FastAPI"],
+        "spots": 3,
+        "weekly_hours": 5,
+        "place_id": "b19",
+        "created": -180,
+    },
+    {
+        "id": "proj_elek_02",
+        "owner_id": "u_michal",
+        "category": "elektronika",
+        "title": "Stacja pogodowa LoRaWAN na dach akademika",
+        "description": (
+            "Czujniki BME280, panel solarny 5 V i wysyłka pakietów co 15 min "
+            "do bramki na Wydziale Elektrycznym."
+        ),
+        "looking_for": ["ESP32 / firmware C", "KiCad / PCB"],
+        "spots": 2,
+        "weekly_hours": 4,
+        "place_id": "b26",
+        "created": -140,
+    },
+    {
+        "id": "proj_cad_03",
+        "owner_id": "u_kasia",
+        "category": "cad",
+        "title": "Organizer modułowy na komponenty SMD i śrubki M3",
+        "description": "Kasetki zatrzaskowe do szuflady koła naukowego, szybki wydruk bez podpór.",
+        "looking_for": ["Fusion 360 / SolidWorks", "Druk 3D"],
+        "spots": 1,
+        "weekly_hours": 2,
+        "place_id": "b08",
+        "created": -110,
+    },
+)
+
+
+def _route_base_end(graph: CampusGraph, start_at: datetime, stops: tuple[PlanStop, ...]) -> datetime:
+    ordered = sorted(stops, key=lambda s: s.order_index)
+    minutes = sum(s.base_service_minutes for s in ordered)
+    for left, right in zip(ordered, ordered[1:], strict=False):
+        hop = graph.minutes(left.place_id, right.place_id)
+        if hop is None:
+            raise ValueError(f"Brak ścieżki w grafie: {left.place_id} -> {right.place_id}")
+        minutes += hop
+    return start_at + timedelta(minutes=minutes)
+
+
+def _schedule_json(steps) -> str:
+    return json.dumps(
+        [
+            {
+                "kind": s.kind.value,
+                "place_id": s.place_id,
+                "start_at": clock.to_iso(s.start_at),
+                "end_at": clock.to_iso(s.end_at),
+                "label": s.label,
+                "need_ids": list(s.need_ids),
+            }
+            for s in steps
+        ],
+        ensure_ascii=False,
+    )
+
+
+def _seed_engine_assignment(
+    conn: sqlite3.Connection,
+    graph: CampusGraph,
+    plan_id: str,
+    need_id: str,
+    *,
+    fusion_id: str,
+    asg_id: str,
+    created_at: str,
+    confirm: bool = False,
+    res_id: str | None = None,
+) -> None:
+    """Buduje fuzję na żywo przez Fusion Engine i zapisuje ją jako oczekującą albo potwierdzoną."""
+    world = store.load_world(conn, COMMUNITY)
+    plan = store.get_plan(conn, plan_id)
+    need = store.get_need(conn, need_id)
+    if plan is None or need is None:
+        raise ValueError(f"Brak planu {plan_id} lub potrzeby {need_id} w seedzie showcase.")
+    builder = cluster.builder_for(plan, graph)
+    evaluation = cluster.evaluate(plan, [need], world, builder)
+    option = evaluation.option
+    if option is None or evaluation.violations:
+        raise ValueError(f"Showcase fuzja {plan_id}+{need_id} niewykonalna: {evaluation.violations}")
+    shares = fusion.split_delta(plan, [need], world, option, builder)
+    start_at, end_at = fusion.need_window(option, need.id)
+    store.insert_fusion(
+        conn,
+        {
+            "id": fusion_id,
+            "plan_id": plan.id,
+            "plan_version": plan.version,
+            "delta_minutes": option.delta_minutes,
+            "proposed_schedule": _schedule_json(option.steps),
+            "status": "PROPOSED",
+            "created_at": created_at,
+        },
+    )
+    store.insert_assignment(
+        conn,
+        {
+            "id": asg_id,
+            "fusion_id": fusion_id,
+            "plan_id": plan.id,
+            "need_id": need.id,
+            "need_version": need.version,
+            "status": "CONFIRMED" if confirm else "PARTIALLY_ACCEPTED",
+            "host_decision": "ACCEPTED",
+            "requester_decision": "ACCEPTED" if confirm else "PENDING",
+            "proposed_start_at": clock.to_iso(start_at),
+            "proposed_end_at": clock.to_iso(end_at),
+            "extra_minutes": shares[need.id],
+            "estimated_cost_grosz": need.estimated_cost_grosz,
+            "version": 2 if confirm else 1,
+        },
+    )
+    if confirm:
+        if not res_id:
+            raise ValueError("Potwierdzone przypisanie showcase wymaga res_id.")
+        store.insert_reservation(
+            conn,
+            {
+                "id": res_id,
+                "plan_id": plan.id,
+                "need_id": need.id,
+                "assignment_id": asg_id,
+                "start_at": clock.to_iso(start_at),
+                "end_at": clock.to_iso(end_at),
+                "extra_minutes": shares[need.id],
+                "cost_grosz": need.estimated_cost_grosz,
+            },
+        )
+        store.set_need_status(conn, need.id, NeedStatus.RESERVED.value)
+    store.set_fusion_status(conn, fusion_id)
+
+
+def reset_showcase(conn: sqlite3.Connection, t: datetime) -> None:
+    """Bogaty seed kampusu: bazowe scenariusze A/B + żywe fuzje, historia, Role Switch i projekty."""
+    reset(conn, t)
+    graph = store.load_graph(conn)
+
+    def at_dt(minutes: int) -> datetime:
+        return t + timedelta(minutes=minutes)
+
+    def at(minutes: int) -> str:
+        return clock.to_iso(at_dt(minutes))
+
+    # 1. Dodatkowe plany z różnych budynków kampusu (w tym popołudniowy plan Tomka dla Role Switch).
+    showcase_plans = (
+        Plan(
+            id="show_plan_adam_math",
+            host_id="u_adam",
+            community_id=COMMUNITY,
+            mode=Mode.TOGETHER,
+            action_tag="nauka_razem",
+            title="Powtórka analizy i algebry w Bibliotece (B19)",
+            created_at=at_dt(-35),
+            start_at=at_dt(100),
+            base_end_at=at_dt(130),
+            accept_until=at_dt(90),
+            extra_budget_minutes=30,
+            max_requests=2,
+            max_cost_grosz=0,
+            stops=(PlanStop("b19", 0, 30),),
+            capabilities=(
+                Capability(
+                    tag="nauka_razem",
+                    type=CapabilityType.SKILL,
+                    quantity=2,
+                    label="Wspólna nauka matematyki i algorytmów",
+                    conditions="Cicha strefa 2. piętro",
+                ),
+            ),
+            conditions=("Cicha strefa na 2. piętrze", "Zabierz notatki z wykładu"),
+        ),
+        Plan(
+            id="show_plan_kasia_shop",
+            host_id="u_kasia",
+            community_id=COMMUNITY,
+            mode=Mode.ALONG,
+            action_tag="zakupy",
+            title="Obiad na Łużyckiej, sklep i powrót przez Mrowisko",
+            created_at=at_dt(-30),
+            start_at=at_dt(120),
+            base_end_at=_route_base_end(
+                graph,
+                at_dt(120),
+                (
+                    PlanStop("b28", 0, 5),
+                    PlanStop("sklep", 1, 3),
+                    PlanStop("b41", 2, 0),
+                    PlanStop("akademik", 3, 0),
+                ),
+            ),
+            accept_until=at_dt(105),
+            extra_budget_minutes=15,
+            max_requests=3,
+            max_cost_grosz=4000,
+            stops=(
+                PlanStop("b28", 0, 5),
+                PlanStop("sklep", 1, 3),
+                PlanStop("b41", 2, 0),
+                PlanStop("akademik", 3, 0),
+            ),
+            capabilities=(
+                Capability(
+                    tag="zakup",
+                    type=CapabilityType.TASK,
+                    quantity=3,
+                    label="Drobny zakup w sklepie po drodze",
+                    conditions="Rzeczy mieszczące się w plecaku",
+                ),
+            ),
+            allowed_detour_place_ids=frozenset({"paczkomat", "ksero"}),
+            conditions=("Drobne zakupy spożywcze / papiernicze", "Zwrot BLIK przy odbiorze"),
+        ),
+        Plan(
+            id="show_plan_michal_walk",
+            host_id="u_michal",
+            community_id=COMMUNITY,
+            mode=Mode.ALONG,
+            action_tag="przekazanie",
+            title="Z Karlika (B40) przez CNT (B08) na Elektryczny (B26)",
+            created_at=at_dt(-25),
+            start_at=at_dt(90),
+            base_end_at=_route_base_end(
+                graph,
+                at_dt(90),
+                (PlanStop("b40", 0, 0), PlanStop("b08", 1, 2), PlanStop("b26", 2, 0)),
+            ),
+            accept_until=at_dt(80),
+            extra_budget_minutes=12,
+            max_requests=2,
+            max_cost_grosz=0,
+            stops=(PlanStop("b40", 0, 0), PlanStop("b08", 1, 2), PlanStop("b26", 2, 0)),
+            capabilities=(
+                Capability(
+                    tag="przekazanie",
+                    type=CapabilityType.TASK,
+                    quantity=2,
+                    label="Przekazanie paczki lub materiałów między budynkami",
+                    conditions="Publiczne wejście przy portierni",
+                ),
+            ),
+            allowed_detour_place_ids=frozenset({"paczkomat", "b19"}),
+            conditions=("Tylko rzeczy opłacone i niewielkie",),
+        ),
+        Plan(
+            id="show_plan_tomek_cnt",
+            host_id="u_tomek",
+            community_id=COMMUNITY,
+            mode=Mode.ALONG,
+            action_tag="odbior",
+            title="Popołudnie: z Biblioteki (B19) do CNT (B08) i akademika",
+            created_at=at_dt(-20),
+            start_at=at_dt(250),
+            base_end_at=_route_base_end(
+                graph,
+                at_dt(250),
+                (PlanStop("b19", 0, 0), PlanStop("b08", 1, 2), PlanStop("akademik", 2, 0)),
+            ),
+            accept_until=at_dt(235),
+            extra_budget_minutes=10,
+            max_requests=2,
+            max_cost_grosz=0,
+            stops=(PlanStop("b19", 0, 0), PlanStop("b08", 1, 2), PlanStop("akademik", 2, 0)),
+            capabilities=(
+                Capability(
+                    tag="przekazanie",
+                    type=CapabilityType.TASK,
+                    quantity=2,
+                    label="Przekazanie notatek lub sprzętu po drodze",
+                    conditions="Tylko lekkie rzeczy",
+                ),
+                Capability(
+                    tag="odbior",
+                    type=CapabilityType.TASK,
+                    quantity=1,
+                    label="Odbiór opłaconej rzeczy z punktu publicznego",
+                    conditions="Kod / potwierdzenie przed wyjściem",
+                ),
+            ),
+            allowed_detour_place_ids=frozenset({"ksero"}),
+            conditions=("Bez noszenia ciężkich paczek",),
+        ),
+    )
+    for plan in showcase_plans:
+        store.insert_plan(conn, plan)
+
+    # 2. Aktywne potrzeby dopasowane do planu Adama, Kasi, Michała i Tomka.
+    showcase_needs = (
+        Need(
+            id="show_need_tomek_math",
+            requester_id="u_tomek",
+            community_id=COMMUNITY,
+            title="Powtórka całek i szeregów przed kolokwium",
+            required_tags=frozenset({"nauka_razem"}),
+            allowed_modes=frozenset({Mode.TOGETHER}),
+            service_place_id="b19",
+            earliest_at=at_dt(90),
+            deadline_at=at_dt(240),
+            service_minutes=20,
+        ),
+        Need(
+            id="show_need_ola_math",
+            requester_id="u_ola",
+            community_id=COMMUNITY,
+            title="Przerobienie 3 zadań z algebry liniowej",
+            required_tags=frozenset({"nauka_razem"}),
+            allowed_modes=frozenset({Mode.TOGETHER}),
+            service_place_id="b19",
+            earliest_at=at_dt(90),
+            deadline_at=at_dt(240),
+            service_minutes=20,
+        ),
+        Need(
+            id="show_need_tomek_shop",
+            requester_id="u_tomek",
+            community_id=COMMUNITY,
+            title="Marker do tablicy i 2 zeszyty A4 ze sklepu",
+            required_tags=frozenset({"zakup"}),
+            allowed_modes=frozenset({Mode.ALONG}),
+            service_place_id="sklep",
+            handover_place_id="akademik",
+            earliest_at=at_dt(115),
+            deadline_at=at_dt(220),
+            service_minutes=3,
+            estimated_cost_grosz=1190,
+            max_cost_grosz=1500,
+        ),
+        Need(
+            id="show_need_julia_shop",
+            requester_id="u_julia",
+            community_id=COMMUNITY,
+            title="Woda mineralna i batony na laborki",
+            required_tags=frozenset({"zakup"}),
+            allowed_modes=frozenset({Mode.ALONG}),
+            service_place_id="sklep",
+            handover_place_id="b41",
+            earliest_at=at_dt(115),
+            deadline_at=at_dt(220),
+            service_minutes=3,
+            estimated_cost_grosz=750,
+            max_cost_grosz=1000,
+        ),
+        Need(
+            id="show_need_adam_cnt",
+            requester_id="u_adam",
+            community_id=COMMUNITY,
+            title="Przekazanie skryptu z fizyki na portiernię CNT (B08)",
+            required_tags=frozenset({"przekazanie"}),
+            allowed_modes=frozenset({Mode.ALONG}),
+            service_place_id="b08",
+            handover_place_id="b26",
+            earliest_at=at_dt(85),
+            deadline_at=at_dt(180),
+            service_minutes=2,
+        ),
+        Need(
+            id="show_need_michal_notes",
+            requester_id="u_michal",
+            community_id=COMMUNITY,
+            title="Przekazanie notatek z laboratorium z B19 do CNT (B08)",
+            required_tags=frozenset({"przekazanie"}),
+            allowed_modes=frozenset({Mode.ALONG}),
+            service_place_id="b19",
+            handover_place_id="b08",
+            earliest_at=at_dt(240),
+            deadline_at=at_dt(320),
+            service_minutes=2,
+        ),
+    )
+    for need in showcase_needs:
+        store.insert_need(conn, need)
+
+    # 3. Fuzje obliczone prawdziwym silnikiem: potwierdzone (z rezerwacją) i oczekujące na decyzję.
+    _seed_engine_assignment(
+        conn,
+        graph,
+        "show_plan_kasia_shop",
+        "show_need_tomek_shop",
+        fusion_id="show_fus_kasia_tomek",
+        asg_id="show_asg_kasia_tomek",
+        created_at=at(-15),
+        confirm=True,
+        res_id="show_res_kasia_tomek",
+    )
+    _seed_engine_assignment(
+        conn,
+        graph,
+        "show_plan_michal_walk",
+        "show_need_adam_cnt",
+        fusion_id="show_fus_michal_adam",
+        asg_id="show_asg_michal_adam",
+        created_at=at(-12),
+        confirm=True,
+        res_id="show_res_michal_adam",
+    )
+    _seed_engine_assignment(
+        conn,
+        graph,
+        "show_plan_adam_math",
+        "show_need_tomek_math",
+        fusion_id="show_fus_adam_tomek",
+        asg_id="show_asg_adam_tomek",
+        created_at=at(-8),
+        confirm=False,
+    )
+    _seed_engine_assignment(
+        conn,
+        graph,
+        "show_plan_kasia_shop",
+        "show_need_julia_shop",
+        fusion_id="show_fus_kasia_julia",
+        asg_id="show_asg_kasia_julia",
+        created_at=at(-5),
+        confirm=False,
+    )
+
+    # 4. Zakończone fuzje z przeszłości (Fuzje -> Historia) oraz zgody na Role Switch (/powtorka).
+    day = 24 * 60
+    historical_needs = (
+        (
+            "h_show_need_tomek_1",
+            "u_tomek",
+            "Odebranie paczki z ksero po drodze z wydziału",
+            ["odbior"],
+            ["ALONG"],
+            "ksero",
+            "akademik",
+            -3 * day,
+            -3 * day + 25,
+            2,
+            "COMPLETED",
+        ),
+        (
+            "h_show_need_tomek_2",
+            "u_tomek",
+            "Odbiór zeszytu laboratoryjnego ze sklepu",
+            ["odbior"],
+            ["ALONG"],
+            "sklep",
+            "akademik",
+            -day - 120,
+            -day - 90,
+            3,
+            "COMPLETED",
+        ),
+        (
+            "h_show_need_adam_declined",
+            "u_adam",
+            "Szybki wydruk instrukcji BHP przed labem",
+            ["wydruk"],
+            ["ALONG"],
+            "ksero",
+            "wydzial",
+            -2 * day,
+            -2 * day + 25,
+            3,
+            "CANCELLED",
+        ),
+    )
+    conn.executemany(
+        "INSERT INTO needs (id, requester_id, community_id, title, required_tags, allowed_modes,"
+        " service_place_id, handover_place_id, earliest_at, deadline_at, service_minutes, created_at, status)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            (
+                nid,
+                uid,
+                COMMUNITY,
+                title,
+                json.dumps(tags),
+                json.dumps(modes),
+                sp,
+                hp,
+                at(earliest),
+                at(deadline),
+                svc,
+                at(earliest - 30),
+                status,
+            )
+            for nid, uid, title, tags, modes, sp, hp, earliest, deadline, svc, status in historical_needs
+        ],
+    )
+
+    historical_fusions = (
+        (
+            "h_fus_michal_tomek",
+            "h_michal_2",
+            2,
+            at(-3 * day + 5),
+            at(-3 * day + 18),
+            "COMPLETED",
+            "h_asg_michal_tomek",
+            "h_show_need_tomek_1",
+            "COMPLETED",
+            "ACCEPTED",
+            "ACCEPTED",
+            2,
+            0,
+            at(-3 * day + 20),
+            at(-3 * day + 22),
+        ),
+        (
+            "h_fus_kasia_tomek",
+            "h_kasia_3",
+            0,
+            at(-day - 115),
+            at(-day - 102),
+            "COMPLETED",
+            "h_asg_kasia_tomek",
+            "h_show_need_tomek_2",
+            "COMPLETED",
+            "ACCEPTED",
+            "ACCEPTED",
+            0,
+            0,
+            at(-day - 100),
+            at(-day - 98),
+        ),
+        (
+            "h_fus_tomek_adam",
+            "h_tomek_1",
+            4,
+            at(-2 * day + 5),
+            at(-2 * day + 18),
+            "CLOSED",
+            "h_asg_tomek_adam",
+            "h_show_need_adam_declined",
+            "DECLINED",
+            "ACCEPTED",
+            "DECLINED",
+            4,
+            0,
+            None,
+            None,
+        ),
+    )
+    for (
+        fid,
+        pid,
+        delta,
+        s_at,
+        e_at,
+        fstatus,
+        aid,
+        nid,
+        astatus,
+        hdec,
+        rdec,
+        extra,
+        cost,
+        hconf,
+        rconf,
+    ) in historical_fusions:
+        store.insert_fusion(
+            conn,
+            {
+                "id": fid,
+                "plan_id": pid,
+                "plan_version": 1,
+                "delta_minutes": delta,
+                "proposed_schedule": "[]",
+                "status": fstatus,
+                "created_at": s_at,
+            },
+        )
+        store.insert_assignment(
+            conn,
+            {
+                "id": aid,
+                "fusion_id": fid,
+                "plan_id": pid,
+                "need_id": nid,
+                "need_version": 1,
+                "status": astatus,
+                "host_decision": hdec,
+                "requester_decision": rdec,
+                "proposed_start_at": s_at,
+                "proposed_end_at": e_at,
+                "extra_minutes": extra,
+                "estimated_cost_grosz": cost,
+                "version": 1,
+            },
+        )
+        if hconf and rconf:
+            store.update_assignment(conn, aid, 1, host_confirmed_at=hconf, requester_confirmed_at=rconf)
+
+    # Obopólna zgoda Tomka i Michała aktywuje prawdziwy Role Switch na /powtorka.
+    store.set_follow_up_consent(
+        conn,
+        user_id="u_tomek",
+        other_user_id="u_michal",
+        assignment_id="h_asg_michal_tomek",
+        opt_in=True,
+        at=at(-3 * day + 30),
+    )
+    store.set_follow_up_consent(
+        conn,
+        user_id="u_michal",
+        other_user_id="u_tomek",
+        assignment_id="h_asg_michal_tomek",
+        opt_in=True,
+        at=at(-3 * day + 32),
+    )
+    # Jednostronna zgoda Kasi (Tomek nie widzi jej prywatnej decyzji, dopóki sam się nie zgodzi).
+    store.set_follow_up_consent(
+        conn,
+        user_id="u_kasia",
+        other_user_id="u_tomek",
+        assignment_id="h_asg_kasia_tomek",
+        opt_in=True,
+        at=at(-day - 90),
+    )
+
+    # 5. Rozbudowane projekty międzywydziałowe + przyjęte osoby i oczekujące zgłoszenia.
+    for project in PROJECTS_SHOWCASE:
+        projects.insert(conn, {**project, "community_id": COMMUNITY, "created_at": at(project["created"])})
+
+    showcase_requests = (
+        (
+            "show_req_01",
+            "proj_cad_01",
+            "u_michal",
+            "Mogę złożyć elektronikę i dobrać krańcówki 24 V.",
+            ["Montaż i test"],
+            -100,
+            "ACCEPTED",
+            -80,
+        ),
+        (
+            "show_req_02",
+            "proj_cad_01",
+            "u_ola",
+            "Mam dostęp do drukarki PETG w kole naukowym.",
+            ["Druk 3D"],
+            -65,
+            "PENDING",
+            None,
+        ),
+        (
+            "show_req_03",
+            "proj_prog_02",
+            "u_tomek",
+            "Chętnie zrobię scraper rozkładu w FastAPI.",
+            ["Python / FastAPI"],
+            -55,
+            "ACCEPTED",
+            -40,
+        ),
+        (
+            "show_req_04",
+            "proj_elek_01",
+            "u_kasia",
+            "Pomogę z pomiarami na oscyloskopie i lutowaniem SMD.",
+            ["Lutowanie SMD"],
+            -45,
+            "PENDING",
+            None,
+        ),
+        (
+            "show_req_05",
+            "proj_cad_02",
+            "u_tomek",
+            "Mam suwmiarkę i wydrukuję prototyp w TPU 95A.",
+            ["Druk 3D"],
+            -30,
+            "PENDING",
+            None,
+        ),
+        (
+            "show_req_06",
+            "proj_elek_02",
+            "u_adam",
+            "Ogarnę schemat płytki czujnikowej w KiCadzie.",
+            ["KiCad / PCB"],
+            -25,
+            "ACCEPTED",
+            -15,
+        ),
+    )
+    for rid, pid, uid, msg, skills, created_m, status, decided_m in showcase_requests:
+        projects.insert_request(
+            conn,
+            {
+                "id": rid,
+                "project_id": pid,
+                "user_id": uid,
+                "message": msg,
+                "skills": skills,
+                "created_at": at(created_m),
+            },
+        )
+        if status != "PENDING" and decided_m is not None:
+            projects.set_request_status(conn, rid, status, at(decided_m))
 
 
 def is_empty(conn: sqlite3.Connection) -> bool:

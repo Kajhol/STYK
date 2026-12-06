@@ -22,10 +22,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     conn = db.connect()
     try:
         db.init_db(conn)
-        # Pusta baza w trybie demo dostaje jawnie fikcyjny seed (T = teraz), żeby demo działało od razu.
+        # Pusta baza w trybie demo dostaje bogaty kampus demo, żeby wszystkie ekrany żyły od startu.
         if config.DEMO_MODE and seed.is_empty(conn):
             with db.transaction(conn):
-                seed.reset(conn, seed.seed_time(clock.now()))
+                seed.reset_showcase(conn, seed.seed_time(clock.now()))
     finally:
         conn.close()
     yield

@@ -91,10 +91,13 @@ export const API_ERROR_TITLE: Record<string, string> = {
 export const REJECTION_LABEL: Record<RejectionCode, string> = {
   PLACE_NOT_ALLOWED: 'Punkt spoza planu',
   OVER_BUDGET: 'Ponad limit czasu',
+  OVER_COST: 'Ponad limit kosztu',
   TIME_WINDOW: 'Nie mieści się w czasie',
   MODE_MISMATCH: 'Inny tryb',
   TAG_MISMATCH: 'Inny rodzaj pomocy',
   CAPACITY: 'Brak miejsc',
+  PLAN_EXPIRED: 'Plan już wygasł',
+  NEED_RESERVED: 'Potrzeba ma już fuzję',
   BLOCKED: 'Niedostępne',
 }
 

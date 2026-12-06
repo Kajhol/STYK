@@ -182,10 +182,13 @@ export type MatchOption = {
 export type RejectionCode =
   | 'PLACE_NOT_ALLOWED'
   | 'OVER_BUDGET'
+  | 'OVER_COST'
   | 'TIME_WINDOW'
   | 'MODE_MISMATCH'
   | 'TAG_MISMATCH'
   | 'CAPACITY'
+  | 'PLAN_EXPIRED'
+  | 'NEED_RESERVED'
   | 'BLOCKED'
 
 export type RejectedNeed = { need: Need; code: RejectionCode; reason: string }
