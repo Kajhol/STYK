@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../../api/ApiContext.tsx'
 import { API_ERROR_TITLE, money, range, STATUS_LABEL, STATUS_TONE, time } from '../../api/format.ts'
@@ -100,7 +100,20 @@ const mins = (from: string, to: string) => Math.max(0, (new Date(to).getTime() -
  * i otwarte okienko z wolnymi minutami), Po drodze to mini trasa z przystankami. Pod spodem miejsca
  * jako kropki i limit zakupów. Wolne minuty zawsze żółte, bo to dodatkowy czas gospodarza.
  */
-function Room({ plan, taken, freeMinutes, spotsLeft }: { plan: Plan; taken: TakenSlot[]; freeMinutes: number; spotsLeft: number }) {
+function Room({
+  plan,
+  taken,
+  freeMinutes,
+  spotsLeft,
+  aside,
+}: {
+  plan: Plan
+  taken: TakenSlot[]
+  freeMinutes: number
+  spotsLeft: number
+  /** Prawa strona ostatniego rzędu: podsumowanie i przycisk „Szczegóły”. */
+  aside?: ReactNode
+}) {
   const base = mins(plan.startAt, plan.baseEndAt)
   const total = base + plan.extraBudgetMinutes || 1
   const pct = (m: number) => `${Math.min(100, Math.max(0, (m / total) * 100))}%`
@@ -144,22 +157,25 @@ function Room({ plan, taken, freeMinutes, spotsLeft }: { plan: Plan; taken: Take
           </span>
         </div>
       )}
-      <ul role="list" className="fzw__room">
-        <li>
-          <span className="fzw-seats" aria-hidden="true">
-            {Array.from({ length: plan.maxRequests }, (_, i) => (
-              <span key={i} className={i < usedSpots ? 'fzw-seats__dot fzw-seats__dot--taken' : 'fzw-seats__dot'} />
-            ))}
-          </span>
-          <strong>{spotsLeft ? `${spots(spotsLeft)} wolne` : 'komplet'}</strong>
-        </li>
-        {plan.maxCostGrosz > 0 ? (
+      <div className="fzw-window__foot">
+        <ul role="list" className="fzw__room">
           <li>
-            <span className="fzw__room-label">zakupy do</span>
-            <strong>{money(plan.maxCostGrosz)}</strong>
+            <span className="fzw-seats" aria-hidden="true">
+              {Array.from({ length: plan.maxRequests }, (_, i) => (
+                <span key={i} className={i < usedSpots ? 'fzw-seats__dot fzw-seats__dot--taken' : 'fzw-seats__dot'} />
+              ))}
+            </span>
+            <strong>{spotsLeft ? `${spots(spotsLeft)} wolne` : 'komplet'}</strong>
           </li>
-        ) : null}
-      </ul>
+          {plan.maxCostGrosz > 0 ? (
+            <li>
+              <span className="fzw__room-label">zakupy do</span>
+              <strong>{money(plan.maxCostGrosz)}</strong>
+            </li>
+          ) : null}
+        </ul>
+        {aside ? <div className="fzw-window__aside">{aside}</div> : null}
+      </div>
     </div>
   )
 }
@@ -417,7 +433,6 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
     <article className={`fzw fzw--${plan.mode.toLowerCase()}`} aria-labelledby={headingId}>
       <div className="fzw__top">
         <Head plan={plan} headingId={headingId} />
-        <Room plan={plan} taken={w.taken} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
         {plan.capabilities.length ? (
           <ul role="list" className="fzw__offers" aria-label="Co udostępnia">
             {plan.capabilities.map((c) => (
@@ -425,24 +440,34 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
             ))}
           </ul>
         ) : null}
-        {!expanded ? (
-          w.myRequest ? (
-            <Tag tone="green">Twoja prośba wysłana</Tag>
-          ) : w.suggestions.length ? (
-            <Tag tone="blue">Pasuje Twoja potrzeba</Tag>
-          ) : null
-        ) : null}
-        <button
-          type="button"
-          className="fzw__toggle"
-          aria-expanded={expanded}
-          aria-controls={bodyId}
-          onClick={() => setExpanded((v) => !v)}
-        >
-          <span>{expanded ? 'Zwiń' : 'Szczegóły'}</span>
-          <Icon name="arrow" size={14} />
-          <span className="visually-hidden">: {plan.title}</span>
-        </button>
+        <Room
+          plan={plan}
+          taken={w.taken}
+          freeMinutes={w.freeMinutes}
+          spotsLeft={w.spotsLeft}
+          aside={
+            <>
+              {!expanded ? (
+                w.myRequest ? (
+                  <Tag tone="green">Twoja prośba wysłana</Tag>
+                ) : w.suggestions.length ? (
+                  <Tag tone="blue">Pasuje Twoja potrzeba</Tag>
+                ) : null
+              ) : null}
+              <button
+                type="button"
+                className="fzw__toggle"
+                aria-expanded={expanded}
+                aria-controls={bodyId}
+                onClick={() => setExpanded((v) => !v)}
+              >
+                <span>{expanded ? 'Zwiń' : 'Szczegóły'}</span>
+                <Icon name="arrow" size={14} />
+                <span className="visually-hidden">: {plan.title}</span>
+              </button>
+            </>
+          }
+        />
       </div>
       <div id={bodyId} className="fzw__collapse" data-open={expanded || undefined} inert={!expanded}>
         <div className="fzw__clip">
@@ -637,21 +662,30 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
     <article className={`fzw fzw--mine fzw--${plan.mode.toLowerCase()}`} aria-labelledby={headingId}>
       <div className="fzw__top">
         <Head plan={plan} mine headingId={headingId} />
-        <Room plan={plan} taken={w.taken} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
-        {!expanded ? (
-          w.requests.length ? <Tag tone="amber">Prośby: {w.requests.length}</Tag> : null
-        ) : null}
-        <button
-          type="button"
-          className="fzw__toggle"
-          aria-expanded={expanded}
-          aria-controls={bodyId}
-          onClick={() => setExpanded((v) => !v)}
-        >
-          <span>{expanded ? 'Zwiń' : 'Szczegóły'}</span>
-          <Icon name="arrow" size={14} />
-          <span className="visually-hidden">: {plan.title}</span>
-        </button>
+        <Room
+          plan={plan}
+          taken={w.taken}
+          freeMinutes={w.freeMinutes}
+          spotsLeft={w.spotsLeft}
+          aside={
+            <>
+              {!expanded ? (
+                w.requests.length ? <Tag tone="amber">Prośby: {w.requests.length}</Tag> : null
+              ) : null}
+              <button
+                type="button"
+                className="fzw__toggle"
+                aria-expanded={expanded}
+                aria-controls={bodyId}
+                onClick={() => setExpanded((v) => !v)}
+              >
+                <span>{expanded ? 'Zwiń' : 'Szczegóły'}</span>
+                <Icon name="arrow" size={14} />
+                <span className="visually-hidden">: {plan.title}</span>
+              </button>
+            </>
+          }
+        />
       </div>
       <div id={bodyId} className="fzw__collapse" data-open={expanded || undefined} inert={!expanded}>
         <div className="fzw__clip">

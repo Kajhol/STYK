@@ -697,3 +697,46 @@
     transition: none;
   }
 }
+
+/* Szlif: ostatni rząd okienka = miejsca po lewej, podsumowanie i „Szczegóły” po prawej */
+.fzw-window__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.fzw-window__aside {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.fzw-window__aside .fzw__toggle {
+  justify-self: auto;
+}
+/* rząd godziny: start mocno, koniec ciszej, wolne minuty w osi */
+.fzw-window__time {
+  align-items: center;
+}
+.fzw-window__until {
+  font-weight: 600;
+  color: var(--muted);
+}
+.fzw-window__free {
+  align-self: center;
+}
+/* ostrzejsza krawędź karty na jasnym tle */
+.fzw {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(15 26 28 / 0.06),
+    0 16px 36px -22px rgb(15 26 28 / 0.28);
+}
+.fzw__top {
+  gap: 10px;
+  padding-bottom: 14px;
+}
+.fzw__title {
+  font-size: 1.05rem;
+}
