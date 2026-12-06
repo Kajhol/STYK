@@ -6,9 +6,9 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: var(--s-5);
-  padding: 26px 28px 20px;
-  border-radius: 28px;
+  gap: var(--s-3);
+  padding: 16px 24px 10px;
+  border-radius: 24px;
   overflow: hidden;
   color: var(--on-band);
   background:
@@ -21,13 +21,13 @@
 }
 .howto__head {
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s-4);
 }
 .howto__head h2 {
-  max-width: 34ch;
-  font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+  max-width: 40ch;
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
   font-weight: 760;
   letter-spacing: -0.025em;
   line-height: 1.08;
@@ -40,8 +40,8 @@
 /* Trasa: SVG pod rzędem pinezek, trzy kolumny z przystankami */
 .howto__route {
   position: relative;
-  --art-h: 104px;
-  --pin: 40px;
+  --art-h: 58px;
+  --pin: 32px;
 }
 .howto__line {
   position: absolute;
@@ -59,9 +59,154 @@
   vector-effect: non-scaling-stroke;
 }
 .howto__line .howto__line-go {
-  stroke: var(--along-on-band);
+  stroke: url(#howto-route);
   stroke-width: 5;
-  /* bez non-scaling-stroke: w warstwie z animacją Chrome go nie rysuje; skala 1000×48 → szerokość trasy jest bliska 1:1 */
+}
+/* Po zderzeniu trasa nosi kolory obu stron: niebieska do „Styku”, zielona za nim */
+.howto__stop-blue,
+.howto__stop-mix {
+  stop-color: var(--together-on-band);
+}
+.howto__stop-green {
+  stop-color: var(--along-on-band);
+}
+
+/*
+ * Fuzja: dwie wiązki lecą wzdłuż trasy (niebieska z lewej, zielona z prawej), przyspieszają
+ * i zderzają się w punkcie „Styk” (5/6 szerokości). Błysk i pierścień, potem znak wskakuje.
+ * Punkty komety jadą po tej samej krzywej co linia (offset-path liczony w JS z SVG, w pikselach).
+ */
+.howto__beams {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  top: var(--art-h);
+  height: var(--pin);
+  pointer-events: none;
+}
+/* Kometa: kilka świecących punktów jedzie po krzywej trasy (offset-path z JS), jeden za drugim */
+.howto__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(14px - var(--k) * 1.4px);
+  height: calc(14px - var(--k) * 1.4px);
+  border-radius: 50%;
+  offset-rotate: 0deg;
+  offset-anchor: center;
+  offset-distance: 100%;
+  opacity: 0;
+  animation: howto-ride 1050ms cubic-bezier(0.55, 0, 0.9, 0.4) calc(400ms + var(--k) * 32ms) both;
+}
+.howto__dot--blue {
+  offset-path: var(--path-blue);
+  background: radial-gradient(circle, #fff 0%, var(--together-on-band) 60%);
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--together-on-band) 75%, transparent);
+}
+.howto__dot--green {
+  offset-path: var(--path-green);
+  background: radial-gradient(circle, #fff 0%, var(--along-on-band) 60%);
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--along-on-band) 75%, transparent);
+}
+@keyframes howto-ride {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: calc(1 - var(--k) * 0.12);
+  }
+  94% {
+    offset-distance: 100%;
+    opacity: calc(1 - var(--k) * 0.12);
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+.howto__burst,
+.howto__shock {
+  position: absolute;
+  top: var(--hit-y, 50%);
+  left: var(--hit-x, 83.333%);
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  opacity: 0;
+}
+.howto__burst {
+  background: radial-gradient(
+    circle,
+    #fff 0%,
+    color-mix(in srgb, var(--along-on-band) 70%, transparent) 30%,
+    color-mix(in srgb, var(--together-on-band) 45%, transparent) 55%,
+    transparent 72%
+  );
+}
+.howto__beams--ready .howto__burst {
+  animation: howto-burst 900ms cubic-bezier(0.16, 1, 0.3, 1) 1450ms both;
+}
+.howto__shock {
+  border: 3px solid rgb(255 255 255 / 0.85);
+}
+.howto__beams--ready .howto__shock {
+  animation: howto-shock 1000ms cubic-bezier(0.16, 1, 0.3, 1) 1450ms both;
+}
+@keyframes howto-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes howto-shock {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+/* Znak STYK i pinezka 3 reagują na zderzenie (desktop); na telefonie zostaje samo wejście */
+@media (min-width: 760px) {
+  .howto__stop--styk .howto__mark {
+    animation: howto-snap 750ms cubic-bezier(0.34, 1.56, 0.64, 1) 1450ms backwards;
+  }
+  .howto__stop--styk .howto__pin {
+    animation: howto-pin 900ms ease-out 1450ms backwards;
+  }
+}
+@keyframes howto-snap {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes howto-pin {
+  0% {
+    box-shadow:
+      0 0 0 4px var(--paper),
+      0 0 0 4px rgb(255 255 255 / 0.9);
+  }
+  100% {
+    box-shadow:
+      0 0 0 4px var(--paper),
+      0 0 0 26px rgb(255 255 255 / 0);
+  }
 }
 .howto__stops {
   position: relative;
@@ -85,25 +230,12 @@
   place-items: end center;
   width: 100%;
   height: var(--art-h);
-  padding-bottom: 10px;
+  padding-bottom: 6px;
 }
 .howto__mark {
   overflow: visible;
   filter: drop-shadow(0 16px 22px rgb(0 0 0 / 0.4));
   animation: howto-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(300ms + var(--i) * 260ms) backwards;
-}
-.howto__you {
-  fill: var(--along-on-band);
-}
-/* Etap 2: mniejsze niebieskie koło (potrzeba) dopływa do zielonego */
-.howto__incoming {
-  animation: howto-approach 1100ms cubic-bezier(0.16, 1, 0.3, 1) 700ms backwards;
-}
-@keyframes howto-approach {
-  from {
-    opacity: 0;
-    transform: translateX(8px);
-  }
 }
 @keyframes howto-rise {
   from {
@@ -119,9 +251,9 @@
   border-radius: 50%;
   background: var(--ink);
   color: var(--on-color);
-  font: 800 1rem / 1 var(--font-sign);
+  font: 800 0.9rem / 1 var(--font-sign);
   box-shadow:
-    0 0 0 4px var(--paper),
+    0 0 0 3px var(--paper),
     0 10px 18px -8px rgb(0 0 0 / 0.6);
 }
 .howto__stop--styk .howto__pin {
@@ -131,11 +263,11 @@
 .howto__copy {
   display: grid;
   gap: 4px;
-  max-width: 30ch;
-  margin-top: var(--s-3);
+  max-width: 32ch;
+  margin-top: var(--s-2);
 }
 .howto__copy strong {
-  font: 750 1.12rem / 1.2 var(--font-sign);
+  font: 750 1rem / 1.2 var(--font-sign);
   letter-spacing: -0.015em;
   color: var(--on-band);
 }
@@ -151,15 +283,15 @@
   flex-wrap: wrap;
   gap: 4px var(--s-2);
   margin: 0;
-  padding: var(--s-3) 0 0;
+  padding: var(--s-2) 0 0;
   border-top: 1px solid rgb(255 255 255 / 0.14);
 }
 .howto__tab {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 40px;
-  padding: 4px 12px;
+  min-height: 36px;
+  padding: 2px 10px;
   border-radius: var(--r-pill);
   color: var(--on-band-muted);
   font-size: var(--t-sm);
@@ -192,7 +324,8 @@
   .howto {
     padding: 22px 20px 16px;
   }
-  .howto__line {
+  .howto__line,
+  .howto__beams {
     display: none;
   }
   .howto__stops {
@@ -234,14 +367,18 @@
     padding: 0;
   }
   .howto__art .howto__mark {
-    width: 76px;
+    width: 56px;
     height: auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .howto__beams {
+    display: none;
+  }
   .howto__mark,
-  .howto__incoming {
+  .howto__stop--styk .howto__mark,
+  .howto__stop--styk .howto__pin {
     animation: none;
   }
 }

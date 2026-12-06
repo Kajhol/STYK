@@ -1,9 +1,62 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Button, Icon, LogoMark, type IconName } from '../ui/index.ts'
 import './HowItWorks.css'
 
 const KEY = 'styk-how-it-works'
+
+/** Falowana trasa (viewBox 1000×48). Ta sama krzywa rysuje linię i prowadzi wiązki. */
+const ROUTE_D = 'M0 34 C 90 34, 110 24, 166 24 S 330 6, 500 24 S 760 42, 833 24 S 950 14, 1000 14'
+/** Punkt „Styk” na trasie (środek trzeciej kolumny). */
+const HIT_X = 833
+const DOTS = 7
+
+type Beams = { blue: string; green: string; hitX: number; hitY: number }
+
+/**
+ * Próbkuje krzywą trasy i zwraca dwie ścieżki w pikselach kontenera wiązek: niebieską od lewej do „Styku”
+ * i zieloną od prawej do „Styku” (odwróconą), do CSS offset-path. Liczone na nowo przy zmianie szerokości.
+ */
+function beamPaths(path: SVGPathElement, width: number, height: number): Beams {
+  const total = path.getTotalLength()
+  const sx = width / 1000
+  const sy = height / 48
+  const pts: { x: number; y: number }[] = []
+  for (let i = 0; i <= 120; i++) {
+    const p = path.getPointAtLength((total * i) / 120)
+    pts.push({ x: p.x * sx, y: p.y * sy })
+  }
+  const fmt = (list: { x: number; y: number }[]) =>
+    `path("M ${list.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L ')}")`
+  const hitPx = HIT_X * sx
+  const left = pts.filter((p) => p.x <= hitPx)
+  const right = pts.filter((p) => p.x >= hitPx).reverse()
+  const hit = left[left.length - 1] ?? { x: hitPx, y: height / 2 }
+  return { blue: fmt(left), green: fmt(right), hitX: hit.x, hitY: hit.y }
+}
+
+function useBeams() {
+  const routeRef = useRef<HTMLDivElement>(null)
+  const pathRef = useRef<SVGPathElement>(null)
+  const [beams, setBeams] = useState<Beams>()
+  useEffect(() => {
+    const host = routeRef.current?.querySelector<HTMLElement>('.howto__beams')
+    const path = pathRef.current
+    if (!host || !path || typeof path.getTotalLength !== 'function') return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduce) return
+    const update = () => {
+      const r = host.getBoundingClientRect()
+      if (r.width > 0) setBeams(beamPaths(path, r.width, r.height))
+    }
+    update()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(update)
+    ro.observe(host)
+    return () => ro.disconnect()
+  }, [])
+  return { routeRef, pathRef, beams }
+}
 
 function read(): boolean {
   try {
@@ -23,34 +76,10 @@ function write(hidden: boolean) {
 
 /** Trzy przystanki jak na mapie kampusu: przedmiot z półki, numer przystanku, jedno zdanie. */
 const STOPS: { title: string; text: string; art: 'plan' | 'meet' | 'styk' }[] = [
-  { title: 'Idziesz i tak', text: 'Dodajesz plan, np. ksero przed zajęciami, i ile minut możesz dołożyć.', art: 'plan' },
-  { title: 'Zabierasz coś po drodze', text: 'Silnik dokłada drobne potrzeby innych na Twojej trasie albo przy Twojej czynności.', art: 'meet' },
-  { title: 'Styk', text: 'Obie strony mówią „tak”. Odmowa nic nie kosztuje, nie ma długu przysług.', art: 'styk' },
+  { title: 'Idziesz i tak', text: 'Dodajesz plan i ile minut możesz dołożyć.', art: 'plan' },
+  { title: 'Zabierasz coś po drodze', text: 'Silnik dokłada drobne potrzeby innych.', art: 'meet' },
+  { title: 'Styk', text: 'Obie strony mówią „tak”. Odmowa nic nie kosztuje.', art: 'styk' },
 ]
-
-/**
- * Trzy etapy znaku STYK w tym samym układzie co logo (viewBox 36×24): Twoje zielone koło (plan),
- * niebieskie koło czyjejś potrzeby, które się zbliża, i styk z ptaszkiem we wspólnym polu.
- */
-function StykStage({ stage }: { stage: 'plan' | 'meet' }) {
-  return (
-    <svg className={`logo-mark howto__mark howto__mark--${stage}`} width={112} height={75} viewBox="0 0 36 24" aria-hidden="true" focusable="false">
-      {stage === 'plan' ? (
-        <>
-          <circle cx="18" cy="12" r="9.6" className="logo-mark__ring logo-mark__ring--a" />
-          <circle cx="18" cy="12" r="2.6" className="howto__you" />
-        </>
-      ) : (
-        <>
-          <circle cx="10.4" cy="12" r="9.6" className="logo-mark__ring logo-mark__ring--a" />
-          <g className="howto__incoming">
-            <circle cx="29.6" cy="12" r="5.4" className="logo-mark__ring logo-mark__ring--b" />
-          </g>
-        </>
-      )}
-    </svg>
-  )
-}
 
 const TABS: { to: string; label: string; icon: IconName; text: string }[] = [
   { to: '/radar', label: 'Radar', icon: 'radar', text: 'co pasuje' },
@@ -65,6 +94,7 @@ const TABS: { to: string; label: string; icon: IconName; text: string }[] = [
  */
 export function HowItWorks() {
   const [hidden, setHidden] = useState(read)
+  const { routeRef, pathRef, beams } = useBeams()
   const toggle = (next: boolean) => {
     write(next)
     setHidden(next)
@@ -88,15 +118,42 @@ export function HowItWorks() {
           Rozumiem
         </Button>
       </div>
-      <div className="howto__route">
+      <div className="howto__route" ref={routeRef}>
         <svg className="howto__line" viewBox="0 0 1000 48" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path className="howto__line-go" d="M0 34 C 90 34, 110 24, 166 24 S 330 6, 500 24 S 760 42, 833 24 S 950 14, 1000 14" />
+          <defs>
+            <linearGradient id="howto-route" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" className="howto__stop-blue" />
+              <stop offset="0.7" className="howto__stop-mix" />
+              <stop offset="0.86" className="howto__stop-green" />
+            </linearGradient>
+          </defs>
+          <path ref={pathRef} className="howto__line-go" d={ROUTE_D} />
         </svg>
+        {/* Fuzja: niebieska wiązka z lewej i zielona z prawej zderzają się w punkcie „Styk” */}
+        <div
+          className={beams ? 'howto__beams howto__beams--ready' : 'howto__beams'}
+          aria-hidden="true"
+          style={
+            beams
+              ? ({ '--path-blue': beams.blue, '--path-green': beams.green, '--hit-x': `${beams.hitX}px`, '--hit-y': `${beams.hitY}px` } as CSSProperties)
+              : undefined
+          }
+        >
+          {beams
+            ? (['blue', 'green'] as const).flatMap((side) =>
+                Array.from({ length: DOTS }, (_, k) => (
+                  <span key={`${side}-${k}`} className={`howto__dot howto__dot--${side}`} style={{ '--k': k } as CSSProperties} />
+                )),
+              )
+            : null}
+          <span className="howto__burst" />
+          <span className="howto__shock" />
+        </div>
         <ol className="howto__stops">
           {STOPS.map((s, i) => (
             <li key={s.title} className={`howto__stop howto__stop--${s.art}`} style={{ '--i': i } as CSSProperties}>
               <span className="howto__art" aria-hidden="true">
-                {s.art === 'styk' ? <LogoMark size={112} className="howto__mark" /> : <StykStage stage={s.art} />}
+                {s.art === 'styk' ? <LogoMark size={72} className="howto__mark" /> : null}
               </span>
               <span className="howto__pin" aria-hidden="true">
                 {i + 1}
