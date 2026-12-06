@@ -160,6 +160,24 @@ def test_showcase_seed_populates_all_tabs_while_keeping_scenarios_a_and_b_intact
     statuses = {item["status"] for item in assignments}
     assert {"PARTIALLY_ACCEPTED", "CONFIRMED", "COMPLETED", "DECLINED"} <= statuses
 
+    # Każda zakładka Fuzji konta domyślnego (Tomek) ma kilka kart, a każde konto ma choć jedną fuzję.
+    tabs = {
+        "pending": {"PROPOSED", "PARTIALLY_ACCEPTED"},
+        "confirmed": {"CONFIRMED"},
+        "done": {"COMPLETED"},
+        "closed": {"DECLINED", "CANCELLED", "EXPIRED"},
+    }
+    for tab, group in tabs.items():
+        assert sum(item["status"] in group for item in assignments) >= 3, tab
+    for user in ("u_julia", "u_adam", "u_michal", "u_kasia", "u_ola"):
+        assert demo.get("/api/assignments", headers=as_user(user)).json()["assignments"], user
+    mine = [
+        view
+        for view in demo.get("/api/projects", headers=as_user("u_tomek")).json()["projects"]
+        if view["project"]["owner"]["id"] == "u_tomek"
+    ]
+    assert mine and mine[0]["requests"]
+
     follow_ups = demo.get("/api/follow-ups", headers=as_user("u_tomek")).json()
     assert any(item["roles_swapped"] is True for item in follow_ups["suggestions"])
 
