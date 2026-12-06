@@ -19,7 +19,6 @@ import { useSession } from '../../app/session.tsx'
 import { Button, Icon, Notice, SelectField, StepperField, Tag, TextField } from '../ui/index.ts'
 import { shortPlace } from './place.ts'
 import { PersonAvatar, PersonName } from './Polsl.tsx'
-import { PresetThumb } from './PresetThumb.tsx'
 import { RouteView } from './RouteView.tsx'
 import { StatusIcon } from './StatusIcon.tsx'
 import { TimelineView } from './TimelineView.tsx'
@@ -68,7 +67,6 @@ function windowSchedule(plan: Plan, taken: TakenSlot[], extra: ScheduleItem[] = 
 function Head({ plan, mine, headingId }: { plan: Plan; mine?: boolean; headingId: string }) {
   return (
     <header className="fzw__head">
-      <PresetThumb tag={plan.actionTag} mode={plan.mode} />
       <div className="fzw__titles">
         <p className="fzw__who">
           {mine ? (
@@ -381,7 +379,10 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
       ) : null}
       <Room plan={plan} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
       {plan.mode === 'TOGETHER' && !open ? (
-        <TimelineView schedule={windowSchedule(plan, w.taken)} windowEnd={windowEnd(plan)} />
+        <details className="fzw__more">
+          <summary>Pokaż oś czasu</summary>
+          <TimelineView schedule={windowSchedule(plan, w.taken)} windowEnd={windowEnd(plan)} />
+        </details>
       ) : null}
       <TtlCountdown acceptUntil={plan.acceptUntil} />
 
@@ -561,7 +562,12 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
     <article className={`fzw fzw--mine fzw--${plan.mode.toLowerCase()}`} aria-labelledby={headingId}>
       <Head plan={plan} mine headingId={headingId} />
       <Room plan={plan} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
-      {plan.mode === 'TOGETHER' ? <TimelineView schedule={schedule} windowEnd={windowEnd(plan)} /> : null}
+      {plan.mode === 'TOGETHER' ? (
+        <details className="fzw__more">
+          <summary>Pokaż oś czasu</summary>
+          <TimelineView schedule={schedule} windowEnd={windowEnd(plan)} />
+        </details>
+      ) : null}
       <TtlCountdown acceptUntil={plan.acceptUntil} />
 
       <section className="fzw-reqs" aria-label={`Prośby o dołączenie: ${plan.title}`}>

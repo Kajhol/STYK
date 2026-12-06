@@ -12,6 +12,7 @@ export function TileShelf({
   lead,
   action,
   level = 2,
+  wide,
   children,
 }: {
   title: string
@@ -19,6 +20,8 @@ export function TileShelf({
   lead?: ReactNode
   action?: ReactNode
   level?: 2 | 3
+  /** Szersze karty (np. okienka fuzji z formularzem). */
+  wide?: boolean
   children: ReactNode
 }) {
   const id = useId()
@@ -31,12 +34,16 @@ export function TileShelf({
     el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: reduce ? 'auto' : 'smooth' })
   }
   return (
-    <section className="tshelf" aria-labelledby={id}>
+    <section className={wide ? 'tshelf tshelf--wide' : 'tshelf'} aria-labelledby={id}>
       <div className="tshelf__head">
         <div className="tshelf__titles">
           <H id={id} className="tshelf__title">
             {title}
-            {count !== undefined ? <span className="tshelf__count">{count}</span> : null}
+            {count !== undefined ? (
+              <span className="tshelf__count" aria-hidden="true">
+                {count}
+              </span>
+            ) : null}
           </H>
           {lead ? <p className="muted">{lead}</p> : null}
         </div>
