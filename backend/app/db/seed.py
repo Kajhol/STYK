@@ -17,7 +17,7 @@ from datetime import datetime, timedelta
 from app import clock
 from app.ai import interests
 from app.campus.data import CAMPUS_MAP
-from app.db import projects, store
+from app.db import projects, seed_bulk, store
 from app.engine import cluster, fusion
 from app.engine.graph import CampusGraph
 from app.engine.model import (
@@ -1304,6 +1304,9 @@ def reset_showcase(conn: sqlite3.Connection, t: datetime) -> None:
             projects.set_request_status(conn, rid, status, at(decided_m))
 
     _showcase_full_tabs(conn, graph, t)
+
+    # 6. Duży zestaw do oceny wyglądu list: po 10–15 pozycji w Radarze, Fuzjach i Projektach (seed_bulk.py).
+    seed_bulk.seed_bulk(conn, t, graph, COMMUNITY, _seed_engine_assignment, _route_base_end)
 
 
 def _insert_past_need(conn: sqlite3.Connection, need: dict, at) -> None:
