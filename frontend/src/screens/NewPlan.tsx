@@ -10,18 +10,18 @@ import { ModePicker } from '../components/domain/ModePicker.tsx'
 import { CampusMap } from '../components/domain/CampusMap.tsx'
 import { PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { RouteEditor } from '../components/domain/RouteEditor.tsx'
-import { Button, CheckboxField, ErrorState, Icon, LoadingState, Notice, SelectField, Tag, TextField } from '../components/ui/index.ts'
+import { Button, CheckboxField, ErrorState, Icon, LoadingState, Notice, SelectField, Tag, TextField, ToggleChip } from '../components/ui/index.ts'
 import { MODE_LABEL, MODE_TONE } from '../api/format.ts'
 import './screens.css'
 
-const minutesFromNow = (n: number) => new Date(Date.now() + n * 60_000).toISOString()
+const minutesFromNow = (n: number, baseNow: Date) => new Date(baseNow.getTime() + n * 60_000).toISOString()
 const addMinutes = (iso: string, n: number) => new Date(new Date(iso).getTime() + n * 60_000).toISOString()
 
 /** Together: ile trwa bazowa czynność gospodarza (backend: koniec po starcie, najwyżej 12 godz.). */
 const DURATION_MIN = 5
 const DURATION_MAX = 720
 
-type FormErrors = { title?: string; budget?: string; route?: string; duration?: string; caps?: string }
+type FormErrors = { title?: string; budget?: string; route?: string; duration?: string; caps?: string; maxCost?: string }
 
 /** Pola z 400 VALIDATION (`details.fields`) → pola formularza. */
 const SERVER_FIELDS: Record<string, keyof FormErrors> = {
@@ -30,6 +30,7 @@ const SERVER_FIELDS: Record<string, keyof FormErrors> = {
   place_ids: 'route',
   base_end_at: 'duration',
   capability_tags: 'caps',
+  max_cost_grosz: 'maxCost',
 }
 
 /** Zdolności do wyboru: z wybranego presetu, a bez szablonu z presetów w tym samym trybie (katalog serwera). */
@@ -62,10 +63,12 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
   const [ttl, setTtl] = useState(15)
   const [duration, setDuration] = useState(45)
   const [maxRequests, setMaxRequests] = useState(3)
+  const [maxCostZl, setMaxCostZl] = useState(initial?.id === 'zakupy' ? '30' : '0')
   const [caps, setCaps] = useState<string[]>(initial?.capabilities.map((c) => c.tag) ?? [])
   const [conditions, setConditions] = useState<string[]>(CONDITIONS)
   const [placeId, setPlaceId] = useState(initial?.placeIds[0] ?? places[0].id)
   const [route, setRoute] = useState<string[]>(initial?.mode === 'ALONG' ? initial.placeIds : ['akademik', 'wydzial'])
+  const [detours, setDetours] = useState<string[]>([])
   const [errors, setErrors] = useState<FormErrors>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -98,6 +101,8 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
     setPresetId(id)
     setExtraCaps([])
     setHints({})
+    setDetours([])
+    setMaxCostZl(id === 'zakupy' ? '30' : '0')
     const p = presets.find((x) => x.id === id)
     if (!p) return
     setMode(p.mode)
@@ -122,6 +127,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
 
   async function submit(e: FormEvent) {
     e.preventDefault()
+    const costZl = Number(maxCostZl.replace(',', '.'))
     const next: FormErrors = {
       title: title.trim() ? undefined : 'Napisz, co i tak robisz.',
       budget: budget >= 0 && budget <= 60 ? undefined : 'Limit od 0 do 60 minut.',
@@ -131,13 +137,15 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
           ? `Od ${DURATION_MIN} do ${DURATION_MAX} minut.`
           : undefined,
       caps: chosenCaps.length ? undefined : 'Wybierz, w czym możesz pomóc.',
+      maxCost: Number.isFinite(costZl) && costZl >= 0 && costZl <= 1000 ? undefined : 'Podaj kwotę od 0 do 1000 zł.',
     }
     setErrors(next)
     if (Object.values(next).some(Boolean)) return
     setBusy(true)
     setError(undefined)
     try {
-      const startAt = minutesFromNow(inMinutes)
+      const startAt = minutesFromNow(inMinutes, api.now?.() ?? new Date())
+      const allowedDetourPlaceIds = mode === 'ALONG' ? detours.filter((id) => !route.includes(id)) : []
       const plan = await api.createPlan(userId, {
         mode,
         presetId: presetId || undefined,
@@ -145,11 +153,12 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
         startAt,
         baseEndAt: mode === 'TOGETHER' ? addMinutes(startAt, duration) : undefined,
         placeIds: mode === 'ALONG' ? route : [placeId],
+        allowedDetourPlaceIds,
         capabilityTags: chosenCaps,
         extraBudgetMinutes: budget,
         ttlMinutes: ttl,
         maxRequests,
-        maxCostGrosz: 0,
+        maxCostGrosz: Math.round(costZl * 100),
         conditions,
       })
       navigate(`/radar/plan/${plan.id}`, { state: { created: true } })
@@ -172,6 +181,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
 
   const byId = (id: string) => places.find((p) => p.id === id)
   const routePlaces = route.map(byId).filter((p): p is Place => Boolean(p))
+  const detourChoices = places.filter((p) => !route.includes(p.id) && (!p.id.startsWith('b') || detours.includes(p.id)))
   const spot = byId(placeId)
 
   return (
@@ -240,7 +250,22 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
         ) : null}
 
         {mode === 'ALONG' ? (
-          <RouteEditor places={places} value={route} onChange={setRoute} error={errors.route} />
+          <>
+            <RouteEditor places={places} value={route} onChange={setRoute} error={errors.route} />
+            {detourChoices.length ? (
+              <fieldset className="plain-fieldset">
+                <legend className="field__label">Dopuszczalne odbicia po drodze (opcjonalnie)</legend>
+                <p className="field__hint">Punkty spoza trasy bazowej, na które możesz zajrzeć w limicie czasu.</p>
+                <div className="cluster">
+                  {detourChoices.map((p) => (
+                    <ToggleChip key={p.id} pressed={detours.includes(p.id)} onClick={() => setDetours(toggle(detours, p.id))}>
+                      {p.label}
+                    </ToggleChip>
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
+          </>
         ) : (
           <SelectField label="Miejsce (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
             {places.map((p) => (
@@ -319,13 +344,23 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
             onChange={(e) => setTtl(e.target.valueAsNumber || 15)}
           />
         </div>
-        <SelectField label="Ile osób najwyżej" value={maxRequests} onChange={(e) => setMaxRequests(Number(e.target.value))}>
-          {[1, 2, 3, 4].map((n) => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </SelectField>
+        <div className="add-form__row add-form__row--2">
+          <SelectField label="Ile osób najwyżej" value={maxRequests} onChange={(e) => setMaxRequests(Number(e.target.value))}>
+            {[1, 2, 3, 4].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </SelectField>
+          <TextField
+            label="Limit wydatków przy okazji (zł)"
+            hint="0, jeśli tylko odbierasz opłacone rzeczy."
+            inputMode="decimal"
+            value={maxCostZl}
+            error={errors.maxCost}
+            onChange={(e) => setMaxCostZl(e.target.value)}
+          />
+        </div>
 
         <fieldset className="plain-fieldset">
           <legend className="field__label">Warunki</legend>
@@ -403,6 +438,12 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
               {maxRequests} {maxRequests === 1 ? 'osoba' : 'osoby'}
             </dd>
           </div>
+          {Number(maxCostZl.replace(',', '.')) > 0 ? (
+            <div>
+              <dt>Limit wydatków</dt>
+              <dd>{maxCostZl} zł</dd>
+            </div>
+          ) : null}
         </dl>
       </aside>
     </div>

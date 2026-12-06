@@ -8,9 +8,10 @@ czego ktoś inny potrzebuje:
 - **Fusion Along**: „pomogę Ci po drodze”. Idziesz na ksero, a silnik dobiera drobne potrzeby po trasie w Twoim limicie dodatkowych minut.
 - **Fusion Together**: „użyjmy tego razem”. Szyjesz o 18:00, a ktoś w tym czasie naprawi spodnie na Twojej maszynie.
 - **Role Switch**: po wykonanej pomocy i obustronnej zgodzie silnik szuka kolejnej okazji, w której role się odwracają.
+- **Projekty (P1)**: zakładka do szukania ludzi do projektów technicznych (CAD i druk 3D, programowanie, elektronika) na kampusie.
 
 Koncept i specyfikacja: [docs/FUSION_Concept.md](docs/FUSION_Concept.md) (nazwa robocza w dokumencie: FUSION; produkt to STYK).
-Dane demo są fikcyjne. _(Opis produktu i pitch uzupełni A na koniec hackathonu.)_
+Dane demo są fikcyjne.
 
 ## Stack
 
@@ -64,7 +65,7 @@ npm install
 npm run dev
 ```
 
-Otwórz <http://localhost:5173>. Zobaczysz ekran Start z kontami demo (dane fikcyjne; do czasu podpięcia API front działa na fixtures).
+Otwórz <http://localhost:5173>. Zobaczysz ekran **Twój dzień** z kontami demo (dane fikcyjne; domyślnie aplikacja łączy się z backendem przez proxy Vite `/api`, a tryb atrapy włącza jawnie `VITE_API_MODE=fixture`).
 Vite przekazuje `/api` i `/health` do backendu na `:8000`, więc nic nie trzeba konfigurować.
 
 ### Jeden serwer (np. na demo)
@@ -82,7 +83,13 @@ Skopiuj `.env.example` do `.env` w katalogu głównym (opcjonalnie, domyślne wa
 Backend sam wczytuje `.env`; zmienne ustawione w terminalu mają pierwszeństwo.
 
 Na demo ustaw stały zegar, żeby dane seed nie były przeterminowane:
-`STYK_NOW=2026-12-06T08:00:00+01:00`. Aktualny zegar i tryb demo zwraca <http://localhost:8000/api/meta>.
+`STYK_NOW=2026-12-06T10:00:00+01:00`. Aktualny zegar i tryb demo zwraca <http://localhost:8000/api/meta>.
+
+Szybka kontrola przed prezentacją (przy uruchomionym backendzie i zbudowanym `frontend/dist`):
+
+```bash
+cd backend && python -m app.demo_check
+```
 
 ## Testy
 

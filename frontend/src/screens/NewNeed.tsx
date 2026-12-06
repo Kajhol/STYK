@@ -11,9 +11,9 @@ import { Button, ErrorState, Icon, LoadingState, Notice, SelectField, Tag, TextA
 import './screens.css'
 
 /** Dzisiejsza (albo jutrzejsza, day = 1) data z godziną „HH:MM” (czas lokalny) jako ISO z offsetem. */
-function todayAt(hhmm: string, day = 0): string {
+function todayAt(hhmm: string, day = 0, baseNow = new Date()): string {
   const [h, m] = hhmm.split(':').map(Number)
-  const d = new Date()
+  const d = new Date(baseNow.getTime())
   d.setDate(d.getDate() + day)
   d.setHours(h, m, 0, 0)
   return d.toISOString()
@@ -21,10 +21,10 @@ function todayAt(hhmm: string, day = 0): string {
 const pad = (n: number) => String(n).padStart(2, '0')
 const DAY_LABEL = ['dziś', 'jutro'] as const
 /** Godzina „HH:MM” i dzień (0 dziś, 1 jutro) z czasu ISO, w strefie przeglądarki. */
-function splitIso(iso: string): { hhmm: string; day: number } {
+function splitIso(iso: string, baseNow = new Date()): { hhmm: string; day: number } {
   const d = new Date(iso)
   const midnight = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
-  const day = Math.round((midnight(d) - midnight(new Date())) / 86_400_000)
+  const day = Math.round((midnight(d) - midnight(baseNow)) / 86_400_000)
   return { hhmm: `${pad(d.getHours())}:${pad(d.getMinutes())}`, day: Math.min(Math.max(day, 0), 1) }
 }
 
@@ -38,12 +38,12 @@ const FIELD_LABEL: Record<SuggestionField, string> = {
   serviceMinutes: 'czas obsługi',
   maxCostGrosz: 'koszt',
 }
-/** „HH:MM” za `min` minut, ale najpóźniej 23:59 dziś: wieczorem domyślne okno nie może przejść przez północ. */
-function nowPlus(min: number): string {
-  const now = new Date()
-  const d = new Date(now.getTime() + min * 60_000)
-  if (d.getDate() !== now.getDate()) return '23:59'
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+/** „HH:MM” za `min` minut oraz informacja, czy okno przeszło przez północ na kolejny dzień. */
+function nowPlus(min: number, baseNow = new Date()): { hhmm: string; crossedDay: boolean } {
+  const d = new Date(baseNow.getTime() + min * 60_000)
+  const crossedDay =
+    d.getFullYear() !== baseNow.getFullYear() || d.getMonth() !== baseNow.getMonth() || d.getDate() !== baseNow.getDate()
+  return { hhmm: `${pad(d.getHours())}:${pad(d.getMinutes())}`, crossedDay }
 }
 
 const TAG_LABEL: Record<string, string> = {
@@ -66,36 +66,66 @@ const ASSIST_MIN_CHARS = 8
 const LETTERS = ['A', 'B', 'C']
 
 /** Krótki opis propozycji z jej pól (nie z tekstu LLM): rodzaj pomocy, tryb, miejsce, termin. */
-function describe(s: NeedSuggestion, places: Place[]): string {
+function describe(s: NeedSuggestion, places: Place[], baseNow: Date): string {
   const d = s.draft
   const what = d.requiredTags.length ? d.requiredTags.map((t) => TAG_LABEL[t] ?? t).join(' + ') : 'bez kategorii'
   const how = d.allowedModes.length === 1 ? MODE_LABEL[d.allowedModes[0]].toLowerCase() : 'po drodze lub razem'
   const where = places.find((p) => p.id === d.placeId)?.label
-  const end = splitIso(d.deadlineAt)
+  const end = splitIso(d.deadlineAt, baseNow)
   return [what, how, where, `do ${end.hhmm} ${DAY_LABEL[end.day]}`].filter(Boolean).join(' · ')
+}
+
+export type QuickNeedTemplate = {
+  title: string
+  requiredTags: string[]
+  allowedModes: Mode[]
+  placeId: string
+  handoverPlaceId?: string | null
+  serviceMinutes?: number
 }
 
 function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   const api = useApi()
   const { userId } = useSession()
   const navigate = useNavigate()
-  // Skrót „Znowu: …” ze Startu: formularz jak ostatnio (te same pola, dzisiejszy termin). Nic nie jest wysyłane.
-  const template = (useLocation().state as { template?: Need } | null)?.template
-  const [title, setTitle] = useState(template?.title ?? '')
-  const [chosenTags, setChosenTags] = useState<string[]>(template?.requiredTags ?? [])
+  const [baseNow] = useState(() => api.now?.() ?? new Date())
+  // Skrót „Znowu: …” albo szybka potrzeba ze Startu: formularz wypełniony, nic nie jest wysyłane.
+  const navState = useLocation().state as { template?: Need; quickNeed?: QuickNeedTemplate } | null
+  const template = navState?.template
+  const quickNeed = navState?.quickNeed
+  const [title, setTitle] = useState(template?.title ?? quickNeed?.title ?? '')
+  const [chosenTags, setChosenTags] = useState<string[]>(template?.requiredTags ?? quickNeed?.requiredTags ?? [])
   const tags = [...new Set([...presets.flatMap((p) => p.tags), ...chosenTags])]
-  const [modes, setModes] = useState<Mode[]>(template?.allowedModes ?? ['ALONG', 'TOGETHER'])
-  const [placeId, setPlaceId] = useState(() => places.find((p) => p.id === template?.servicePlace?.id)?.id ?? places[0].id)
+  const [modes, setModes] = useState<Mode[]>(template?.allowedModes ?? quickNeed?.allowedModes ?? ['ALONG', 'TOGETHER'])
+  const [placeId, setPlaceId] = useState(
+    () =>
+      places.find((p) => p.id === (template?.servicePlace?.id ?? quickNeed?.placeId))?.id ??
+      places[0].id,
+  )
+  const [handoverPlaceId, setHandoverPlaceId] = useState<string>(() => {
+    const id = template?.handoverPlace?.id ?? quickNeed?.handoverPlaceId ?? ''
+    return id && places.some((p) => p.id === id) ? id : ''
+  })
+  const defaultEnd = nowPlus(180, baseNow)
+  const defaultDay = defaultEnd.crossedDay ? 1 : 0
+  const [day, setDay] = useState(defaultDay)
   const [from, setFrom] = useState(() => {
-    const start = template ? splitIso(template.earliestAt).hhmm : ''
-    return start > nowPlus(0) ? start : nowPlus(0)
+    if (template) {
+      const s = splitIso(template.earliestAt, baseNow)
+      const nowHhmm = nowPlus(0, baseNow).hhmm
+      return s.hhmm > nowHhmm ? s.hhmm : nowHhmm
+    }
+    return defaultDay === 1 ? '09:00' : nowPlus(0, baseNow).hhmm
   })
   const [to, setTo] = useState(() => {
-    const end = template ? splitIso(template.deadlineAt).hhmm : ''
-    return end > nowPlus(0) ? end : nowPlus(180)
+    if (template) {
+      const e = splitIso(template.deadlineAt, baseNow)
+      const nowHhmm = nowPlus(0, baseNow).hhmm
+      return e.hhmm > nowHhmm ? e.hhmm : nowPlus(180, baseNow).hhmm
+    }
+    return defaultDay === 1 ? '12:00' : defaultEnd.hhmm
   })
-  const [day, setDay] = useState(0)
-  const [service, setService] = useState(template?.serviceMinutes ?? 10)
+  const [service, setService] = useState(template?.serviceMinutes ?? quickNeed?.serviceMinutes ?? 10)
   const [cost, setCost] = useState('0')
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
@@ -126,11 +156,13 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   function applySuggestion(result: NeedSuggestion) {
     // Propozycja jest kompletna: ustawiamy wszystkie pola, żeby wybór B po A nie zostawił resztek A.
     const d = result.draft
+    const currentNow = api.now?.() ?? new Date()
     setChosenTags(d.requiredTags)
     setModes(d.allowedModes)
     if (d.placeId && places.some((p) => p.id === d.placeId)) setPlaceId(d.placeId)
-    const start = splitIso(d.earliestAt)
-    const end = splitIso(d.deadlineAt)
+    setHandoverPlaceId(d.handoverPlaceId && places.some((p) => p.id === d.handoverPlaceId) ? d.handoverPlaceId : '')
+    const start = splitIso(d.earliestAt, currentNow)
+    const end = splitIso(d.deadlineAt, currentNow)
     setDay(end.day)
     setFrom(start.day === end.day ? start.hhmm : '06:00')
     setTo(end.hhmm)
@@ -156,15 +188,20 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
     setBusy(true)
     setError(undefined)
     try {
+      const currentNow = api.now?.() ?? new Date()
+      const costGrosz = Math.round(costZl * 100)
+      const handover = modes.includes('ALONG') && handoverPlaceId && handoverPlaceId !== placeId ? handoverPlaceId : null
       const need = await api.createNeed(userId, {
         title,
         requiredTags: chosenTags,
         allowedModes: modes,
         placeId,
-        earliestAt: todayAt(from, day),
-        deadlineAt: todayAt(to, day),
+        handoverPlaceId: handover,
+        earliestAt: todayAt(from, day, currentNow),
+        deadlineAt: todayAt(to, day, currentNow),
         serviceMinutes: service,
-        maxCostGrosz: Math.round(costZl * 100),
+        estimatedCostGrosz: costGrosz,
+        maxCostGrosz: costGrosz,
       })
       navigate(`/radar/potrzeba/${need.id}`)
     } catch (err) {
@@ -176,6 +213,7 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
   const spot = places.find((p) => p.id === placeId)
+  const handoverSpot = modes.includes('ALONG') && handoverPlaceId ? places.find((p) => p.id === handoverPlaceId) : undefined
 
   return (
     <div className="compose">
@@ -209,7 +247,7 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
                 <div className="cluster">
                   {assist.variants!.map((v, i) => (
                     <Button key={LETTERS[i]} variant="secondary" onClick={() => applySuggestion(v)}>
-                      {LETTERS[i]}: {describe(v, places)}
+                      {LETTERS[i]}: {describe(v, places, baseNow)}
                     </Button>
                   ))}
                   <Button variant="ghost" onClick={() => setAssist((prev) => ({ ...prev, dismissed: true }))} aria-label="Odrzuć propozycje">
@@ -273,6 +311,21 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
             </option>
           ))}
         </SelectField>
+        {modes.includes('ALONG') ? (
+          <SelectField
+            label="Gdzie przekazać? (opcjonalnie)"
+            hint="Zostaw puste, jeśli przekazanie ma być w punkcie odbioru."
+            value={handoverPlaceId}
+            onChange={(e) => setHandoverPlaceId(e.target.value)}
+          >
+            <option value="">W miejscu odbioru (bez przenoszenia)</option>
+            {places.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </SelectField>
+        ) : null}
 
         <SelectField label="Dzień" value={String(day)} onChange={(e) => setDay(Number(e.target.value))}>
           <option value="0">Dziś</option>
@@ -324,10 +377,14 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
         </div>
         <CampusMap
           places={places}
-          markers={spot ? [{ place: spot, kind: 'need' as const }] : []}
+          lines={spot && handoverSpot && handoverSpot.id !== spot.id ? [{ mode: 'ALONG', stops: [spot, handoverSpot] }] : []}
+          markers={[
+            ...(spot ? [{ place: spot, kind: 'need' as const }] : []),
+            ...(handoverSpot && handoverSpot.id !== spot?.id ? [{ place: handoverSpot, kind: 'extra' as const }] : []),
+          ]}
           onSelectPlace={setPlaceId}
           selectHint="Kliknij budynek na mapie, aby wybrać miejsce."
-          summary={`Podgląd miejsca: ${spot?.label ?? 'nie wybrano'}.`}
+          summary={`Podgląd miejsca: ${spot?.label ?? 'nie wybrano'}${handoverSpot && handoverSpot.id !== spot?.id ? `, przekazanie: ${handoverSpot.label}` : ''}.`}
         />
         <dl className="preview__facts">
           <div>
@@ -337,6 +394,12 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
               {from}–{to}
             </dd>
           </div>
+          {handoverSpot && handoverSpot.id !== spot?.id ? (
+            <div>
+              <dt>Przekazanie</dt>
+              <dd>{handoverSpot.label}</dd>
+            </div>
+          ) : null}
           <div>
             <dt>Obsługa</dt>
             <dd>{service} min, szacunek</dd>

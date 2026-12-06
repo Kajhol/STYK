@@ -82,7 +82,7 @@ function NeedCard({ n, m }: { n: Need; m?: NeedMatches }) {
 
 /** Radar: Twoje plany i potrzeby z odpowiedzią silnika od razu na karcie. */
 export function Radar() {
-  usePageTitle('Fusion Radar')
+  usePageTitle('Radar')
   const api = useApi()
   const { userId } = useSession()
   const home = useAsync(() => api.getHome(userId), `home-${userId}`)
@@ -96,7 +96,7 @@ export function Radar() {
   return (
     <div className="page">
       <header className="page-head">
-        <h1>Fusion Radar</h1>
+        <h1>Radar</h1>
         <p className="page-head__lead">Co silnik znalazł dla Twoich planów i potrzeb. Otwórz kartę, żeby zobaczyć trasę, czas i wybrać.</p>
       </header>
       {home.status === 'loading' ? <LoadingState /> : null}

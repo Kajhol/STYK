@@ -6,17 +6,35 @@ Zasady (FUSION_Concept §4.5 TTL po stronie serwera, §6 daty ISO 8601):
 - nigdy ``datetime.now()`` bez strefy; zawsze ``clock.now()``, żeby działał zegar demo (STYK_NOW).
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from app import config
 
+_demo_offset_minutes: int = 0
+
+
+def demo_offset_minutes() -> int:
+    return _demo_offset_minutes
+
+
+def advance_demo_minutes(delta: int) -> int:
+    global _demo_offset_minutes
+    _demo_offset_minutes += delta
+    return _demo_offset_minutes
+
+
+def reset_demo_offset() -> None:
+    global _demo_offset_minutes
+    _demo_offset_minutes = 0
+
 
 def now() -> datetime:
-    """Aktualny czas aplikacji w UTC. Respektuje zegar demo ``STYK_NOW``."""
-    if config.NOW_OVERRIDE:
-        return parse_iso(config.NOW_OVERRIDE)
-    return datetime.now(UTC)
+    """Aktualny czas aplikacji w UTC. Respektuje zegar demo ``STYK_NOW`` i przesunięcie sceniczne."""
+    base = parse_iso(config.NOW_OVERRIDE) if config.NOW_OVERRIDE else datetime.now(UTC)
+    if _demo_offset_minutes:
+        return base + timedelta(minutes=_demo_offset_minutes)
+    return base
 
 
 def parse_iso(value: str) -> datetime:

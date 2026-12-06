@@ -201,7 +201,7 @@ export function PlanRadar() {
   const placesRes = useAsync(() => api.listPlaces(), 'places')
   const places = placesRes.status === 'success' ? placesRes.data : []
   const m = res.status === 'success' ? res.data : undefined
-  usePageTitle(m ? `Radar: ${m.plan.title}` : 'Fusion Radar')
+  usePageTitle(m ? `Radar: ${m.plan.title}` : 'Radar')
 
   const isHost = m?.plan.hostId === userId
   const candidates = m ? m.alternatives.flatMap((o) => o.needs) : []
@@ -221,6 +221,35 @@ export function PlanRadar() {
     }
   }
 
+  async function allowDetourFor(placeIds: string[]) {
+    if (!m || !api.patchPlan) return
+    setBusy(true)
+    setError(undefined)
+    try {
+      const current = m.plan.allowedDetourPlaces?.map((p) => p.id) ?? []
+      const next = Array.from(new Set([...current, ...placeIds]))
+      await api.patchPlan(userId, m.plan.id, { version: m.plan.version, allowedDetourPlaceIds: next })
+      res.reload()
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function cancelPlan() {
+    if (!m || !api.patchPlan) return
+    setBusy(true)
+    setError(undefined)
+    try {
+      await api.patchPlan(userId, m.plan.id, { version: m.plan.version, status: 'CANCELLED' })
+      navigate('/radar')
+    } catch (err) {
+      setError((err as Error).message)
+      setBusy(false)
+    }
+  }
+
   return (
     <div className="page">
       <Link to="/radar" className="back-link">
@@ -228,13 +257,13 @@ export function PlanRadar() {
       </Link>
       {res.status === 'loading' && !m ? (
         <>
-          <h1 className="visually-hidden">Fusion Radar</h1>
+          <h1 className="visually-hidden">Radar</h1>
           <LoadingState label="Szukam dopasowań…" lines={5} />
         </>
       ) : null}
       {res.status === 'error' ? (
         <>
-          <h1>Fusion Radar</h1>
+          <h1>Radar</h1>
           <ErrorState onRetry={res.reload}>{res.error.message}</ErrorState>
         </>
       ) : null}
@@ -298,16 +327,32 @@ export function PlanRadar() {
               <Card className="stack radar__why">
                 <h2>Dlaczego nie</h2>
                 <ul role="list" className="rejected">
-                  {m.rejected.map((r) => (
-                    <li key={r.need.id}>
-                      <p className="rejected__title">
-                        <PersonName name={r.need.requesterName} affiliation={r.need.requesterAffiliation} />: {r.need.title}
-                      </p>
-                      <p>
-                        <Tag>{REJECTION_LABEL[r.code]}</Tag> <span className="muted">{r.reason}</span>
-                      </p>
-                    </li>
-                  ))}
+                  {m.rejected.map((r) => {
+                    const detourIds = [r.need.servicePlace?.id, r.need.handoverPlace?.id].filter(
+                      (pid): pid is string => Boolean(pid && !m.plan.places.some((p) => p.id === pid)),
+                    )
+                    return (
+                      <li key={r.need.id}>
+                        <p className="rejected__title">
+                          <PersonName name={r.need.requesterName} affiliation={r.need.requesterAffiliation} />: {r.need.title}
+                        </p>
+                        <p>
+                          <Tag>{REJECTION_LABEL[r.code]}</Tag> <span className="muted">{r.reason}</span>
+                        </p>
+                        {r.code === 'PLACE_NOT_ALLOWED' && isHost && m.plan.status === 'OPEN' && api.patchPlan && detourIds.length ? (
+                          <div className="actions">
+                            <Button
+                              variant="secondary"
+                              disabled={busy}
+                              onClick={() => void allowDetourFor(detourIds)}
+                            >
+                              Dopuść przystanek: {r.need.servicePlace?.label}
+                            </Button>
+                          </div>
+                        ) : null}
+                      </li>
+                    )
+                  })}
                 </ul>
               </Card>
             ) : null}
@@ -342,6 +387,11 @@ export function PlanRadar() {
                   <Button onClick={() => void propose()} disabled={busy || selected.length === 0 || overBudget} block>
                     {busy ? 'Wysyłam…' : `Zaproponuj fuzję (${needsCount(selected.length)})`}
                   </Button>
+                  {m.plan.status === 'OPEN' && api.patchPlan ? (
+                    <Button variant="ghost" disabled={busy} onClick={() => void cancelPlan()} block>
+                      Anuluj plan
+                    </Button>
+                  ) : null}
                   <p className="muted">Każda osoba musi się zgodzić. Nie musisz przyjmować żadnej potrzeby.</p>
                 </Card>
               ) : (

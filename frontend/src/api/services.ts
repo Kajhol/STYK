@@ -1,4 +1,5 @@
 import type {
+  AppMeta,
   Assignment,
   CampusMapData,
   AuthProviders,
@@ -34,9 +35,15 @@ import type {
 export interface StykApi {
   /** Dane syntetyczne z fixtures (true) vs prawdziwe HTTP API (false). */
   readonly demo: boolean
+  /** Aktualny czas aplikacji zsynchronizowany z serwerem (albo zegarem testu). */
+  now?(): Date
+  /** GET /meta — zegar serwera, tryb demo i dostępność LLM. */
+  getMeta?(): Promise<AppMeta>
   listDemoUsers(): Promise<DemoUser[]>
   /** POST /demo/reset — przywraca początkowe dane scenariuszy demo A i B. */
   resetDemo?(): Promise<void>
+  /** POST /demo/clock — przesuwa zegar demo pod pokaz wygaśnięcia TTL. */
+  shiftDemoClock?(deltaMinutes: number, reset?: boolean): Promise<{ now: string; offsetMinutes: number }>
   /**
    * Logowanie kontem Polsl (Microsoft). Tylko w HTTP API; atrapa ich nie ma, więc UI pokazuje same konta demo.
    * GET /auth/providers — czy serwer ma skonfigurowane logowanie.
@@ -57,8 +64,16 @@ export interface StykApi {
   getHome(userId: string): Promise<Home>
   /** POST /plans */
   createPlan(userId: string, draft: PlanDraft): Promise<Plan>
+  /** PATCH /plans/{id} — zmiana limitów, dopuszczonych przystanków albo anulowanie planu. */
+  patchPlan?(
+    userId: string,
+    planId: string,
+    patch: { version: number; extraBudgetMinutes?: number; maxCostGrosz?: number; allowedDetourPlaceIds?: string[]; status?: 'CANCELLED' },
+  ): Promise<Plan>
   /** POST /needs */
   createNeed(userId: string, draft: NeedDraft): Promise<Need>
+  /** PATCH /needs/{id} — anulowanie otwartej potrzeby. */
+  cancelNeed?(userId: string, needId: string, version: number): Promise<Need>
   /**
    * POST /ai/need-draft — asystent wpisu: szkic potrzeby z luźnego opisu (AI-1).
    * Opcjonalne: atrapa go nie ma, więc UI pokazuje asystenta tylko przy prawdziwym API.

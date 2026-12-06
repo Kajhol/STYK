@@ -221,3 +221,22 @@ def test_patch_need_deadline_changes_result(demo):
     body = demo.get("/api/plans/together_01/matches", headers=OLA).json()
     assert body["best"]["need_ids"] == ["pants_01"]
     assert [(r["need"]["id"], r["code"]) for r in body["rejected"]] == [("pocket_01", "TIME_WINDOW")]
+
+
+def test_patch_plan_allowed_detours_enables_previously_outside_need(demo):
+    patched = demo.patch(
+        "/api/plans/along_01",
+        json={"version": 1, "allowed_detour_place_ids": ["paczkomat"]},
+        headers=TOMEK,
+    )
+    assert patched.status_code == 200
+    assert patched.json()["plan"]["allowed_detour_place_ids"] == ["paczkomat"]
+    # Z budżetem 8 min paczkomat nie jest już odrzucany za punkt spoza trasy (tylko OVER_BUDGET).
+    at_8 = demo.get("/api/plans/along_01/matches", headers=TOMEK).json()
+    parcel_rej = next(r for r in at_8["rejected"] if r["need"]["id"] == "parcel_01")
+    assert parcel_rej["code"] == "OVER_BUDGET"
+    # Po zwiększeniu limitu do 15 min paczkomat staje się wykonalną alternatywą (brak PLACE_NOT_ALLOWED).
+    matches = demo.get("/api/plans/along_01/matches?extra_budget_minutes=15", headers=TOMEK).json()
+    alt_ids = [opt["need_ids"][0] for opt in matches["alternatives"]]
+    assert "parcel_01" in alt_ids
+    assert all(r["code"] != "PLACE_NOT_ALLOWED" for r in matches["rejected"])
