@@ -48,6 +48,26 @@ def demo_reset(conn: Conn) -> dict:
     }
 
 
+@router.post("/showcase")
+def demo_showcase(conn: Conn) -> dict:
+    """Bogaty seed kampusu: scenariusze A/B + pełne zakładki Fuzje, Powtórka, Radar i Projekty."""
+    if not config.DEMO_MODE:
+        raise forbidden("Reset danych jest dostępny tylko w trybie demo.")
+    clock.reset_demo_offset()
+    t = seed.seed_time(clock.now())
+    with db.transaction(conn):
+        seed.reset_showcase(conn, t)
+    return {
+        "ok": True,
+        "reset_at": serialize.iso(t),
+        "seed": "showcase",
+        "users": store.count(conn, "users"),
+        "needs_open": store.count(conn, "needs", "status = 'OPEN'"),
+        "plans_open": store.count(conn, "plans", "status = 'OPEN'"),
+        "projects_open": store.count(conn, "projects", "status = 'OPEN'"),
+    }
+
+
 @router.post("/clock")
 def demo_clock(body: ClockShift) -> dict:
     """Przesunięcie zegara demo pod pokaz wygaśnięcia TTL na żywo (§9A, T07)."""

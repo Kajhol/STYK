@@ -42,6 +42,8 @@ export interface StykApi {
   listDemoUsers(): Promise<DemoUser[]>
   /** POST /demo/reset — przywraca początkowe dane scenariuszy demo A i B. */
   resetDemo?(): Promise<void>
+  /** POST /demo/showcase — wczytuje bogaty kampus demo z pełnymi zakładkami. */
+  loadShowcaseDemo?(): Promise<void>
   /** POST /demo/clock — przesuwa zegar demo pod pokaz wygaśnięcia TTL. */
   shiftDemoClock?(deltaMinutes: number, reset?: boolean): Promise<{ now: string; offsetMinutes: number }>
   /**

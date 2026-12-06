@@ -470,6 +470,12 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
       const res = await request<{ reset_at?: string }>('/api/demo/reset', { method: 'POST' })
       syncClock(res?.reset_at)
     },
+    async loadShowcaseDemo(): Promise<void> {
+      placesCache = null
+      clockOffsetMs = 0
+      const res = await request<{ reset_at?: string }>('/api/demo/showcase', { method: 'POST' })
+      syncClock(res?.reset_at)
+    },
 
     async shiftDemoClock(deltaMinutes: number, reset = false): Promise<{ now: string; offsetMinutes: number }> {
       const res = await request<{ now: string; offset_minutes: number }>('/api/demo/clock', {
