@@ -72,6 +72,14 @@ def run_checks(call: Call) -> list[tuple[bool, str]]:
         status, _ = call("GET", "/api/me/home", None, user)
         check(status == 200, f"Start „Dziś” dla {user}", f"HTTP {status}")
 
+    status, body = call("GET", "/api/ai/interest-fusions", None, "u_kasia")
+    titles = [item["title"] for item in (body or {}).get("interest_fusions", [])]
+    check(
+        status == 200 and bool(titles),
+        f"Fuzja zainteresowań u Kasi ({', '.join(titles) or '-'})",
+        f"HTTP {status}",
+    )
+
     status, body = call("GET", "/", None, None)
     check(status == 200, "Frontend pod / (npm run build)", f"HTTP {status}, zbuduj frontend/dist")
     return results

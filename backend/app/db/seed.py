@@ -15,6 +15,7 @@ import sqlite3
 from datetime import datetime, timedelta
 
 from app import clock
+from app.ai import interests
 from app.campus.data import CAMPUS_MAP
 from app.db import projects, store
 from app.engine import cluster, fusion
@@ -57,6 +58,8 @@ TAG_REQUIREMENTS = (
     ("naprawa_odziezy", "maszyna_do_szycia"),
     ("nauka_gotowania", "gotowanie"),
     ("nauka", "nauka_razem"),
+    # Fuzje zainteresowań (app/ai/interests.py): jawna tabela par, np. outdoor -> fotografia w plenerze.
+    *interests.tag_requirements(),
 )
 
 ODBIOR = {
@@ -87,6 +90,8 @@ GOTOWANIE = {
     "quantity": 1,
     "conditions": "",
 }
+
+PLENER = interests.PAIRS[0].capability  # fotografia + outdoor = „Fotografia w naturze”
 
 PRESETS = (
     {
@@ -223,6 +228,26 @@ PLANS = (
             "Kuchnia wspólna akademika",
         ],
     },
+    # Fuzja zainteresowań: Kasia i tak idzie fotografować w plener (16:00–17:00), a Adam chce wyjść
+    # na dwór. Para fotografia + outdoor z app/ai/interests.py; wykonalność liczy silnik jak w Together.
+    {
+        "id": "together_photo_01",
+        "host_id": "u_kasia",
+        "mode": "TOGETHER",
+        "action_tag": "fotografia",
+        "title": "Fotografuję w plenerze",
+        "start": 6 * 60,
+        "base_end": 7 * 60,
+        "ttl": 5 * 60 + 45,
+        "extra_budget_minutes": 30,
+        "max_requests": 2,
+        "place_ids": ["b33"],
+        "capabilities": [PLENER],
+        "conditions": [
+            "Tylko miejsca publiczne",
+            "Zdjęcia innych osób wyłącznie za ich zgodą",
+        ],
+    },
 )
 
 
@@ -263,6 +288,9 @@ NEEDS = (
     # Role Switch: Ola chce się nauczyć taniego posiłku (jutro 13:00–14:30), pasuje do gotowania Julii.
     _need("cook_need_01", "u_ola", "Chcę nauczyć się taniego posiłku", ["nauka_gotowania"],
           ["TOGETHER"], "kuchnia", None, 27 * 60, 28 * 60 + 30, 20),
+    # Fuzja zainteresowań: Adam lubi naturę i chce wyjść na dwór, pasuje do pleneru Kasi.
+    _need("outdoor_01", "u_adam", "Chcę wyjść na dwór i pobyć w zieleni", ["outdoor"],
+          ["TOGETHER"], "b33", None, 6 * 60, 8 * 60, 30),
     # Brak pasującego planu: stan oczekiwania, nie sztuczny match (§4.1).
     _need("need_lutownica", "u_kasia", "Pożyczyć lutownicę na 30 min", ["lutowanie"],
           ["TOGETHER"], "pracownia", None, 0, 4 * 60, 30),

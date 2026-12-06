@@ -1,4 +1,5 @@
-"""Asystent AI: szkic (AI-1), ukryte zasoby (AI-2), wyjaśnienie (AI-3), „prawie pasuje” (AI-4), nawyki.
+"""Asystent AI: szkic (AI-1), ukryte zasoby (AI-2), wyjaśnienie (AI-3), „prawie pasuje” (AI-4), nawyki,
+fuzje zainteresowań.
 
 Patrz app/ai.
 
@@ -21,6 +22,7 @@ from app.ai.catalog import Catalog, build_catalog
 from app.ai.draft import NeedDraft, draft_variants
 from app.ai.explain import explain
 from app.ai.habits import WINDOW, habits
+from app.ai.interests import pair_for, suggest_pair
 from app.ai.near import near_misses
 from app.ai.offers import offer_hints
 from app.api import matching, serialize
@@ -28,11 +30,13 @@ from app.api.deps import Actor, Conn
 from app.api.errors import forbidden, not_found
 from app.api.validation import Fields
 from app.db import store
-from app.engine.model import Plan, User
+from app.engine.constraints import check_need
+from app.engine.model import Mode, Plan, User
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
 TEXT_LENGTH = 300
+INTEREST_LENGTH = 40
 
 
 class NeedDraftRequest(BaseModel):
@@ -194,3 +198,72 @@ def my_habits(actor: Actor, conn: Conn) -> dict:
         ],
         "window_days": WINDOW.days,
     }
+
+
+class InterestPairRequest(BaseModel):
+    interest_a: str
+    interest_b: str
+
+
+@router.get("/interest-fusions")
+def interest_fusions(actor: Actor, conn: Conn) -> dict:
+    """Fuzje zainteresowań aktora (np. „Fotografia w naturze”), które silnik uznaje za wykonalne.
+
+    Para pochodzi z jawnej tabeli ``app/ai/interests.PAIRS``; wykonalność (tryb, miejsce, czas, limit
+    minut, wygasanie) sprawdza ``check_need`` silnika. Propozycję i zgodę obu stron obsługuje zwykły
+    przepływ fuzji (Radar, POST /api/fusions), tu nic nie jest tworzone.
+    """
+    now = clock.now()
+    world = store.load_world(conn, actor.community_id)
+    plans = [plan for plan in store.list_plans(conn, actor.community_id) if plan.mode is Mode.TOGETHER]
+    needs = store.list_needs(conn, actor.community_id)
+    found = []
+    for plan in plans:
+        for need in needs:
+            if actor.id not in (plan.host_id, need.requester_id) or plan.host_id == need.requester_id:
+                continue
+            pair = pair_for(plan, need)
+            if pair is None or not check_need(plan, need, world, now).ok:
+                continue
+            found.append(
+                {
+                    "title": pair.title,
+                    "reason": pair.reason,
+                    "interests": [pair.host_tag, pair.guest_tag],
+                    "role": "host" if actor.id == plan.host_id else "guest",
+                    "plan": serialize.plan_json(plan, world, now),
+                    "need": serialize.need_json(need, world, now),
+                    "source": "table",
+                }
+            )
+    return {"interest_fusions": found, "requires_agreement": True}
+
+
+@router.post("/interest-pairs/suggest")
+def suggest_interest_pair(body: InterestPairRequest, actor: Actor, conn: Conn) -> dict:
+    """Propozycja wspólnej aktywności dla dwóch zainteresowań. Tylko do przeglądu, nic nie zapisuje."""
+    fields = Fields()
+    a = fields.text(
+        "interest_a", body.interest_a, "Podaj pierwsze zainteresowanie.", max_length=INTEREST_LENGTH
+    )
+    b = fields.text(
+        "interest_b", body.interest_b, "Podaj drugie zainteresowanie.", max_length=INTEREST_LENGTH
+    )
+    fields.raise_if_any()
+    places = {place.id: place.label for place in store.list_places(conn, actor.community_id)}
+    suggestion = suggest_pair(a, b, places, _completer() or _no_llm)
+    return {
+        "suggestion": {
+            "interests": [suggestion.host_tag, suggestion.guest_tag],
+            "title": suggestion.title,
+            "description": suggestion.description,
+            "place_ids": list(suggestion.place_ids),
+        },
+        "source": suggestion.source,
+        "active": suggestion.known,
+        "review_required": not suggestion.known,
+    }
+
+
+def _no_llm(system: str, text: str, schema: dict) -> None:
+    return None

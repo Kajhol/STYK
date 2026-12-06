@@ -26,6 +26,10 @@ NEED_KEYWORDS: Mapping[str, tuple[str, ...]] = {
     "nauka_gotowania": ("gotow", "ugotow", "przepis", "obiad", "kuchn"),
     "gotowanie": ("gotuj",),
     "nauka": ("nauk", "uczyc", "naucz", "egzamin", "kolokw", "zadani", "korepet", "powtork"),
+    # Fuzje zainteresowań (app/ai/interests.py).
+    "outdoor": ("natur", "dwor", "zielen", "spacer", "outdoor", "park", "plener", "swiez"),
+    "nauka_jezykow": ("angiel", "jezyk", "konwersac", "niemieck", "hiszpan"),
+    "architektura": ("architekt", "budyn", "zabytk"),
 }
 
 # Zdolność planu -> początki słów w opisie planu, które ją sugerują (AI-2, ukryte zasoby).
@@ -37,6 +41,9 @@ OFFER_KEYWORDS: Mapping[str, tuple[str, ...]] = {
     "szycie_podstawy": ("szyj", "szyc", "przerabiam", "ubran", "cerow"),
     "nauka_gotowania": ("gotuj", "gotow", "obiad", "kolacj", "kuchn"),
     "nauka_razem": ("ucze", "nauk", "egzamin", "kolokw", "pracowni"),
+    "fotografia_plener": ("fotograf", "zdjec", "aparat", "plener"),
+    "bieg_konwersacja": ("biegam", "biegac", "bieg", "jogging"),
+    "szkic_plener": ("rysuj", "szkic", "rysun"),
 }
 
 _HOUR = r"(\d{1,2})(?:[:.](\d{2}))?"
