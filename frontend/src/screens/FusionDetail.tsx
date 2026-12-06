@@ -110,7 +110,7 @@ function CompletedFollowUp({ assignmentId, otherName }: { assignmentId: string; 
           {match.explanation}
         </Notice>
       ) : null}
-      <ButtonLink to="/powtorka" variant="secondary">
+      <ButtonLink to="/powtorka" variant="secondary" className="btn--glass-pill">
         Przejdź do powtórki
       </ButtonLink>
     </div>
@@ -342,10 +342,10 @@ export function FusionDetail() {
                   <div className="stack">
                     <p className="muted">Ta fuzja nie dotyczy aktywnego konta demo.</p>
                     <div className="actions">
-                      <Button variant="secondary" onClick={() => setUserId(a.plan.hostId)}>
+                      <Button variant="secondary" className="btn--glass-pill" onClick={() => setUserId(a.plan.hostId)}>
                         Przełącz na: {a.plan.hostName}
                       </Button>
-                      <Button variant="secondary" onClick={() => setUserId(a.need.requesterId)}>
+                      <Button variant="secondary" className="btn--glass-pill" onClick={() => setUserId(a.need.requesterId)}>
                         Przełącz na: {a.need.requesterName}
                       </Button>
                     </div>
@@ -367,7 +367,8 @@ export function FusionDetail() {
                       Akceptuję
                     </Button>
                     <Button
-                      variant="secondary"
+                      variant="ghost"
+                      className="btn--danger-soft"
                       disabled={busy}
                       onClick={() =>
                         void run('Odmowa', () => api.decide(userId, a.id, 'decline', a.version), () => 'Odmowa zapisana. Bez konsekwencji.')
@@ -385,7 +386,8 @@ export function FusionDetail() {
                     </p>
                     <div className="actions">
                       <Button
-                        variant="secondary"
+                        variant="ghost"
+                        className="btn--danger-soft"
                         disabled={busy}
                         onClick={() =>
                           void run(
@@ -418,7 +420,8 @@ export function FusionDetail() {
                       <p className="muted">Potwierdzone przez Ciebie. Czekamy na drugą stronę.</p>
                     )}
                     <Button
-                      variant="secondary"
+                      variant="ghost"
+                      className="btn--danger-soft"
                       disabled={busy}
                       onClick={() =>
                         void run('Anulowanie', () => api.decide(userId, a.id, 'cancel', a.version), () => 'Fuzja anulowana. Potrzeba wraca do puli.')

@@ -125,5 +125,13 @@ export function FluidAura({ onActive }: { onActive: (active: boolean) => void })
     }
   }, [])
 
-  return <canvas ref={canvas} className="fluid-aura" style={{ height }} aria-hidden="true" />
+  return (
+    <canvas
+      ref={canvas}
+      className="fluid-aura"
+      data-active={height > 0 ? 'true' : undefined}
+      style={{ height }}
+      aria-hidden="true"
+    />
+  )
 }

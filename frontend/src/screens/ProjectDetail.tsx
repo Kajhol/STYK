@@ -45,7 +45,7 @@ function Requests({ v, busy, onDecide }: { v: ProjectView; busy: boolean; onDeci
               <Button disabled={busy || full} onClick={() => onDecide(r.id, 'accept')}>
                 Przyjmuję
               </Button>
-              <Button variant="secondary" disabled={busy} onClick={() => onDecide(r.id, 'decline')}>
+              <Button variant="ghost" className="btn--danger-soft" disabled={busy} onClick={() => onDecide(r.id, 'decline')}>
                 Nie tym razem
               </Button>
             </div>
@@ -75,7 +75,7 @@ function Join({ v, busy, onJoin, onWithdraw }: { v: ProjectView; busy: boolean; 
         <Notice tone="info" title="Zgłoszenie wysłane">
           {v.project.ownerName} zobaczy je i zdecyduje. Odmowa nie ma żadnych konsekwencji.
         </Notice>
-        <Button variant="secondary" disabled={busy} onClick={() => onWithdraw(r.id)}>
+        <Button variant="ghost" className="btn--danger-soft" disabled={busy} onClick={() => onWithdraw(r.id)}>
           Wycofaj zgłoszenie
         </Button>
       </div>
@@ -92,14 +92,16 @@ function Join({ v, busy, onJoin, onWithdraw }: { v: ProjectView; busy: boolean; 
       {r?.status === 'DECLINED' ? <p className="muted">Poprzednie zgłoszenie nie zostało przyjęte. Możesz zgłosić się ponownie.</p> : null}
       <fieldset className="plain-fieldset">
         <legend className="field__label">Co możesz wnieść?</legend>
-        {v.project.lookingFor.map((s) => (
-          <CheckboxField
-            key={s}
-            label={s}
-            checked={skills.includes(s)}
-            onChange={() => setSkills(skills.includes(s) ? skills.filter((x) => x !== s) : [...skills, s])}
-          />
-        ))}
+        <div className="sheet-list">
+          {v.project.lookingFor.map((s) => (
+            <CheckboxField
+              key={s}
+              label={s}
+              checked={skills.includes(s)}
+              onChange={() => setSkills(skills.includes(s) ? skills.filter((x) => x !== s) : [...skills, s])}
+            />
+          ))}
+        </div>
       </fieldset>
       <TextAreaField label="Kilka słów od Ciebie (opcjonalnie)" hint="Bez danych kontaktowych i haseł." value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} maxLength={280} />
       <Button type="submit" disabled={busy} block>

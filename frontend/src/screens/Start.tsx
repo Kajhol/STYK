@@ -73,7 +73,9 @@ function DayRow({ to, at, pre, title, meta, mode, tag }: { to: string; at: strin
           <span className="day-row__title">{title}</span>
           <span className="day-row__meta">{meta}</span>
         </span>
-        <Icon name="arrow" size={18} />
+        <span className="day-row__go" aria-hidden="true">
+          <Icon name="arrow" size={15} />
+        </span>
       </Link>
     </li>
   )
@@ -358,7 +360,7 @@ export function Start() {
         <Card tone="amber" className="stack">
           <div className="radar__head">
             <h2>Czeka na Twoją decyzję</h2>
-            <ButtonLink to="/fuzje" variant="secondary">
+            <ButtonLink to="/fuzje" variant="secondary" className="btn--glass-pill">
               Wszystkie fuzje
             </ButtonLink>
           </div>

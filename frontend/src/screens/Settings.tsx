@@ -103,7 +103,7 @@ export function Settings() {
           </fieldset>
 
           <div className="actions">
-            <Button variant="secondary" onClick={resetPreferences}>
+            <Button variant="secondary" className="btn--glass-pill" onClick={resetPreferences}>
               Przywróć domyślny rozmiar
             </Button>
           </div>
@@ -186,16 +186,16 @@ export function Settings() {
               </Button>
             ) : null}
             {api.resetDemo ? (
-              <Button variant="secondary" disabled={resetting} onClick={() => void handleResetDemo()}>
+              <Button variant="secondary" className="btn--glass-pill" disabled={resetting} onClick={() => void handleResetDemo()}>
                 {resetting ? 'Resetuję…' : 'Resetuj dane demo'}
               </Button>
             ) : null}
             {api.shiftDemoClock ? (
               <>
-                <Button variant="secondary" disabled={resetting} onClick={() => void handleShiftClock(16)}>
+                <Button variant="secondary" className="btn--glass-pill" disabled={resetting} onClick={() => void handleShiftClock(16)}>
                   Przesuń zegar o +16 min (TTL)
                 </Button>
-                <Button variant="ghost" disabled={resetting} onClick={() => void handleShiftClock(0, true)}>
+                <Button variant="ghost" className="btn--danger-soft" disabled={resetting} onClick={() => void handleShiftClock(0, true)}>
                   Cofnij przesunięcie zegara
                 </Button>
               </>

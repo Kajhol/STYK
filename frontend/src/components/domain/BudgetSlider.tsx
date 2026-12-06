@@ -18,6 +18,7 @@ export function BudgetSlider({
 }) {
   const id = useId()
   const clamp = (n: number) => Math.max(0, Math.min(max, Math.round(n)))
+  const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0
   return (
     <div className="budget">
       <div className="budget__head">
@@ -43,23 +44,29 @@ export function BudgetSlider({
           aria-describedby={`${id}-hint`}
           onChange={(e) => onChange(clamp(Number(e.target.value)))}
           className="budget__range"
+          style={{ '--slider-pct': `${pct}%` } as React.CSSProperties}
         />
         <label htmlFor={`${id}-num`} className="visually-hidden">
           Limit dodatkowego czasu w minutach
         </label>
-        <input
-          id={`${id}-num`}
-          type="number"
-          inputMode="numeric"
-          min={0}
-          max={max}
-          value={value}
-          onChange={(e) => {
-            const n = e.target.valueAsNumber
-            if (!Number.isNaN(n)) onChange(clamp(n))
-          }}
-          className="field__control budget__num"
-        />
+        <div className="budget__num-wrap">
+          <input
+            id={`${id}-num`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={max}
+            value={value}
+            onChange={(e) => {
+              const n = e.target.valueAsNumber
+              if (!Number.isNaN(n)) onChange(clamp(n))
+            }}
+            className="budget__num"
+          />
+          <span className="budget__unit" aria-hidden="true">
+            min
+          </span>
+        </div>
       </div>
     </div>
   )
