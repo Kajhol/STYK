@@ -1,7 +1,7 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/media/styk-header-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./docs/media/styk-header-light.svg">
-  <img alt="STYK: Po drodze, Razem i łączenie osób o podobnych zainteresowaniach, które jeszcze o sobie nie wiedzą — na makiecie 3D kampusu Politechniki Śląskiej." src="./docs/media/styk-header-dark.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/media/styk-header-dark.svg?v=2">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/media/styk-header-light.svg?v=2">
+  <img alt="STYK: Po drodze, Razem i łączenie osób o podobnych zainteresowaniach, które jeszcze o sobie nie wiedzą — na makiecie 3D kampusu Politechniki Śląskiej." src="./docs/media/styk-header-dark.svg?v=2" width="100%">
 </picture>
 
 <p align="center">
