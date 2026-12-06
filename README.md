@@ -1,23 +1,13 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/media/styk-header-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/media/styk-header-light.svg">
-  <img alt="STYK: idziesz i tak? Zabierz coś po drodze. Trasa po kampusie z trzema prośbami, +6 min z 8 min zapasu, na końcu obie osoby klikają „tak”." src="./docs/media/styk-header-dark.svg" width="100%">
+  <img alt="STYK: Po drodze, Razem i łączenie osób o podobnych zainteresowaniach, które jeszcze o sobie nie wiedzą — na makiecie 3D kampusu Politechniki Śląskiej." src="./docs/media/styk-header-dark.svg" width="100%">
 </picture>
 
 <p align="center">
   <a href="docs/media/styk-przelot.mp4"><img src="https://img.shields.io/badge/%E2%96%B6_Film-przelot_przez_aplikacj%C4%99-00875a?style=for-the-badge" alt="Film z przelotu przez aplikację"></a>
   <img src="https://img.shields.io/badge/Hackathon-Nie_marnuj_%E2%80%94_podaj_dalej-2457d6?style=for-the-badge" alt="Hackathon: Nie marnuj — podaj dalej">
   <a href="https://github.com/Kajhol/STYK/actions/workflows/ci.yml"><img src="https://github.com/Kajhol/STYK/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Python_3.11+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+">
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
-  <img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React">
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Vite-0f1a1c?style=flat-square&logo=vite&logoColor=FFC21A" alt="Vite">
-  <img src="https://img.shields.io/badge/pytest_%2B_Vitest-0f1a1c?style=flat-square&logo=pytest&logoColor=white" alt="pytest i Vitest">
 </p>
 
 > To, co dla Ciebie jest codziennością, dla kogoś innego może być rozwiązaniem problemu.
