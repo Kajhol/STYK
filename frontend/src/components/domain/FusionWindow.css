@@ -549,146 +549,28 @@
   min-width: 0;
 }
 
-/* =====================================================================
- * Karta okienka jako bilet na czyjeś wyjście:
- * ciemna góra jak pas nagłówka (z poświatą trybu) z samym okienkiem,
- * perforacja z wycięciami po bokach, krótki jasny dół z akcją.
- * ===================================================================== */
+/* Karta: jasny szklany arkusz; góra to samo okienko (godzina, wolne minuty, pasek / trasa),
+   dół oddzielony cienką linią: okno dołączania, prośby i akcja. */
 .fzw {
-  --fz-on: var(--together-on-band);
-  position: relative;
   gap: 0;
   padding: 0;
-  overflow: hidden;
-  background: var(--paper);
-}
-.fzw--along {
-  --fz-on: var(--along-on-band);
 }
 .fzw__top {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  gap: 14px;
-  padding: 18px 20px 20px;
-  color: var(--on-band);
-  background:
-    radial-gradient(circle at 92% 0%, color-mix(in srgb, var(--fz) 55%, transparent), transparent 55%),
-    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--fz-on) 22%, transparent), transparent 50%),
-    linear-gradient(160deg, var(--band) 0%, color-mix(in srgb, var(--band) 86%, #07191a) 100%);
-}
-/* perforacja: kreska z wycięciami po bokach na granicy góry i dołu */
-.fzw__top::after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: -1px;
-  border-bottom: 2px dashed color-mix(in srgb, var(--band) 30%, var(--paper));
+  gap: 12px;
+  padding: 18px 20px 16px;
 }
 .fzw__body {
-  position: relative;
   display: grid;
   gap: 12px;
   align-content: start;
-  padding: 18px 20px 20px;
+  padding: 14px 20px 20px;
+  border-top: 1px solid var(--glass-hairline);
 }
-.fzw__body::before,
-.fzw__body::after {
-  content: '';
-  position: absolute;
-  top: -11px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--canvas, var(--ground));
-}
-.fzw__body::before {
-  left: -11px;
-}
-.fzw__body::after {
-  right: -11px;
-}
-
-/* góra: kto, co, gdzie na ciemnym tle */
-.fzw__top .fzw__who {
-  color: var(--on-band-muted);
-}
-.fzw__top .fzw__who strong {
-  color: var(--on-band);
-}
-.fzw__top .fzw__title {
-  font-size: 1.2rem;
-  color: var(--on-band);
-}
-.fzw__top .fzw__title::before {
-  background: var(--fz-on);
-  box-shadow: 0 0 10px var(--fz-on);
-}
-.fzw__top .fzw__meta {
-  color: var(--on-band-muted);
-}
-
-/* okienko na ciemnym: bez jasnego panelu, wszystko świeci na tle biletu */
 .fzw__top .fzw-window {
   padding: 0;
   background: none;
   box-shadow: none;
-  gap: 12px;
-}
-.fzw__top .fzw-window__time {
-  font-size: 2.1rem;
-  color: var(--on-band);
-}
-.fzw__top .fzw-window__until {
-  color: var(--on-band-muted);
-}
-.fzw__top .fzw-window__free-label {
-  color: var(--on-band-muted);
-}
-.fzw__top .fzw-strip {
-  height: 12px;
-  background: rgb(255 255 255 / 0.1);
-}
-.fzw__top .fzw-strip__base {
-  background: var(--fz-on);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--fz-on) 60%, transparent);
-}
-.fzw__top .fzw-strip__taken {
-  background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.85) 0 3px, color-mix(in srgb, var(--fz-on) 55%, transparent) 3px 6px);
-}
-.fzw__top .fzw-route__line {
-  background: var(--fz-on);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--fz-on) 60%, transparent);
-}
-.fzw__top .fzw-route__stop {
-  background: var(--band);
-  box-shadow: inset 0 0 0 3px var(--on-band);
-}
-.fzw__top .fzw-route__stop:first-child,
-.fzw__top .fzw-route__stop:last-child {
-  background: var(--on-band);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--band) 70%, transparent);
-}
-.fzw__top .fzw-route__ends {
-  color: var(--on-band);
-}
-.fzw__top .fzw__room > li {
-  color: var(--on-band);
-}
-.fzw__top .fzw__room-label {
-  color: var(--on-band-muted);
-}
-.fzw__top .fzw-seats__dot {
-  border-color: var(--on-band);
-}
-.fzw__top .fzw-seats__dot--taken {
-  background: var(--on-band);
-}
-.fzw__top .fzw__offers > li {
-  background: rgb(255 255 255 / 0.12);
-  color: var(--on-band);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
 }
 
 /* dół: okno dołączania jako cicha linijka, nie żółta pigułka */
