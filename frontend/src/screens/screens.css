@@ -2572,3 +2572,51 @@ kbd {
     right: auto;
   }
 }
+
+/* Start: wybór pozycji „Dziś” pokazanej na mapie (jedna trasa naraz) */
+.map-pick {
+  display: flex;
+  gap: var(--s-2);
+  margin-bottom: var(--s-3);
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.map-pick__chip {
+  flex: none;
+  max-width: 280px;
+  min-height: 40px;
+  padding: 0 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 1px solid rgb(15 26 28 / 0.12);
+  border-radius: var(--r-pill);
+  background: var(--glass-light);
+  color: var(--ink);
+  font: 600 var(--t-sm) / 1.2 var(--font-text);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease),
+    border-color 160ms var(--ease);
+}
+.map-pick__time {
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.map-pick__chip[aria-pressed='true'] {
+  background: var(--glass-ink);
+  border-color: transparent;
+  color: var(--on-color);
+}
+@media (hover: hover) and (pointer: fine) {
+  .map-pick__chip:not([aria-pressed='true']):hover {
+    background: var(--paper);
+    border-color: rgb(15 26 28 / 0.3);
+  }
+}
+.map-pick__chip:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
