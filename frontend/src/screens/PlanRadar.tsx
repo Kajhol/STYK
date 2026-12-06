@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_LABEL, MODE_TONE, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
+import { MODE_LABEL, MODE_PATH, MODE_TONE, minutes, needsCount, REJECTION_LABEL, time } from '../api/format.ts'
 import type { MatchOption, NearMiss, Place, PlanExplanation, PlanMatches } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
@@ -204,7 +204,7 @@ export function PlanRadar() {
     setError(undefined)
     try {
       await api.proposeFusion(userId, m.plan.id, selected, m.budgetMinutes)
-      navigate('/fuzje', { state: { proposed: selected.length } })
+      navigate(MODE_PATH[m.plan.mode], { state: { proposed: selected.length } })
     } catch (err) {
       setError((err as Error).message)
       setBusy(false)

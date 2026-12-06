@@ -432,6 +432,12 @@ def list_assignments_for_user(conn: sqlite3.Connection, user_id: str) -> list[sq
     ).fetchall()
 
 
+def list_plan_assignments(conn: sqlite3.Connection, plan_id: str) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT * FROM assignments WHERE plan_id = ? ORDER BY proposed_start_at, id", (plan_id,)
+    ).fetchall()
+
+
 def list_fusion_assignments(conn: sqlite3.Connection, fusion_id: str) -> list[sqlite3.Row]:
     return conn.execute(
         "SELECT * FROM assignments WHERE fusion_id = ? ORDER BY proposed_start_at, id", (fusion_id,)

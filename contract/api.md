@@ -53,6 +53,8 @@ Zawsze ten sam kształt ([`fixtures/errors.json`](fixtures/errors.json)):
 | 409 | `NEED_RESERVED` | Potrzeba ma już potwierdzone przypisanie (T09) |
 | 409 | `VERSION_CONFLICT` | Plan/potrzeba/przypisanie zmieniły się od odczytu (T10) |
 | 409 | `OVER_BUDGET` | Wybór gospodarza przekracza limit dodatkowego czasu |
+| 409 | `OWN_PLAN` | Prośba o dołączenie do własnego planu (Okienka) |
+| 409 | `NOT_FEASIBLE` | Prośba o dołączenie nie mieści się teraz w planie; `details.code` to kod przyczyny z silnika (`TIME_WINDOW`, `OVER_COST`, `CAPACITY`…), `message` to jej opis |
 | 409 | `OWN_PROJECT` | Autor zgłasza się do własnego projektu (Projekty) |
 | 409 | `PROJECT_FULL` | Projekt ma komplet osób: nowe zgłoszenie albo przyjęcie ponad `spots` (Projekty) |
 | 409 | `NOT_PENDING` | Zgłoszenie do projektu jest już rozpatrzone albo wycofane (Projekty) |
@@ -121,6 +123,8 @@ Każde odrzucenie ma też `reason` po polsku. Tekst `reason` i `explanation` gen
 | `GET /api/plans/{id}/matches?extra_budget_minutes=4` | tak | parametr opcjonalny = **podgląd bez zapisu** (`preview: true`) | `matches-along_01-budget8.json`, `…-budget4.json`, `matches-together_01-limit15.json`, `…-limit10.json` |
 | `GET /api/plans/{id}/matches?need_ids=a,b` | tak (gospodarz) | wybór gospodarza; `best` liczone dla tego zestawu (może przekroczyć limit, wtedy UI blokuje „Zaproponuj”) | jak wyżej |
 | `GET /api/needs/{id}/matches` | tak (autor) | — | `need-matches-pants_01.json`, `need-matches-waiting.json` |
+| `GET /api/windows?mode=ALONG\|TOGETHER` | tak | `mode` opcjonalny | `windows-together-julia.json`, `windows-together-ola-requests.json`: okienka innych osób do dołączenia i moje okienka z prośbami (opis niżej) |
+| `POST /api/plans/{id}/join` | tak (nie-gospodarz) | `{plan_version, need_id}` albo `{plan_version, need: {...}}`, opcjonalnie `dry_run: true` | `201 join-created-pants_01.json`; `dry_run` → `200 join-preview-pants.json` bez zapisu (opis niżej) |
 | `POST /api/fusions` | tak (gospodarz) | `{plan_id, plan_version, need_ids[], extra_budget_minutes}` | `201 fusion-created.json`; gospodarz wybierając akceptuje (`host_decision: ACCEPTED`) |
 | `GET /api/assignments` | tak | — | `{assignments: Assignment[]}` aktora (jako gospodarz lub potrzebujący) |
 | `GET /api/assignments/{id}` | tak (strona) | — | `assignment-*.json` |
@@ -131,6 +135,49 @@ Każde odrzucenie ma też `reason` po polsku. Tekst `reason` i `explanation` gen
 | `GET /api/follow-ups/consents` | tak | — | `{consents: [{completed_assignment_id, other_user, opt_in, updated_at}]}`: **tylko zgody aktora** |
 | `POST /api/assignments/{id}/follow-up` | tak (strona, po `COMPLETED`) | `{opt_in: true\|false}` | `follow-up-consent-ola.json`; przed `COMPLETED` `409 NOT_COMPLETED`; `opt_in: false` wycofuje zgodę |
 | `GET /api/follow-ups` | tak | — | `follow-ups-mutual.json` przy obustronnej zgodzie i realnym dopasowaniu; w każdym innym przypadku dokładnie `{"suggestions": []}` (`follow-ups-one-sided.json` bez pola `note`, które jest tylko opisem fixture). Najwyżej jedna sugestia na parę osób, odwrócenie ról ma pierwszeństwo |
+
+### Okienka i dołączanie (`/api/windows`, `/api/plans/{id}/join`)
+
+Zakładka Fuzje ma dwa ekrany: **Razem** (`mode=TOGETHER`) i **Po drodze** (`mode=ALONG`). Wariant pośredni: pokazujemy
+**czynności**, nie profile. Okienko to otwarty plan innej osoby (publiczny punkt, czas, co udostępnia); każde „Dołącz”
+liczy silnik na aktualnych rezerwacjach. Bez rankingów osób, bez ocen, bez płatności.
+
+`GET /api/windows?mode=` → `{mode, windows: WindowView[], mine: MyWindow[]}`
+
+- `windows`: plany innych osób ze statusem `OPEN` i `now < accept_until`, bez zablokowanych (bez ujawniania blokady).
+  Najpierw te, w których silnik znalazł potrzebę aktora, potem po `start_at`.
+  `WindowView = {plan, free_minutes, spots_left, taken: [{start_at, end_at}], suggestions: [{need, option}], my_request: Assignment|null}`.
+  - `free_minutes = extra_budget_minutes − minuty potwierdzonych rezerwacji`, `spots_left = max_requests − liczba rezerwacji`.
+  - `taken`: same godziny potwierdzonych okien, **bez nazwisk** (oś czasu Together).
+  - `suggestions`: otwarte potrzeby aktora, które silnik uznał teraz za wykonalne w tym planie (ta sama walidacja co `join`).
+  - `my_request`: aktywne (`PROPOSED`/`PARTIALLY_ACCEPTED`/`CONFIRMED`) przypisanie aktora w tym planie albo `null`.
+- `mine`: plany aktora (`OPEN`, okno z budżetem jeszcze trwa).
+  `MyWindow = {plan, free_minutes, spots_left, taken, requests: [{assignment, check}], assignments: Assignment[]}`.
+  - `requests`: przypisania czekające na decyzję gospodarza; `check` to **żywa** ocena silnika, czy przyjęcie teraz się zmieści:
+    `{fits, code|null, reason|null, start_at|null, end_at|null, extra_minutes|null, moved}`. `extra_minutes` to koszt krańcowy
+    po już potwierdzonych osobach (Adam po Julii: +5, nie +15). `moved: true` = okno przesunie się i potrzebujący musi zgodzić się ponownie.
+  - `assignments`: pozostałe aktywne w tym planie (czekające na potrzebującego, potwierdzone, wykonane).
+
+`POST /api/plans/{id}/join` (prośba o dołączenie; zgoda potrzebującego)
+
+- Body: `plan_version` i **dokładnie jedno** z: `need_id` (własna otwarta potrzeba) albo
+  `need: {title, capability_tag, service_minutes, earliest_at?, deadline_at?, service_place_id?, handover_place_id?, estimated_cost_grosz?, max_cost_grosz?}`.
+  - `capability_tag`: jedna ze zdolności planu (`plan.capabilities[].tag`); staje się `required_tags` nowej potrzeby, `allowed_modes = [plan.mode]`.
+  - Together: punkt planu; domyślnie `earliest_at = base_end_at`, `deadline_at = base_end_at + extra_budget_minutes`.
+  - Along: `service_place_id` **wymagane** i z trasy planu (`place_ids` + `allowed_detour_place_ids`), `handover_place_id` domyślnie ostatni punkt trasy;
+    domyślnie `earliest_at = max(now, start_at)`, `deadline_at` jak wyżej. Błędy pól: `400 VALIDATION` z kluczami `need.<pole>`.
+- `dry_run: true` → `200 {preview: {fits, code, reason, start_at, end_at, extra_minutes, moved: false, option: Option|null}}`, **nic nie zapisuje**.
+- Bez `dry_run` → `201 {assignment, need}`: nowa potrzeba (gdy `need`), fuzja i przypisanie `PARTIALLY_ACCEPTED` z
+  `requester_decision: ACCEPTED`, `host_decision: PENDING`. Okno i `extra_minutes` liczy silnik na aktualnych rezerwacjach.
+- Idempotencja: gdy aktor ma już aktywne przypisanie w tym planie, `200` i **to samo** przypisanie (bez nowej potrzeby).
+- Błędy: `404` nieznany plan albo blokada, `409 OWN_PLAN`, `409 VERSION_CONFLICT`, `409 PLAN_EXPIRED` (po `accept_until`, zegar serwera),
+  `409 NEED_RESERVED`, `409 NOT_FEASIBLE` z `details.code`, `400 VALIDATION` (oba albo żadne z `need_id`/`need`).
+
+Przyjęcie prośby: zwykły `POST /api/assignments/{id}/accept` gospodarza. W transakcji silnik przelicza okno na aktualnych rezerwacjach:
+- to samo okno → koszt krańcowy, ponowna walidacja i atomowa rezerwacja (`CONFIRMED` + `reservation`), jak dotąd;
+- inne okno (np. ktoś wcześniej zajął 18:45) → `200`, przypisanie zostaje `PARTIALLY_ACCEPTED` z nowym `proposed_*`,
+  `host_decision: ACCEPTED`, `requester_decision: PENDING`: potrzebujący musi zgodzić się na nowy termin (§7);
+- już się nie mieści → `409` (`OVER_BUDGET`, `NEED_RESERVED` albo `VERSION_CONFLICT` z powodem z silnika), prośba zostaje bez zmian do decyzji.
 
 ### Asystent AI (`/api/ai/*`, PR #22)
 
@@ -260,6 +307,9 @@ Punkty to wejścia z mapy Igora albo obiekty z OSM (sklep, paczkomat). Obrys B22
   Kasia (`parcel_01`): `PLACE_NOT_ALLOWED`.
 - **B (Together):** szycie Oli 18:00–18:45, limit 15 (do 19:00), max 2. Julia 10 min od 18:45, Adam 5 min od 18:55.
   Limit 15: obie potrzeby, sekwencyjnie 18:45–18:55 i 18:55–19:00. Limit 10: tylko Julia, Adam `TIME_WINDOW`.
+- **Po drodze (Okienka):** Kasia `along_zabka_01`: DS Strzecha → Żabka → hol AEiI, start T+30, dołączanie do T+30, limit +6 min, zakupy do 30 zł (`max_cost_grosz: 3000`).
+  Michał (`buy_01`, baterie AA) dostaje sugestię +3 min; u Tomka ta sama potrzeba nie pasuje (Tomek tylko odbiera opłacone rzeczy).
+- **Razem (Okienka):** Julia i Adam sami proszą o szycie u Oli: osobno Adam +15 (Ola czekałaby od 18:45), po przyjęciu Julii jego koszt krańcowy to +5.
 - **Role Switch:** po `COMPLETED` Julia–Ola i obustronnej zgodzie: gotowanie Julii (następny dzień 13:00) + potrzeba Oli „nauczyć się taniego posiłku”, `roles_swapped: true`.
 
 ## Ustalenia (dawne otwarte pytania)

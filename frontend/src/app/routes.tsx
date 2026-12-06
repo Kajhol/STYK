@@ -2,7 +2,7 @@ import { Navigate } from 'react-router'
 import type { RouteObject } from 'react-router'
 import { AppShell } from './AppShell.tsx'
 import { FusionDetail } from '../screens/FusionDetail.tsx'
-import { Fusions } from '../screens/Fusions.tsx'
+import { Fusions, FusionsIndex } from '../screens/Fusions.tsx'
 import { NeedRadar } from '../screens/NeedRadar.tsx'
 import { NewNeed } from '../screens/NewNeed.tsx'
 import { NewPlan } from '../screens/NewPlan.tsx'
@@ -28,7 +28,10 @@ export const routes: RouteObject[] = [
       { path: 'radar', element: <Radar /> },
       { path: 'radar/plan/:id', element: <PlanRadar /> },
       { path: 'radar/potrzeba/:id', element: <NeedRadar /> },
-      { path: 'fuzje', element: <Fusions /> },
+      // Fuzje: dwa ekrany trybów (Razem i Po drodze); /fuzje otwiera ten, w którym coś czeka na decyzję.
+      { path: 'fuzje', element: <FusionsIndex /> },
+      { path: 'fuzje/razem', element: <Fusions mode="TOGETHER" /> },
+      { path: 'fuzje/po-drodze', element: <Fusions mode="ALONG" /> },
       { path: 'fuzje/:id', element: <FusionDetail /> },
       { path: 'powtorka', element: <NextFusion /> },
       // Stary adres z wcześniejszych wersji i nagrań demo prowadzi na Powtórkę.

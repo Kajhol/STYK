@@ -69,6 +69,13 @@ ODBIOR = {
     "quantity": 3,
     "conditions": "Tylko rzeczy opłacone i niepoufne",
 }
+ZAKUP = {
+    "tag": "zakup",
+    "type": "TASK",
+    "label": "Drobny zakup w zaakceptowanym sklepie",
+    "quantity": 2,
+    "conditions": "Kwota jawna, odmowa bez konsekwencji",
+}
 MASZYNA = {
     "tag": "maszyna_do_szycia",
     "type": "ITEM",
@@ -226,6 +233,29 @@ PLANS = (
         "conditions": [
             "Składniki na własną porcję przynosisz sam(a)",
             "Kuchnia wspólna akademika",
+        ],
+    },
+    # „Idę do Żabki, mogę komuś coś kupić” (Along, zakładka Fuzje → Po drodze): Kasia i tak idzie przez
+    # Żabkę na wydział. Michał od rana potrzebuje baterii AA (buy_01), a Tomek ich nie kupi (tylko odbiór),
+    # więc silnik dopasuje je dopiero tutaj. Kwoty jawne, rozliczenie poza aplikacją, demo bez płatności.
+    {
+        "id": "along_zabka_01",
+        "host_id": "u_kasia",
+        "mode": "ALONG",
+        "action_tag": "zakupy",
+        "title": "Idę do Żabki, potem na wydział",
+        "start": 30,
+        "base_end": None,
+        "ttl": 30,
+        "extra_budget_minutes": 6,
+        "max_requests": 2,
+        "max_cost_grosz": 3000,
+        "place_ids": ["akademik", "sklep", "wydzial"],
+        "capabilities": [ZAKUP],
+        "conditions": [
+            "Drobne zakupy do 30 zł, kwota jawna przed zakupem",
+            "Rozliczenie poza aplikacją, odmowa bez konsekwencji",
+            "Przekazanie tylko w miejscu publicznym",
         ],
     },
     # Fuzja zainteresowań: Kasia i tak idzie fotografować w plener (16:00–17:00), a Adam chce wyjść
@@ -506,7 +536,7 @@ def reset(conn: sqlite3.Connection, t: datetime) -> None:
             "INSERT INTO plans (id, host_id, community_id, mode, action_tag, title, created_at, start_at,"
             " base_end_at, accept_until, extra_budget_minutes, max_requests, max_cost_grosz, conditions,"
             " status)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)",
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 plan["id"],
                 plan["host_id"],
@@ -520,6 +550,7 @@ def reset(conn: sqlite3.Connection, t: datetime) -> None:
                 at(min(plan.get("created", 0) + plan["ttl"], plan["start"])),
                 plan["extra_budget_minutes"],
                 plan["max_requests"],
+                plan.get("max_cost_grosz", 0),
                 json.dumps(plan["conditions"], ensure_ascii=False),
                 plan.get("status", "OPEN"),
             ),

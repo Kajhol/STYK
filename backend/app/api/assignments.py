@@ -25,8 +25,9 @@ from app.api.deps import Actor, Conn
 from app.api.errors import ApiError, forbidden, not_found, version_conflict
 from app.api.fusions import NEED_RESERVED_MESSAGE, PLAN_EXPIRED_MESSAGE
 from app.db import store
+from app.engine.cluster import builder_for, join_option
 from app.engine.constraints import ReasonCode
-from app.engine.fusion import revalidate
+from app.engine.fusion import need_window, revalidate
 from app.engine.model import Need, NeedStatus, Plan, PlanStatus, User
 
 router = APIRouter(prefix="/assignments", tags=["assignments"])
@@ -135,12 +136,55 @@ def accept(assignment_id: str, body: Decision, actor: Actor, conn: Conn) -> dict
                 store.update_assignment(
                     conn, assignment_id, row["version"], status="PARTIALLY_ACCEPTED", **{field: "ACCEPTED"}
                 )
+            elif field == "host_decision":
+                # Prośba o dołączenie (potrzebujący zgodził się pierwszy): gospodarz przyjmuje ją teraz.
+                error = _confirm_join(conn, row, plan, need, now)
             else:
                 error = _confirm(conn, row, plan, need, field, now)
         store.set_fusion_status(conn, row["fusion_id"])
     if error is not None:
         raise error
     return _response(conn, assignment_id)
+
+
+def _confirm_join(conn: sqlite3.Connection, row, plan: Plan, need: Need, now) -> ApiError | None:
+    """Gospodarz przyjmuje prośbę o dołączenie: silnik przelicza okno na aktualnych rezerwacjach.
+
+    Prośba była policzona, zanim gospodarz przyjął inne osoby, więc jej okno i koszt mogły się zmienić.
+    - nie mieści się już (budżet, miejsca, termin): błąd, prośba zostaje bez zmian do decyzji;
+    - to samo okno: koszt krańcowy z silnika (np. Adam po Julii +5, nie +15) i atomowa rezerwacja;
+    - inne okno: nowy termin jako propozycja gospodarza; potrzebujący musi zgodzić się ponownie,
+      bo nie przesuwamy uzgodnionych terminów bez zgody (§7).
+    """
+    world = store.load_world(conn, plan.community_id)
+    option, violation = join_option(plan, need, world, now, builder_for(plan, store.load_graph(conn)))
+    if violation is not None or option is None:
+        if violation is None:
+            return ApiError(409, "NOT_FEASIBLE", "Nie da się ułożyć terminu.", {"code": "TIME_WINDOW"})
+        if violation.code is ReasonCode.OVER_BUDGET:
+            return ApiError(
+                409, "OVER_BUDGET", f"Ta prośba nie mieści się w Twoim limicie. {violation.reason}"
+            )
+        return _rejection(violation.code, violation.reason, row["version"])
+    start_at, end_at = need_window(option, need.id)
+    stored = (clock.parse_iso(row["proposed_start_at"]), clock.parse_iso(row["proposed_end_at"]))
+    if (start_at, end_at) != stored:
+        store.update_assignment(
+            conn,
+            row["id"],
+            row["version"],
+            status="PARTIALLY_ACCEPTED",
+            host_decision="ACCEPTED",
+            requester_decision="PENDING",
+            proposed_start_at=clock.to_iso(start_at),
+            proposed_end_at=clock.to_iso(end_at),
+            extra_minutes=option.delta_minutes,
+        )
+        return None
+    if option.delta_minutes != row["extra_minutes"]:
+        store.update_assignment(conn, row["id"], row["version"], extra_minutes=option.delta_minutes)
+        row = store.get_assignment(conn, row["id"])
+    return _confirm(conn, row, plan, need, "host_decision", now)
 
 
 def _confirm(conn: sqlite3.Connection, row, plan: Plan, need: Need, field: str, now) -> ApiError | None:
