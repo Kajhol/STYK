@@ -145,7 +145,6 @@ export function NextFusion() {
                   <span className="ctile__avatar" aria-hidden="true">
                     {c.otherName.slice(0, 1)}
                   </span>
-                  {src ? <img className="ctile__art" src={src} alt="" decoding="async" /> : null}
                   <div className="ctile__body">
                     <h3 className="ctile__name">{c.otherName}</h3>
                     <p className="ctile__what">
