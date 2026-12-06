@@ -83,7 +83,7 @@ const STOPS: { title: string; text: string; art: 'plan' | 'meet' | 'styk' }[] = 
 
 const TABS: { to: string; label: string; icon: IconName; text: string }[] = [
   { to: '/radar', label: 'Moje sprawy', icon: 'radar', text: 'co robisz i o co prosisz' },
-  { to: '/fuzje', label: 'Okazje', icon: 'match', text: 'dołącz albo potwierdź' },
+  { to: '/fuzje', label: 'Fuzje', icon: 'match', text: 'dołącz albo potwierdź' },
   { to: '/powtorka', label: 'Jeszcze raz', icon: 'swap', text: 'z kim chętnie znowu' },
   { to: '/projekty', label: 'Projekty', icon: 'project', text: 'ekipa do projektu' },
 ]

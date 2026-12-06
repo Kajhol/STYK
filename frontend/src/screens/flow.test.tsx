@@ -13,7 +13,7 @@ const switchAccount = (name: string) => {
 
 async function openFusionAs(name: string, needTitle: RegExp) {
   switchAccount(name)
-  fireEvent.click(nav().getByRole('link', { name: /Okazje/ }))
+  fireEvent.click(nav().getByRole('link', { name: /Fuzje/ }))
   fireEvent.click(await screen.findByRole('link', { name: needTitle }))
   await screen.findByRole('heading', { level: 1, name: needTitle })
 }
@@ -49,7 +49,7 @@ describe('Scenariusz A: Along, jedna trasa, trzy potrzeby', () => {
 
     await openFusionAs('Adam', /baterię 9V/)
     fireEvent.click(screen.getByRole('button', { name: 'Akceptuję' }))
-    expect(await screen.findByText(/Obie strony się zgodziły/)).toBeInTheDocument()
+    expect(await screen.findByText(/Oboje powiedzieliście/)).toBeInTheDocument()
   })
 
   it('lista kroków jest tekstową alternatywą schematu trasy', async () => {
@@ -76,13 +76,13 @@ describe('Scenariusz B: Together + Role Switch', () => {
 
     await openFusionAs('Julia', /naprawić spodnie/)
     fireEvent.click(screen.getByRole('button', { name: 'Akceptuję' }))
-    await screen.findByText(/Obie strony się zgodziły/)
-    fireEvent.click(screen.getByRole('button', { name: 'Potwierdzam wykonanie' }))
-    await screen.findByText(/Czekamy na potwierdzenie drugiej strony/)
+    await screen.findByText(/Oboje powiedzieliście/)
+    fireEvent.click(screen.getByRole('button', { name: 'Udało się' }))
+    await screen.findByText('Zapisane. Czekamy na drugą osobę.')
 
     await openFusionAs('Ola', /naprawić spodnie/)
-    fireEvent.click(screen.getByRole('button', { name: 'Potwierdzam wykonanie' }))
-    await screen.findByText('Obie strony potwierdziły wykonanie.')
+    fireEvent.click(screen.getByRole('button', { name: 'Udało się' }))
+    await screen.findByText('Oboje potwierdziliście, że się udało.')
 
     // T12: jednostronna zgoda nie daje sugestii i nie jest ujawniana
     fireEvent.click(nav().getByRole('link', { name: /Jeszcze raz/ }))

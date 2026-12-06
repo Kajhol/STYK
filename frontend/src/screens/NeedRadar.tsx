@@ -79,7 +79,7 @@ export function NeedRadar() {
           {error ? <Notice tone="error">{error}</Notice> : null}
           {m.plans.length === 0 ? (
             <EmptyState title="Na razie nikt nie pasuje" art={<PresetPair a="zakupy" b="wydzial" />}>
-              Nie dopasowujemy na siłę. Gdy ktoś wrzuci coś, przy czym da się Ci pomóc, zobaczysz to tutaj i w Okazjach.
+              Gdy ktoś wrzuci coś, przy czym da się Ci pomóc, zobaczysz to tutaj i w Fuzjach.
             </EmptyState>
           ) : (
             <ul role="list" className="list list--cols need-radar-list">
@@ -124,7 +124,7 @@ export function NeedRadar() {
                         windowEnd={new Date(new Date(plan.baseEndAt).getTime() + plan.extraBudgetMinutes * 60_000).toISOString()}
                       />
                     )}
-                    <p className="muted">{plan.hostName} wybiera, komu pomoże. Jak wybierze Ciebie, potwierdzisz to w Okazjach.</p>
+                    <p className="muted">{plan.hostName} wybiera, komu pomoże. Jak wybierze Ciebie, potwierdzisz to w Fuzjach.</p>
                   </Card>
                 </li>
               ))}

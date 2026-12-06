@@ -24,7 +24,7 @@ export function AssignmentCard({ assignment: a, userId }: { assignment: Assignme
       title={a.need.title}
       route={[shortPlace(place.label)]}
     >
-      {host ? `Pomagasz: ${a.need.requesterName}` : `Pomaga: ${a.plan.hostName}`},{' '}
+      {host ? `Pomagasz: ${a.need.requesterName}, dołożysz` : `Pomoże Ci ${a.plan.hostName}, dołoży`}{' '}
       <span className="delta delta--sm">+{a.extraMinutes} min</span>
     </ActivityTile>
   )

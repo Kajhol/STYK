@@ -155,7 +155,7 @@ function NearMisses({ planId, load }: { planId: string; load: (userId: string, p
   return (
     <Card className="stack radar-card">
       <h2>Prawie pasuje</h2>
-      <p className="muted">Te osoby potrzebują czegoś podobnego, ale nie dokładnie tego, co oferujesz, więc nie liczymy ich jako dopasowania. Możesz rozszerzyć plan albo odpuścić.</p>
+      <p className="muted">Te osoby potrzebują czegoś podobnego, ale nie dokładnie tego, co oferujesz, więc ich tu nie ma. Możesz rozszerzyć plan albo odpuścić.</p>
       <ul role="list" className="rejected">
         {res.data.map((n) => (
           <li key={n.need.id}>

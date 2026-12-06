@@ -78,7 +78,7 @@ function NeedCard({ n, m }: { n: Need; m?: NeedMatches }) {
       title={n.title}
       route={[...new Set(where)]}
     >
-      {n.status === 'RESERVED' ? <span className="rcard__answer">Szczegóły w Okazjach.</span> : <NeedAnswer m={m} />}
+      {n.status === 'RESERVED' ? <span className="rcard__answer">Szczegóły w Fuzjach.</span> : <NeedAnswer m={m} />}
     </ActivityTile>
   )
 }
@@ -129,7 +129,7 @@ export function Radar() {
             </div>
           }
         >
-          Wrzuć, co i tak robisz, albo poproś o coś. Resztę policzymy.
+          Wrzuć, co i tak robisz, albo poproś o coś. Pokażemy, kto pasuje.
         </EmptyState>
       ) : null}
       {home.status === 'success' && plans.length > 0 ? (

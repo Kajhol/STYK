@@ -60,7 +60,7 @@ export function Settings() {
     setResetMsg(undefined)
     try {
       await api.loadShowcaseDemo()
-      setResetMsg({ tone: 'success', text: 'Wczytano bogaty kampus demo (Moje sprawy, Okazje, Jeszcze raz i Projekty).' })
+      setResetMsg({ tone: 'success', text: 'Wczytano bogaty kampus demo (Moje sprawy, Fuzje, Jeszcze raz i Projekty).' })
     } catch (err) {
       setResetMsg({ tone: 'error', text: (err as Error).message })
     } finally {

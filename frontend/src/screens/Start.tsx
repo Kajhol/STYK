@@ -110,7 +110,7 @@ function needRow(n: Need, m?: NeedMatch) {
         compact
       >
         {n.status === 'RESERVED'
-          ? 'Szczegóły w Okazjach'
+          ? 'Szczegóły w Fuzjach'
           : m
             ? `Może pomóc ${m.plan.hostName}: „${m.plan.title}”`
             : 'Na razie nikt nie ma tego po drodze'}
@@ -379,7 +379,7 @@ export function Start() {
       <section className="quick-needs" aria-labelledby="quick-needs-title">
         <div className="quick-needs__head">
           <h2 id="quick-needs-title">Czego dziś potrzebujesz?</h2>
-          <p className="muted">Wrzuć prośbę i rób swoje. Gdy ktoś będzie miał po drodze, propozycja pojawi się w Okazjach.</p>
+          <p className="muted">Wrzuć prośbę i rób swoje. Gdy ktoś będzie miał po drodze, propozycja pojawi się w Fuzjach.</p>
         </div>
         <div className="quick-needs__chips">
           {QUICK_NEEDS.map((q) => (

@@ -32,8 +32,8 @@ export function needsCount(n: number): string {
 
 export const MODE_LABEL: Record<Mode, string> = { ALONG: 'Po drodze', TOGETHER: 'Razem' }
 export const MODE_HINT: Record<Mode, string> = {
-  ALONG: 'Pomogę Ci po drodze',
-  TOGETHER: 'Użyjmy tego razem',
+  ALONG: 'Sprawy załatwiane po drodze',
+  TOGETHER: 'Wspólnie, na miejscu',
 }
 
 export const STATUS_LABEL: Record<AssignmentStatus, string> = {
@@ -67,9 +67,9 @@ export const STATUS_ICON: Record<AssignmentStatus, IconName> = {
 }
 
 export const DECISION_LABEL: Record<Decision, string> = {
-  PENDING: 'decyzja jeszcze nie zapadła',
-  ACCEPTED: 'zgoda',
-  DECLINED: 'odmowa',
+  PENDING: 'czeka na odpowiedź',
+  ACCEPTED: '„tak”',
+  DECLINED: '„nie tym razem”',
 }
 
 export const DECISION_ICON: Record<Decision, IconName> = {
@@ -79,10 +79,10 @@ export const DECISION_ICON: Record<Decision, IconName> = {
 }
 
 export const API_ERROR_TITLE: Record<string, string> = {
-  PLAN_EXPIRED: 'Termin dołączania wygasł',
-  NEED_RESERVED: 'Potrzeba jest już zarezerwowana',
+  PLAN_EXPIRED: 'Zapisy już zamknięte',
+  NEED_RESERVED: 'Ktoś już to bierze',
   VERSION_CONFLICT: 'Propozycja się zmieniła',
-  OVER_BUDGET: 'Przekroczony limit czasu',
+  OVER_BUDGET: 'Za dużo minut',
   FORBIDDEN: 'Brak uprawnień',
   NOT_FOUND: 'Nie znaleziono',
   UNAUTHENTICATED: 'Wybierz konto demo',
