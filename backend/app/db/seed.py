@@ -637,8 +637,21 @@ def _seed_engine_assignment(
     created_at: str,
     confirm: bool = False,
     res_id: str | None = None,
+    waiting_for: str = "requester",
 ) -> None:
-    """Buduje fuzję na żywo przez Fusion Engine i zapisuje ją jako oczekującą albo potwierdzoną."""
+    """Buduje fuzję na żywo przez Fusion Engine i zapisuje ją jako oczekującą albo potwierdzoną.
+
+    ``waiting_for`` (tylko bez ``confirm``): czyja zgoda jeszcze brakuje: ``requester`` (gospodarz już
+    się zgodził), ``host`` (potrzebujący już się zgodził) albo ``both`` (świeża propozycja).
+    """
+    host_ok = confirm or waiting_for == "requester"
+    requester_ok = confirm or waiting_for == "host"
+    if confirm:
+        status = "CONFIRMED"
+    elif host_ok or requester_ok:
+        status = "PARTIALLY_ACCEPTED"
+    else:
+        status = "PROPOSED"
     world = store.load_world(conn, COMMUNITY)
     plan = store.get_plan(conn, plan_id)
     need = store.get_need(conn, need_id)
@@ -671,9 +684,9 @@ def _seed_engine_assignment(
             "plan_id": plan.id,
             "need_id": need.id,
             "need_version": need.version,
-            "status": "CONFIRMED" if confirm else "PARTIALLY_ACCEPTED",
-            "host_decision": "ACCEPTED",
-            "requester_decision": "ACCEPTED" if confirm else "PENDING",
+            "status": status,
+            "host_decision": "ACCEPTED" if host_ok else "PENDING",
+            "requester_decision": "ACCEPTED" if requester_ok else "PENDING",
             "proposed_start_at": clock.to_iso(start_at),
             "proposed_end_at": clock.to_iso(end_at),
             "extra_minutes": shares[need.id],
@@ -719,7 +732,7 @@ def reset_showcase(conn: sqlite3.Connection, t: datetime) -> None:
             host_id="u_adam",
             community_id=COMMUNITY,
             mode=Mode.TOGETHER,
-            action_tag="nauka_razem",
+            action_tag="nauka",
             title="Powtórka analizy i algebry w Bibliotece (B19)",
             created_at=at_dt(-35),
             start_at=at_dt(100),
@@ -786,7 +799,7 @@ def reset_showcase(conn: sqlite3.Connection, t: datetime) -> None:
             host_id="u_michal",
             community_id=COMMUNITY,
             mode=Mode.ALONG,
-            action_tag="przekazanie",
+            action_tag="wydzial",
             title="Z Karlika (B40) przez CNT (B08) na Elektryczny (B26)",
             created_at=at_dt(-25),
             start_at=at_dt(90),
@@ -817,7 +830,7 @@ def reset_showcase(conn: sqlite3.Connection, t: datetime) -> None:
             host_id="u_tomek",
             community_id=COMMUNITY,
             mode=Mode.ALONG,
-            action_tag="odbior",
+            action_tag="wydzial",
             title="Popołudnie: z Biblioteki (B19) do CNT (B08) i akademika",
             created_at=at_dt(-20),
             start_at=at_dt(250),
@@ -990,11 +1003,11 @@ def reset_showcase(conn: sqlite3.Connection, t: datetime) -> None:
         (
             "h_show_need_tomek_1",
             "u_tomek",
-            "Odebranie paczki z ksero po drodze z wydziału",
-            ["odbior"],
-            ["ALONG"],
-            "ksero",
-            "akademik",
+            "Wspólna nauka do kolokwium z fizyki",
+            ["nauka_razem"],
+            ["TOGETHER"],
+            "pracownia",
+            None,
             -3 * day,
             -3 * day + 25,
             2,
@@ -1003,11 +1016,11 @@ def reset_showcase(conn: sqlite3.Connection, t: datetime) -> None:
         (
             "h_show_need_tomek_2",
             "u_tomek",
-            "Odbiór zeszytu laboratoryjnego ze sklepu",
-            ["odbior"],
-            ["ALONG"],
-            "sklep",
-            "akademik",
+            "Nauczyć się ugotować makaron z sosem",
+            ["nauka_gotowania"],
+            ["TOGETHER"],
+            "kuchnia",
+            None,
             -day - 120,
             -day - 90,
             3,
@@ -1072,7 +1085,7 @@ def reset_showcase(conn: sqlite3.Connection, t: datetime) -> None:
         (
             "h_fus_kasia_tomek",
             "h_kasia_3",
-            0,
+            15,
             at(-day - 115),
             at(-day - 102),
             "COMPLETED",
@@ -1081,7 +1094,7 @@ def reset_showcase(conn: sqlite3.Connection, t: datetime) -> None:
             "COMPLETED",
             "ACCEPTED",
             "ACCEPTED",
-            0,
+            15,
             0,
             at(-day - 100),
             at(-day - 98),
@@ -1260,6 +1273,297 @@ def reset_showcase(conn: sqlite3.Connection, t: datetime) -> None:
             },
         )
         if status != "PENDING" and decided_m is not None:
+            projects.set_request_status(conn, rid, status, at(decided_m))
+
+    _showcase_full_tabs(conn, graph, t)
+
+
+def _insert_past_need(conn: sqlite3.Connection, need: dict, at) -> None:
+    """Potrzeba z historii (minuty względem T), zapisana od razu w stanie końcowym."""
+    conn.execute(
+        "INSERT INTO needs (id, requester_id, community_id, title, required_tags, allowed_modes,"
+        " service_place_id, handover_place_id, earliest_at, deadline_at, service_minutes, created_at, status)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            need["id"],
+            need["requester_id"],
+            COMMUNITY,
+            need["title"],
+            json.dumps(need["tags"]),
+            json.dumps(need["modes"]),
+            need["place"],
+            need.get("handover"),
+            at(need["start"] - 10),
+            at(need["start"] + 50),
+            need["minutes"],
+            at(need["start"] - 40),
+            need["status"],
+        ),
+    )
+
+
+def _insert_past_assignment(conn: sqlite3.Connection, item: dict, at) -> None:
+    """Fuzja z historii: jak w sekcji 4 seeda showcase, jedno przypisanie na fuzję."""
+    start, end = at(item["start"]), at(item["start"] + item["minutes"])
+    store.insert_fusion(
+        conn,
+        {
+            "id": f"fus_{item['id']}",
+            "plan_id": item["plan_id"],
+            "plan_version": 1,
+            "delta_minutes": item["extra"],
+            "proposed_schedule": "[]",
+            "status": "PROPOSED",
+            "created_at": at(item["start"] - 30),
+        },
+    )
+    store.insert_assignment(
+        conn,
+        {
+            "id": f"asg_{item['id']}",
+            "fusion_id": f"fus_{item['id']}",
+            "plan_id": item["plan_id"],
+            "need_id": item["need"]["id"],
+            "need_version": 1,
+            "status": item["status"],
+            "host_decision": item["host"],
+            "requester_decision": item["requester"],
+            "proposed_start_at": start,
+            "proposed_end_at": end,
+            "extra_minutes": item["extra"],
+            "estimated_cost_grosz": 0,
+            "version": 1,
+        },
+    )
+    if item["status"] == "COMPLETED":
+        done = at(item["start"] + item["minutes"] + 5)
+        store.update_assignment(
+            conn, f"asg_{item['id']}", 1, host_confirmed_at=done, requester_confirmed_at=done
+        )
+    store.set_fusion_status(conn, f"fus_{item['id']}")
+
+
+def _showcase_full_tabs(conn: sqlite3.Connection, graph: CampusGraph, t: datetime) -> None:
+    """Każda zakładka Fuzji ma kilka kart dla Tomka (konto domyślne) i coś dla pozostałych kont.
+
+    Bieżące fuzje liczy Fusion Engine (``_seed_engine_assignment``); historia to wpisy w stanie końcowym,
+    tak jak w sekcji 4. Wszystko fikcyjne. Scenariusze A i B zostają nietknięte.
+    """
+
+    def at_dt(minutes: int) -> datetime:
+        return t + timedelta(minutes=minutes)
+
+    def at(minutes: int) -> str:
+        return clock.to_iso(at_dt(minutes))
+
+    # 1. Dwa nowe plany na dziś: Ola wraca z wydziału przez ksero, Julia gotuje wieczorem.
+    ola_stops = (PlanStop("wydzial", 0, 0), PlanStop("ksero", 1, 3), PlanStop("akademik", 2, 0))
+    store.insert_plan(
+        conn,
+        Plan(
+            id="show_plan_ola_print",
+            host_id="u_ola",
+            community_id=COMMUNITY,
+            mode=Mode.ALONG,
+            action_tag="ksero",
+            title="Po laborkach: ksero w AEiI i powrót do Strzechy",
+            created_at=at_dt(-10),
+            start_at=at_dt(140),
+            base_end_at=_route_base_end(graph, at_dt(140), ola_stops),
+            accept_until=at_dt(125),
+            extra_budget_minutes=10,
+            max_requests=2,
+            max_cost_grosz=0,
+            stops=ola_stops,
+            capabilities=(
+                Capability(
+                    tag="odbior",
+                    type=CapabilityType.TASK,
+                    quantity=2,
+                    label="Odbiór gotowego wydruku z ksera",
+                    conditions="Tylko wydruki opłacone wcześniej, niepoufne",
+                ),
+            ),
+            conditions=("Przekazanie przy wejściu do akademika",),
+        ),
+    )
+    store.insert_plan(
+        conn,
+        Plan(
+            id="show_plan_julia_cook",
+            host_id="u_julia",
+            community_id=COMMUNITY,
+            mode=Mode.TOGETHER,
+            action_tag="gotowanie",
+            title="Gotuję curry z ciecierzycą na cały tydzień",
+            created_at=at_dt(-40),
+            start_at=at_dt(300),
+            base_end_at=at_dt(345),
+            accept_until=at_dt(280),
+            extra_budget_minutes=30,
+            max_requests=2,
+            max_cost_grosz=0,
+            stops=(PlanStop("kuchnia", 0, 45),),
+            capabilities=(
+                Capability(
+                    tag="nauka_gotowania",
+                    type=CapabilityType.SKILL,
+                    quantity=2,
+                    label="Podstawy taniego gotowania",
+                    conditions="Składniki na własną porcję przynosisz sam(a)",
+                ),
+            ),
+            conditions=("Kuchnia wspólna akademika", "Pojemnik na swoją porcję"),
+        ),
+    )
+
+    # 2. Nowe potrzeby: Tomek, Kasia i Michał (notatki Michała są już w sekcji 2 seeda showcase).
+    for need in (
+        Need(
+            id="show_need_tomek_print",
+            requester_id="u_tomek",
+            community_id=COMMUNITY,
+            title="Odebrać wydrukowane sprawozdanie z laboratorium",
+            required_tags=frozenset({"odbior"}),
+            allowed_modes=frozenset({Mode.ALONG}),
+            service_place_id="ksero",
+            handover_place_id="akademik",
+            earliest_at=at_dt(130),
+            deadline_at=at_dt(240),
+            service_minutes=2,
+        ),
+        Need(
+            id="show_need_tomek_cook",
+            requester_id="u_tomek",
+            community_id=COMMUNITY,
+            title="Nauczyć się szybkiego obiadu na cały tydzień",
+            required_tags=frozenset({"nauka_gotowania"}),
+            allowed_modes=frozenset({Mode.TOGETHER}),
+            service_place_id="kuchnia",
+            earliest_at=at_dt(300),
+            deadline_at=at_dt(420),
+            service_minutes=20,
+        ),
+        Need(
+            id="show_need_kasia_meter",
+            requester_id="u_kasia",
+            community_id=COMMUNITY,
+            title="Oddać pożyczony multimetr na portiernię CNT (B08)",
+            required_tags=frozenset({"przekazanie"}),
+            allowed_modes=frozenset({Mode.ALONG}),
+            service_place_id="b19",
+            handover_place_id="b08",
+            earliest_at=at_dt(240),
+            deadline_at=at_dt(330),
+            service_minutes=2,
+        ),
+    ):
+        store.insert_need(conn, need)
+
+    # 3. Bieżące fuzje z silnika. Tomek jako gospodarz: jedna potwierdzona, jedna czeka na jego zgodę.
+    _seed_engine_assignment(
+        conn, graph, "show_plan_tomek_cnt", "show_need_michal_notes",
+        fusion_id="show_fus_tomek_michal", asg_id="show_asg_tomek_michal",
+        created_at=at(-18), confirm=True, res_id="show_res_tomek_michal",
+    )  # fmt: skip
+    _seed_engine_assignment(
+        conn, graph, "show_plan_tomek_cnt", "show_need_kasia_meter",
+        fusion_id="show_fus_tomek_kasia", asg_id="show_asg_tomek_kasia",
+        created_at=at(-6), waiting_for="host",
+    )  # fmt: skip
+    # Tomek jako potrzebujący: gotowanie u Julii potwierdzone, świeża propozycja od Oli.
+    _seed_engine_assignment(
+        conn, graph, "show_plan_julia_cook", "show_need_tomek_cook",
+        fusion_id="show_fus_julia_tomek", asg_id="show_asg_julia_tomek",
+        created_at=at(-22), confirm=True, res_id="show_res_julia_tomek",
+    )  # fmt: skip
+    _seed_engine_assignment(
+        conn, graph, "show_plan_ola_print", "show_need_tomek_print",
+        fusion_id="show_fus_ola_tomek", asg_id="show_asg_ola_tomek",
+        created_at=at(-3), waiting_for="both",
+    )  # fmt: skip
+
+    # 4. Historia: wykonane i zamknięte fuzje z ostatnich dni na planach z HISTORY_PLANS.
+    #    ``start`` w minutach względem T (T to 10:00 w demo), tak jak plany, na których się odbyły.
+    past = (
+        {  # Tomek po drodze na ksero odebrał wykrój dla Oli.
+            "id": "show_past_tomek_ola",
+            "plan_id": "h_tomek_2",
+            "need": {"id": "h_show_need_ola_pattern", "requester_id": "u_ola",
+                     "title": "Odebrać wydrukowany wykrój spódnicy z ksera", "tags": ["odbior"],
+                     "modes": ["ALONG"], "place": "ksero", "handover": "wydzial", "minutes": 2},
+            "start": -2 * DAY - 55, "minutes": 14, "extra": 3,
+            "status": "COMPLETED", "host": "ACCEPTED", "requester": "ACCEPTED",
+        },
+        {  # Ola przy maszynie pomogła Tomkowi podszyć nogawki.
+            "id": "show_past_ola_tomek",
+            "plan_id": "h_ola_2",
+            "need": {"id": "h_show_need_tomek_hem", "requester_id": "u_tomek",
+                     "title": "Podszyć nogawki w spodniach od garnituru", "tags": ["naprawa_odziezy"],
+                     "modes": ["TOGETHER"], "place": "pracownia", "minutes": 10},
+            "start": -DAY + 8 * 60 + 45, "minutes": 10, "extra": 10,
+            "status": "COMPLETED", "host": "ACCEPTED", "requester": "ACCEPTED",
+        },
+        {  # Kasia odwołała gotowanie (zmiana planu): bez konsekwencji dla obu stron.
+            "id": "show_past_kasia_tomek",
+            "plan_id": "h_kasia_2",
+            "need": {"id": "h_show_need_tomek_cook", "requester_id": "u_tomek",
+                     "title": "Nauczyć się zrobić leczo", "tags": ["nauka_gotowania"],
+                     "modes": ["TOGETHER"], "place": "kuchnia", "minutes": 20},
+            "start": -4 * DAY + 3 * 60 + 60, "minutes": 20, "extra": 20,
+            "status": "CANCELLED", "host": "ACCEPTED", "requester": "ACCEPTED",
+        },
+        {  # Propozycja dla Julii minęła bez odpowiedzi: wygasła po TTL, nikt nic nie traci.
+            "id": "show_past_tomek_julia",
+            "plan_id": "h_tomek_1",
+            "need": {"id": "h_show_need_julia_headphones", "requester_id": "u_julia",
+                     "title": "Odebrać opłacone słuchawki ze sklepu", "tags": ["odbior"],
+                     "modes": ["ALONG"], "place": "sklep", "handover": "wydzial", "minutes": 2},
+            "start": -4 * DAY - 55, "minutes": 14, "extra": 2,
+            "status": "EXPIRED", "host": "ACCEPTED", "requester": "PENDING",
+        },
+    )  # fmt: skip
+    need_status = {"COMPLETED": "COMPLETED", "CANCELLED": "CANCELLED", "EXPIRED": "EXPIRED"}
+    for item in past:
+        _insert_past_need(
+            conn, {**item["need"], "start": item["start"], "status": need_status[item["status"]]}, at
+        )
+        _insert_past_assignment(conn, item, at)
+
+    # 5. Projekt Tomka, żeby konto domyślne miało też co rozpatrzyć w zakładce Projekty.
+    projects.insert(
+        conn,
+        {
+            "id": "proj_prog_03",
+            "owner_id": "u_tomek",
+            "category": "programowanie",
+            "title": "Bot koła naukowego: przypomnienia o labach i wolnych drukarkach 3D",
+            "description": (
+                "Prosty bot na Discorda: czyta publiczny plan zajęć i grafik pracowni, "
+                "przypomina o terminach sprawozdań. Bez logowania do systemów uczelni."
+            ),
+            "looking_for": ["Python / FastAPI", "Discord API", "Testowanie"],
+            "spots": 3,
+            "weekly_hours": 3,
+            "place_id": "b08",
+            "community_id": COMMUNITY,
+            "created_at": at(-300),
+        },
+    )
+    for rid, uid, msg, skills, created_m, status, decided_m in (
+        ("show_req_07", "u_michal", "Robiłem bota do koła robotyki, ogarnę Discord API.", ["Discord API"],
+         -200, "ACCEPTED", -150),
+        ("show_req_08", "u_julia", "Mogę pisać testy i sprawdzać przypomnienia na telefonie.", ["Testowanie"],
+         -50, "PENDING", None),
+        ("show_req_09", "u_ola", "Znam FastAPI z projektu na bazy danych.", ["Python / FastAPI"],
+         -20, "PENDING", None),
+    ):  # fmt: skip
+        projects.insert_request(
+            conn,
+            {"id": rid, "project_id": "proj_prog_03", "user_id": uid, "message": msg,
+             "skills": skills, "created_at": at(created_m)},
+        )  # fmt: skip
+        if decided_m is not None:
             projects.set_request_status(conn, rid, status, at(decided_m))
 
 
