@@ -56,6 +56,11 @@ export function Projects() {
       <header className="page-head">
         <h1>Projekty</h1>
         <p className="page-head__lead">Szukasz ludzi do projektu albo chcesz do jakiegoś dołączyć? Autor sam decyduje, kogo przyjmie, a odmowa nic nie kosztuje.</p>
+        <div className="radar-hero-actions">
+          <ButtonLink to="/projekty/nowy" className="btn--glass-dark-solid">
+            <Icon name="plus" size={15} /> Dodaj projekt
+          </ButtonLink>
+        </div>
       </header>
 
       {res.status === 'loading' ? <LoadingState /> : null}
@@ -78,16 +83,13 @@ export function Projects() {
         <section className="section" aria-labelledby="p-all">
           <div className="section__head">
             <h2 id="p-all">Szukają ludzi</h2>
-            <ButtonLink to="/projekty/nowy">
-              <Icon name="plus" size={18} /> Dodaj projekt
-            </ButtonLink>
-          </div>
-          <div className="filter" role="group" aria-label="Kategoria projektu">
-            {(['all', ...PROJECT_CATEGORIES] as const).map((c) => (
-              <button key={c} type="button" className="filter__chip" aria-pressed={cat === c} onClick={() => setCat(c)}>
-                {c === 'all' ? 'Wszystkie' : PROJECT_LABEL[c]}
-              </button>
-            ))}
+            <div className="filter" role="group" aria-label="Kategoria projektu">
+              {(['all', ...PROJECT_CATEGORIES] as const).map((c) => (
+                <button key={c} type="button" className="filter__chip" aria-pressed={cat === c} onClick={() => setCat(c)}>
+                  {c === 'all' ? 'Wszystkie' : PROJECT_LABEL[c]}
+                </button>
+              ))}
+            </div>
           </div>
           {others.length ? (
             <ul role="list" className="pgrid">

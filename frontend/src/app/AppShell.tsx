@@ -87,7 +87,6 @@ function Shell() {
   const api = useApi()
   const { userId, setUserId } = useSession()
   const users = useAsync(() => api.listDemoUsers(), 'users')
-  const meta = useAsync(() => (api.getMeta ? api.getMeta() : Promise.resolve(null)), 'meta')
   const { pathname } = useLocation()
   const badges = useAsync(
     async () => {
@@ -139,7 +138,6 @@ function Shell() {
   }, [pathname])
 
   const activeUser = users.status === 'success' ? users.data.find((u) => u.id === userId) : undefined
-  const showDemoBanner = api.demo || (meta.status === 'success' && Boolean(meta.data?.demoMode))
   const badgeFor = (to: string) => {
     if (badges.status !== 'success') return 0
     if (to === '/fuzje') return badges.data.fusions
@@ -223,19 +221,13 @@ function Shell() {
         </div>
       </header>
 
-      {showDemoBanner ? (
+      {api.demo ? (
         <aside aria-label="Tryb demo" className="demo-banner-wrap">
           <p className="demo-banner" role="note">
             <span className="demo-banner__mark" aria-hidden="true" />
-            {api.demo ? (
-              <span>
-                <strong>Tryb demo:</strong> fikcyjne osoby i dane przykładowe (fixtures). Konto zmienisz w prawym górnym rogu.
-              </span>
-            ) : (
-              <span>
-                <strong>Konta demo (dane fikcyjne):</strong> dopasowania liczy na żywo silnik STYK. Konto zmienisz u góry.
-              </span>
-            )}
+            <span>
+              <strong>Tryb demo:</strong> fikcyjne osoby i dane przykładowe (fixtures). Konto zmienisz w prawym górnym rogu.
+            </span>
           </p>
         </aside>
       ) : null}

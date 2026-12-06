@@ -3,10 +3,16 @@
   justify-items: start;
   gap: var(--s-3);
   padding: var(--s-6) var(--s-5);
-  border-radius: var(--r-lg);
+  border-radius: 22px;
 }
 .state--empty {
-  background: var(--paper);
+  background: rgb(255 255 255 / 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.72);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 16px 36px -26px rgb(15 26 28 / 0.28);
 }
 .state--compact {
   padding: var(--s-5);

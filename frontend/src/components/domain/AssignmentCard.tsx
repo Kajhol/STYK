@@ -1,6 +1,6 @@
 import { MODE_LABEL, MODE_TONE, STATUS_LABEL, STATUS_TONE, time } from '../../api/format.ts'
 import type { Assignment } from '../../api/types.ts'
-import { CardLink, Tag } from '../ui/index.ts'
+import { CardLink, Icon, Tag } from '../ui/index.ts'
 import { PresetThumb } from './PresetThumb.tsx'
 import { StatusIcon } from './StatusIcon.tsx'
 import './domain.css'
@@ -27,6 +27,9 @@ export function AssignmentCard({ assignment: a, userId }: { assignment: Assignme
           <Tag tone={MODE_TONE[a.plan.mode]}>{MODE_LABEL[a.plan.mode]}</Tag>
           <span className="delta delta--sm">+{a.extraMinutes} min</span>
         </span>
+      </span>
+      <span className="trip__go" aria-hidden="true">
+        <Icon name="arrow" size={15} />
       </span>
     </CardLink>
   )

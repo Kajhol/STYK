@@ -123,37 +123,25 @@ function Bundle({ m, option, overBudget, places }: { m: PlanMatches; option: Mat
 }
 
 /** Wynik jednym zdaniem (AI-3) na żądanie: liczby pochodzą z silnika, LLM najwyżej je opowiada. */
-function PlanSummary({ planId, budgetMinutes }: { planId: string; budgetMinutes?: number }) {
+function usePlanSummary(planId: string, budgetMinutes?: number) {
   const api = useApi()
   const { userId } = useSession()
-  const [state, setState] = useState<{ busy?: boolean; result?: PlanExplanation; error?: string }>({})
-  if (!api.explainPlan) return null
+  const [state, setState] = useState<{ key?: string; busy?: boolean; result?: PlanExplanation; error?: string }>({})
+  const key = `${planId}|${budgetMinutes ?? 'default'}`
+  const active = state.key === key ? state : {}
   const explainPlan = api.explainPlan
 
   async function load() {
-    setState({ busy: true })
+    if (!explainPlan) return
+    setState({ key, busy: true })
     try {
-      setState({ result: await explainPlan(userId, planId, budgetMinutes) })
+      setState({ key, result: await explainPlan(userId, planId, budgetMinutes) })
     } catch (err) {
-      setState({ error: (err as Error).message })
+      setState({ key, error: (err as Error).message })
     }
   }
 
-  if (state.result) {
-    return (
-      <Notice tone="info" title={state.result.source === 'llm' ? 'W skrócie (opis AI z liczb silnika)' : 'W skrócie (opis silnika)'}>
-        {state.result.text}
-      </Notice>
-    )
-  }
-  return (
-    <div className="actions">
-      <Button variant="secondary" onClick={load} disabled={state.busy}>
-        {state.busy ? 'Streszczam…' : 'Wyjaśnij w skrócie'}
-      </Button>
-      {state.error ? <Notice tone="warning">{state.error}</Notice> : null}
-    </div>
-  )
+  return { available: Boolean(explainPlan), ...active, load }
 }
 
 /**
@@ -165,7 +153,7 @@ function NearMisses({ planId, load }: { planId: string; load: (userId: string, p
   const res = useAsync(() => load(userId, planId), `near|${planId}|${userId}`)
   if (res.status !== 'success' || res.data.length === 0) return null
   return (
-    <Card className="stack">
+    <Card className="stack radar-card">
       <h2>Prawie pasuje</h2>
       <p className="muted">Te osoby potrzebują czegoś podobnego, ale nie tego, co oferujesz. Nie są w dopasowaniach. Możesz najwyżej rozszerzyć plan albo odpuścić.</p>
       <ul role="list" className="rejected">
@@ -207,6 +195,8 @@ export function PlanRadar() {
   const candidates = m ? m.alternatives.flatMap((o) => o.needs) : []
   const selected = chosen ?? m?.best?.needs.map((n) => n.id) ?? []
   const overBudget = Boolean(m?.best && m.best.deltaMinutes > m.budgetMinutes)
+  const summary = usePlanSummary(m?.plan.id ?? id, budget)
+  const canExplain = Boolean(m?.best && isHost && !chosen && summary.available)
 
   async function propose() {
     if (!m) return
@@ -288,12 +278,25 @@ export function PlanRadar() {
           </header>
 
           <div className="radar radar--areas">
-            <Card className="stack radar__bundle">
+            <Card className="stack radar__bundle radar-card">
               <div className="radar__head">
                 <h2>Najlepsza paczka</h2>
-                {api.demo ? <Tag tone="amber">Dane przykładowe</Tag> : <Tag tone="green">Wynik silnika</Tag>}
+                <div className="radar__head-actions">
+                  {canExplain && !summary.result ? (
+                    <Button variant="secondary" className="btn--glass-pill" onClick={() => void summary.load()} disabled={summary.busy}>
+                      <Icon name="potential" size={14} />
+                      {summary.busy ? 'Streszczam…' : 'Wyjaśnij w skrócie'}
+                    </Button>
+                  ) : null}
+                  {api.demo ? <Tag tone="amber">Dane przykładowe</Tag> : <Tag tone="green">Wynik silnika</Tag>}
+                </div>
               </div>
-              {m.best && isHost && !chosen ? <PlanSummary key={`${m.plan.id}|${m.budgetMinutes}`} planId={m.plan.id} budgetMinutes={budget} /> : null}
+              {canExplain && summary.result ? (
+                <Notice tone="info" title={summary.result.source === 'llm' ? 'W skrócie (opis AI z liczb silnika)' : 'W skrócie (opis silnika)'}>
+                  {summary.result.text}
+                </Notice>
+              ) : null}
+              {canExplain && summary.error ? <Notice tone="warning">{summary.error}</Notice> : null}
               {m.best ? (
                 <Bundle m={m} option={m.best} overBudget={overBudget} places={places} />
               ) : (
@@ -307,7 +310,7 @@ export function PlanRadar() {
             </Card>
 
             {m.alternatives.length ? (
-              <Card className="stack radar__alts">
+              <Card className="stack radar__alts radar-card">
                 <h2>Pojedyncze opcje</h2>
                 <p className="muted">Każdą potrzebę możesz wziąć osobno. Zaznaczasz je w sekcji „Twój wybór”.</p>
                 <ul role="list" className="alts">
@@ -324,7 +327,7 @@ export function PlanRadar() {
             ) : null}
 
             {m.rejected.length ? (
-              <Card className="stack radar__why">
+              <Card className="stack radar__why radar-card">
                 <h2>Dlaczego nie</h2>
                 <ul role="list" className="rejected">
                   {m.rejected.map((r) => {
@@ -343,9 +346,11 @@ export function PlanRadar() {
                           <div className="actions">
                             <Button
                               variant="secondary"
+                              className="btn--glass-pill"
                               disabled={busy}
                               onClick={() => void allowDetourFor(detourIds)}
                             >
+                              <Icon name="plus" size={14} />
                               Dopuść przystanek: {r.need.servicePlace?.label}
                             </Button>
                           </div>
@@ -359,7 +364,7 @@ export function PlanRadar() {
 
             <aside className="stack radar__side" aria-label="Wybór gospodarza">
               {isHost ? (
-                <Card className="stack">
+                <Card className="stack radar-card radar-card--side">
                   <h2>Twój wybór</h2>
                   <BudgetSlider
                     value={budget ?? m.budgetMinutes}
@@ -370,29 +375,36 @@ export function PlanRadar() {
                     }}
                   />
                   {candidates.length ? (
-                    <fieldset className="plain-fieldset">
-                      <legend className="field__label">Potrzeby, które bierzesz</legend>
-                      {candidates.map((n) => (
-                        <CheckboxField
-                          key={n.id}
-                          label={`${n.requesterName}: ${n.title}`}
-                          hint={`+${minutes(n.serviceMinutes)}`}
-                          checked={selected.includes(n.id)}
-                          onChange={() => setChosen(selected.includes(n.id) ? selected.filter((x) => x !== n.id) : [...selected, n.id])}
-                        />
-                      ))}
-                    </fieldset>
+                    <>
+                      <hr className="sheet-sep" />
+                      <fieldset className="plain-fieldset">
+                        <legend className="field__label">Potrzeby, które bierzesz</legend>
+                        <div className="sheet-list">
+                          {candidates.map((n) => (
+                            <CheckboxField
+                              key={n.id}
+                              label={`${n.requesterName}: ${n.title}`}
+                              hint={`+${minutes(n.serviceMinutes)}`}
+                              checked={selected.includes(n.id)}
+                              onChange={() => setChosen(selected.includes(n.id) ? selected.filter((x) => x !== n.id) : [...selected, n.id])}
+                            />
+                          ))}
+                        </div>
+                      </fieldset>
+                    </>
                   ) : null}
                   {error ? <Notice tone="error">{error}</Notice> : null}
-                  <Button onClick={() => void propose()} disabled={busy || selected.length === 0 || overBudget} block>
-                    {busy ? 'Wysyłam…' : `Zaproponuj fuzję (${needsCount(selected.length)})`}
-                  </Button>
-                  {m.plan.status === 'OPEN' && api.patchPlan ? (
-                    <Button variant="ghost" disabled={busy} onClick={() => void cancelPlan()} block>
-                      Anuluj plan
+                  <div className="radar-side__actions">
+                    <Button onClick={() => void propose()} disabled={busy || selected.length === 0 || overBudget} block>
+                      {busy ? 'Wysyłam…' : `Zaproponuj fuzję (${needsCount(selected.length)})`}
                     </Button>
-                  ) : null}
-                  <p className="muted">Każda osoba musi się zgodzić. Nie musisz przyjmować żadnej potrzeby.</p>
+                    {m.plan.status === 'OPEN' && api.patchPlan ? (
+                      <Button variant="ghost" className="btn--danger-soft" disabled={busy} onClick={() => void cancelPlan()} block>
+                        Anuluj plan
+                      </Button>
+                    ) : null}
+                  </div>
+                  <p className="muted radar-side__note">Każda osoba musi się zgodzić. Nie musisz przyjmować żadnej potrzeby.</p>
                 </Card>
               ) : (
                 <Notice tone="info">Ten plan należy do: {m.plan.hostName}. Wybór potrzeb należy do gospodarza.</Notice>

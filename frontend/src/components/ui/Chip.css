@@ -8,22 +8,23 @@
   line-height: 1.2;
 }
 .chip--static {
-  padding: 3px var(--s-2);
-  border-radius: var(--r-sm);
-  font-size: var(--t-xs);
-  background: var(--ground);
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgb(15 26 28 / 0.06);
   color: var(--ink);
-  border: 1px solid var(--rule);
+  border: 1px solid rgb(15 26 28 / 0.08);
 }
 .chip--green {
-  background: var(--along-soft);
+  background: color-mix(in srgb, var(--along-soft) 85%, rgb(255 255 255 / 0.6));
   color: var(--along-ink);
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--along) 16%, transparent);
 }
 .chip--blue {
-  background: var(--together-soft);
+  background: color-mix(in srgb, var(--together-soft) 85%, rgb(255 255 255 / 0.6));
   color: var(--together-ink);
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--together) 16%, transparent);
 }
 .chip--amber {
   background: var(--signal);
@@ -33,7 +34,7 @@
 .chip--error {
   background: var(--error-soft);
   color: var(--error);
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--error) 18%, transparent);
 }
 
 .chip--toggle {

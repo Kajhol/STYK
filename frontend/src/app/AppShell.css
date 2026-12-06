@@ -1,8 +1,12 @@
 /* Telefon: pasek u góry (logo, ustawienia, konto), treść, pływająca nawigacja u dołu. Od 900 px nawigacja w pasku jako pigułki. */
 .shell {
   min-height: 100dvh;
-  /* Pod przezroczystym menu zawsze jest kolor pasa (także zanim ekran się wczyta albo gdy nie ma nagłówka) */
-  background: linear-gradient(var(--band), var(--band)) top / 100% var(--chrome-h) no-repeat, var(--ground);
+  /* Pod przezroczystym menu zawsze jest kolor pasa; niżej bardzo delikatna poświata tła, żeby szkło miało głębię */
+  background:
+    linear-gradient(var(--band), var(--band)) top / 100% var(--chrome-h) no-repeat,
+    radial-gradient(ellipse 62% 280px at 32% 330px, color-mix(in srgb, var(--along) 5.5%, transparent), transparent 72%),
+    radial-gradient(ellipse 62% 280px at 68% 350px, color-mix(in srgb, var(--together) 5%, transparent), transparent 72%),
+    var(--ground);
   overflow-x: clip; /* pas na pełną szerokość nie tworzy poziomego przewijania (Windows liczy pasek w 100vw) */
 }
 

@@ -38,7 +38,7 @@ export function Fusions() {
   const res = useAsync(() => api.listAssignments(userId), `asg-${userId}`)
   const [tab, setTab] = useState<string>()
   return (
-    <div className="page">
+    <div className="page page--fusions">
       <header className="page-head">
         <h1>Fuzje</h1>
         <p className="page-head__lead">Propozycje, zgody i to, co już się wydarzyło. Każda potrzeba ma osobną zgodę.</p>

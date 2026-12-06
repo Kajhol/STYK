@@ -54,7 +54,9 @@ function PlanCard({ p, m }: { p: Plan; m?: PlanMatches }) {
         <span className="rcard__title">{p.title}</span>
         <PlanAnswer m={m} />
       </span>
-      <Icon name="arrow" size={20} />
+      <span className="rcard__go" aria-hidden="true">
+        <Icon name="arrow" size={16} />
+      </span>
     </Link>
   )
 }
@@ -75,7 +77,9 @@ function NeedCard({ n, m }: { n: Need; m?: NeedMatches }) {
         <span className="rcard__title">{n.title}</span>
         {n.status === 'RESERVED' ? <span className="rcard__answer">Zarezerwowana. Szczegóły w zakładce Fuzje.</span> : <NeedAnswer m={m} />}
       </span>
-      <Icon name="arrow" size={20} />
+      <span className="rcard__go" aria-hidden="true">
+        <Icon name="arrow" size={16} />
+      </span>
     </Link>
   )
 }
@@ -93,11 +97,23 @@ export function Radar() {
   const planMatch = (id: string) => (planM.status === 'success' ? planM.data.find((m) => m.plan.id === id) : undefined)
   const needMatch = (id: string) => (needM.status === 'success' ? needM.data.find((m) => m.need.id === id) : undefined)
 
+  const hasItems = home.status === 'success' && plans.length + home.data.myNeeds.length > 0
+
   return (
-    <div className="page">
+    <div className="page page--radar-index">
       <header className="page-head">
         <h1>Radar</h1>
         <p className="page-head__lead">Co silnik znalazł dla Twoich planów i potrzeb. Otwórz kartę, żeby zobaczyć trasę, czas i wybrać.</p>
+        {hasItems ? (
+          <div className="radar-hero-actions">
+            <ButtonLink to="/plan/nowy" className="btn--glass-dark-solid">
+              <Icon name="plus" size={15} /> Dodaj plan
+            </ButtonLink>
+            <ButtonLink to="/potrzeba/nowa" variant="secondary" className="btn--glass-dark">
+              <Icon name="need" size={15} /> Dodaj potrzebę
+            </ButtonLink>
+          </div>
+        ) : null}
       </header>
       {home.status === 'loading' ? <LoadingState /> : null}
       {home.status === 'error' ? <ErrorState onRetry={home.reload}>{home.error.message}</ErrorState> : null}

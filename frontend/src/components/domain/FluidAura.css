@@ -8,10 +8,18 @@
   width: 100%;
   pointer-events: none;
 }
-/* Gdy płyn działa, pas i aura CSS nie malują własnego tła (płótno rysuje kolor pasa i barwnik) */
+.fluid-aura[data-active='true'] {
+  border-radius: 0 0 50% 50% / 0 0 26px 26px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.88),
+    0 12px 26px -10px rgb(10 34 34 / 0.34),
+    0 30px 56px -22px rgb(10 34 34 / 0.4);
+}
+/* Gdy płyn działa, pas i aura CSS nie malują własnego tła ani cienia (płótno rysuje zaokrągloną krawędź i głębię) */
 .fluid-on .page-head::before,
 .fluid-on .page > .back-link::before {
   background: transparent;
+  box-shadow: none;
 }
 .fluid-on .page-head::after {
   content: none;

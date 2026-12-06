@@ -69,16 +69,18 @@ export function NextFusion() {
             </EmptyState>
           ) : (
             <Card className="stack">
-              {consents.data.map((c) => (
-                <CheckboxField
-                  key={c.assignment.id}
-                  label={`Chętnie spotkam się ponownie z: ${c.otherName}`}
-                  hint={`Po: „${c.assignment.need.title}”. Wybór jest prywatny i możesz go cofnąć w każdej chwili.`}
-                  checked={c.myOptIn}
-                  disabled={saving === c.assignment.id}
-                  onChange={() => void toggle(c)}
-                />
-              ))}
+              <div className="sheet-list">
+                {consents.data.map((c) => (
+                  <CheckboxField
+                    key={c.assignment.id}
+                    label={`Chętnie spotkam się ponownie z: ${c.otherName}`}
+                    hint={`Po: „${c.assignment.need.title}”. Wybór jest prywatny i możesz go cofnąć w każdej chwili.`}
+                    checked={c.myOptIn}
+                    disabled={saving === c.assignment.id}
+                    onChange={() => void toggle(c)}
+                  />
+                ))}
+              </div>
             </Card>
           )
         ) : null}
@@ -127,7 +129,7 @@ export function NextFusion() {
                     {isNewHost ? (
                       <ButtonLink to={`/radar/plan/${s.plan.id}`}>Otwórz plan w Radarze</ButtonLink>
                     ) : (
-                      <ButtonLink to={`/radar/potrzeba/${s.need.id}`} variant="secondary">
+                      <ButtonLink to={`/radar/potrzeba/${s.need.id}`} variant="secondary" className="btn--glass-pill">
                         Zobacz dopasowanie potrzeby
                       </ButtonLink>
                     )}

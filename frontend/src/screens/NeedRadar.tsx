@@ -66,8 +66,9 @@ export function NeedRadar() {
               Do {time(m.need.deadlineAt)}, tryb: {m.need.allowedModes.map((x) => MODE_LABEL[x].toLowerCase()).join(' lub ')}
             </p>
             {m.need.status === 'OPEN' && m.need.requesterId === userId && api.cancelNeed ? (
-              <div className="actions">
-                <Button variant="secondary" disabled={busy} onClick={() => void cancelNeed()}>
+              <div className="radar-hero-actions">
+                <Button variant="secondary" className="btn--glass-dark" disabled={busy} onClick={() => void cancelNeed()}>
+                  <Icon name="cancel" size={14} />
                   {busy ? 'Anuluję…' : 'Anuluj potrzebę'}
                 </Button>
               </div>
@@ -79,10 +80,10 @@ export function NeedRadar() {
               Nie pokazujemy sztucznych dopasowań. Gdy ktoś opublikuje plan, w którym da się Ci pomóc, propozycja pojawi się tutaj i w zakładce Fuzje.
             </EmptyState>
           ) : (
-            <ul role="list" className="list list--cols">
+            <ul role="list" className="list list--cols need-radar-list">
               {m.plans.map(({ plan, option }) => (
                 <li key={plan.id}>
-                  <Card className="stack">
+                  <Card className="stack radar-card">
                     <div className="radar__head">
                       <PresetThumb tag={plan.actionTag} mode={plan.mode} size="lg" />
                       <Tag tone={MODE_TONE[plan.mode]}>{MODE_LABEL[plan.mode]}</Tag>
