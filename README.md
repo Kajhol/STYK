@@ -44,7 +44,7 @@ Film z przelotu przez aplikację: [docs/media/styk-przelot.mp4](docs/media/styk-
 ## Co jest pod spodem
 
 - **Prawdziwa mapa kampusu Politechniki Śląskiej.** 41 budynków i 50 wejść narysowanych ręcznie, dopasowanych do OpenStreetMap (mediana odchyłki 5,1 m). Wysokości budynków do widoku 3D pochodzą z modeli GUGiK. Trasy liczy algorytm Dijkstry po grafie przejść między budynkami, nie linia prosta. Szczegóły: [backend/data/campus/README.md](backend/data/campus/README.md).
-- **Deterministyczny silnik** ([backend/app/engine/](backend/app/engine/)). Czyste funkcje bez bazy i HTTP. Sprawdza twarde warunki: miejsce, czas, sprzęt, zapas minut, limit wydatków i blokady. Przeszukuje do 8 kandydatów i 256 kombinacji, a potem układa ranking: więcej próśb, mniej minut, najbliższy termin.
+- **Deterministyczny silnik** ([backend/app/engine/](backend/app/engine/)). Czyste funkcje bez bazy i HTTP. Sprawdza twarde warunki: miejsce, czas, sprzęt, zapas minut, limit wydatków i blokady. Przeszukuje do 8 kandydatów i 255 kombinacji, a potem układa ranking: więcej próśb, mniej minut, najbliższy termin.
 - **Uczciwa rezerwacja.** Rezerwujemy dopiero po dwóch „tak”, w jednej transakcji SQLite. Ta sama prośba nie zostanie zarezerwowana dwa razy, a ponowne kliknięcie nie tworzy duplikatu. Termin zapisów sprawdza serwer na swoim zegarze, nie licznik w przeglądarce.
 - **AI tylko jako pomocnik.** Opcjonalny model językowy niczego nie liczy i nic nie dodaje sam: każdą podpowiedź użytkownik zatwierdza. Bez klucza API te same podpowiedzi dają jawne reguły w kodzie, więc demo działa zawsze. Podpowiedzi:
   - **opis po swojemu:** z luźnego opisu powstaje szkic prośby (rodzaj pomocy, miejsce, czas), z oznaczeniem, które pola podpowiedziano;
