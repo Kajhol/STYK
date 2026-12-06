@@ -31,12 +31,28 @@ Film z przelotu przez aplikację: [docs/media/styk-przelot.mp4](docs/media/styk-
 | **Jeszcze raz** (Role Switch) | Po wspólnie potwierdzonej pomocy oboje mogą po cichu zaznaczyć „chętnie znowu”. Kolejną okazję pokazujemy tylko przy wzajemności, najchętniej z odwróconymi rolami. | Jedna strona zaznacza: nic się nie dzieje i druga osoba tego nie widzi. Obie zaznaczają: pojawia się „Tym razem odwrotnie”. |
 | **Projekty** | Szukanie ekipy do projektów technicznych: druk 3D, programowanie, elektronika. Autor decyduje o zgłoszeniach. | Zgłaszasz się do projektu, autor przyjmuje. |
 
+### Zakładki w aplikacji
+
+| Zakładka | Co tam jest |
+|---|---|
+| **Twój dzień** | Start: „Dodaj, co robisz” i „Poproś o coś”, mapa dnia, sprawy czekające na Ciebie, „Jak działa STYK” w trzech krokach. |
+| **Moje sprawy** | Wszystko, co wrzucasz. Na każdej karcie od razu widać, kto pasuje i ile minut to kosztuje. Po kliknięciu: najlepsza paczka próśb, opcje pojedynczo, powody odrzuceń oraz trasa na mapie albo oś czasu. |
+| **Fuzje** | Razem i Po drodze: czynności innych, do których możesz dołączyć, Twoje okienka z prośbami i wszystko, co czeka na „tak”. |
+| **Jeszcze raz** | Ciche „chętnie znowu” i kolejna okazja przy wzajemnej zgodzie. |
+| **Projekty** | Ogłoszenia projektów i zgłoszenia do ekipy. |
+
 ## Co jest pod spodem
 
 - **Prawdziwa mapa kampusu Politechniki Śląskiej.** 41 budynków i 50 wejść narysowanych ręcznie, dopasowanych do OpenStreetMap (mediana odchyłki 5,1 m). Wysokości budynków do widoku 3D pochodzą z modeli GUGiK. Trasy liczy algorytm Dijkstry po grafie przejść między budynkami, nie linia prosta. Szczegóły: [backend/data/campus/README.md](backend/data/campus/README.md).
 - **Deterministyczny silnik** ([backend/app/engine/](backend/app/engine/)). Czyste funkcje bez bazy i HTTP. Sprawdza twarde warunki: miejsce, czas, sprzęt, zapas minut, limit wydatków i blokady. Przeszukuje do 8 kandydatów i 256 kombinacji, a potem układa ranking: więcej próśb, mniej minut, najbliższy termin.
 - **Uczciwa rezerwacja.** Rezerwujemy dopiero po dwóch „tak”, w jednej transakcji SQLite. Ta sama prośba nie zostanie zarezerwowana dwa razy, a ponowne kliknięcie nie tworzy duplikatu. Termin zapisów sprawdza serwer na swoim zegarze, nie licznik w przeglądarce.
-- **AI tylko jako pomocnik.** Opcjonalny model językowy podpowiada tagi i krótki opis z tekstu, a użytkownik je zatwierdza. Liczby, trasy i decyzje zawsze pochodzą z silnika. Bez klucza API wszystko działa.
+- **AI tylko jako pomocnik.** Opcjonalny model językowy niczego nie liczy i nic nie dodaje sam: każdą podpowiedź użytkownik zatwierdza. Bez klucza API te same podpowiedzi dają jawne reguły w kodzie, więc demo działa zawsze. Podpowiedzi:
+  - **opis po swojemu:** z luźnego opisu powstaje szkic prośby (rodzaj pomocy, miejsce, czas), z oznaczeniem, które pola podpowiedziano;
+  - **co jeszcze możesz zaoferować:** przy dodawaniu planu, np. idąc do sklepu, możesz też przynieść komuś zakupy;
+  - **prawie pasuje:** prośby różniące się tylko podobnym rodzajem pomocy, pokazane osobno, a nie jako dopasowanie;
+  - **wyjaśnij w skrócie:** wynik dopasowania jednym zdaniem, z liczbami ze STYK;
+  - **jak ostatnio:** po kilku podobnych prośbach w tygodniu jeden klik wypełnia formularz, bez uczenia maszynowego, na Twojej własnej historii;
+  - **fuzje zainteresowań:** dwie różne zajawki i jedna wspólna aktywność, z jawnej tabeli par.
 - **Logowanie kontem uczelnianym (opcjonalne).** Microsoft Entra ID (OIDC + PKCE). Odznaka znaczy „zalogowany kontem Polsl”, a nie „zweryfikowany w USOS”. Demo działa na kontach demo.
 - **Dostępność.** Obsługa klawiaturą, lista kroków jako alternatywa dla mapy, statusy opisane słowami, a nie tylko kolorem, oraz tryb ograniczonego ruchu.
 
