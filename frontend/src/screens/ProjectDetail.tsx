@@ -152,7 +152,9 @@ export function ProjectDetail() {
       ) : null}
       {res.status === 'error' ? (
         <>
-          <h1>Projekt</h1>
+          <header className="page-head">
+            <h1>Projekt</h1>
+          </header>
           <ErrorState onRetry={res.reload}>{res.error.message}</ErrorState>
         </>
       ) : null}

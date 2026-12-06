@@ -175,7 +175,9 @@ export function FusionDetail() {
       ) : null}
       {res.status === 'error' && !a ? (
         <>
-          <h1>Fuzja</h1>
+          <header className="page-head">
+            <h1>Fuzja</h1>
+          </header>
           <ErrorState onRetry={res.reload}>{res.error.message}</ErrorState>
         </>
       ) : null}
@@ -196,8 +198,8 @@ export function FusionDetail() {
             {isPendingStatus ? <TtlCountdown acceptUntil={a.plan.acceptUntil} /> : null}
           </header>
 
-          <div className="detail">
-            <Card className="stack">
+          <div className="detail detail--sheet">
+            <Card className="stack sheet-card">
               <h2>Kto, co, gdzie, kiedy</h2>
               {places.status === 'success' ? <FusionMap a={a} places={places.data} /> : null}
               {a.plan.mode === 'TOGETHER' ? (
@@ -276,7 +278,7 @@ export function FusionDetail() {
             </Card>
 
             <aside className="stack detail__aside" aria-label="Zgody i działania">
-              <Card className="stack">
+              <Card className="stack sheet-card">
                 <h2>Zgody</h2>
                 <ul role="list" className="decisions">
                   <li className="decisions__item" data-decision={a.hostDecision}>

@@ -1,16 +1,19 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_HINT, MODE_LABEL, STATUS_LABEL, time } from '../api/format.ts'
-import type { Assignment, Habit, Home, MatchOption, Mode, Need, Plan, Preset } from '../api/types.ts'
+import { MODE_HINT, MODE_LABEL, MODE_TONE, time } from '../api/format.ts'
+import type { Assignment, Habit, Home, MatchOption, Need, Plan, Preset } from '../api/types.ts'
 import { useAsync, type AsyncState } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { CampusMap, MapLegend, type MapLine, type MapMarker } from '../components/domain/CampusMap.tsx'
 import { StatusIcon } from '../components/domain/StatusIcon.tsx'
-import { ButtonLink, Card, EmptyState, ErrorState, Icon, LoadingState } from '../components/ui/index.ts'
+import { ButtonLink, Card, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
 import { PRESET_IMAGE } from '../components/domain/presetArt.ts'
-import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
+import { ActivityTile } from '../components/domain/ActivityTile.tsx'
+import { shortPlace } from '../components/domain/place.ts'
+import { TileShelf } from '../components/domain/TileShelf.tsx'
+import { PresetPair } from '../components/domain/PresetThumb.tsx'
 import type { QuickNeedTemplate } from './NewNeed.tsx'
 import './screens.css'
 
@@ -59,80 +62,66 @@ const QUICK_NEEDS: { label: string; template: QuickNeedTemplate }[] = [
   },
 ]
 
-/** Wiersz panelu „Dziś”: godzina, co, szczegół. Cały wiersz jest linkiem. */
-function DayRow({ to, at, pre, title, meta, mode, tag }: { to: string; at: string; pre?: string; title: string; meta: ReactNode; mode?: Mode; tag?: string }) {
-  return (
-    <li>
-      <Link to={to} className={`day-row ${mode ? `day-row--${mode.toLowerCase()}` : 'day-row--need'}`}>
-        <PresetThumb tag={tag} mode={mode} size="sm" />
-        <span className="day-row__time">
-          {pre ? <span className="day-row__pre">{pre} </span> : null}
-          <time dateTime={at}>{time(at)}</time>
-        </span>
-        <span className="day-row__body">
-          <span className="day-row__title">{title}</span>
-          <span className="day-row__meta">{meta}</span>
-        </span>
-        <span className="day-row__go" aria-hidden="true">
-          <Icon name="arrow" size={15} />
-        </span>
-      </Link>
-    </li>
-  )
-}
-
 function assignmentRow(a: Assignment, userId: string) {
   const host = a.plan.hostId === userId
   return (
-    <DayRow
-      key={a.id}
-      to={`/fuzje/${a.id}`}
-      at={a.proposedStartAt}
-      title={a.need.title}
-      mode={a.plan.mode}
-      tag={a.plan.actionTag}
-      meta={
-        <>
-          <StatusIcon status={a.status} /> {STATUS_LABEL[a.status]}. {host ? `Pomagasz osobie ${a.need.requesterName}` : `Pomaga ${a.plan.hostName}`},
-          +{a.extraMinutes} min
-        </>
-      }
-    />
+    <li key={a.id}>
+      <ActivityTile
+        to={`/fuzje/${a.id}`}
+        mode={a.plan.mode}
+        tag={a.plan.actionTag}
+        badge={<Tag tone="amber">Do decyzji</Tag>}
+        at={a.proposedStartAt}
+        title={a.need.title}
+        route={[shortPlace((a.need.handoverPlace ?? a.need.servicePlace ?? a.plan.places[0]).label)]}
+        compact
+      >
+        <StatusIcon status={a.status} /> {host ? `Pomagasz osobie ${a.need.requesterName}` : `Pomaga ${a.plan.hostName}`},{' '}
+        <span className="delta delta--sm">+{a.extraMinutes} min</span>
+      </ActivityTile>
+    </li>
   )
 }
 
 function planRow(p: Plan) {
   return (
-    <DayRow
-      key={p.id}
-      to={`/radar/plan/${p.id}`}
-      at={p.startAt}
-      title={p.title}
-      mode={p.mode}
-      tag={p.actionTag}
-      meta={`${MODE_LABEL[p.mode]}, limit +${p.extraBudgetMinutes} min, dołączanie do ${time(p.acceptUntil)}`}
-    />
+    <li key={p.id}>
+      <ActivityTile
+        to={`/radar/plan/${p.id}`}
+        mode={p.mode}
+        tag={p.actionTag}
+        badge={<Tag tone={MODE_TONE[p.mode]}>{MODE_LABEL[p.mode]}</Tag>}
+        at={p.startAt}
+        title={p.title}
+        route={p.places.map((pl) => shortPlace(pl.label))}
+        compact
+      >
+        Limit <span className="delta delta--sm">+{p.extraBudgetMinutes} min</span>, dołączanie do {time(p.acceptUntil)}
+      </ActivityTile>
+    </li>
   )
 }
 
 function needRow(n: Need, m?: NeedMatch) {
   return (
-    <DayRow
-      key={n.id}
-      to={`/radar/potrzeba/${n.id}`}
-      at={n.deadlineAt}
-      pre="do"
-      title={n.title}
-      mode={m?.plan.mode}
-      tag={m?.plan.actionTag}
-      meta={
-        n.status === 'RESERVED'
-          ? 'Zarezerwowana, szczegóły w Fuzjach'
+    <li key={n.id}>
+      <ActivityTile
+        to={`/radar/potrzeba/${n.id}`}
+        mode={m?.plan.mode}
+        tag={m?.plan.actionTag}
+        badge={<Tag tone={n.status === 'RESERVED' ? 'green' : 'neutral'}>{n.status === 'RESERVED' ? 'Zarezerwowana' : 'Twoja potrzeba'}</Tag>}
+        at={n.deadlineAt}
+        atPrefix="do"
+        title={n.title}
+        compact
+      >
+        {n.status === 'RESERVED'
+          ? 'Szczegóły w Fuzjach'
           : m
-            ? `Pasuje plan: ${m.plan.hostName}, „${m.plan.title}”, +${m.option.deltaMinutes} min dla gospodarza`
-            : 'Czeka na pasujący plan'
-      }
-    />
+            ? `Pasuje: ${m.plan.hostName}, „${m.plan.title}”`
+            : 'Czeka na pasujący plan'}
+      </ActivityTile>
+    </li>
   )
 }
 
@@ -357,46 +346,49 @@ export function Start() {
       {api.listHabits ? <HabitShortcuts load={api.listHabits} /> : null}
 
       {home.status === 'success' && home.data.assignmentsToDecide.length > 0 ? (
-        <Card tone="amber" className="stack">
-          <div className="radar__head">
-            <h2>Czeka na Twoją decyzję</h2>
+        <TileShelf
+          title="Czeka na Twoją decyzję"
+          count={home.data.assignmentsToDecide.length}
+          action={
             <ButtonLink to="/fuzje" variant="secondary" className="btn--glass-pill">
               Wszystkie fuzje
             </ButtonLink>
-          </div>
-          <ul role="list" className="day__list">
-            {home.data.assignmentsToDecide.map((a) => assignmentRow(a, userId))}
-          </ul>
-        </Card>
+          }
+        >
+          {home.data.assignmentsToDecide.map((a) => assignmentRow(a, userId))}
+        </TileShelf>
       ) : null}
 
-      <div className="start__today">
-        <section className="day" aria-labelledby="timetable-title">
-          <h2 id="timetable-title" className="day__title">
-            Dziś
-          </h2>
-          {home.status === 'loading' ? <LoadingState lines={2} label="Wczytuję Twój dzień…" /> : null}
-          {home.status === 'error' ? <ErrorState onRetry={home.reload}>{home.error.message}</ErrorState> : null}
-          {home.status === 'success' && ownCount > 0 ? (
-            <ul role="list" className="day__list">
-              {home.data.myPlans.map(planRow)}
-              {home.data.myNeeds.map((n) => needRow(n, matched.get(n.id)))}
-            </ul>
-          ) : null}
-          {home.status === 'success' && ownCount === 0 && home.data.assignmentsToDecide.length > 0 ? (
-            <p className="day__empty">Twoje własne plany i potrzeby pojawią się tutaj. Pilne decyzje czekają w karcie powyżej.</p>
-          ) : null}
-          {home.status === 'success' && count === 0 ? (
-            <EmptyState
-              title="Na dziś nic tu nie ma"
-              level={3}
-              art={<PresetPair a="wydzial" b="gotowanie" />}
-              action={<ButtonLink to="/plan/nowy">Dodaj plan</ButtonLink>}
-            >
-              Wybierz czynność z półki albo dodaj własny plan. Pokażemy, komu możesz przy okazji pomóc.
-            </EmptyState>
-          ) : null}
-        </section>
+      {home.status === 'success' && ownCount > 0 ? (
+        <TileShelf title="Dziś" count={ownCount}>
+          {home.data.myPlans.map(planRow)}
+          {home.data.myNeeds.map((n) => needRow(n, matched.get(n.id)))}
+        </TileShelf>
+      ) : null}
+
+      <div className="start__today start__today--wide">
+        {home.status !== 'success' || ownCount === 0 ? (
+          <section className="day" aria-labelledby="timetable-title">
+            <h2 id="timetable-title" className="day__title">
+              Dziś
+            </h2>
+            {home.status === 'loading' ? <LoadingState lines={2} label="Wczytuję Twój dzień…" /> : null}
+            {home.status === 'error' ? <ErrorState onRetry={home.reload}>{home.error.message}</ErrorState> : null}
+            {home.status === 'success' && home.data.assignmentsToDecide.length > 0 ? (
+              <p className="day__empty">Twoje własne plany i potrzeby pojawią się tutaj. Pilne decyzje czekają powyżej.</p>
+            ) : null}
+            {home.status === 'success' && count === 0 ? (
+              <EmptyState
+                title="Na dziś nic tu nie ma"
+                level={3}
+                art={<PresetPair a="wydzial" b="gotowanie" />}
+                action={<ButtonLink to="/plan/nowy">Dodaj plan</ButtonLink>}
+              >
+                Wybierz czynność z półki albo dodaj własny plan. Pokażemy, komu możesz przy okazji pomóc.
+              </EmptyState>
+            ) : null}
+          </section>
+        ) : null}
 
         <div className="start__map">
           {home.status === 'success' && places.status === 'success' ? (

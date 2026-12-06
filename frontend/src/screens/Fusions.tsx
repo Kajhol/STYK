@@ -20,7 +20,7 @@ const GROUPS: { id: string; label: string; statuses: AssignmentStatus[]; empty: 
 function List({ items, empty, userId }: { items: Assignment[]; empty: string; userId: string }) {
   if (!items.length) return <EmptyState title={empty} compact />
   return (
-    <ul role="list" className="list list--cols">
+    <ul role="list" className="atile-grid atile-grid--3">
       {items.map((a) => (
         <li key={a.id}>
           <AssignmentCard assignment={a} userId={userId} />

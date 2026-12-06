@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_LABEL, MODE_TONE, minutes, range } from '../api/format.ts'
+import { MODE_LABEL, MODE_TONE, dayTime, minutes, range } from '../api/format.ts'
 import type { FollowUpConsent } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
+import { presetImage } from '../components/domain/presetArt.ts'
+import { TileShelf } from '../components/domain/TileShelf.tsx'
 import { RouteView } from '../components/domain/RouteView.tsx'
 import { TimelineView } from '../components/domain/TimelineView.tsx'
 import { ButtonLink, Card, CheckboxField, EmptyState, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
@@ -57,37 +59,8 @@ export function NextFusion() {
         </p>
       </header>
 
-      <section className="section" aria-labelledby="consents-title">
-        <h2 id="consents-title">Twoje prywatne zgody</h2>
-        <div aria-live="polite">{feedback ? <Notice tone={feedback.tone}>{feedback.text}</Notice> : null}</div>
-        {consents.status === 'loading' ? <LoadingState lines={2} /> : null}
-        {consents.status === 'error' ? <ErrorState onRetry={consents.reload}>{consents.error.message}</ErrorState> : null}
-        {consents.status === 'success' ? (
-          consents.data.length === 0 ? (
-            <EmptyState title="Brak wykonanych fuzji" level={3} art={<PresetPair a="szycie" b="gotowanie" />}>
-              Zgoda na kolejny kontakt pojawia się dopiero po tym, jak obie strony potwierdzą wykonanie.
-            </EmptyState>
-          ) : (
-            <Card className="stack">
-              <div className="sheet-list">
-                {consents.data.map((c) => (
-                  <CheckboxField
-                    key={c.assignment.id}
-                    label={`Chętnie spotkam się ponownie z: ${c.otherName}`}
-                    hint={`Po: „${c.assignment.need.title}”. Wybór jest prywatny i możesz go cofnąć w każdej chwili.`}
-                    checked={c.myOptIn}
-                    disabled={saving === c.assignment.id}
-                    onChange={() => void toggle(c)}
-                  />
-                ))}
-              </div>
-            </Card>
-          )
-        ) : null}
-      </section>
-
       <section className="section" aria-labelledby="suggest-title" aria-live="polite">
-        <h2 id="suggest-title">Sugestie</h2>
+        <h2 id="suggest-title">Kolejna okazja</h2>
         {suggestions.status === 'loading' ? <LoadingState label="Sprawdzam zgodne okazje…" lines={2} /> : null}
         {suggestions.status === 'error' ? <ErrorState onRetry={suggestions.reload}>{suggestions.error.message}</ErrorState> : null}
         {suggestions.status === 'success' && suggestions.data.length === 0 ? (
@@ -99,8 +72,9 @@ export function NextFusion() {
           ? suggestions.data.map((s) => {
               const isNewHost = s.plan.hostId === userId
               return (
-                <Card key={s.fromAssignmentId} tone="green" className="stack">
+                <Card key={s.fromAssignmentId} tone="green" className="suggest">
                   <PresetThumb tag={s.plan.actionTag} mode={s.plan.mode} size="lg" />
+                  <div className="stack suggest__body">
                   <div className="cluster">
                     {s.rolesSwapped ? (
                       <Tag tone="green">
@@ -135,11 +109,58 @@ export function NextFusion() {
                     )}
                   </div>
                   <p className="muted">To dobrowolna okazja do kontaktu, nie obowiązek. Odmowa lub wycofanie zgody nie ma żadnych konsekwencji.</p>
+                  </div>
                 </Card>
               )
             })
           : null}
       </section>
+
+      <div aria-live="polite">{feedback ? <Notice tone={feedback.tone}>{feedback.text}</Notice> : null}</div>
+      {consents.status === 'loading' ? <LoadingState lines={2} /> : null}
+      {consents.status === 'error' ? <ErrorState onRetry={consents.reload}>{consents.error.message}</ErrorState> : null}
+      {consents.status === 'success' && consents.data.length === 0 ? (
+        <EmptyState title="Brak wykonanych fuzji" level={3} art={<PresetPair a="szycie" b="gotowanie" />}>
+          Zgoda na kolejny kontakt pojawia się dopiero po tym, jak obie strony potwierdzą wykonanie.
+        </EmptyState>
+      ) : null}
+      {consents.status === 'success' && consents.data.length > 0 ? (
+        <TileShelf
+          title="Z kim chętnie ponownie?"
+          count={consents.data.length}
+          lead="Twoje zgody są prywatne: druga osoba ich nie widzi, a cofnąć możesz je w każdej chwili."
+        >
+          {consents.data.map((c) => {
+            const src = presetImage(c.assignment.plan.actionTag)
+            return (
+              <li key={c.assignment.id}>
+                <article
+                  className={`ctile ctile--${c.assignment.plan.mode.toLowerCase()} ${src ? `tint--${c.assignment.plan.actionTag}` : ''} ${c.myOptIn ? 'ctile--on' : ''}`}
+                >
+                  <span className="ctile__avatar" aria-hidden="true">
+                    {c.otherName.slice(0, 1)}
+                  </span>
+                  {src ? <img className="ctile__art" src={src} alt="" decoding="async" /> : null}
+                  <div className="ctile__body">
+                    <h3 className="ctile__name">{c.otherName}</h3>
+                    <p className="ctile__what">
+                      {dayTime(c.assignment.proposedStartAt)} · „{c.assignment.need.title}”
+                    </p>
+                  </div>
+                  <div className="ctile__switch">
+                    <CheckboxField
+                      label={`Chętnie spotkam się ponownie z: ${c.otherName}`}
+                      checked={c.myOptIn}
+                      disabled={saving === c.assignment.id}
+                      onChange={() => void toggle(c)}
+                    />
+                  </div>
+                </article>
+              </li>
+            )
+          })}
+        </TileShelf>
+      ) : null}
     </div>
   )
 }
