@@ -7,7 +7,7 @@ import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { CampusMap } from '../components/domain/CampusMap.tsx'
-import { Button, ErrorState, Icon, LoadingState, Notice, SelectField, Tag, TextAreaField, TextField, ToggleChip } from '../components/ui/index.ts'
+import { Button, ErrorState, Icon, LoadingState, Notice, SegmentedField, SelectField, StepperField, Tag, TextAreaField, TextField, ToggleChip } from '../components/ui/index.ts'
 import './screens.css'
 
 /** Dzisiejsza (albo jutrzejsza, day = 1) data z godziną „HH:MM” (czas lokalny) jako ISO z offsetem. */
@@ -178,180 +178,180 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   const spot = places.find((p) => p.id === placeId)
 
   return (
-    <div className="compose">
-      <form className="add-form stack" onSubmit={submit} noValidate>
-        {error ? (
-          <Notice tone="error" title="Nie udało się dodać potrzeby">
-            {error}
-          </Notice>
-        ) : null}
-        {template ? (
-          <Notice tone="info" title="Wypełniono jak ostatnio">
-            Te same pola co w „{template.title}”, termin na dziś. Sprawdź i zmień, co trzeba; nic nie zostało jeszcze wysłane.
-          </Notice>
-        ) : null}
-        <TextAreaField
-          label="Czego potrzebujesz?"
-          hint="Opisz rezultat, nie musisz znać nazwy narzędzia. Np. „Chcę naprawić spodnie”."
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          error={errors.title}
-          required
-        />
-        {suggestNeed ? (
-          <div className="stack" aria-live="polite">
-            {showVariants ? (
-              <div className="stack">
-                <p className="field__hint">
-                  {assist.variants![0].source === 'llm' ? 'Propozycje AI' : 'Propozycje z reguł (bez AI)'}: wybierz jedną, żeby wypełnić pola, albo
-                  odrzuć.
-                </p>
-                <div className="cluster">
-                  {assist.variants!.map((v, i) => (
-                    <Button key={LETTERS[i]} variant="secondary" onClick={() => applySuggestion(v)}>
-                      {LETTERS[i]}: {describe(v, places)}
-                    </Button>
-                  ))}
-                  <Button variant="ghost" onClick={() => setAssist((prev) => ({ ...prev, dismissed: true }))} aria-label="Odrzuć propozycje">
-                    <Icon name="cancel" size={16} /> Odrzuć
-                  </Button>
-                </div>
-              </div>
-            ) : null}
-            {current && assist.result ? (
-              <Notice tone="success" title={assist.result.suggested.length ? 'Uzupełniono pola z opisu' : 'Nie znalazłem nic do uzupełnienia'}>
-                {assist.result.suggested.length
-                  ? `Podpowiedź ${assist.result.source === 'llm' ? 'AI' : 'z reguł (bez AI)'}: ${assist.result.suggested
-                      .filter((f) => f !== 'title')
-                      .map((f) => FIELD_LABEL[f])
-                      .join(', ')}. Sprawdź pola poniżej; nic nie zostało jeszcze wysłane.`
-                  : 'Wybierz pola ręcznie poniżej.'}
-              </Notice>
-            ) : null}
-            {current && assist.error ? (
-              <Notice tone="warning" title="Asystent nie odpowiedział">
-                {assist.error} Wypełnij pola ręcznie.
-              </Notice>
-            ) : null}
-          </div>
-        ) : null}
-
-        <fieldset className="plain-fieldset">
-          <legend className="field__label">Rodzaj pomocy (opcjonalnie)</legend>
-          <p className="field__hint">Ułatwia dopasowanie. Możesz wybrać kilka albo żaden.</p>
-          <div className="cluster">
-            {tags.map((t) => (
-              <ToggleChip key={t} pressed={chosenTags.includes(t)} onClick={() => setChosenTags(toggle(chosenTags, t))}>
-                {TAG_LABEL[t] ?? t}
-              </ToggleChip>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="plain-fieldset" aria-describedby={errors.modes ? 'modes-error' : undefined}>
-          <legend className="field__label">Jak może się odbyć</legend>
-          <p className="field__hint">Po drodze: ktoś zabierze to przy okazji. Razem: skorzystasz z czyjegoś sprzętu lub umiejętności.</p>
-          <div className="cluster">
-            {(['ALONG', 'TOGETHER'] as Mode[]).map((m) => (
-              <ToggleChip key={m} pressed={modes.includes(m)} invalid={Boolean(errors.modes)} onClick={() => setModes(toggle(modes, m))}>
-                {MODE_LABEL[m]}
-              </ToggleChip>
-            ))}
-          </div>
-          {errors.modes ? (
-            <p id="modes-error" className="field__error" role="alert">
-              <span aria-hidden="true">! </span>
-              {errors.modes}
-            </p>
-          ) : null}
-        </fieldset>
-
-        <SelectField label="Gdzie (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
-          {places.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label}
-            </option>
-          ))}
-        </SelectField>
-
-        <SelectField label="Dzień" value={String(day)} onChange={(e) => setDay(Number(e.target.value))}>
-          <option value="0">Dziś</option>
-          <option value="1">Jutro</option>
-        </SelectField>
-        <div className="add-form__row add-form__row--2">
-          <TextField label={`Najwcześniej (${DAY_LABEL[day]})`} type="time" value={from} onChange={(e) => setFrom(e.target.value)} error={errors.window} />
-          <TextField label={`Najpóźniej (${DAY_LABEL[day]})`} type="time" value={to} onChange={(e) => setTo(e.target.value)} />
-        </div>
-        <div className="add-form__row add-form__row--2">
-          <TextField
-            label="Ile to zajmie (min)"
-            hint="Szacunek."
-            type="number"
-            inputMode="numeric"
-            min={1}
-            value={service}
-            onChange={(e) => setService(e.target.valueAsNumber || 1)}
-          />
-          <TextField
-            label="Koszt zakupu (zł)"
-            hint="0, jeśli nic nie trzeba kupować."
-            inputMode="decimal"
-            value={cost}
-            error={errors.cost}
-            onChange={(e) => setCost(e.target.value)}
-          />
-        </div>
-        <div className="actions">
-          <Button type="submit" disabled={busy}>
-            {busy ? 'Dodaję…' : 'Dodaj potrzebę'}
-          </Button>
-        </div>
-      </form>
-
-      <aside className="preview" aria-labelledby="preview-title">
-        <h2 id="preview-title" className="preview__label">
-          Podgląd potrzeby
-        </h2>
-        <div className="preview__head">
-          <div className="cluster">
-            {modes.map((m) => (
-              <Tag key={m} tone={MODE_TONE[m]}>
-                {MODE_LABEL[m]}
-              </Tag>
-            ))}
-          </div>
-          <p className={`preview__title ${title.trim() ? '' : 'preview__title--empty'}`}>{title.trim() || 'Opisz, czego potrzebujesz'}</p>
-        </div>
+    <div className="composer-stage">
+      <div className="composer-stage__map">
         <CampusMap
           places={places}
           markers={spot ? [{ place: spot, kind: 'need' as const }] : []}
           onSelectPlace={setPlaceId}
           selectHint="Kliknij budynek na mapie, aby wybrać miejsce."
           summary={`Podgląd miejsca: ${spot?.label ?? 'nie wybrano'}.`}
+          desktopPanX={17}
         />
-        <dl className="preview__facts">
-          <div>
-            <dt>Okno</dt>
-            <dd>
-              {day ? 'jutro ' : ''}
-              {from}–{to}
-            </dd>
+        <div className="map-hud" aria-hidden="true">
+          {modes.map((m) => (
+            <Tag key={m} tone={MODE_TONE[m]}>
+              {MODE_LABEL[m]}
+            </Tag>
+          ))}
+          <span>
+            {day ? 'jutro ' : ''}
+            {from}–{to}
+          </span>
+          <span className="map-hud__dot" />
+          <span>{service} min</span>
+        </div>
+      </div>
+
+      <form className="glass-sheet" onSubmit={submit} noValidate>
+        <div className="glass-sheet__grabber" aria-hidden="true" />
+        <div className="glass-sheet__body">
+          {error ? (
+            <Notice tone="error" title="Nie udało się dodać potrzeby">
+              {error}
+            </Notice>
+          ) : null}
+          {template ? (
+            <Notice tone="info" title="Wypełniono jak ostatnio">
+              Te same pola co w „{template.title}”, termin na dziś. Sprawdź i zmień, co trzeba; nic nie zostało jeszcze wysłane.
+            </Notice>
+          ) : null}
+
+          <TextAreaField
+            label="Czego potrzebujesz?"
+            hint="Opisz rezultat, np. „Chcę odebrać wydruk z ksero przy AEiI”."
+            placeholder="Opisz krótko, z czym potrzebujesz pomocy…"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            error={errors.title}
+            required
+          />
+          {suggestNeed ? (
+            <div className="stack" aria-live="polite">
+              {showVariants ? (
+                <div className="stack">
+                  <p className="field__hint">
+                    {assist.variants![0].source === 'llm' ? 'Propozycje AI' : 'Propozycje z reguł (bez AI)'}: wybierz jedną, żeby wypełnić pola, albo
+                    odrzuć.
+                  </p>
+                  <div className="cluster">
+                    {assist.variants!.map((v, i) => (
+                      <Button key={LETTERS[i]} variant="secondary" onClick={() => applySuggestion(v)}>
+                        {LETTERS[i]}: {describe(v, places)}
+                      </Button>
+                    ))}
+                    <Button variant="ghost" onClick={() => setAssist((prev) => ({ ...prev, dismissed: true }))} aria-label="Odrzuć propozycje">
+                      <Icon name="cancel" size={16} /> Odrzuć
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+              {current && assist.result ? (
+                <Notice tone="success" title={assist.result.suggested.length ? 'Uzupełniono pola z opisu' : 'Nie znalazłem nic do uzupełnienia'}>
+                  {assist.result.suggested.length
+                    ? `Podpowiedź ${assist.result.source === 'llm' ? 'AI' : 'z reguł (bez AI)'}: ${assist.result.suggested
+                        .filter((f) => f !== 'title')
+                        .map((f) => FIELD_LABEL[f])
+                        .join(', ')}. Sprawdź pola poniżej; nic nie zostało jeszcze wysłane.`
+                    : 'Wybierz pola ręcznie poniżej.'}
+                </Notice>
+              ) : null}
+              {current && assist.error ? (
+                <Notice tone="warning" title="Asystent nie odpowiedział">
+                  {assist.error} Wypełnij pola ręcznie.
+                </Notice>
+              ) : null}
+            </div>
+          ) : null}
+
+          <hr className="sheet-sep" />
+
+          <fieldset className="plain-fieldset">
+            <legend className="field__label">Rodzaj pomocy (opcjonalnie)</legend>
+            <div className="cluster">
+              {tags.map((t) => (
+                <ToggleChip key={t} pressed={chosenTags.includes(t)} onClick={() => setChosenTags(toggle(chosenTags, t))}>
+                  {TAG_LABEL[t] ?? t}
+                </ToggleChip>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="plain-fieldset" aria-describedby={errors.modes ? 'modes-error' : undefined}>
+            <legend className="field__label">Jak może się odbyć</legend>
+            <div className="cluster">
+              {(['ALONG', 'TOGETHER'] as Mode[]).map((m) => (
+                <ToggleChip key={m} pressed={modes.includes(m)} invalid={Boolean(errors.modes)} onClick={() => setModes(toggle(modes, m))}>
+                  {MODE_LABEL[m]}
+                </ToggleChip>
+              ))}
+            </div>
+            {errors.modes ? (
+              <p id="modes-error" className="field__error" role="alert">
+                <span aria-hidden="true">! </span>
+                {errors.modes}
+              </p>
+            ) : null}
+          </fieldset>
+
+          <hr className="sheet-sep" />
+
+          <SelectField label="Gdzie (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+            {places.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </SelectField>
+
+          <div className="sheet-list">
+            <SegmentedField
+              label="Dzień"
+              value={day}
+              onChange={setDay}
+              options={[
+                { value: 0, label: 'Dziś' },
+                { value: 1, label: 'Jutro' },
+              ]}
+            />
           </div>
-          <div>
-            <dt>Obsługa</dt>
-            <dd>{service} min, szacunek</dd>
+          <div className="add-form__row add-form__row--2">
+            <TextField label={`Najwcześniej (${DAY_LABEL[day]})`} type="time" value={from} onChange={(e) => setFrom(e.target.value)} error={errors.window} />
+            <TextField label={`Najpóźniej (${DAY_LABEL[day]})`} type="time" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
-          <div>
-            <dt>Koszt zakupu</dt>
-            <dd>{cost.trim() === '' || cost.trim() === '0' ? 'brak' : `${cost} zł`}</dd>
+
+          <hr className="sheet-sep" />
+
+          <div className="sheet-list">
+            <StepperField
+              label="Ile to zajmie (min)"
+              hint="Szacunek."
+              value={service}
+              onChangeValue={(v) => setService(Number.isFinite(v) ? v : 1)}
+              min={1}
+              max={120}
+              step={5}
+              unit="min"
+            />
+            <TextField
+              label="Koszt zakupu (zł)"
+              hint="0, jeśli nic nie trzeba kupować."
+              inputMode="decimal"
+              value={cost}
+              error={errors.cost}
+              onChange={(e) => setCost(e.target.value)}
+            />
           </div>
-          <div>
-            <dt>W zamian</dt>
-            <dd>nic nie musisz</dd>
-          </div>
-        </dl>
-        <p className="muted">Miejsce to zawsze publiczny punkt kampusu. Nie wpisuj kodów odbioru, haseł ani danych płatniczych.</p>
-      </aside>
+
+          <p className="field__hint">Miejsce to zawsze publiczny punkt kampusu. Nie wpisuj kodów odbioru, haseł ani danych płatniczych.</p>
+        </div>
+
+        <div className="glass-sheet__footer">
+          <Button type="submit" block disabled={busy}>
+            {busy ? 'Dodaję…' : 'Dodaj potrzebę'}
+          </Button>
+        </div>
+      </form>
     </div>
   )
 }

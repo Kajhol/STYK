@@ -155,6 +155,12 @@
   --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 0 0 1px rgb(255 255 255 / 0.22);
   --glass-edge-dark: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.1);
   --glass-shadow: 0 10px 30px -14px rgb(15 26 28 / 0.45);
+  --glass-sheet: rgb(255 255 255 / 0.78); /* szklany arkusz formularza i podglądu */
+  --glass-tray: rgb(255 255 255 / 0.62); /* zagnieżdżona sekcja w stylu iOS */
+  --glass-well: rgb(15 26 28 / 0.055); /* wnęka pod przełącznik segmentowy i pola */
+  --glass-hairline: rgb(15 26 28 / 0.09);
+  --glass-focus: 0 0 0 4px color-mix(in srgb, var(--along) 24%, transparent);
+  --glass-sheet-shadow: 0 24px 60px -28px rgb(15 26 28 / 0.34), 0 4px 16px -8px rgb(15 26 28 / 0.1);
   --aura-d: min(760px, 130vw); /* średnica koła aury w pasie nagłówka */
   --m-aura-in: 1400ms; /* wejście: koła aury „stykają się” do proporcji z logo */
   --m-aura-drift: 8s; /* zbliżanie i oddalanie kół */

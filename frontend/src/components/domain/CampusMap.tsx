@@ -122,6 +122,7 @@ export function CampusMap({
   emptyHint,
   onSelectPlace,
   selectHint,
+  desktopPanX = 0,
 }: {
   /** Wszystkie publiczne punkty kampusu (tło schematu). */
   places?: Place[]
@@ -135,6 +136,8 @@ export function CampusMap({
   onSelectPlace?: (placeId: string) => void
   /** Podpowiedź pod mapą, gdy włączony jest wybór kliknięciem. */
   selectHint?: string
+  /** Opcjonalne przesunięcie kadru w prawo na szerokiej mapie (np. gdy po lewej pływa arkusz formularza). */
+  desktopPanX?: number
 }) {
   // Jeden znacznik na punkt: wygrywa ważniejszy (dodatkowy przystanek > przystanek > reszta).
   const byPlace = new Map<string, MapMarker>()
@@ -246,20 +249,42 @@ export function CampusMap({
     return buildTerrainPaths(geo.terrain, geoHelpers.projector)
   }, [geo, geoHelpers])
 
+  // Szerokość mapy na ekranie: podpisy mają stały rozmiar w px, więc ich miejsce w układzie 100 × 72 zależy od niej.
+  const canvasRef = useRef<HTMLDivElement>(null)
+  const [canvasPx, setCanvasPx] = useState(480)
+  useEffect(() => {
+    const el = canvasRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(([e]) => setCanvasPx(e.contentRect.width || 480))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const activePanX = canvasPx >= 860 ? desktopPanX : 0
+  const baseCam = useMemo<Camera>(
+    () => (activePanX ? { zoom: 0.88, panX: activePanX, panY: 0 } : DEFAULT_CAM),
+    [activePanX],
+  )
+  const camKey = `${focusKey}::${activePanX}`
+
   const minZoom = geoHelpers ? MIN_ZOOM_GEO : MIN_ZOOM_SCHEMATIC
-  const [camState, setCamState] = useState<{ key: string; cam: Camera }>({ key: focusKey, cam: DEFAULT_CAM })
-  const cam = camState.key === focusKey ? camState.cam : DEFAULT_CAM
+  const [camState, setCamState] = useState<{ key: string; cam: Camera }>({ key: camKey, cam: baseCam })
+  const cam = camState.key === camKey ? camState.cam : baseCam
   const isRotated = active3D && Math.abs(((yawDeg - DEFAULT_YAW_3D + 540) % 360) - 180) > 0.5
-  const isMoved = Math.abs(cam.zoom - 1) > 0.01 || Math.abs(cam.panX) > 0.1 || Math.abs(cam.panY) > 0.1 || isRotated
+  const isMoved =
+    Math.abs(cam.zoom - baseCam.zoom) > 0.01 ||
+    Math.abs(cam.panX - baseCam.panX) > 0.1 ||
+    Math.abs(cam.panY - baseCam.panY) > 0.1 ||
+    isRotated
 
   const updateCam = useCallback(
     (fn: (prev: Camera) => Camera) => {
       setCamState((state) => {
-        const current = state.key === focusKey ? state.cam : DEFAULT_CAM
-        return { key: focusKey, cam: clampCamera(fn(current), minZoom, bounds) }
+        const current = state.key === camKey ? state.cam : baseCam
+        return { key: camKey, cam: clampCamera(fn(current), minZoom, bounds) }
       })
     },
-    [focusKey, minZoom, bounds],
+    [camKey, baseCam, minZoom, bounds],
   )
 
   const zoomAt = useCallback(
@@ -278,26 +303,15 @@ export function CampusMap({
   )
 
   const resetCam = useCallback(() => {
-    setCamState({ key: focusKey, cam: DEFAULT_CAM })
+    setCamState({ key: camKey, cam: baseCam })
     setYawDeg(DEFAULT_YAW_3D)
-  }, [focusKey])
+  }, [camKey, baseCam])
 
   const rotateBy = useCallback((deltaDeg: number) => {
     setYawDeg((y) => {
       const next = (y + deltaDeg) % 360
       return next > 180 ? next - 360 : next <= -180 ? next + 360 : next
     })
-  }, [])
-
-  // Szerokość mapy na ekranie: podpisy mają stały rozmiar w px, więc ich miejsce w układzie 100 × 72 zależy od niej.
-  const canvasRef = useRef<HTMLDivElement>(null)
-  const [canvasPx, setCanvasPx] = useState(480)
-  useEffect(() => {
-    const el = canvasRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(([e]) => setCanvasPx(e.contentRect.width || 480))
-    ro.observe(el)
-    return () => ro.disconnect()
   }, [])
 
   // Zoom kółkiem myszy / gładzikiem w stronę kursora (non-passive, żeby strona nie skakała podczas zoomu).
