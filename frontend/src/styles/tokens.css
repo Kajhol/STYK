@@ -75,9 +75,12 @@
   --tint-szycie: #cfddf6;
   --tint-gotowanie: #c3d1ee;
   --tint-nauka: #d6e1f3;
-  --tint-cad: #dfe4e8;
-  --tint-programowanie: #e2e6ea;
-  --tint-elektronika: #dde3e3;
+  --tint-cad: #ecdcc2; /* piasek: warsztat, filament */
+  --tint-programowanie: #cfe3f0; /* błękit ekranu */
+  --tint-elektronika: #f1d6c8; /* brzoskwinia: miedź płytek */
+  --tint-cad-ink: #6b4a1c;
+  --tint-programowanie-ink: #1d4f73;
+  --tint-elektronika-ink: #7a3a20;
   --tile-go-bg: rgb(255 255 255 / 0.85);
 
   /* aliasy dla istniejących komponentów */

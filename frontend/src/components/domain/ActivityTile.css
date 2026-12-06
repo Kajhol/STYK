@@ -1,0 +1,296 @@
+/* Kafel czynności: odcień trybu, duże zdjęcie przedmiotu, godzina i odpowiedź silnika (jak półka presetów). */
+.atile-grid {
+  display: grid;
+  gap: var(--s-4);
+}
+@media (min-width: 760px) {
+  .atile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .atile-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.atile-grid > li {
+  display: grid;
+}
+
+.atile {
+  --tile: var(--tint, var(--along-soft));
+  --tile-ink: var(--along-ink);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(96px, 30%, 150px);
+  align-items: stretch;
+  gap: var(--s-3);
+  min-height: 176px;
+  padding: 18px 0 18px 20px;
+  border-radius: 24px;
+  overflow: hidden;
+  color: var(--ink);
+  text-decoration: none;
+  background:
+    radial-gradient(circle at 82% 78%, rgb(255 255 255 / 0.6), transparent 52%),
+    linear-gradient(155deg, var(--tile) 0%, color-mix(in srgb, var(--tile) 52%, var(--paper)) 100%);
+  border: 1px solid rgb(255 255 255 / 0.65);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    0 18px 36px -24px color-mix(in srgb, var(--tile-ink) 55%, transparent),
+    0 2px 8px -4px rgb(15 26 28 / 0.1);
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+.atile--together {
+  --tile: var(--tint, var(--together-soft));
+  --tile-ink: var(--together-ink);
+}
+.atile--need {
+  --tile: var(--ground);
+  --tile-ink: var(--ink);
+}
+.atile--compact {
+  min-height: 140px;
+  padding-block: 14px;
+}
+
+.atile__body {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding-right: 4px;
+}
+.atile__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding-right: 40px;
+}
+.atile__time {
+  font: 800 1.5rem / 1 var(--font-sign);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--tile-ink);
+}
+.atile__pre {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.atile__title {
+  font: 740 1.14rem / 1.2 var(--font-sign);
+  font-stretch: 92%;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.atile__route {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  justify-self: start;
+  padding: 4px 10px 4px 8px;
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  font: 600 0.76rem / 1.25 var(--font-text);
+}
+.atile__route svg {
+  flex: none;
+  color: var(--tile-ink);
+}
+.atile__route-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.atile__answer {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+
+.atile__art {
+  position: relative;
+  display: grid;
+  place-items: end center;
+}
+.atile__art img {
+  width: 118%;
+  max-width: none;
+  height: auto;
+  max-height: 150px;
+  object-fit: contain;
+  margin-right: -14%;
+  margin-bottom: -18px;
+  transform: rotate(-6deg);
+  transform-origin: 60% 80%;
+  filter: drop-shadow(0 16px 18px rgb(15 26 28 / 0.26));
+  transition: transform 280ms var(--ease);
+}
+.atile__mark,
+.atile__ring {
+  align-self: center;
+  margin-right: 20px;
+}
+.atile__mark {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.72);
+  color: var(--tile-ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 14px 24px -16px rgb(15 26 28 / 0.45);
+  transition: transform 280ms var(--ease);
+}
+.atile__ring {
+  width: 64px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px dashed var(--muted);
+}
+
+.atile__go {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.7);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  transition:
+    background-color 180ms var(--ease),
+    color 180ms var(--ease),
+    transform 180ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .atile:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 26px 44px -24px color-mix(in srgb, var(--tile-ink) 65%, transparent),
+      0 4px 12px -6px rgb(15 26 28 / 0.14);
+  }
+  .atile:hover .atile__art img {
+    transform: rotate(-2deg) scale(1.05);
+  }
+  .atile:hover .atile__mark {
+    transform: scale(1.05);
+  }
+  .atile:hover .atile__go {
+    background: var(--glass-ink);
+    color: var(--on-color);
+    transform: translateX(2px);
+  }
+}
+.atile:active {
+  transform: scale(0.99);
+}
+.atile:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .atile,
+  .atile__art img,
+  .atile__mark,
+  .atile__go {
+    transition: none;
+  }
+}
+
+/* Półka kafli przewijana w bok */
+.tshelf {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.tshelf__head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.tshelf__titles {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.tshelf__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tshelf__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: rgb(15 26 28 / 0.07);
+  font: 700 0.85rem / 1 var(--font-sign);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.tshelf__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  align-items: center;
+  gap: var(--s-2);
+}
+.tshelf__nav {
+  display: none;
+  gap: var(--s-2);
+}
+@media (min-width: 768px) {
+  .tshelf__nav {
+    display: flex;
+  }
+}
+.tshelf__rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 86%;
+  gap: var(--s-4);
+  margin: 0 calc(-1 * var(--gut));
+  padding: var(--s-2) var(--gut) var(--s-6);
+  margin-bottom: calc(-1 * var(--s-4));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gut);
+  scrollbar-width: thin;
+}
+@media (min-width: 640px) {
+  .tshelf__rail {
+    grid-auto-columns: 380px;
+  }
+}
+@media (min-width: 1248px) {
+  .tshelf__rail {
+    margin: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+}
+.tshelf__rail > li {
+  display: grid;
+  scroll-snap-align: start;
+}

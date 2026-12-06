@@ -1,11 +1,13 @@
-import { Link } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
-import { MODE_LABEL, MODE_TONE, needsCount, time } from '../api/format.ts'
+import { MODE_LABEL, MODE_TONE, needsCount } from '../api/format.ts'
 import type { Need, NeedMatches, Plan, PlanMatches } from '../api/types.ts'
 import { useAsync } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
-import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
+import { ActivityTile } from '../components/domain/ActivityTile.tsx'
+import { shortPlace } from '../components/domain/place.ts'
+import { TileShelf } from '../components/domain/TileShelf.tsx'
+import { PresetPair } from '../components/domain/PresetThumb.tsx'
 import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../components/ui/index.ts'
 import { PersonName } from '../components/domain/Polsl.tsx'
 import './screens.css'
@@ -42,45 +44,37 @@ function NeedAnswer({ m }: { m?: NeedMatches }) {
 
 function PlanCard({ p, m }: { p: Plan; m?: PlanMatches }) {
   return (
-    <Link to={`/radar/plan/${p.id}`} className="rcard">
-      <PresetThumb tag={p.actionTag} mode={p.mode} />
-      <span className="rcard__body">
-        <span className="rcard__top">
-          <Tag tone={MODE_TONE[p.mode]}>{MODE_LABEL[p.mode]}</Tag>
-          <span className="rcard__when">
-            Start <time dateTime={p.startAt}>{time(p.startAt)}</time>, dołączanie do <time dateTime={p.acceptUntil}>{time(p.acceptUntil)}</time>
-          </span>
-        </span>
-        <span className="rcard__title">{p.title}</span>
-        <PlanAnswer m={m} />
-      </span>
-      <span className="rcard__go" aria-hidden="true">
-        <Icon name="arrow" size={16} />
-      </span>
-    </Link>
+    <ActivityTile
+      to={`/radar/plan/${p.id}`}
+      mode={p.mode}
+      tag={p.actionTag}
+      badge={<Tag tone={MODE_TONE[p.mode]}>{MODE_LABEL[p.mode]}</Tag>}
+      at={p.startAt}
+      title={p.title}
+      route={p.places.map((pl) => shortPlace(pl.label))}
+    >
+      <PlanAnswer m={m} />
+    </ActivityTile>
   )
 }
 
 function NeedCard({ n, m }: { n: Need; m?: NeedMatches }) {
   // Zdjęcie czynności planu, który pasuje najlepiej (najmniej dodatkowych minut); bez dopasowania neutralny znak.
   const best = m?.plans.length ? [...m.plans].sort((a, b) => a.option.deltaMinutes - b.option.deltaMinutes)[0].plan : undefined
+  const where = [n.servicePlace, n.handoverPlace].filter((pl): pl is NonNullable<typeof pl> => Boolean(pl)).map((pl) => shortPlace(pl.label))
   return (
-    <Link to={`/radar/potrzeba/${n.id}`} className="rcard">
-      <PresetThumb tag={best?.actionTag} mode={best?.mode} />
-      <span className="rcard__body">
-        <span className="rcard__top">
-          <Tag>Twoja potrzeba</Tag>
-          <span className="rcard__when">
-            Do <time dateTime={n.deadlineAt}>{time(n.deadlineAt)}</time>, {(n.handoverPlace ?? n.servicePlace)?.label}
-          </span>
-        </span>
-        <span className="rcard__title">{n.title}</span>
-        {n.status === 'RESERVED' ? <span className="rcard__answer">Zarezerwowana. Szczegóły w zakładce Fuzje.</span> : <NeedAnswer m={m} />}
-      </span>
-      <span className="rcard__go" aria-hidden="true">
-        <Icon name="arrow" size={16} />
-      </span>
-    </Link>
+    <ActivityTile
+      to={`/radar/potrzeba/${n.id}`}
+      mode={best?.mode}
+      tag={best?.actionTag}
+      badge={<Tag tone={n.status === 'RESERVED' ? 'green' : 'neutral'}>{n.status === 'RESERVED' ? 'Zarezerwowana' : 'Twoja potrzeba'}</Tag>}
+      at={n.deadlineAt}
+      atPrefix="do"
+      title={n.title}
+      route={[...new Set(where)]}
+    >
+      {n.status === 'RESERVED' ? <span className="rcard__answer">Szczegóły w zakładce Fuzje.</span> : <NeedAnswer m={m} />}
+    </ActivityTile>
   )
 }
 
@@ -134,32 +128,22 @@ export function Radar() {
         </EmptyState>
       ) : null}
       {home.status === 'success' && plans.length > 0 ? (
-        <section className="section glass-group" aria-labelledby="r-plans">
-          <h2 id="r-plans" className="glass-group__title">
-            Twoje plany
-          </h2>
-          <ul role="list" className="rlist rlist--grouped">
-            {plans.map((p) => (
-              <li key={p.id}>
-                <PlanCard p={p} m={planMatch(p.id)} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <TileShelf title="Twoje plany" count={plans.length}>
+          {plans.map((p) => (
+            <li key={p.id}>
+              <PlanCard p={p} m={planMatch(p.id)} />
+            </li>
+          ))}
+        </TileShelf>
       ) : null}
       {home.status === 'success' && home.data.myNeeds.length > 0 ? (
-        <section className="section glass-group" aria-labelledby="r-needs">
-          <h2 id="r-needs" className="glass-group__title">
-            Twoje potrzeby
-          </h2>
-          <ul role="list" className="rlist rlist--grouped">
-            {home.data.myNeeds.map((n) => (
-              <li key={n.id}>
-                <NeedCard n={n} m={needMatch(n.id)} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <TileShelf title="Twoje potrzeby" count={home.data.myNeeds.length}>
+          {home.data.myNeeds.map((n) => (
+            <li key={n.id}>
+              <NeedCard n={n} m={needMatch(n.id)} />
+            </li>
+          ))}
+        </TileShelf>
       ) : null}
     </div>
   )

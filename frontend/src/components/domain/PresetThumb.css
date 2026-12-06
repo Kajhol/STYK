@@ -47,6 +47,12 @@
   height: auto;
   aspect-ratio: 16 / 9;
   border-radius: var(--r-lg);
+  background:
+    radial-gradient(circle at 50% 78%, rgb(255 255 255 / 0.7), transparent 55%),
+    linear-gradient(155deg, var(--tint, var(--along-soft)) 0%, color-mix(in srgb, var(--tint, var(--along-soft)) 45%, var(--paper)) 100%);
+}
+.thumb--lg .thumb__img {
+  filter: drop-shadow(0 18px 20px rgb(15 26 28 / 0.25));
 }
 .thumb__img {
   width: 92%;
