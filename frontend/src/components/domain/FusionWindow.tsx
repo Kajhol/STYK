@@ -68,19 +68,15 @@ function Head({ plan, mine, headingId }: { plan: Plan; mine?: boolean; headingId
   return (
     <header className="fzw__head">
       <div className="fzw__titles">
-        <p className="fzw__who">
-          {mine ? (
-            <Tag tone={plan.mode === 'ALONG' ? 'green' : 'blue'}>Twoje okienko</Tag>
-          ) : (
-            <>
-              <PersonAvatar name={plan.hostName} />
-              <span>
-                <PersonName strong name={plan.hostName} affiliation={plan.hostAffiliation} /> i tak{' '}
-                {plan.mode === 'ALONG' ? 'idzie' : 'to robi'}
-              </span>
-            </>
-          )}
-        </p>
+        {mine ? null : (
+          <p className="fzw__who">
+            <PersonAvatar name={plan.hostName} />
+            <span>
+              <PersonName strong name={plan.hostName} affiliation={plan.hostAffiliation} /> i tak{' '}
+              {plan.mode === 'ALONG' ? 'idzie' : 'to robi'}
+            </span>
+          </p>
+        )}
         <h3 id={headingId} className="fzw__title">
           {plan.title}
         </h3>
@@ -416,15 +412,18 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
 
   return (
     <article className={`fzw fzw--${plan.mode.toLowerCase()}`} aria-labelledby={headingId}>
-      <Head plan={plan} headingId={headingId} />
-      {plan.capabilities.length ? (
-        <ul role="list" className="fzw__offers" aria-label="Co udostępnia">
-          {plan.capabilities.map((c) => (
-            <li key={c.tag}>{c.label}</li>
-          ))}
-        </ul>
-      ) : null}
-      <Room plan={plan} taken={w.taken} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
+      <div className="fzw__top">
+        <Head plan={plan} headingId={headingId} />
+        <Room plan={plan} taken={w.taken} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
+        {plan.capabilities.length ? (
+          <ul role="list" className="fzw__offers" aria-label="Co udostępnia">
+            {plan.capabilities.map((c) => (
+              <li key={c.tag}>{c.label}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      <div className="fzw__body">
       {plan.mode === 'TOGETHER' && !open ? (
         <details className="fzw__more">
           <summary>Pokaż oś czasu</summary>
@@ -496,6 +495,7 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
           )}
         </>
       )}
+      </div>
     </article>
   )
 }
@@ -607,8 +607,11 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
 
   return (
     <article className={`fzw fzw--mine fzw--${plan.mode.toLowerCase()}`} aria-labelledby={headingId}>
-      <Head plan={plan} mine headingId={headingId} />
-      <Room plan={plan} taken={w.taken} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
+      <div className="fzw__top">
+        <Head plan={plan} mine headingId={headingId} />
+        <Room plan={plan} taken={w.taken} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
+      </div>
+      <div className="fzw__body">
       {plan.mode === 'TOGETHER' ? (
         <details className="fzw__more">
           <summary>Pokaż oś czasu</summary>
@@ -618,9 +621,11 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
       <TtlCountdown acceptUntil={plan.acceptUntil} />
 
       <section className="fzw-reqs" aria-label={`Prośby o dołączenie: ${plan.title}`}>
-        <h4 className="fzw-reqs__title">
-          Prośby o dołączenie <span className="fzw-reqs__count">{w.requests.length}</span>
-        </h4>
+        {w.requests.length ? (
+          <h4 className="fzw-reqs__title">
+            Prośby o dołączenie <span className="fzw-reqs__count">{w.requests.length}</span>
+          </h4>
+        ) : null}
         <div aria-live="polite">
           {msg ? (
             <Notice tone={msg.tone} title={msg.title}>
@@ -643,7 +648,7 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
             ))}
           </ul>
         ) : (
-          <p className="muted">Nikt jeszcze nie prosi. Inni widzą to okienko w Fuzjach, dopóki trwa dołączanie.</p>
+          <p className="fzw__quiet">Jeszcze nikt nie prosi o dołączenie. Okienko widać w Fuzjach, dopóki trwa dołączanie.</p>
         )}
       </section>
 
@@ -670,9 +675,10 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
         </section>
       ) : null}
 
-      <Link to={`/radar/plan/${plan.id}`} className="fzw__link">
-        Paczka potrzeb od silnika w Radarze <Icon name="arrow" size={14} />
+      <Link to={`/radar/plan/${plan.id}`} className="fzw__radar">
+        Paczka potrzeb w Radarze <Icon name="arrow" size={14} />
       </Link>
+      </div>
     </article>
   )
 }
