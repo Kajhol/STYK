@@ -168,8 +168,13 @@
     transform: scale(2.6);
   }
 }
+/* 0% niewidoczne: w czasie opóźnienia (do zderzenia) pierścienia nie widać */
 @keyframes howto-shock {
   0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  2% {
     opacity: 0.9;
     transform: scale(0.3);
   }
@@ -199,12 +204,17 @@
 @keyframes howto-pin {
   0% {
     box-shadow:
-      0 0 0 4px var(--paper),
+      0 0 0 3px var(--paper),
+      0 0 0 3px rgb(255 255 255 / 0);
+  }
+  2% {
+    box-shadow:
+      0 0 0 3px var(--paper),
       0 0 0 4px rgb(255 255 255 / 0.9);
   }
   100% {
     box-shadow:
-      0 0 0 4px var(--paper),
+      0 0 0 3px var(--paper),
       0 0 0 26px rgb(255 255 255 / 0);
   }
 }
