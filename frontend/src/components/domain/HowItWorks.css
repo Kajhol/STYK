@@ -90,14 +90,14 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(14px - var(--k) * 1.4px);
-  height: calc(14px - var(--k) * 1.4px);
+  width: calc(14px - var(--k) * 0.75px);
+  height: calc(14px - var(--k) * 0.75px);
   border-radius: 50%;
   offset-rotate: 0deg;
   offset-anchor: center;
   offset-distance: 100%;
   opacity: 0;
-  animation: howto-ride 1050ms cubic-bezier(0.55, 0, 0.9, 0.4) calc(400ms + var(--k) * 32ms) both;
+  animation: howto-ride 1050ms cubic-bezier(0.55, 0, 0.9, 0.4) calc(400ms + var(--k) * 11ms) both;
 }
 .howto__dot--blue {
   offset-path: var(--path-blue);
@@ -115,11 +115,11 @@
     opacity: 0;
   }
   10% {
-    opacity: calc(1 - var(--k) * 0.12);
+    opacity: calc(1 - var(--k) * 0.06);
   }
   94% {
     offset-distance: 100%;
-    opacity: calc(1 - var(--k) * 0.12);
+    opacity: calc(1 - var(--k) * 0.06);
   }
   100% {
     offset-distance: 100%;

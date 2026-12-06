@@ -9,7 +9,7 @@ const KEY = 'styk-how-it-works'
 const ROUTE_D = 'M0 34 C 90 34, 110 24, 166 24 S 330 6, 500 24 S 760 42, 833 24 S 950 14, 1000 14'
 /** Punkt „Styk” na trasie (środek trzeciej kolumny). */
 const HIT_X = 833
-const DOTS = 7
+const DOTS = 14
 
 type Beams = { blue: string; green: string; hitX: number; hitY: number }
 
