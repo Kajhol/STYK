@@ -1,0 +1,70 @@
+{
+  "preview": {
+    "fits": true,
+    "code": null,
+    "reason": null,
+    "start_at": "2026-12-06T18:45:00+01:00",
+    "end_at": "2026-12-06T18:55:00+01:00",
+    "extra_minutes": 10,
+    "moved": false,
+    "option": {
+      "need_ids": [
+        "need_draft"
+      ],
+      "needs": [
+        {
+          "id": "need_draft",
+          "requester": {
+            "id": "u_julia",
+            "display_name": "Julia"
+          },
+          "community_id": "kampus_demo",
+          "title": "Naprawić spodnie",
+          "required_tags": [
+            "maszyna_do_szycia"
+          ],
+          "allowed_modes": [
+            "TOGETHER"
+          ],
+          "service_place_id": "pracownia",
+          "handover_place_id": null,
+          "earliest_at": "2026-12-06T18:45:00+01:00",
+          "deadline_at": "2026-12-06T19:00:00+01:00",
+          "service_minutes": 10,
+          "quantity": 1,
+          "estimated_cost_grosz": 0,
+          "max_cost_grosz": 0,
+          "status": "OPEN",
+          "version": 1
+        }
+      ],
+      "baseline_minutes": 45,
+      "proposed_minutes": 55,
+      "delta_minutes": 10,
+      "estimated": true,
+      "start_at": "2026-12-06T18:00:00+01:00",
+      "end_at": "2026-12-06T18:55:00+01:00",
+      "steps": [
+        {
+          "kind": "BASE",
+          "place_id": "pracownia",
+          "start_at": "2026-12-06T18:00:00+01:00",
+          "end_at": "2026-12-06T18:45:00+01:00",
+          "label": "Ola: przerabiam ubrania",
+          "need_ids": []
+        },
+        {
+          "kind": "EXTRA",
+          "place_id": "pracownia",
+          "start_at": "2026-12-06T18:45:00+01:00",
+          "end_at": "2026-12-06T18:55:00+01:00",
+          "label": "Julia: naprawić spodnie",
+          "need_ids": [
+            "need_draft"
+          ]
+        }
+      ],
+      "explanation": "Kolejne osoby po Twojej czynności, jedna po drugiej, bez równoległego użycia sprzętu."
+    }
+  }
+}
