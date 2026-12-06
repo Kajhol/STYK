@@ -193,14 +193,13 @@ function Shell() {
             <span className="topbar-settings__label">Ustawienia</span>
           </NavLink>
           <div className="account">
-            <div className="account__meta">
-              <label htmlFor="demo-account" className="account__label">
-                Konto demo
-              </label>
-              <span id="demo-account-hint" className="account__hint">
-                dane fikcyjne
-              </span>
-            </div>
+            {/* Etykieta i opis tylko dla czytnika ekranu: wizualnie przełącznik konta mówi sam za siebie */}
+            <label htmlFor="demo-account" className="visually-hidden">
+              Konto demo
+            </label>
+            <span id="demo-account-hint" className="visually-hidden">
+              dane fikcyjne
+            </span>
             {activeUser ? (
               <span className="account__avatar" data-initial={activeUser.displayName.slice(0, 1).toUpperCase()} aria-hidden="true" />
             ) : null}

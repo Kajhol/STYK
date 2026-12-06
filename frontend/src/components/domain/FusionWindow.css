@@ -620,3 +620,80 @@
 .fzw__body .btn {
   width: 100%;
 }
+
+/* Zwijanie: karta pokazuje samo okienko; „Szczegóły” rozwija dół płynnie (grid 0fr → 1fr). */
+.fzw__top {
+  position: relative;
+}
+.fzw__toggle {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgb(15 26 28 / 0.05);
+  color: var(--ink);
+  font: 650 var(--t-xs) / 1 var(--font-sign);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease);
+}
+.fzw__toggle svg {
+  transform: rotate(90deg);
+  transition: transform 220ms var(--ease);
+}
+.fzw__toggle[aria-expanded='true'] svg {
+  transform: rotate(-90deg);
+}
+/* cała góra karty klika jak przycisk (rozciągnięty obszar), ale prawdziwym elementem jest button */
+.fzw__toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 22px 22px 0 0;
+}
+.fzw__toggle:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+.fzw__collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ease);
+}
+.fzw__collapse[data-open] {
+  grid-template-rows: 1fr;
+}
+.fzw__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.fzw {
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fzw:has(.fzw__toggle:hover) {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 0 0 1px rgb(255 255 255 / 0.55),
+      0 28px 56px -26px rgb(15 26 28 / 0.4);
+  }
+  .fzw__toggle:hover {
+    background: var(--glass-ink);
+    color: var(--on-color);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fzw,
+  .fzw__collapse,
+  .fzw__toggle svg {
+    transition: none;
+  }
+}

@@ -389,6 +389,9 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
   const api = useApi()
   const { userId } = useSession()
   const headingId = useId()
+  const bodyId = useId()
+  // Karty, które czekają na Ciebie, są od razu otwarte; reszta zwinięta do samego okienka.
+  const [expanded, setExpanded] = useState(w.suggestions.length > 0 || Boolean(w.myRequest))
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState<Assignment>()
@@ -422,7 +425,27 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
             ))}
           </ul>
         ) : null}
+        {!expanded ? (
+          w.myRequest ? (
+            <Tag tone="green">Twoja prośba wysłana</Tag>
+          ) : w.suggestions.length ? (
+            <Tag tone="blue">Pasuje Twoja potrzeba</Tag>
+          ) : null
+        ) : null}
+        <button
+          type="button"
+          className="fzw__toggle"
+          aria-expanded={expanded}
+          aria-controls={bodyId}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          <span>{expanded ? 'Zwiń' : 'Szczegóły'}</span>
+          <Icon name="arrow" size={14} />
+          <span className="visually-hidden">: {plan.title}</span>
+        </button>
       </div>
+      <div id={bodyId} className="fzw__collapse" data-open={expanded || undefined} inert={!expanded}>
+        <div className="fzw__clip">
       <div className="fzw__body">
       {plan.mode === 'TOGETHER' && !open ? (
         <details className="fzw__more">
@@ -495,6 +518,8 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
           )}
         </>
       )}
+      </div>
+        </div>
       </div>
     </article>
   )
@@ -591,6 +616,9 @@ function RequestRow({ a, check, onDecided }: { a: Assignment; check: WindowCheck
 /** Twoje okienko: kto prosi o dołączenie, czy silnik mówi, że to się zmieści, i kto już jest. */
 export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: () => void }) {
   const headingId = useId()
+  const bodyId = useId()
+  // Karty, które czekają na Ciebie, są od razu otwarte; reszta zwinięta do samego okienka.
+  const [expanded, setExpanded] = useState(w.requests.length > 0)
   const [msg, setMsg] = useState<{ tone: 'success' | 'error' | 'info'; title: string; text: string }>()
   const plan = w.plan
   const confirmed = w.assignments.filter((a) => a.status === 'CONFIRMED' || a.status === 'COMPLETED')
@@ -610,7 +638,23 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
       <div className="fzw__top">
         <Head plan={plan} mine headingId={headingId} />
         <Room plan={plan} taken={w.taken} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
+        {!expanded ? (
+          w.requests.length ? <Tag tone="amber">Prośby: {w.requests.length}</Tag> : null
+        ) : null}
+        <button
+          type="button"
+          className="fzw__toggle"
+          aria-expanded={expanded}
+          aria-controls={bodyId}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          <span>{expanded ? 'Zwiń' : 'Szczegóły'}</span>
+          <Icon name="arrow" size={14} />
+          <span className="visually-hidden">: {plan.title}</span>
+        </button>
       </div>
+      <div id={bodyId} className="fzw__collapse" data-open={expanded || undefined} inert={!expanded}>
+        <div className="fzw__clip">
       <div className="fzw__body">
       {plan.mode === 'TOGETHER' ? (
         <details className="fzw__more">
@@ -678,6 +722,8 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
       <Link to={`/radar/plan/${plan.id}`} className="fzw__radar">
         Paczka potrzeb w Radarze <Icon name="arrow" size={14} />
       </Link>
+      </div>
+        </div>
       </div>
     </article>
   )
