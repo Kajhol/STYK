@@ -13,6 +13,7 @@ import { PRESET_IMAGE } from '../components/domain/presetArt.ts'
 import { ActivityTile } from '../components/domain/ActivityTile.tsx'
 import { shortPlace } from '../components/domain/place.ts'
 import { TileShelf } from '../components/domain/TileShelf.tsx'
+import { HowItWorks } from '../components/domain/HowItWorks.tsx'
 import { PresetPair } from '../components/domain/PresetThumb.tsx'
 import type { QuickNeedTemplate } from './NewNeed.tsx'
 import './screens.css'
@@ -374,6 +375,8 @@ export function Start() {
           </Link>
         </nav>
       </header>
+
+      <HowItWorks />
 
       <PresetRail presets={presets} />
 
