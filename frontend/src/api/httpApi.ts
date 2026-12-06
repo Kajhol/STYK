@@ -12,6 +12,7 @@ import type {
   FollowUpConsent,
   FollowUpSuggestion,
   Habit,
+  InterestFusion,
   Home,
   JoinRequest,
   Me,
@@ -692,6 +693,22 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
         }
         return []
       })
+    },
+
+    async listInterestFusions(userId: string): Promise<InterestFusion[]> {
+      type RawInterestFusion = { title: string; reason: string; interests: [string, string]; role: 'host' | 'guest'; plan: RawPlan; need: RawNeed }
+      const [data, places] = await Promise.all([
+        request<{ interest_fusions: RawInterestFusion[] }>('/api/ai/interest-fusions', {}, userId),
+        ensurePlaces(),
+      ])
+      return data.interest_fusions.map((f) => ({
+        title: f.title,
+        reason: f.reason,
+        interests: f.interests,
+        role: f.role,
+        plan: mapPlan(f.plan, places),
+        need: mapNeed(f.need, places),
+      }))
     },
 
     async listNearMisses(userId: string, planId: string): Promise<NearMiss[]> {

@@ -1,0 +1,423 @@
+/*
+ * „Jak działa STYK” jako trasa: ciemny pas z aurą (jak nagłówek), zielona linia rysuje się raz,
+ * trzy przystanki oznaczone jak na mapie kampusu, nad nimi przedmioty z półki i znak STYK.
+ */
+.howto {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--s-3);
+  padding: 16px 24px 10px;
+  border-radius: 24px;
+  overflow: hidden;
+  color: var(--on-band);
+  background:
+    radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--along) 46%, transparent), transparent 46%),
+    radial-gradient(circle at 82% 75%, color-mix(in srgb, var(--together) 50%, transparent), transparent 48%),
+    linear-gradient(160deg, var(--band) 0%, color-mix(in srgb, var(--band) 86%, #07191a) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 28px 56px -30px rgb(10 34 34 / 0.6);
+}
+.howto__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.howto__head h2 {
+  max-width: 40ch;
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: var(--on-band);
+}
+.howto__accent {
+  color: var(--along-on-band);
+}
+
+/* Trasa: SVG pod rzędem pinezek, trzy kolumny z przystankami */
+.howto__route {
+  position: relative;
+  --art-h: 58px;
+  --pin: 32px;
+}
+.howto__line {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  top: var(--art-h);
+  width: 100%;
+  height: var(--pin);
+  overflow: visible;
+}
+.howto__line path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.howto__line .howto__line-go {
+  stroke: url(#howto-route);
+  stroke-width: 5;
+}
+/* Po zderzeniu trasa nosi kolory obu stron: niebieska do „Styku”, zielona za nim */
+.howto__stop-blue,
+.howto__stop-mix {
+  stop-color: var(--together-on-band);
+}
+.howto__stop-green {
+  stop-color: var(--along-on-band);
+}
+
+/*
+ * Fuzja: dwie wiązki lecą wzdłuż trasy (niebieska z lewej, zielona z prawej), przyspieszają
+ * i zderzają się w punkcie „Styk” (5/6 szerokości). Błysk i pierścień, potem znak wskakuje.
+ * Punkty komety jadą po tej samej krzywej co linia (offset-path liczony w JS z SVG, w pikselach).
+ */
+.howto__beams {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  top: var(--art-h);
+  height: var(--pin);
+  pointer-events: none;
+}
+/* Kometa: kilka świecących punktów jedzie po krzywej trasy (offset-path z JS), jeden za drugim */
+.howto__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(14px - var(--k) * 0.75px);
+  height: calc(14px - var(--k) * 0.75px);
+  border-radius: 50%;
+  offset-rotate: 0deg;
+  offset-anchor: center;
+  offset-distance: 100%;
+  opacity: 0;
+  animation: howto-ride 1050ms cubic-bezier(0.55, 0, 0.9, 0.4) calc(400ms + var(--k) * 11ms) both;
+}
+.howto__dot--blue {
+  offset-path: var(--path-blue);
+  background: radial-gradient(circle, #fff 0%, var(--together-on-band) 60%);
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--together-on-band) 75%, transparent);
+}
+.howto__dot--green {
+  offset-path: var(--path-green);
+  background: radial-gradient(circle, #fff 0%, var(--along-on-band) 60%);
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--along-on-band) 75%, transparent);
+}
+@keyframes howto-ride {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: calc(1 - var(--k) * 0.06);
+  }
+  94% {
+    offset-distance: 100%;
+    opacity: calc(1 - var(--k) * 0.06);
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+.howto__burst,
+.howto__shock {
+  position: absolute;
+  top: var(--hit-y, 50%);
+  left: var(--hit-x, 83.333%);
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  opacity: 0;
+}
+.howto__burst {
+  background: radial-gradient(
+    circle,
+    #fff 0%,
+    color-mix(in srgb, var(--along-on-band) 70%, transparent) 30%,
+    color-mix(in srgb, var(--together-on-band) 45%, transparent) 55%,
+    transparent 72%
+  );
+}
+.howto__beams--ready .howto__burst {
+  animation: howto-burst 900ms cubic-bezier(0.16, 1, 0.3, 1) 1450ms both;
+}
+.howto__shock {
+  border: 3px solid rgb(255 255 255 / 0.85);
+}
+.howto__beams--ready .howto__shock {
+  animation: howto-shock 1000ms cubic-bezier(0.16, 1, 0.3, 1) 1450ms both;
+}
+@keyframes howto-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+/* 0% niewidoczne: w czasie opóźnienia (do zderzenia) pierścienia nie widać */
+@keyframes howto-shock {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  2% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+/* Znak STYK i pinezka 3 reagują na zderzenie (desktop); na telefonie zostaje samo wejście */
+@media (min-width: 760px) {
+  .howto__stop--styk .howto__mark {
+    animation: howto-snap 750ms cubic-bezier(0.34, 1.56, 0.64, 1) 1450ms backwards;
+  }
+  .howto__stop--styk .howto__pin {
+    animation: howto-pin 900ms ease-out 1450ms backwards;
+  }
+}
+@keyframes howto-snap {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes howto-pin {
+  0% {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 3px rgb(255 255 255 / 0);
+  }
+  2% {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 4px rgb(255 255 255 / 0.9);
+  }
+  100% {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 26px rgb(255 255 255 / 0);
+  }
+}
+.howto__stops {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.howto__stop {
+  display: grid;
+  grid-template-rows: var(--art-h) var(--pin) auto;
+  justify-items: center;
+  gap: 0;
+  text-align: center;
+}
+.howto__art {
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  height: var(--art-h);
+  padding-bottom: 6px;
+}
+.howto__mark {
+  overflow: visible;
+  filter: drop-shadow(0 16px 22px rgb(0 0 0 / 0.4));
+  animation: howto-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(300ms + var(--i) * 260ms) backwards;
+}
+@keyframes howto-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+.howto__pin {
+  display: grid;
+  place-items: center;
+  width: var(--pin);
+  height: var(--pin);
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-color);
+  font: 800 0.9rem / 1 var(--font-sign);
+  box-shadow:
+    0 0 0 3px var(--paper),
+    0 10px 18px -8px rgb(0 0 0 / 0.6);
+}
+.howto__stop--styk .howto__pin {
+  background: var(--signal);
+  color: var(--on-signal);
+}
+.howto__copy {
+  display: grid;
+  gap: 4px;
+  max-width: 32ch;
+  margin-top: var(--s-2);
+}
+.howto__copy strong {
+  font: 750 1rem / 1.2 var(--font-sign);
+  letter-spacing: -0.015em;
+  color: var(--on-band);
+}
+.howto__copy span {
+  font-size: var(--t-sm);
+  line-height: 1.45;
+  color: var(--on-band-muted);
+}
+
+/* Legenda zakładek: cichy rząd na dole pasa */
+.howto__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--s-2);
+  margin: 0;
+  padding: var(--s-2) 0 0;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+.howto__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  color: var(--on-band-muted);
+  font-size: var(--t-sm);
+  text-decoration: none;
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease);
+}
+.howto__tab strong {
+  color: var(--on-band);
+  font-weight: 700;
+}
+.howto__tab svg {
+  flex: none;
+  color: var(--along-on-band);
+}
+@media (hover: hover) and (pointer: fine) {
+  .howto__tab:hover {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--on-band);
+  }
+}
+.howto__tab:focus-visible {
+  outline: 2.5px solid var(--on-band);
+  outline-offset: 2px;
+}
+
+/* Telefon: trasa idzie pionowo, przystanki jeden pod drugim */
+@media (max-width: 759px) {
+  .howto {
+    padding: 22px 20px 16px;
+  }
+  .howto__line,
+  .howto__beams {
+    display: none;
+  }
+  .howto__stops {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .howto__stop {
+    position: relative;
+    grid-template-rows: auto;
+    grid-template-columns: var(--pin) minmax(0, 1fr) 84px;
+    align-items: center;
+    justify-items: start;
+    gap: var(--s-3);
+    padding-block: 10px;
+    text-align: left;
+  }
+  .howto__stop:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: calc(var(--pin) / 2 - 1.5px);
+    top: 50%;
+    height: 100%;
+    border-left: 3px dashed var(--along-on-band);
+  }
+  .howto__pin {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .howto__copy {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+  .howto__art {
+    grid-column: 3;
+    grid-row: 1;
+    height: auto;
+    padding: 0;
+  }
+  .howto__art .howto__mark {
+    width: 56px;
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .howto__beams {
+    display: none;
+  }
+  .howto__mark,
+  .howto__stop--styk .howto__mark,
+  .howto__stop--styk .howto__pin {
+    animation: none;
+  }
+}
+
+/* Pigułka do ponownego otwarcia po „Rozumiem” */
+.howto-reopen {
+  display: flex;
+  justify-content: end;
+  margin-bottom: calc(-1 * var(--s-4));
+}
+.howto-reopen__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgb(15 26 28 / 0.12);
+  border-radius: var(--r-pill);
+  background: var(--glass-light);
+  color: var(--ink);
+  font: 650 var(--t-sm) / 1 var(--font-sign);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .howto-reopen__btn:hover {
+    background: var(--paper);
+  }
+}
+.howto-reopen__btn:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
