@@ -91,17 +91,22 @@ export function NextFusion() {
                     {range(s.plan.startAt, s.plan.baseEndAt)}, {s.plan.places[0].label}. Dodatkowo{' '}
                     <span className="delta delta--sm">+{minutes(s.option.deltaMinutes)}</span> (szacunek)
                   </p>
-                  {s.plan.mode === 'ALONG' ? (
-                    <RouteView mode="ALONG" schedule={s.option.schedule} />
-                  ) : (
-                    <TimelineView
-                      schedule={s.option.schedule}
-                      windowEnd={plusMinutes(s.plan.baseEndAt, s.plan.extraBudgetMinutes)}
-                    />
-                  )}
+                  <details className="suggest__more">
+                    <summary>{s.plan.mode === 'ALONG' ? 'Pokaż trasę' : 'Pokaż plan czasu'}</summary>
+                    {s.plan.mode === 'ALONG' ? (
+                      <RouteView mode="ALONG" schedule={s.option.schedule} />
+                    ) : (
+                      <TimelineView
+                        schedule={s.option.schedule}
+                        windowEnd={plusMinutes(s.plan.baseEndAt, s.plan.extraBudgetMinutes)}
+                      />
+                    )}
+                  </details>
                   <div className="actions">
                     {isNewHost ? (
-                      <ButtonLink to={`/radar/plan/${s.plan.id}`}>Otwórz plan w Radarze</ButtonLink>
+                      <ButtonLink to={`/radar/plan/${s.plan.id}`} variant="secondary" className="btn--glass-pill">
+                        Otwórz plan w Radarze
+                      </ButtonLink>
                     ) : (
                       <ButtonLink to={`/radar/potrzeba/${s.need.id}`} variant="secondary" className="btn--glass-pill">
                         Zobacz dopasowanie potrzeby

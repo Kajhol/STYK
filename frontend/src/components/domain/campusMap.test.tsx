@@ -217,14 +217,14 @@ describe('CampusMap — przesuwanie i zoom', () => {
     expect(canvas).toHaveAttribute('data-yaw', '-24')
 
     // Przełączenie 3D → 2D usuwa ściany 3D i chowa przyciski obrotu
-    fireEvent.click(screen.getByRole('button', { name: 'Przełącz na mapę 2D' }))
+    fireEvent.click(screen.getByRole('button', { name: '3D, przełącz na mapę 2D' }))
     expect(canvas).toHaveAttribute('data-view', '2d')
     expect(canvas).toHaveAttribute('data-yaw', '0')
     expect(container.querySelectorAll('.cmap__wall').length).toBe(0)
     expect(screen.queryByRole('button', { name: 'Obróć mapę w prawo' })).not.toBeInTheDocument()
 
     // Powrót do 3D
-    fireEvent.click(screen.getByRole('button', { name: 'Przełącz na mapę 3D' }))
+    fireEvent.click(screen.getByRole('button', { name: '2D, przełącz na mapę 3D' }))
     expect(canvas).toHaveAttribute('data-view', '3d')
     expect(container.querySelectorAll('.cmap__wall').length).toBe(2)
   })

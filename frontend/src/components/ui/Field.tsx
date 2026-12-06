@@ -269,7 +269,7 @@ export function SegmentedField<T extends string | number>({
         </div>
         <select
           id={id}
-          className="sr-only"
+          className="visually-hidden"
           tabIndex={-1}
           value={String(value)}
           onChange={(e) => {

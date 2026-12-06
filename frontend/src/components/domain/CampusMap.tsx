@@ -891,8 +891,7 @@ export function CampusMap({
             <button
               type="button"
               className="cmap__ctrl cmap__ctrl--mode"
-              aria-pressed={active3D}
-              aria-label={active3D ? 'Przełącz na mapę 2D' : 'Przełącz na mapę 3D'}
+              aria-label={active3D ? '3D, przełącz na mapę 2D' : '2D, przełącz na mapę 3D'}
               title={active3D ? 'Przełącz na widok 2D' : 'Przełącz na widok 3D'}
               onClick={() => setIs3DMode((v) => !v)}
             >

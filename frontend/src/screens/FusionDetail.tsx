@@ -198,7 +198,7 @@ export function FusionDetail() {
             {isPendingStatus ? <TtlCountdown acceptUntil={a.plan.acceptUntil} /> : null}
           </header>
 
-          <div className="detail detail--sheet">
+          <div className="detail detail--sheet detail--decide">
             <Card className="stack sheet-card">
               <h2>Kto, co, gdzie, kiedy</h2>
               {places.status === 'success' ? <FusionMap a={a} places={places.data} /> : null}
