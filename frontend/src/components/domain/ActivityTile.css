@@ -302,3 +302,6 @@
 .tshelf--wide .tshelf__rail {
   align-items: start;
 }
+.tshelf__rail > li > * {
+  min-width: 0;
+}

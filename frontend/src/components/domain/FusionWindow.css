@@ -95,21 +95,168 @@
 .fzw__room {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2);
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
 }
 .fzw__room > li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: var(--r-md);
-  background: var(--glass-well);
+  gap: 8px;
   font-size: var(--t-sm);
 }
-.fzw__room-label,
-.fzw__room-of {
+.fzw__room-label {
   font-size: var(--t-xs);
   color: var(--muted);
+}
+
+/*
+ * Panel „okienka”: to, czym jest oferta. Duża godzina, wolne minuty na żółto,
+ * pod spodem pasek czasu (Razem) albo mini trasa (Po drodze) i miejsca jako kropki.
+ */
+.fzw-window {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.7), transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--fz-soft) 85%, var(--paper)) 0%, color-mix(in srgb, var(--fz-soft) 35%, var(--paper)) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz) 14%, transparent);
+}
+.fzw-window__time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  font: 800 1.6rem / 1 var(--font-sign);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--fz-ink);
+}
+.fzw-window__until {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.fzw-window__free {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font: 400 var(--t-xs) / 1.2 var(--font-text);
+  letter-spacing: 0;
+}
+.fzw-window__free-label {
+  color: var(--muted);
+}
+
+/* Razem: pasek czasu. Czynność gospodarza pełna, otwarte okienko świeci, zajęte w paski. */
+.fzw-strip {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: rgb(15 26 28 / 0.06);
+}
+.fzw-strip__base {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 7px 0 0 7px;
+  background: var(--fz);
+}
+.fzw-strip__open {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-radius: 9px;
+  border: 2px dashed var(--signal);
+  background: color-mix(in srgb, var(--signal) 22%, transparent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 55%, transparent);
+  animation: fzw-breathe 2800ms ease-in-out 400ms 3;
+}
+.fzw-strip__taken {
+  position: absolute;
+  inset: 0 auto;
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, var(--fz-ink) 0 3px, color-mix(in srgb, var(--fz) 70%, var(--paper)) 3px 6px);
+}
+@keyframes fzw-breathe {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--signal) 0%, transparent);
+    background: color-mix(in srgb, var(--signal) 38%, transparent);
+  }
+}
+
+/* Po drodze: mini trasa, przystanki jak na mapie, nazwy pierwszego i ostatniego punktu */
+.fzw-route {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding-top: 4px;
+}
+.fzw-route__line {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fz);
+}
+.fzw-route__stops {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+.fzw-route__stop {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.fzw-route__stop:first-child,
+.fzw-route__stop:last-child {
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--paper);
+}
+.fzw-route__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 600 var(--t-xs) / 1.3 var(--font-text);
+  color: var(--ink);
+}
+.fzw-route__ends > span {
+  max-width: 48%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fzw-route__ends > span:last-child {
+  text-align: right;
+}
+
+/* Miejsca jako kropki (zajęte pełne), jak w projektach */
+.fzw-seats {
+  display: inline-flex;
+  gap: 4px;
+}
+.fzw-seats__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--fz-ink);
+}
+.fzw-seats__dot--taken {
+  background: var(--fz-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fzw-strip__open {
+    animation: none;
+  }
 }
 
 /* Odpowiedź silnika jednym zdaniem: tak (okno i minuty), nie (powód), liczę */
@@ -394,4 +541,10 @@
 .fzw-reqs .muted {
   font-size: var(--t-sm);
   line-height: 1.45;
+}
+/* Karta w półce nie może rozpychać kolumny długimi nazwami miejsc */
+.fzw,
+.fzw-window,
+.fzw__titles {
+  min-width: 0;
 }

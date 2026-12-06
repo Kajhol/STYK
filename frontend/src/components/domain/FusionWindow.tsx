@@ -84,40 +84,87 @@ function Head({ plan, mine, headingId }: { plan: Plan; mine?: boolean; headingId
         <h3 id={headingId} className="fzw__title">
           {plan.title}
         </h3>
-        <p className="fzw__meta">
-          <span>
-            <Icon name="clock" size={15} />
-            <time dateTime={plan.startAt}>{time(plan.startAt)}</time>–<time dateTime={plan.baseEndAt}>{time(plan.baseEndAt)}</time>
-          </span>
-          <span>
-            <Icon name={plan.mode === 'ALONG' ? 'route' : 'place'} size={15} />
-            {where(plan)}
-          </span>
-        </p>
+        {plan.mode === 'TOGETHER' ? (
+          <p className="fzw__meta">
+            <span>
+              <Icon name="place" size={15} />
+              {where(plan)}
+            </span>
+          </p>
+        ) : null}
       </div>
     </header>
   )
 }
 
-function Room({ plan, freeMinutes, spotsLeft }: { plan: Plan; freeMinutes: number; spotsLeft: number }) {
+const mins = (from: string, to: string) => Math.max(0, (new Date(to).getTime() - new Date(from).getTime()) / 60_000)
+
+/**
+ * Samo „okienko” na karcie, z danych planu: Razem to pasek czasu (czynność gospodarza, zajęte sloty
+ * i otwarte okienko z wolnymi minutami), Po drodze to mini trasa z przystankami. Pod spodem miejsca
+ * jako kropki i limit zakupów. Wolne minuty zawsze żółte, bo to dodatkowy czas gospodarza.
+ */
+function Room({ plan, taken, freeMinutes, spotsLeft }: { plan: Plan; taken: TakenSlot[]; freeMinutes: number; spotsLeft: number }) {
+  const base = mins(plan.startAt, plan.baseEndAt)
+  const total = base + plan.extraBudgetMinutes || 1
+  const pct = (m: number) => `${Math.min(100, Math.max(0, (m / total) * 100))}%`
+  const usedSpots = Math.max(0, plan.maxRequests - spotsLeft)
+  const stops = plan.places
   return (
-    <ul role="list" className="fzw__room">
-      <li>
-        <span className="fzw__room-label">Wolny limit</span>
-        <span className="delta delta--sm">+{freeMinutes} min</span>
-        <span className="fzw__room-of">z {plan.extraBudgetMinutes}</span>
-      </li>
-      <li>
-        <span className="fzw__room-label">Miejsca</span>
-        <strong>{spotsLeft ? spots(spotsLeft) : 'komplet'}</strong>
-      </li>
-      {plan.maxCostGrosz > 0 ? (
+    <div className="fzw-window">
+      <p className="fzw-window__time">
+        <time dateTime={plan.startAt}>{time(plan.startAt)}</time>
+        <span className="fzw-window__until">
+          – <time dateTime={plan.baseEndAt}>{time(plan.baseEndAt)}</time>
+        </span>
+        <span className="fzw-window__free">
+          <span className="delta delta--sm">+{freeMinutes} min</span>
+          <span className="fzw-window__free-label">wolne z {plan.extraBudgetMinutes}</span>
+        </span>
+      </p>
+      {plan.mode === 'TOGETHER' ? (
+        <div className="fzw-strip" aria-hidden="true">
+          <span className="fzw-strip__base" style={{ width: pct(base) }} />
+          <span className="fzw-strip__open" style={{ left: pct(base), width: pct(plan.extraBudgetMinutes) }} />
+          {taken.map((t) => (
+            <span
+              key={t.startAt}
+              className="fzw-strip__taken"
+              style={{ left: pct(mins(plan.startAt, t.startAt)), width: pct(mins(t.startAt, t.endAt)) }}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="fzw-route" role="img" aria-label={`Trasa: ${stops.map((pl) => pl.label).join(' → ')}`}>
+          <span className="fzw-route__line" />
+          <span className="fzw-route__stops">
+            {stops.map((pl, i) => (
+              <span key={`${pl.id}-${i}`} className="fzw-route__stop" />
+            ))}
+          </span>
+          <span className="fzw-route__ends">
+            <span>{shortPlace(stops[0]?.label ?? '')}</span>
+            {stops.length > 1 ? <span>{shortPlace(stops[stops.length - 1].label)}</span> : null}
+          </span>
+        </div>
+      )}
+      <ul role="list" className="fzw__room">
         <li>
-          <span className="fzw__room-label">Zakupy do</span>
-          <strong>{money(plan.maxCostGrosz)}</strong>
+          <span className="fzw-seats" aria-hidden="true">
+            {Array.from({ length: plan.maxRequests }, (_, i) => (
+              <span key={i} className={i < usedSpots ? 'fzw-seats__dot fzw-seats__dot--taken' : 'fzw-seats__dot'} />
+            ))}
+          </span>
+          <strong>{spotsLeft ? `${spots(spotsLeft)} wolne` : 'komplet'}</strong>
         </li>
-      ) : null}
-    </ul>
+        {plan.maxCostGrosz > 0 ? (
+          <li>
+            <span className="fzw__room-label">zakupy do</span>
+            <strong>{money(plan.maxCostGrosz)}</strong>
+          </li>
+        ) : null}
+      </ul>
+    </div>
   )
 }
 
@@ -377,7 +424,7 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
           ))}
         </ul>
       ) : null}
-      <Room plan={plan} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
+      <Room plan={plan} taken={w.taken} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
       {plan.mode === 'TOGETHER' && !open ? (
         <details className="fzw__more">
           <summary>Pokaż oś czasu</summary>
@@ -561,7 +608,7 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
   return (
     <article className={`fzw fzw--mine fzw--${plan.mode.toLowerCase()}`} aria-labelledby={headingId}>
       <Head plan={plan} mine headingId={headingId} />
-      <Room plan={plan} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
+      <Room plan={plan} taken={w.taken} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
       {plan.mode === 'TOGETHER' ? (
         <details className="fzw__more">
           <summary>Pokaż oś czasu</summary>
