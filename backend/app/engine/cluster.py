@@ -93,6 +93,26 @@ def evaluate(
     return Evaluation(option, limits)
 
 
+def join_option(
+    plan: Plan, need: Need, world: World, now: datetime, builder: Builder
+) -> tuple[Option | None, Violation | None]:
+    """Czy ta jedna potrzeba zmieści się teraz w planie (prośba o dołączenie z okienka).
+
+    Te same twarde ograniczenia co przy wyborze gospodarza (§4.4), liczone na aktualnych
+    rezerwacjach planu: Together ustawia okno za już potwierdzonymi osobami, a ``check_bundle``
+    dolicza zajęty budżet, koszt i miejsca. Zwraca opcję albo pierwsze naruszenie.
+    """
+    check = check_need(plan, need, world, now)
+    if not check.ok:
+        return None, check.primary
+    result = evaluate(plan, [need], world, builder)
+    if result.option is None:
+        return None, result.violations[0] if result.violations else None
+    if result.violations:
+        return result.option, result.violations[0]
+    return result.option, None
+
+
 def find_matches(
     plan: Plan,
     needs: Sequence[Need],

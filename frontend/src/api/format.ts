@@ -101,5 +101,8 @@ export const REJECTION_LABEL: Record<RejectionCode, string> = {
   BLOCKED: 'Niedostępne',
 }
 
+/** Adresy dwóch ekranów Fuzji: /fuzje/razem (Together) i /fuzje/po-drodze (Along). */
+export const MODE_PATH: Record<Mode, string> = { TOGETHER: '/fuzje/razem', ALONG: '/fuzje/po-drodze' }
+
 /** Kolor tabliczki trybu: zielona linia = Po drodze, niebieska = Razem. */
 export const MODE_TONE: Record<Mode, 'green' | 'blue'> = { ALONG: 'green', TOGETHER: 'blue' }

@@ -11,9 +11,12 @@ import type {
   DemoUser,
   FollowUpConsent,
   FollowUpSuggestion,
+  FusionWindows,
   Habit,
   InterestFusion,
   Home,
+  JoinInput,
+  JoinPreview,
   JoinRequest,
   Me,
   MatchOption,
@@ -42,6 +45,7 @@ import type {
   ScheduleItem,
   SuggestionField,
   SuggestionSource,
+  WindowCheck,
 } from './types.ts'
 
 // ---------- typy odpowiedzi HTTP wg contract/api.md (snake_case) ----------
@@ -249,6 +253,34 @@ type RawAssignment = {
   requester_confirmed_at: string | null
   version: number
 }
+type RawCheck = {
+  fits: boolean
+  code: RejectionCode | null
+  reason: string | null
+  start_at: string | null
+  end_at: string | null
+  extra_minutes: number | null
+  moved: boolean
+}
+type RawSlot = { start_at: string; end_at: string }
+type RawWindows = {
+  windows: {
+    plan: RawPlan
+    free_minutes: number
+    spots_left: number
+    taken: RawSlot[]
+    suggestions: { need: RawNeed; option: RawOption }[]
+    my_request: RawAssignment | null
+  }[]
+  mine: {
+    plan: RawPlan
+    free_minutes: number
+    spots_left: number
+    taken: RawSlot[]
+    requests: { assignment: RawAssignment; check: RawCheck }[]
+    assignments: RawAssignment[]
+  }[]
+}
 type RawConsent = {
   completed_assignment_id: string
   other_user: RawUser
@@ -417,6 +449,36 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
     requesterConfirmedAt: a.requester_confirmed_at,
     version: a.version,
   })
+
+  const mapCheck = (c: RawCheck): WindowCheck => ({
+    fits: c.fits,
+    code: c.code,
+    reason: c.reason,
+    startAt: c.start_at,
+    endAt: c.end_at,
+    extraMinutes: c.extra_minutes,
+    moved: c.moved,
+  })
+
+  /** Body prośby o dołączenie: własna potrzeba albo nowa, opisana przy okienku (contract: POST /plans/{id}/join). */
+  const joinBody = (plan: { version: number }, input: JoinInput, dryRun: boolean) => {
+    if ('needId' in input) return { plan_version: plan.version, need_id: input.needId, dry_run: dryRun }
+    const d = input.need
+    return {
+      plan_version: plan.version,
+      dry_run: dryRun,
+      need: {
+        title: d.title,
+        capability_tag: d.capabilityTag,
+        service_minutes: d.serviceMinutes,
+        ...(d.earliestAt ? { earliest_at: d.earliestAt } : {}),
+        ...(d.servicePlaceId ? { service_place_id: d.servicePlaceId } : {}),
+        ...(d.handoverPlaceId ? { handover_place_id: d.handoverPlaceId } : {}),
+        estimated_cost_grosz: d.estimatedCostGrosz ?? 0,
+        max_cost_grosz: d.maxCostGrosz ?? d.estimatedCostGrosz ?? 0,
+      },
+    }
+  }
 
   return {
     demo: false,
@@ -795,6 +857,56 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
         userId,
       )
       return data.assignments.map((a) => mapAssignment(a, places))
+    },
+
+    async listWindows(userId: string, mode: Mode): Promise<FusionWindows> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<RawWindows>(`/api/windows?mode=${mode}`, {}, userId),
+      ])
+      const slot = (t: RawSlot) => ({ startAt: t.start_at, endAt: t.end_at })
+      return {
+        windows: data.windows.map((w) => ({
+          plan: mapPlan(w.plan, places),
+          freeMinutes: w.free_minutes,
+          spotsLeft: w.spots_left,
+          taken: w.taken.map(slot),
+          suggestions: w.suggestions.map((x) => ({ need: mapNeed(x.need, places), option: mapOption(x.option, places) })),
+          myRequest: w.my_request ? mapAssignment(w.my_request, places) : null,
+        })),
+        mine: data.mine.map((w) => ({
+          plan: mapPlan(w.plan, places),
+          freeMinutes: w.free_minutes,
+          spotsLeft: w.spots_left,
+          taken: w.taken.map(slot),
+          requests: w.requests.map((r) => ({ assignment: mapAssignment(r.assignment, places), check: mapCheck(r.check) })),
+          assignments: w.assignments.map((a) => mapAssignment(a, places)),
+        })),
+      }
+    },
+
+    async previewJoin(userId: string, plan: { id: string; version: number }, input: JoinInput): Promise<JoinPreview> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ preview: RawCheck & { option: RawOption | null } }>(
+          `/api/plans/${encodeURIComponent(plan.id)}/join`,
+          { method: 'POST', body: JSON.stringify(joinBody(plan, input, true)) },
+          userId,
+        ),
+      ])
+      return { ...mapCheck(data.preview), option: data.preview.option ? mapOption(data.preview.option, places) : null }
+    },
+
+    async joinPlan(userId: string, plan: { id: string; version: number }, input: JoinInput): Promise<Assignment> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ assignment: RawAssignment }>(
+          `/api/plans/${encodeURIComponent(plan.id)}/join`,
+          { method: 'POST', body: JSON.stringify(joinBody(plan, input, false)) },
+          userId,
+        ),
+      ])
+      return mapAssignment(data.assignment, places)
     },
 
     async listAssignments(userId: string): Promise<Assignment[]> {

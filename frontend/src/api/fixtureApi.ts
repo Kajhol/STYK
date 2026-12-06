@@ -3,6 +3,9 @@ import { ApiError, type StykApi } from './services.ts'
 import type {
   Assignment,
   FollowUpConsent,
+  FusionWindow,
+  JoinInput,
+  JoinPreview,
   JoinRequest,
   MatchOption,
   Need,
@@ -12,6 +15,7 @@ import type {
   ProjectView,
   RejectedNeed,
   ScheduleItem,
+  WindowCheck,
 } from './types.ts'
 
 const MIN = 60_000
@@ -193,6 +197,86 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
   }
   const isParty = (a: Assignment, userId: string) => a.plan.hostId === userId || a.need.requesterId === userId
 
+  // ---- okienka (atrapa: proste okno po bazowej czynności; prawdziwe okna i koszt liczy silnik) ----
+
+  const ACTIVE_ASG = ['PROPOSED', 'PARTIALLY_ACCEPTED', 'CONFIRMED']
+  const confirmedIn = (plan: Plan) => state.assignments.filter((a) => a.plan.id === plan.id && a.status === 'CONFIRMED')
+  const freeOf = (plan: Plan) => {
+    const confirmed = confirmedIn(plan)
+    return {
+      freeMinutes: Math.max(0, plan.extraBudgetMinutes - confirmed.reduce((s, a) => s + a.extraMinutes, 0)),
+      spotsLeft: Math.max(0, plan.maxRequests - confirmed.length),
+      taken: confirmed.map((a) => ({ startAt: a.proposedStartAt, endAt: a.proposedEndAt })),
+    }
+  }
+
+  /** Okno dla potrzeby w planie: Together po bazowej czynności i po potwierdzonych osobach, Along od startu. */
+  function slotFor(plan: Plan, need: Pick<Need, 'serviceMinutes' | 'earliestAt'>): WindowCheck {
+    const windowEnd = plus(plan.baseEndAt, plan.extraBudgetMinutes)
+    const after = confirmedIn(plan).reduce((t, a) => (a.proposedEndAt > t ? a.proposedEndAt : t), plan.mode === 'TOGETHER' ? plan.baseEndAt : plan.startAt)
+    const start = need.earliestAt > after ? need.earliestAt : after
+    const end = plus(start, need.serviceMinutes)
+    if (new Date(end) > new Date(windowEnd)) {
+      return { fits: false, code: 'TIME_WINDOW', reason: `Okno kończy się o ${new Date(windowEnd).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Warsaw' })}: za mało czasu na ${need.serviceMinutes} min.`, startAt: null, endAt: null, extraMinutes: null, moved: false }
+    }
+    return { fits: true, code: null, reason: null, startAt: start, endAt: end, extraMinutes: need.serviceMinutes, moved: false }
+  }
+
+  function needFromInput(userId: string, plan: Plan, input: JoinInput): Need {
+    if ('needId' in input) return findNeed(input.needId)
+    const d = input.need
+    return {
+      id: `need_${state.seq++}`,
+      requesterId: userId,
+      requesterName: userName(userId),
+      title: d.title,
+      requiredTags: [d.capabilityTag],
+      allowedModes: [plan.mode],
+      servicePlace: plan.mode === 'TOGETHER' ? plan.places[0] : demo.place(d.servicePlaceId ?? plan.places[0].id),
+      handoverPlace: plan.mode === 'ALONG' ? demo.place(d.handoverPlaceId ?? plan.places[plan.places.length - 1].id) : null,
+      earliestAt: d.earliestAt ?? (plan.mode === 'TOGETHER' ? plan.baseEndAt : plan.startAt),
+      deadlineAt: plus(plan.baseEndAt, plan.extraBudgetMinutes),
+      serviceMinutes: d.serviceMinutes,
+      estimatedCostGrosz: d.estimatedCostGrosz ?? 0,
+      status: 'OPEN',
+      version: 1,
+    }
+  }
+
+  function previewFor(userId: string, plan: Plan, input: JoinInput): JoinPreview {
+    const need = needFromInput(userId, plan, input)
+    const check = slotFor(plan, need)
+    const option: MatchOption | null = check.fits
+      ? {
+          needs: [need],
+          deltaMinutes: check.extraMinutes ?? 0,
+          baselineMinutes: Math.round((new Date(plan.baseEndAt).getTime() - new Date(plan.startAt).getTime()) / MIN),
+          proposedMinutes: Math.round((new Date(check.endAt!).getTime() - new Date(plan.startAt).getTime()) / MIN),
+          schedule: [
+            { kind: 'BASE', startAt: plan.startAt, endAt: plan.baseEndAt, place: plan.places[0], label: `${plan.hostName}: ${plan.title}` },
+            { kind: 'EXTRA', startAt: check.startAt!, endAt: check.endAt!, place: need.servicePlace ?? plan.places[0], label: `${need.requesterName}: ${need.title}`, needId: need.id },
+          ],
+          explanation: 'Kolejne osoby po czynności gospodarza, jedna po drugiej (atrapa).',
+          estimated: true,
+        }
+      : null
+    return { ...check, option }
+  }
+
+  function windowFor(plan: Plan, userId: string): FusionWindow {
+    const mine = state.needs.filter((n) => n.requesterId === userId && n.status === 'OPEN' && n.allowedModes.includes(plan.mode))
+    const alternatives = matches(plan, plan.extraBudgetMinutes).alternatives
+    return {
+      plan,
+      ...freeOf(plan),
+      suggestions: mine.flatMap((need) => {
+        const option = alternatives.find((o) => o.needs.some((n) => n.id === need.id))
+        return option ? [{ need, option }] : []
+      }),
+      myRequest: state.assignments.find((a) => a.plan.id === plan.id && a.need.requesterId === userId && ACTIVE_ASG.includes(a.status)) ?? null,
+    }
+  }
+
   return {
     demo: true,
     now: () => now(),
@@ -352,6 +436,68 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
         return a
       })
       return wait(created)
+    },
+
+    listWindows: (userId, mode) => {
+      const t = now()
+      const plans = state.plans.filter((p) => p.mode === mode && p.status === 'OPEN')
+      return wait({
+        windows: plans
+          .filter((p) => p.hostId !== userId && t < new Date(p.acceptUntil))
+          .map((p) => windowFor(p, userId))
+          .sort((a, b) => Number(!a.suggestions.length) - Number(!b.suggestions.length)),
+        mine: plans
+          .filter((p) => p.hostId === userId)
+          .map((p) => {
+            const inPlan = state.assignments.filter((a) => a.plan.id === p.id)
+            return {
+              plan: p,
+              ...freeOf(p),
+              requests: inPlan
+                .filter((a) => (a.status === 'PROPOSED' || a.status === 'PARTIALLY_ACCEPTED') && a.hostDecision === 'PENDING')
+                .map((a) => ({ assignment: a, check: { ...slotFor(p, a.need), moved: false } })),
+              assignments: inPlan.filter((a) => ['PARTIALLY_ACCEPTED', 'CONFIRMED', 'COMPLETED'].includes(a.status) && a.hostDecision !== 'PENDING'),
+            }
+          }),
+      })
+    },
+
+    previewJoin: (userId, ref, input) => {
+      const plan = findPlan(ref.id)
+      if (!plan) return fail(404, 'Nie ma takiego planu.', 'NOT_FOUND')
+      return wait(previewFor(userId, plan, input))
+    },
+
+    joinPlan: (userId, ref, input) => {
+      const plan = findPlan(ref.id)
+      if (!plan) return fail(404, 'Nie ma takiego planu.', 'NOT_FOUND')
+      if (plan.hostId === userId) return fail(409, 'To Twój własny plan.', 'OWN_PLAN')
+      if (plan.version !== ref.version) return fail(409, 'Plan się zmienił.', 'VERSION_CONFLICT')
+      if (now() >= new Date(plan.acceptUntil)) return fail(409, 'Czas na dołączenie minął. Potrzeba wraca do puli.', 'PLAN_EXPIRED')
+      const existing = state.assignments.find((a) => a.plan.id === plan.id && a.need.requesterId === userId && ACTIVE_ASG.includes(a.status))
+      if (existing) return wait(existing)
+      const preview = previewFor(userId, plan, input)
+      if (!preview.fits || !preview.option) return fail(409, preview.reason ?? 'Nie mieści się.', 'NOT_FEASIBLE')
+      const need = preview.option.needs[0]
+      if (!('needId' in input)) state.needs.push(need)
+      const a: Assignment = {
+        id: `asg_${state.seq++}`,
+        fusionId: `fusion_${state.seq++}`,
+        plan: clone(plan),
+        need: clone(need),
+        status: 'PARTIALLY_ACCEPTED',
+        hostDecision: 'PENDING',
+        requesterDecision: 'ACCEPTED',
+        proposedStartAt: preview.startAt!,
+        proposedEndAt: preview.endAt!,
+        extraMinutes: preview.extraMinutes ?? 0,
+        estimatedCostGrosz: need.estimatedCostGrosz,
+        hostConfirmedAt: null,
+        requesterConfirmedAt: null,
+        version: 1,
+      }
+      state.assignments.push(a)
+      return wait(a)
     },
 
     listAssignments: (userId) => wait(state.assignments.filter((a) => isParty(a, userId))),

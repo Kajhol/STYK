@@ -1,0 +1,365 @@
+/* ===== Okienka fuzji (Fuzje → Razem / Po drodze): karta czynności, dołączanie, prośby ===== */
+.fzw {
+  --fz: var(--together);
+  --fz-ink: var(--together-ink);
+  --fz-soft: var(--together-soft);
+  display: grid;
+  gap: var(--s-4);
+  height: 100%;
+  align-content: start;
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--glass-sheet);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow:
+    inset 0 4px 0 var(--fz),
+    var(--glass-edge),
+    var(--glass-sheet-shadow);
+}
+.fzw--along {
+  --fz: var(--along);
+  --fz-ink: var(--along-ink);
+  --fz-soft: var(--along-soft);
+}
+.fzw--mine {
+  background: var(--glass-light-strong);
+}
+
+.fzw__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: center;
+}
+.fzw__titles {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.fzw__who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.fzw__who strong {
+  color: var(--ink);
+}
+.fzw__title {
+  font: 650 var(--t-lg) / 1.2 var(--font-sign);
+  letter-spacing: -0.01em;
+}
+.fzw__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.fzw__meta > span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--s-1);
+}
+.fzw__meta > span > svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+
+.fzw__offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.fzw__offers > li {
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--fz-soft);
+  color: var(--fz-ink);
+  font: 600 var(--t-xs) / 1.4 var(--font-text);
+}
+
+.fzw__room {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.fzw__room > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--glass-well);
+  font-size: var(--t-sm);
+}
+.fzw__room-label,
+.fzw__room-of {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+
+/* Odpowiedź silnika jednym zdaniem: tak (okno i minuty), nie (powód), liczę */
+.fzw-engine {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+.fzw-engine > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.fzw-engine[data-state='yes'] > svg {
+  color: var(--along);
+}
+.fzw-engine[data-state='no'] {
+  color: var(--error);
+}
+.fzw-engine[data-state='wait'] {
+  color: var(--muted);
+}
+.fzw-engine__est {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+/* Sugestia silnika: Twoja istniejąca potrzeba pasuje do tego okienka */
+.fzw-suggest {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--fz-soft);
+}
+.fzw-suggest__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font: 700 var(--t-xs) / 1.3 var(--font-text);
+  color: var(--fz-ink);
+}
+.fzw-suggest__need {
+  font: 650 var(--t-md) / 1.3 var(--font-sign);
+}
+
+/* Formularz „Dołącz” z żywym podglądem silnika */
+.fzw-join {
+  display: grid;
+  gap: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--glass-hairline);
+}
+.fzw-join__caps {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fzw-join__cap-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.fzw-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--tap);
+  padding: var(--s-2) var(--s-4);
+  border: var(--stroke) solid var(--rule);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font-size: var(--t-sm);
+  cursor: pointer;
+  transition: border-color var(--m-in) var(--ease), background var(--m-in) var(--ease);
+}
+.fzw-cap input {
+  accent-color: var(--fz);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.fzw-cap:has(input:checked) {
+  border-color: var(--fz);
+  background: var(--fz-soft);
+  color: var(--fz-ink);
+  font-weight: 650;
+}
+.fzw-cap:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.fzw-join__places {
+  display: grid;
+  gap: var(--s-3);
+}
+@media (min-width: 640px) {
+  .fzw-join__places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.fzw-preview {
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--glass-well);
+}
+.fzw-join__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.fzw__fine {
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Twoja prośba w cudzym okienku */
+.fzw-mine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--glass-well);
+  font-size: var(--t-sm);
+}
+.fzw__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: var(--tap);
+  font: 650 var(--t-sm) / 1 var(--font-sign);
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+/* Prośby do mojego okienka z oceną silnika */
+.fzw-reqs {
+  display: grid;
+  gap: var(--s-3);
+}
+.fzw-reqs__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font: 650 var(--t-md) / 1.2 var(--font-sign);
+}
+.fzw-reqs__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--on-color);
+  font-size: var(--t-xs);
+}
+.fzw-req-list {
+  display: grid;
+  gap: var(--s-2);
+}
+.fzw-req {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2) var(--s-3);
+  align-items: start;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--paper);
+}
+.fzw-req[data-fits='no'] {
+  border-color: var(--error);
+  background: var(--error-soft);
+}
+.fzw-req__body {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.fzw-req__what {
+  font-size: var(--t-md);
+}
+.fzw-req__when {
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.fzw-req__engine {
+  font-size: var(--t-sm);
+  line-height: 1.6;
+}
+.fzw-req__cheaper {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.fzw-req__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+@media (min-width: 640px) {
+  .fzw-req {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .fzw-req__actions {
+    grid-column: auto;
+    flex-direction: column;
+  }
+}
+
+/* Kto już jest w moim okienku */
+.fzw-in {
+  display: grid;
+  gap: var(--s-2);
+}
+.fzw-in__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-1) var(--s-3);
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--glass-well);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  text-decoration: none;
+}
+.fzw-in__row > .chip {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@media (min-width: 640px) {
+  .fzw-in__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .fzw-in__row > .chip {
+    grid-column: auto;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .fzw-in__row:hover {
+    background: var(--glass-light-hover);
+  }
+}
+.fzw-in__who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fzw-cap {
+    transition: none;
+  }
+}

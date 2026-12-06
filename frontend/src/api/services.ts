@@ -6,8 +6,12 @@ import type {
   DemoUser,
   FollowUpConsent,
   FollowUpSuggestion,
+  FusionWindows,
   Habit,
   InterestFusion,
+  JoinInput,
+  JoinPreview,
+  Mode,
   Home,
   NearMiss,
   Need,
@@ -101,6 +105,12 @@ export interface StykApi {
    * powstają przypisania do akceptacji przez osoby potrzebujące.
    */
   proposeFusion(userId: string, planId: string, needIds: string[], budgetMinutes: number): Promise<Assignment[]>
+  /** GET /windows?mode= — okienka innych osób do dołączenia i Twoje okienka z prośbami (zakładka Fuzje). */
+  listWindows(userId: string, mode: Mode): Promise<FusionWindows>
+  /** POST /plans/{id}/join z dry_run — podgląd silnika bez zapisu: okno, koszt dla gospodarza albo powód. */
+  previewJoin(userId: string, plan: { id: string; version: number }, input: JoinInput): Promise<JoinPreview>
+  /** POST /plans/{id}/join — prośba o dołączenie (Twoja zgoda); gospodarz przyjmuje ją zwykłym accept. */
+  joinPlan(userId: string, plan: { id: string; version: number }, input: JoinInput): Promise<Assignment>
   listAssignments(userId: string): Promise<Assignment[]>
   getAssignment(id: string, userId?: string): Promise<Assignment>
   /** POST /assignments/{id}/accept | decline | cancel */

@@ -2620,3 +2620,125 @@ kbd {
   outline: 2.5px solid var(--ink);
   outline-offset: 2px;
 }
+
+/* ===== Fuzje: dwa ekrany trybów (Razem / Po drodze) ===== */
+.page--fz > .page-head {
+  padding-bottom: var(--s-6);
+}
+/* Przełącznik trybu na ciemnym pasie: dwa szklane kafle, aktywny jasny z kolorem trybu */
+.fz-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  width: min(100%, 560px);
+  margin-top: var(--s-3);
+}
+.fz-switch__item {
+  --fz: var(--together);
+  --fz-on-band: var(--together-on-band);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2);
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-lg);
+  background: var(--glass-tint);
+  box-shadow: var(--glass-edge-dark);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--on-band);
+  text-align: left;
+  text-decoration: none;
+  transition: background var(--m-in) var(--ease), color var(--m-in) var(--ease);
+}
+.fz-switch__item--along {
+  --fz: var(--along);
+  --fz-on-band: var(--along-on-band);
+}
+.fz-switch__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  background: var(--glass-tint);
+  color: var(--fz-on-band);
+}
+.fz-switch__text {
+  display: grid;
+  min-width: 0;
+}
+.fz-switch__label {
+  font: 650 var(--t-md) / 1.2 var(--font-sign);
+}
+.fz-switch__hint {
+  font-size: var(--t-xs);
+  line-height: 1.3;
+  color: var(--on-band-muted);
+}
+.fz-switch__badge {
+  position: absolute;
+  top: calc(-1 * var(--s-1));
+  right: calc(-1 * var(--s-1));
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--signal);
+  color: var(--on-signal);
+  font: 700 var(--t-xs) / 1 var(--font-sign);
+}
+.fz-switch__item[aria-current='page'] {
+  background: var(--glass-light-strong);
+  color: var(--ink);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+}
+.fz-switch__item[aria-current='page'] .fz-switch__icon {
+  background: var(--fz);
+  color: var(--on-color);
+}
+.fz-switch__item[aria-current='page'] .fz-switch__hint {
+  color: var(--muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fz-switch__item:not([aria-current='page']):hover {
+    background: var(--glass-tint-hover);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fz-switch__item {
+    transition: none;
+  }
+}
+
+.fz-section {
+  display: grid;
+  gap: var(--s-4);
+}
+.fz-section__head {
+  display: grid;
+  gap: var(--s-1);
+}
+.fz-section__head h2 {
+  font-size: var(--t-xl);
+  letter-spacing: -0.02em;
+}
+.fz-section__head .muted {
+  max-width: 70ch;
+}
+.fz-grid {
+  display: grid;
+  gap: var(--s-4);
+}
+@media (min-width: 960px) {
+  .fz-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.fz-grid > li {
+  display: grid;
+}

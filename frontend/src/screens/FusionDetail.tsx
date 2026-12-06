@@ -6,6 +6,7 @@ import {
   DECISION_ICON,
   DECISION_LABEL,
   MODE_LABEL,
+  MODE_PATH,
   MODE_TONE,
   STATUS_LABEL,
   STATUS_TONE,
@@ -164,7 +165,7 @@ export function FusionDetail() {
 
   return (
     <div className="page">
-      <Link to="/fuzje" className="back-link">
+      <Link to={a ? MODE_PATH[a.plan.mode] : '/fuzje'} className="back-link">
         <Icon name="back" size={18} /> Fuzje
       </Link>
       {res.status === 'loading' && !a ? (

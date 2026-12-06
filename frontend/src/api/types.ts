@@ -251,6 +251,64 @@ export type Assignment = {
   version: number
 }
 
+/* ===== Okienka: dołączanie do cudzych planów (contract: GET /api/windows, POST /api/plans/{id}/join) ===== */
+
+/** Żywa ocena silnika: czy ta potrzeba zmieści się teraz w planie (na aktualnych rezerwacjach). */
+export type WindowCheck = {
+  fits: boolean
+  code: RejectionCode | null
+  reason: string | null
+  startAt: IsoDateTime | null
+  endAt: IsoDateTime | null
+  /** Koszt krańcowy dla gospodarza po już potwierdzonych osobach (szacunek). */
+  extraMinutes: number | null
+  /** Przyjęcie przesunie okno: potrzebujący musi zgodzić się na nowy termin. */
+  moved: boolean
+}
+
+/** Zajęte okno w planie: same godziny, bez nazwisk. */
+export type TakenSlot = { startAt: IsoDateTime; endAt: IsoDateTime }
+
+/** Okienko innej osoby: czynność, którą i tak robi, wolny limit i to, co silnik dopasował z Twoich potrzeb. */
+export type FusionWindow = {
+  plan: Plan
+  freeMinutes: number
+  spotsLeft: number
+  taken: TakenSlot[]
+  suggestions: { need: Need; option: MatchOption }[]
+  /** Twoja aktywna prośba albo fuzja w tym planie. */
+  myRequest: Assignment | null
+}
+
+/** Twoje okienko: prośby czekające na Twoją zgodę (z oceną silnika) i pozostałe aktywne fuzje. */
+export type MyFusionWindow = {
+  plan: Plan
+  freeMinutes: number
+  spotsLeft: number
+  taken: TakenSlot[]
+  requests: { assignment: Assignment; check: WindowCheck }[]
+  assignments: Assignment[]
+}
+
+export type FusionWindows = { windows: FusionWindow[]; mine: MyFusionWindow[] }
+
+/** Potrzeba wpisana wprost przy okienku; miejsce i czas domyślnie z planu. */
+export type JoinDraft = {
+  title: string
+  capabilityTag: string
+  serviceMinutes: number
+  earliestAt?: IsoDateTime
+  servicePlaceId?: string
+  handoverPlaceId?: string
+  estimatedCostGrosz?: number
+  maxCostGrosz?: number
+}
+
+/** Z czym dołączasz: istniejąca potrzeba albo nowa, opisana przy okienku. */
+export type JoinInput = { needId: string } | { need: JoinDraft }
+
+export type JoinPreview = WindowCheck & { option: MatchOption | null }
+
 /** Prywatna zgoda na kolejny kontakt. Widzisz tylko swoją decyzję (§5). */
 export type FollowUpConsent = { assignment: Assignment; otherName: string; myOptIn: boolean }
 
