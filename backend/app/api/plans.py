@@ -53,6 +53,7 @@ class PlanPatch(BaseModel):
     extra_budget_minutes: int | None = None
     max_requests: int | None = None
     max_cost_grosz: int | None = None
+    allowed_detour_place_ids: list[str] | None = None
     conditions: list[str] | None = None
     status: PlanStatus | None = None  # tylko CANCELLED
 
@@ -193,6 +194,13 @@ def patch_plan(plan_id: str, body: PlanPatch, actor: Actor, conn: Conn) -> dict:
         fields.between("extra_budget_minutes", body.extra_budget_minutes, 0, MAX_BUDGET, BUDGET_MESSAGE)
         fields.between("max_requests", body.max_requests, 1, 8, "Od 1 do 8 osób.")
         fields.between("max_cost_grosz", body.max_cost_grosz, 0, 100_000, "Limit kosztu od 0 do 1000 zł.")
+        if body.allowed_detour_place_ids is not None:
+            places = {place.id for place in store.list_places(conn, actor.community_id)}
+            fields.check(
+                all(p in places for p in body.allowed_detour_place_ids),
+                "allowed_detour_place_ids",
+                "Wybierz publiczne punkty kampusu.",
+            )
         _check_conditions(fields, body.conditions)
         if body.status is not None:
             fields.check(body.status is PlanStatus.CANCELLED, "status", "Plan możesz tylko anulować.")
@@ -216,6 +224,8 @@ def patch_plan(plan_id: str, body: PlanPatch, actor: Actor, conn: Conn) -> dict:
         for name in ("extra_budget_minutes", "max_requests", "max_cost_grosz", "status"):
             if getattr(body, name) is not None:
                 changes[name] = getattr(body, name)
+        if body.allowed_detour_place_ids is not None:
+            changes["allowed_detour_place_ids"] = frozenset(body.allowed_detour_place_ids)
         if body.conditions is not None:
             changes["conditions"] = tuple(c.strip() for c in body.conditions)
         try:

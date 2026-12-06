@@ -254,12 +254,13 @@ def update_plan(conn: sqlite3.Connection, plan: Plan, expected_version: int) -> 
     updated = replace(plan, version=expected_version + 1)
     cursor = conn.execute(
         "UPDATE plans SET title = ?, extra_budget_minutes = ?, max_requests = ?, max_cost_grosz = ?,"
-        " conditions = ?, status = ?, version = ? WHERE id = ? AND version = ?",
+        " allowed_detour_place_ids = ?, conditions = ?, status = ?, version = ? WHERE id = ? AND version = ?",
         (
             updated.title,
             updated.extra_budget_minutes,
             updated.max_requests,
             updated.max_cost_grosz,
+            json.dumps(sorted(updated.allowed_detour_place_ids)),
             json.dumps(list(updated.conditions), ensure_ascii=False),
             str(updated.status),
             updated.version,

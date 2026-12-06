@@ -37,7 +37,7 @@ PLACES = {
     for place in (
         Place("akademik", COMMUNITY, "Akademik, wejście główne", x=10, y=72),
         Place("ksero", COMMUNITY, "Ksero przy bibliotece", x=36, y=38),
-        Place("sklep", COMMUNITY, "Sklep elektroniczny", x=62, y=60),
+        Place("sklep", COMMUNITY, "Żabka przy Mrowisku", x=62, y=60),
         Place("wydzial", COMMUNITY, "Wydział, hol", x=90, y=24),
         Place("paczkomat", COMMUNITY, "Punkt odbioru paczek", x=70, y=90),
         Place("pracownia", COMMUNITY, "Akademik, pracownia wspólna", x=18, y=50),

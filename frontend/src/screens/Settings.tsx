@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApi } from '../api/ApiContext.tsx'
+import { dayTime } from '../api/format.ts'
 import { usePreferences, type FontSize } from '../app/preferences.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { UniversityAccount } from '../components/domain/UniversityAccount.tsx'
@@ -19,6 +20,25 @@ export function Settings() {
   const { fontSize, setFontSize, aiAssist, setAiAssist, resetPreferences } = usePreferences()
   const [resetting, setResetting] = useState(false)
   const [resetMsg, setResetMsg] = useState<{ tone: 'success' | 'error'; text: string }>()
+
+  async function handleShiftClock(deltaMinutes: number, reset = false) {
+    if (!api.shiftDemoClock) return
+    setResetting(true)
+    setResetMsg(undefined)
+    try {
+      const res = await api.shiftDemoClock(deltaMinutes, reset)
+      setResetMsg({
+        tone: 'success',
+        text: reset
+          ? `Przywrócono bazowy zegar demo (${dayTime(res.now)}).`
+          : `Zegar demo przesunięto na ${dayTime(res.now)} (łącznie ${res.offsetMinutes >= 0 ? `+${res.offsetMinutes}` : res.offsetMinutes} min). Otwarte plany po TTL wygasły.`,
+      })
+    } catch (err) {
+      setResetMsg({ tone: 'error', text: (err as Error).message })
+    } finally {
+      setResetting(false)
+    }
+  }
 
   async function handleResetDemo() {
     if (!api.resetDemo) return
@@ -144,11 +164,23 @@ export function Settings() {
           Domyślnie prawdziwe API (backend). Atrapa bez backendu tylko po ustawieniu <code>VITE_API_MODE=fixture</code>.
         </p>
         <div aria-live="polite">{resetMsg ? <Notice tone={resetMsg.tone}>{resetMsg.text}</Notice> : null}</div>
-        {api.resetDemo ? (
+        {api.resetDemo || api.shiftDemoClock ? (
           <div className="actions">
-            <Button variant="secondary" disabled={resetting} onClick={() => void handleResetDemo()}>
-              {resetting ? 'Resetuję…' : 'Resetuj dane demo'}
-            </Button>
+            {api.resetDemo ? (
+              <Button variant="secondary" disabled={resetting} onClick={() => void handleResetDemo()}>
+                {resetting ? 'Resetuję…' : 'Resetuj dane demo'}
+              </Button>
+            ) : null}
+            {api.shiftDemoClock ? (
+              <>
+                <Button variant="secondary" disabled={resetting} onClick={() => void handleShiftClock(16)}>
+                  Przesuń zegar o +16 min (TTL)
+                </Button>
+                <Button variant="ghost" disabled={resetting} onClick={() => void handleShiftClock(0, true)}>
+                  Cofnij przesunięcie zegara
+                </Button>
+              </>
+            ) : null}
           </div>
         ) : null}
       </Card>

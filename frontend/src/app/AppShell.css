@@ -121,6 +121,24 @@
   align-items: center;
   gap: var(--s-2);
 }
+.account__avatar {
+  display: none;
+}
+.account__avatar::before {
+  content: attr(data-initial);
+}
+@media (min-width: 640px) {
+  .account__avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--along-soft);
+    color: var(--along-ink);
+    font: 700 var(--t-sm) / 1 var(--font-sign);
+  }
+}
 .account__meta {
   display: grid;
   line-height: 1.15;
@@ -228,6 +246,7 @@
   grid-template-columns: repeat(5, 1fr);
 }
 .tabbar__link {
+  position: relative;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -242,6 +261,20 @@
   transition:
     background-color var(--m-out) var(--ease),
     color var(--m-out) var(--ease);
+}
+.tabbar__badge {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--signal);
+  color: var(--on-signal);
+  font: 700 0.6875rem / 18px var(--font-sign);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .tabbar__link[aria-current='page'] {
   background: var(--paper);
@@ -279,6 +312,9 @@
     border-radius: var(--r-md);
     color: var(--on-band-muted);
     font-size: var(--t-sm);
+  }
+  .tabbar__badge {
+    position: static;
   }
   .tabbar__link svg {
     width: 18px;

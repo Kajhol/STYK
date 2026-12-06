@@ -32,6 +32,13 @@ export function VerifiedTag({ affiliation }: { affiliation: Affiliation }) {
   )
 }
 
+/** Dyskretny inicjał osoby (dekoracyjny, bez wpływu na tekst dla testów i czytnika). */
+export function PersonAvatar({ name }: { name: string }) {
+  const initial = name.trim().slice(0, 1).toUpperCase()
+  if (!initial) return null
+  return <span className="person__avatar" data-initial={initial} aria-hidden="true" />
+}
+
 /** Imię i, jeśli osoba zalogowała się kontem Polsl, tag „zweryfikowany” tuż obok. */
 export function PersonName({ name, affiliation, strong = false }: { name: string; affiliation?: Affiliation | null; strong?: boolean }) {
   const label = strong ? <strong>{name}</strong> : name

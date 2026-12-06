@@ -21,9 +21,10 @@ import { usePageTitle } from '../app/usePageTitle.ts'
 import { CampusMap, MapLegend } from '../components/domain/CampusMap.tsx'
 import { PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { StatusIcon } from '../components/domain/StatusIcon.tsx'
+import { TimelineView } from '../components/domain/TimelineView.tsx'
 import { TtlCountdown } from '../components/domain/TtlCountdown.tsx'
-import { Button, ButtonLink, Card, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
-import { PersonName } from '../components/domain/Polsl.tsx'
+import { Button, ButtonLink, Card, CheckboxField, ErrorState, Icon, LoadingState, Notice, Tag } from '../components/ui/index.ts'
+import { PersonAvatar, PersonName } from '../components/domain/Polsl.tsx'
 import './screens.css'
 
 type Feedback = {
@@ -33,9 +34,9 @@ type Feedback = {
   refreshable?: boolean
 }
 
-/** Gdzie to się dzieje: trasa gospodarza i punkt tej potrzeby (żółty), albo miejsce wspólnej czynności. */
+/** Gdzie to się dzieje: trasa gospodarza i punkty tej potrzeby (żółty), albo miejsce wspólnej czynności. */
 function FusionMap({ a, places }: { a: Assignment; places: Place[] }) {
-  const at = a.need.handoverPlace ?? a.need.servicePlace
+  const points = [a.need.servicePlace, a.need.handoverPlace].filter((p): p is Place => Boolean(p))
   const along = a.plan.mode === 'ALONG'
   return (
     <div>
@@ -44,9 +45,9 @@ function FusionMap({ a, places }: { a: Assignment; places: Place[] }) {
         lines={along ? [{ mode: 'ALONG', stops: a.plan.places }] : []}
         markers={[
           ...a.plan.places.map((p) => ({ place: p, kind: along ? ('stop' as const) : ('together' as const) })),
-          ...(at ? [{ place: at, kind: 'extra' as const }] : []),
+          ...points.map((p) => ({ place: p, kind: 'extra' as const })),
         ]}
-        summary={`Schemat: ${along ? `trasa ${a.plan.places.map((p) => p.label).join(', potem ')}` : `miejsce ${a.plan.places[0]?.label}`}${at ? `, punkt tej potrzeby: ${at.label}` : ''}.`}
+        summary={`Schemat: ${along ? `trasa ${a.plan.places.map((p) => p.label).join(', potem ')}` : `miejsce ${a.plan.places[0]?.label}`}${points.length ? `, punkty tej potrzeby: ${points.map((p) => p.label).join(', ')}` : ''}.`}
       />
       <MapLegend
         items={[
@@ -54,6 +55,64 @@ function FusionMap({ a, places }: { a: Assignment; places: Place[] }) {
           { kind: 'extra', label: 'Punkt tej potrzeby' },
         ]}
       />
+    </div>
+  )
+}
+
+/** Prywatna zgoda na kolejny kontakt bezpośrednio na karcie zakończonej fuzji (§5, T12). */
+function CompletedFollowUp({ assignmentId, otherName }: { assignmentId: string; otherName: string }) {
+  const api = useApi()
+  const { userId } = useSession()
+  const [tick, setTick] = useState(0)
+  const consents = useAsync(() => api.listFollowUpConsents(userId), `fd-fc-${userId}-${assignmentId}-${tick}`)
+  const suggestions = useAsync(() => api.listFollowUps(userId), `fd-fu-${userId}-${assignmentId}-${tick}`)
+  const [saving, setSaving] = useState(false)
+  const [note, setNote] = useState<{ tone: 'info' | 'error'; text: string }>()
+
+  const current = consents.status === 'success' ? consents.data.find((c) => c.assignment.id === assignmentId) : undefined
+  const match = suggestions.status === 'success' ? suggestions.data.find((s) => s.fromAssignmentId === assignmentId) : undefined
+
+  async function onToggle() {
+    if (!current) return
+    const nextValue = !current.myOptIn
+    setSaving(true)
+    setNote(undefined)
+    try {
+      await api.setFollowUp(userId, assignmentId, nextValue)
+      setNote({
+        tone: 'info',
+        text: nextValue
+          ? 'Zapisano prywatną zgodę. Druga osoba nie zobaczy tego wyboru.'
+          : 'Zgoda została wycofana.',
+      })
+      setTick((t) => t + 1)
+    } catch (err) {
+      setNote({ tone: 'error', text: (err as Error).message })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="stack">
+      {current ? (
+        <CheckboxField
+          label={`Chętnie spotkam się ponownie z: ${otherName}`}
+          hint="Wybór prywatny: druga strona zobaczy okazję tylko przy wzajemnej zgodzie i pasującym planie."
+          checked={current.myOptIn}
+          disabled={saving}
+          onChange={() => void onToggle()}
+        />
+      ) : null}
+      {note ? <Notice tone={note.tone}>{note.text}</Notice> : null}
+      {match ? (
+        <Notice tone="success" title={match.rolesSwapped ? 'Nowa okazja: Role Switch' : 'Nowa okazja do kolejnej fuzji'}>
+          {match.explanation}
+        </Notice>
+      ) : null}
+      <ButtonLink to="/powtorka" variant="secondary">
+        Przejdź do powtórki
+      </ButtonLink>
     </div>
   )
 }
@@ -141,19 +200,47 @@ export function FusionDetail() {
             <Card className="stack">
               <h2>Kto, co, gdzie, kiedy</h2>
               {places.status === 'success' ? <FusionMap a={a} places={places.data} /> : null}
+              {a.plan.mode === 'TOGETHER' ? (
+                <TimelineView
+                  schedule={[
+                    {
+                      kind: 'BASE',
+                      startAt: a.plan.startAt,
+                      endAt: a.plan.baseEndAt,
+                      place: a.plan.places[0],
+                      label: `${a.plan.hostName}: ${a.plan.title}`,
+                    },
+                    {
+                      kind: 'EXTRA',
+                      startAt: a.proposedStartAt,
+                      endAt: a.proposedEndAt,
+                      place: a.need.servicePlace ?? a.plan.places[0],
+                      label: `${a.need.requesterName}: ${a.need.title}`,
+                      needId: a.need.id,
+                    },
+                  ]}
+                  windowEnd={new Date(new Date(a.plan.baseEndAt).getTime() + a.plan.extraBudgetMinutes * 60_000).toISOString()}
+                />
+              ) : null}
               <dl className="facts">
                 <div>
                   <dt>Gospodarz</dt>
-                  <dd>
-                    <PersonName name={a.plan.hostName} affiliation={a.plan.hostAffiliation} />
-                    {host ? ' (Ty)' : ''}
+                  <dd className="person">
+                    <PersonAvatar name={a.plan.hostName} />
+                    <span>
+                      <PersonName name={a.plan.hostName} affiliation={a.plan.hostAffiliation} />
+                      {host ? ' (Ty)' : ''}
+                    </span>
                   </dd>
                 </div>
                 <div>
                   <dt>Potrzebuje</dt>
-                  <dd>
-                    <PersonName name={a.need.requesterName} affiliation={a.need.requesterAffiliation} />
-                    {!host && party ? ' (Ty)' : ''}
+                  <dd className="person">
+                    <PersonAvatar name={a.need.requesterName} />
+                    <span>
+                      <PersonName name={a.need.requesterName} affiliation={a.need.requesterAffiliation} />
+                      {!host && party ? ' (Ty)' : ''}
+                    </span>
                   </dd>
                 </div>
                 <div>
@@ -343,9 +430,7 @@ export function FusionDetail() {
                 ) : null}
 
                 {party && a.status === 'COMPLETED' ? (
-                  <ButtonLink to="/powtorka" variant="secondary">
-                    Przejdź do powtórki
-                  </ButtonLink>
+                  <CompletedFollowUp assignmentId={a.id} otherName={host ? a.need.requesterName : a.plan.hostName} />
                 ) : null}
                 <p className="muted">Odmowa i anulowanie nie mają konsekwencji. Nie ma długu przysługi.</p>
               </Card>

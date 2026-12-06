@@ -87,7 +87,21 @@ function Shell() {
   const api = useApi()
   const { userId, setUserId } = useSession()
   const users = useAsync(() => api.listDemoUsers(), 'users')
+  const meta = useAsync(() => (api.getMeta ? api.getMeta() : Promise.resolve(null)), 'meta')
   const { pathname } = useLocation()
+  const badges = useAsync(
+    async () => {
+      const [asgs, fups] = await Promise.all([api.listAssignments(userId), api.listFollowUps(userId)])
+      const fusions = asgs.filter(
+        (a) =>
+          ((a.status === 'PROPOSED' || a.status === 'PARTIALLY_ACCEPTED') &&
+            (a.plan.hostId === userId ? a.hostDecision === 'PENDING' : a.requesterDecision === 'PENDING')) ||
+          (a.status === 'CONFIRMED' && !(a.plan.hostId === userId ? a.hostConfirmedAt : a.requesterConfirmedAt)),
+      ).length
+      return { fusions, followUps: fups.length }
+    },
+    `badges-${userId}-${pathname}`,
+  )
   const mainRef = useRef<HTMLElement>(null)
   const previousPath = useRef(pathname)
   // Menu jest przezroczyste nad pasem nagłówka; po przewinięciu dostaje tło, żeby było czytelne nad jasną treścią.
@@ -124,6 +138,15 @@ function Shell() {
     window.scrollTo(0, 0)
   }, [pathname])
 
+  const activeUser = users.status === 'success' ? users.data.find((u) => u.id === userId) : undefined
+  const showDemoBanner = api.demo || (meta.status === 'success' && Boolean(meta.data?.demoMode))
+  const badgeFor = (to: string) => {
+    if (badges.status !== 'success') return 0
+    if (to === '/fuzje') return badges.data.fusions
+    if (to === '/powtorka') return badges.data.followUps
+    return 0
+  }
+
   return (
     <div className={`shell${fluid ? ' fluid-on' : ''}`}>
       <FluidAura onActive={onFluid} />
@@ -142,14 +165,22 @@ function Shell() {
         </Link>
         <nav className="tabbar" aria-label="Główna nawigacja">
           <ul role="list" className="tabbar__list">
-            {NAV.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} end={item.end} className="tabbar__link">
-                  <Icon name={item.icon} size={22} />
-                  <span>{item.label}</span>
-                </NavLink>
-              </li>
-            ))}
+            {NAV.map((item) => {
+              const count = badgeFor(item.to)
+              return (
+                <li key={item.to}>
+                  <NavLink to={item.to} end={item.end} className="tabbar__link">
+                    <Icon name={item.icon} size={22} />
+                    <span>{item.label}</span>
+                    {count > 0 ? (
+                      <span className="tabbar__badge" aria-hidden="true">
+                        {count}
+                      </span>
+                    ) : null}
+                  </NavLink>
+                </li>
+              )
+            })}
           </ul>
         </nav>
         <div className="topbar__right">
@@ -167,6 +198,9 @@ function Shell() {
                 dane fikcyjne
               </span>
             </div>
+            {activeUser ? (
+              <span className="account__avatar" data-initial={activeUser.displayName.slice(0, 1).toUpperCase()} aria-hidden="true" />
+            ) : null}
             <select
               id="demo-account"
               aria-describedby="demo-account-hint"
@@ -189,13 +223,19 @@ function Shell() {
         </div>
       </header>
 
-      {api.demo ? (
+      {showDemoBanner ? (
         <aside aria-label="Tryb demo" className="demo-banner-wrap">
           <p className="demo-banner" role="note">
             <span className="demo-banner__mark" aria-hidden="true" />
-            <span>
-              <strong>Tryb demo:</strong> fikcyjne osoby i dane przykładowe (fixtures). Konto zmienisz w prawym górnym rogu.
-            </span>
+            {api.demo ? (
+              <span>
+                <strong>Tryb demo:</strong> fikcyjne osoby i dane przykładowe (fixtures). Konto zmienisz w prawym górnym rogu.
+              </span>
+            ) : (
+              <span>
+                <strong>Konta demo (dane fikcyjne):</strong> dopasowania liczy na żywo silnik STYK. Konto zmienisz u góry.
+              </span>
+            )}
           </p>
         </aside>
       ) : null}

@@ -9,13 +9,14 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, db
+from app import clock, config, db
 from app.main import app
 
 
 @pytest.fixture(autouse=True)
 def isolated_database(tmp_path, monkeypatch) -> Iterator[None]:
     monkeypatch.setattr(config, "DATABASE_URL", f"sqlite:///{(tmp_path / 'test.db').as_posix()}")
+    monkeypatch.setattr(clock, "_demo_offset_minutes", 0)
     yield
 
 

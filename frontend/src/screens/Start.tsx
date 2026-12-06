@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { MODE_HINT, MODE_LABEL, STATUS_LABEL, time } from '../api/format.ts'
@@ -11,10 +11,53 @@ import { StatusIcon } from '../components/domain/StatusIcon.tsx'
 import { ButtonLink, Card, EmptyState, ErrorState, Icon, LoadingState } from '../components/ui/index.ts'
 import { PRESET_IMAGE } from '../components/domain/presetArt.ts'
 import { PresetPair, PresetThumb } from '../components/domain/PresetThumb.tsx'
+import type { QuickNeedTemplate } from './NewNeed.tsx'
 import './screens.css'
 
-// Data liczona raz przy wczytaniu modułu (render musi być czysty).
-const TODAY = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
+const QUICK_NEEDS: { label: string; template: QuickNeedTemplate }[] = [
+  {
+    label: 'Odbiór wydruku',
+    template: {
+      title: 'Odebrać gotowy wydruk z ksera',
+      requiredTags: ['odbior', 'wydruk'],
+      allowedModes: ['ALONG'],
+      placeId: 'ksero',
+      handoverPlaceId: 'wydzial',
+      serviceMinutes: 2,
+    },
+  },
+  {
+    label: 'Drobny zakup',
+    template: {
+      title: 'Kupić drobiazg po drodze',
+      requiredTags: ['zakupy'],
+      allowedModes: ['ALONG'],
+      placeId: 'sklep',
+      handoverPlaceId: 'wydzial',
+      serviceMinutes: 3,
+    },
+  },
+  {
+    label: 'Naprawa ubrań',
+    template: {
+      title: 'Chcę naprawić ubranie',
+      requiredTags: ['naprawa_odziezy'],
+      allowedModes: ['TOGETHER'],
+      placeId: 'pracownia',
+      serviceMinutes: 10,
+    },
+  },
+  {
+    label: 'Wspólna nauka',
+    template: {
+      title: 'Wspólna nauka w pracowni',
+      requiredTags: ['nauka'],
+      allowedModes: ['TOGETHER'],
+      placeId: 'pracownia',
+      serviceMinutes: 20,
+    },
+  },
+]
 
 /** Wiersz panelu „Dziś”: godzina, co, szczegół. Cały wiersz jest linkiem. */
 function DayRow({ to, at, pre, title, meta, mode, tag }: { to: string; at: string; pre?: string; title: string; meta: ReactNode; mode?: Mode; tag?: string }) {
@@ -227,6 +270,11 @@ export function Start() {
   usePageTitle('Twój dzień')
   const api = useApi()
   const { userId } = useSession()
+  const [todayLabel] = useState(() =>
+    new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', day: 'numeric', month: 'long' }).format(
+      api.now?.() ?? new Date(),
+    ),
+  )
   const presets = useAsync(() => api.listPresets(), 'presets')
   const places = useAsync(() => api.listPlaces(), 'places')
   const home = useAsync(() => api.getHome(userId), `home-${userId}`)
@@ -244,11 +292,12 @@ export function Start() {
     }
   }
   const count = home.status === 'success' ? home.data.myPlans.length + home.data.myNeeds.length + home.data.assignmentsToDecide.length : 0
+  const ownCount = home.status === 'success' ? home.data.myPlans.length + home.data.myNeeds.length : 0
 
   return (
     <div className="page start">
       <header className="page-head start__head">
-        <p className="start__date">{TODAY}</p>
+        <p className="start__date">{todayLabel}</p>
         <h1 className="start__title">Twój dzień</h1>
         <p className="page-head__lead">Zacznij od tego, co i tak robisz. Silnik podpowie, komu możesz przy okazji pomóc.</p>
         <nav className="quickbar" aria-label="Szybkie akcje">
@@ -284,7 +333,40 @@ export function Start() {
 
       <PresetRail presets={presets} />
 
+      <section className="quick-needs" aria-labelledby="quick-needs-title">
+        <div className="quick-needs__head">
+          <h2 id="quick-needs-title">Czego dziś potrzebujesz?</h2>
+          <p className="muted">Zostaw potrzebę pasywnie — bez zobowiązań i bez odwzajemniania.</p>
+        </div>
+        <div className="quick-needs__chips">
+          {QUICK_NEEDS.map((q) => (
+            <Link key={q.label} to="/potrzeba/nowa" state={{ quickNeed: q.template }} className="quick-needs__chip">
+              <span>{q.label}</span>
+              <Icon name="arrow" size={14} />
+            </Link>
+          ))}
+          <Link to="/potrzeba/nowa" className="quick-needs__chip quick-needs__chip--other">
+            <Icon name="plus" size={14} />
+            <span>Własna potrzeba</span>
+          </Link>
+        </div>
+      </section>
+
       {api.listHabits ? <HabitShortcuts load={api.listHabits} /> : null}
+
+      {home.status === 'success' && home.data.assignmentsToDecide.length > 0 ? (
+        <Card tone="amber" className="stack">
+          <div className="radar__head">
+            <h2>Czeka na Twoją decyzję</h2>
+            <ButtonLink to="/fuzje" variant="secondary">
+              Wszystkie fuzje
+            </ButtonLink>
+          </div>
+          <ul role="list" className="day__list">
+            {home.data.assignmentsToDecide.map((a) => assignmentRow(a, userId))}
+          </ul>
+        </Card>
+      ) : null}
 
       <div className="start__today">
         <section className="day" aria-labelledby="timetable-title">
@@ -293,12 +375,14 @@ export function Start() {
           </h2>
           {home.status === 'loading' ? <LoadingState lines={2} label="Wczytuję Twój dzień…" /> : null}
           {home.status === 'error' ? <ErrorState onRetry={home.reload}>{home.error.message}</ErrorState> : null}
-          {home.status === 'success' && count > 0 ? (
+          {home.status === 'success' && ownCount > 0 ? (
             <ul role="list" className="day__list">
-              {home.data.assignmentsToDecide.map((a) => assignmentRow(a, userId))}
               {home.data.myPlans.map(planRow)}
               {home.data.myNeeds.map((n) => needRow(n, matched.get(n.id)))}
             </ul>
+          ) : null}
+          {home.status === 'success' && ownCount === 0 && home.data.assignmentsToDecide.length > 0 ? (
+            <p className="day__empty">Twoje własne plany i potrzeby pojawią się tutaj. Pilne decyzje czekają w karcie powyżej.</p>
           ) : null}
           {home.status === 'success' && count === 0 ? (
             <EmptyState
