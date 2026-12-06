@@ -1,5 +1,6 @@
 import { ApiError, type StykApi } from './services.ts'
 import type {
+  AppMeta,
   Assignment,
   CampusMapData,
   MapPoint,
@@ -79,6 +80,7 @@ function mapNeedVariant(data: RawNeedVariant): NeedSuggestion {
       requiredTags: d.required_tags,
       allowedModes: d.allowed_modes,
       placeId: d.service_place_id,
+      handoverPlaceId: d.handover_place_id,
       earliestAt: d.earliest_at,
       deadlineAt: d.deadline_at,
       serviceMinutes: d.service_minutes,
@@ -183,6 +185,7 @@ type RawPlan = {
   max_requests: number
   max_cost_grosz: number
   place_ids: string[]
+  allowed_detour_place_ids?: string[]
   capabilities: RawCapability[]
   conditions: string[]
   status: PlanStatus
@@ -281,6 +284,13 @@ export type HttpApiOptions = {
  */
 export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch }: HttpApiOptions = {}): StykApi {
   let placesCache: Map<string, Place> | null = null
+  let clockOffsetMs = 0
+
+  function syncClock(iso: unknown) {
+    if (typeof iso !== 'string') return
+    const ms = Date.parse(iso)
+    if (!Number.isNaN(ms)) clockOffsetMs = ms - Date.now()
+  }
 
   async function request<T>(path: string, init: RequestInit = {}, userId?: string): Promise<T> {
     const headers = new Headers(init.headers)
@@ -346,6 +356,7 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
     maxRequests: p.max_requests,
     maxCostGrosz: p.max_cost_grosz,
     places: p.place_ids.map((id) => resolvePlace(places, id)),
+    allowedDetourPlaces: (p.allowed_detour_place_ids ?? []).map((id) => resolvePlace(places, id)),
     capabilities: p.capabilities.map(mapCapability),
     conditions: p.conditions,
     status: p.status,
@@ -409,6 +420,22 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
   return {
     demo: false,
 
+    now: () => new Date(Date.now() + clockOffsetMs),
+
+    async getMeta(): Promise<AppMeta> {
+      type RawMeta = { name?: string; version?: string; demo_mode?: boolean; now?: string; timezone?: string; llm_enabled?: boolean }
+      const m = await request<RawMeta>('/api/meta')
+      syncClock(m.now)
+      return {
+        name: m.name ?? 'STYK',
+        version: m.version ?? '',
+        demoMode: typeof m.demo_mode === 'boolean' ? m.demo_mode : true,
+        now: typeof m.now === 'string' ? m.now : new Date().toISOString(),
+        timezone: m.timezone ?? 'Europe/Warsaw',
+        llmEnabled: Boolean(m.llm_enabled),
+      }
+    },
+
     async listDemoUsers(): Promise<DemoUser[]> {
       const data = await request<{ users: RawUser[] }>('/api/demo/users')
       return data.users.map((u) => ({ id: u.id, displayName: u.display_name }))
@@ -439,7 +466,18 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
 
     async resetDemo(): Promise<void> {
       placesCache = null
-      await request('/api/demo/reset', { method: 'POST' })
+      clockOffsetMs = 0
+      const res = await request<{ reset_at?: string }>('/api/demo/reset', { method: 'POST' })
+      syncClock(res?.reset_at)
+    },
+
+    async shiftDemoClock(deltaMinutes: number, reset = false): Promise<{ now: string; offsetMinutes: number }> {
+      const res = await request<{ now: string; offset_minutes: number }>('/api/demo/clock', {
+        method: 'POST',
+        body: JSON.stringify({ delta_minutes: deltaMinutes, reset }),
+      })
+      syncClock(res.now)
+      return { now: res.now, offsetMinutes: res.offset_minutes }
     },
 
     async listPlaces(): Promise<Place[]> {
@@ -551,6 +589,7 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
               start_at: d.startAt,
               base_end_at: d.mode === 'TOGETHER' ? d.baseEndAt : undefined,
               place_ids: d.placeIds,
+              ...(d.allowedDetourPlaceIds?.length ? { allowed_detour_place_ids: d.allowedDetourPlaceIds } : {}),
               capability_tags: d.capabilityTags,
               extra_budget_minutes: d.extraBudgetMinutes,
               ttl_minutes: d.ttlMinutes,
@@ -561,6 +600,19 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
           },
           userId,
         ),
+      ])
+      return mapPlan(data.plan, places)
+    },
+
+    async patchPlan(userId, planId, patch): Promise<Plan> {
+      const body: Record<string, unknown> = { version: patch.version }
+      if (patch.extraBudgetMinutes !== undefined) body.extra_budget_minutes = patch.extraBudgetMinutes
+      if (patch.maxCostGrosz !== undefined) body.max_cost_grosz = patch.maxCostGrosz
+      if (patch.allowedDetourPlaceIds !== undefined) body.allowed_detour_place_ids = patch.allowedDetourPlaceIds
+      if (patch.status !== undefined) body.status = patch.status
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ plan: RawPlan }>(`/api/plans/${encodeURIComponent(planId)}`, { method: 'PATCH', body: JSON.stringify(body) }, userId),
       ])
       return mapPlan(data.plan, places)
     },
@@ -577,15 +629,27 @@ export function createHttpApi({ baseUrl = '', getActiveUserId, fetchImpl = fetch
               required_tags: d.requiredTags,
               allowed_modes: d.allowedModes,
               service_place_id: d.placeId,
-              handover_place_id: null,
+              handover_place_id: d.handoverPlaceId ?? null,
               earliest_at: d.earliestAt,
               deadline_at: d.deadlineAt,
               service_minutes: d.serviceMinutes,
               quantity: 1,
-              estimated_cost_grosz: 0,
+              estimated_cost_grosz: d.estimatedCostGrosz ?? d.maxCostGrosz,
               max_cost_grosz: d.maxCostGrosz,
             }),
           },
+          userId,
+        ),
+      ])
+      return mapNeed(data.need, places)
+    },
+
+    async cancelNeed(userId: string, needId: string, version: number): Promise<Need> {
+      const [places, data] = await Promise.all([
+        ensurePlaces(),
+        request<{ need: RawNeed }>(
+          `/api/needs/${encodeURIComponent(needId)}`,
+          { method: 'PATCH', body: JSON.stringify({ version, status: 'CANCELLED' }) },
           userId,
         ),
       ])

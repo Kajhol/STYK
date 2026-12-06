@@ -195,6 +195,7 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
 
   return {
     demo: true,
+    now: () => now(),
 
     listDemoUsers: () => wait(demo.users),
     resetDemo: () => {
@@ -241,6 +242,7 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
         maxRequests: d.maxRequests,
         maxCostGrosz: d.maxCostGrosz,
         places: d.placeIds.map(demo.place),
+        allowedDetourPlaces: d.allowedDetourPlaceIds?.map(demo.place) ?? [],
         capabilities: (demo.presets.find((p) => p.id === d.presetId)?.capabilities ?? []).filter((c) => d.capabilityTags.includes(c.tag)),
         conditions: d.conditions,
         status: 'OPEN',
@@ -248,6 +250,19 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
       }
       state.plans.push(plan)
       return wait(plan)
+    },
+
+    patchPlan: (userId, planId, patch) => {
+      const p = findPlan(planId)
+      if (!p) return fail(404, 'Nie ma takiego planu.', 'NOT_FOUND')
+      if (p.hostId !== userId) return fail(403, 'Ten plan może zmienić tylko jego autor.', 'FORBIDDEN')
+      if (p.version !== patch.version) return fail(409, 'Propozycja się zmieniła.', 'VERSION_CONFLICT')
+      if (patch.extraBudgetMinutes !== undefined) p.extraBudgetMinutes = patch.extraBudgetMinutes
+      if (patch.maxCostGrosz !== undefined) p.maxCostGrosz = patch.maxCostGrosz
+      if (patch.allowedDetourPlaceIds !== undefined) p.allowedDetourPlaces = patch.allowedDetourPlaceIds.map(demo.place)
+      if (patch.status === 'CANCELLED') p.status = 'CANCELLED'
+      p.version += 1
+      return wait(p)
     },
 
     createNeed: (userId, d) => {
@@ -261,16 +276,26 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
         requiredTags: d.requiredTags,
         allowedModes: d.allowedModes,
         servicePlace: demo.place(d.placeId),
-        handoverPlace: null,
+        handoverPlace: d.handoverPlaceId ? demo.place(d.handoverPlaceId) : null,
         earliestAt: d.earliestAt,
         deadlineAt: d.deadlineAt,
         serviceMinutes: d.serviceMinutes,
-        estimatedCostGrosz: 0,
+        estimatedCostGrosz: d.estimatedCostGrosz ?? d.maxCostGrosz,
         status: 'OPEN',
         version: 1,
       }
       state.needs.push(need)
       return wait(need)
+    },
+
+    cancelNeed: (userId, needId, version) => {
+      const n = state.needs.find((x) => x.id === needId)
+      if (!n) return fail(404, 'Nie ma takiej potrzeby.', 'NOT_FOUND')
+      if (n.requesterId !== userId) return fail(403, 'Tę potrzebę zmienia tylko jej autor.', 'FORBIDDEN')
+      if (n.version !== version) return fail(409, 'Potrzeba się zmieniła.', 'VERSION_CONFLICT')
+      n.status = 'CANCELLED'
+      n.version += 1
+      return wait(n)
     },
 
     getPlanMatches: (planId, opts = {}) => {

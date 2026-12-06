@@ -117,3 +117,24 @@ def test_t13_works_without_llm_key_maps_or_payments(demo, monkeypatch):
     assert places["schematic"] is True  # punkty i trasy z pliku w repo, bez zewnętrznego API map
     best = demo.get("/api/plans/along_01/matches", headers=as_user("u_tomek")).json()["best"]
     assert (best["delta_minutes"], best["proposed_minutes"]) == (6, 18)  # trasa 12 min po ulicach + 6
+
+
+def test_demo_clock_advances_time_for_ttl_and_resets_with_demo_reset(demo, monkeypatch):
+    shifted = demo.post("/api/demo/clock", json={"delta_minutes": 16})
+    assert shifted.status_code == 200
+    assert shifted.json()["offset_minutes"] == 16
+    assert shifted.json()["now"] == "2026-12-06T10:16:00+01:00"
+    assert demo.get("/api/plans/along_01", headers=as_user("u_tomek")).json()["plan"]["status"] == (
+        "CLOSED_TO_JOIN"
+    )
+
+    reset_clock = demo.post("/api/demo/clock", json={"reset": True})
+    assert reset_clock.status_code == 200 and reset_clock.json()["offset_minutes"] == 0
+    assert demo.get("/api/plans/along_01", headers=as_user("u_tomek")).json()["plan"]["status"] == "OPEN"
+
+    demo.post("/api/demo/clock", json={"delta_minutes": 16})
+    demo.post("/api/demo/reset")
+    assert demo.get("/api/plans/along_01", headers=as_user("u_tomek")).json()["plan"]["status"] == "OPEN"
+
+    monkeypatch.setattr(config, "DEMO_MODE", False)
+    assert demo.post("/api/demo/clock", json={"delta_minutes": 5}).status_code == 403

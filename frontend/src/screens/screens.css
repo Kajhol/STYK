@@ -1814,3 +1814,57 @@ kbd {
     background: var(--glass-ink);
   }
 }
+
+/* ===== Szybkie potrzeby na „Twój dzień” (§3: symetryczne wejście) ===== */
+.quick-needs {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+}
+.quick-needs__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.quick-needs__head h2 {
+  font-size: var(--t-lg);
+}
+.quick-needs__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.quick-needs__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rule);
+  background: var(--ground);
+  color: var(--ink);
+  font: 600 var(--t-sm) / 1 var(--font-sign);
+  text-decoration: none;
+  transition:
+    background-color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease),
+    transform var(--m-press) var(--ease);
+}
+.quick-needs__chip--other {
+  background: var(--paper);
+  border-style: dashed;
+}
+@media (hover: hover) and (pointer: fine) {
+  .quick-needs__chip:hover {
+    border-color: var(--ink);
+    background: var(--paper);
+  }
+}
+.quick-needs__chip:active {
+  transform: scale(0.97);
+}

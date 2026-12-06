@@ -6,6 +6,15 @@ export type IsoDateTime = string
 
 export type Mode = 'ALONG' | 'TOGETHER'
 
+export type AppMeta = {
+  name: string
+  version: string
+  demoMode: boolean
+  now: IsoDateTime
+  timezone: string
+  llmEnabled: boolean
+}
+
 export type DemoUser = { id: string; displayName: string }
 
 /** Logowanie kontem Polsl (contract/api.md „Logowanie kontem Polsl”). Odznaka = konto uczelniane, nie USOS. */
@@ -57,6 +66,7 @@ export type Plan = {
   maxCostGrosz: number
   /** Along: punkty trasy w kolejności. Together: jeden punkt. */
   places: Place[]
+  allowedDetourPlaces?: Place[]
   capabilities: Capability[]
   conditions: string[]
   status: PlanStatus
@@ -71,6 +81,7 @@ export type PlanDraft = {
   /** Together: do której gospodarz robi swoje (wymagane). Along: pomijane, koniec liczy serwer z grafu. */
   baseEndAt?: IsoDateTime
   placeIds: string[]
+  allowedDetourPlaceIds?: string[]
   capabilityTags: string[]
   extraBudgetMinutes: number
   ttlMinutes: number
@@ -105,9 +116,11 @@ export type NeedDraft = {
   requiredTags: string[]
   allowedModes: Mode[]
   placeId: string
+  handoverPlaceId?: string | null
   earliestAt: IsoDateTime
   deadlineAt: IsoDateTime
   serviceMinutes: number
+  estimatedCostGrosz?: number
   maxCostGrosz: number
 }
 
@@ -117,7 +130,7 @@ export type SuggestionField = 'title' | 'requiredTags' | 'allowedModes' | 'place
 
 /** POST /ai/need-draft — szkic potrzeby z opisu. Tylko podpowiedź: użytkownik sprawdza pola i sam wysyła. */
 export type NeedSuggestion = {
-  draft: Omit<NeedDraft, 'placeId'> & { placeId: string | null }
+  draft: Omit<NeedDraft, 'placeId'> & { placeId: string | null; handoverPlaceId?: string | null }
   /** Pola uzupełnione przez asystenta (LLM albo reguły); pozostałe to wartości domyślne. */
   suggested: SuggestionField[]
   source: SuggestionSource

@@ -248,7 +248,7 @@ NEEDS = (
           ["TOGETHER"], "pracownia", None, 8 * 60 + 55, 9 * 60, 5),
     # „Prawie pasuje” (AI-4): Tomek tylko odbiera rzeczy opłacone, a Michał chce coś kupić. Silnik tego
     # nie dopasuje (inny tag), ale gospodarz widzi to osobno jako „wymaga uzgodnienia”.
-    _need("buy_01", "u_michal", "Kupić baterie AA w sklepie elektronicznym", ["zakupy"],
+    _need("buy_01", "u_michal", "Kupić baterie AA w Żabce", ["zakupy"],
           ["ALONG"], "sklep", "wydzial", 0, 45, 3),
     # Role Switch: Ola chce się nauczyć taniego posiłku (jutro 13:00–14:30), pasuje do gotowania Julii.
     _need("cook_need_01", "u_ola", "Chcę nauczyć się taniego posiłku", ["nauka_gotowania"],
