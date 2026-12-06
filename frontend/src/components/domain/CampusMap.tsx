@@ -161,6 +161,8 @@ export function CampusMap({
   const [is3DMode, setIs3DMode] = useState(true)
   const [yawDeg, setYawDeg] = useState(DEFAULT_YAW_3D)
   const active3D = Boolean(geo && is3DMode)
+  // Dotyk (telefon, tablet): instrukcja gestów zamiast myszy i klawisza Shift.
+  const coarsePointer = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true
   const effectiveYaw = active3D ? yawDeg : 0
   const effectivePitch = active3D ? DEFAULT_PITCH_3D : 0
 
@@ -966,8 +968,10 @@ export function CampusMap({
       {geo ? (
         <figcaption className="cmap__credit">
           {selectHint ? <strong className="cmap__select-hint">{selectHint} </strong> : null}
-          Mapa: {geo.attribution}. Minuty to szacunek (marsz 80 m/min). Przeciągnij, aby przesunąć; scroll przybliża
-          {active3D ? '; Shift + przeciągnij obraca 3D.' : '.'}
+          Mapa: {geo.attribution}. Minuty to szacunek (marsz 80 m/min).{' '}
+          {coarsePointer
+            ? `Przesuwaj palcem, przybliżaj dwoma palcami${active3D ? ', obracaj przyciskami obok mapy.' : '.'}`
+            : `Przeciągnij, aby przesunąć; scroll przybliża${active3D ? '; Shift + przeciągnij obraca 3D.' : '.'}`}
         </figcaption>
       ) : null}
     </figure>

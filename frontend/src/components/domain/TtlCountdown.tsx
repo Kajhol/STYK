@@ -26,7 +26,7 @@ export function TtlCountdown({ acceptUntil, now }: { acceptUntil: IsoDateTime; n
       <Icon name="clock" size={18} />
       {open ? (
         <span>
-          Dołączanie do <strong className="num">{time(acceptUntil)}</strong>, zostało <span className="num">{left}</span> min
+          Dołączanie do <strong className="num">{time(acceptUntil)}</strong>, zostało <span className="num">{duration(left)}</span>
         </span>
       ) : (
         <span>Dołączanie zamknięte o {time(acceptUntil)}</span>
@@ -37,4 +37,12 @@ export function TtlCountdown({ acceptUntil, now }: { acceptUntil: IsoDateTime; n
     </span>
     </>
   )
+}
+
+/** „45 min”, „2 h”, „20 h 14 min”: długie okna czytelne bez liczenia minut. */
+function duration(min: number): string {
+  if (min < 60) return `${min} min`
+  const h = Math.floor(min / 60)
+  const m = min % 60
+  return m ? `${h} h ${m} min` : `${h} h`
 }
