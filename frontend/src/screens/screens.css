@@ -845,7 +845,7 @@
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   text-align: right;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
 }
 
 /* Ciemnoszklana pigułka podsumowania pływająca bezpośrednio na mapie 3D */
@@ -1059,7 +1059,7 @@
   transition: border-color 160ms var(--ease);
 }
 .composer-title::placeholder {
-  color: rgb(83 95 99 / 0.58);
+  color: var(--muted); /* etykieta jest ukryta, więc placeholder musi mieć kontrast AA */
   font-weight: 600;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -2554,5 +2554,21 @@ kbd {
   .page:has(.glass-sheet--solo) > .back-link + .page-head {
     margin-top: 0;
     padding-top: var(--s-2);
+  }
+}
+@media (min-width: 1024px) {
+  .composer-stage__map {
+    --sheet-cover: calc(clamp(356px, 32%, 388px) + 40px);
+  }
+  .composer-stage__map .cmap__credit {
+    left: var(--sheet-cover);
+    text-align: left;
+  }
+  /* HUD na górze odsłoniętej części mapy, żeby nie wchodził na podpis */
+  .composer-stage__map .map-hud {
+    top: 14px;
+    bottom: auto;
+    left: var(--sheet-cover);
+    right: auto;
   }
 }

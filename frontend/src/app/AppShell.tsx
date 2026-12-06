@@ -171,9 +171,14 @@ function Shell() {
                     <Icon name={item.icon} size={22} />
                     <span>{item.label}</span>
                     {count > 0 ? (
-                      <span className="tabbar__badge" aria-hidden="true">
-                        {count}
-                      </span>
+                      <>
+                        <span className="tabbar__badge" aria-hidden="true">
+                          {count}
+                        </span>
+                        <span className="visually-hidden">
+                          {item.to === '/fuzje' ? `, do decyzji: ${count}` : `, nowe okazje: ${count}`}
+                        </span>
+                      </>
                     ) : null}
                   </NavLink>
                 </li>

@@ -467,7 +467,7 @@
   font: 650 0.8125rem / 1.15 var(--font-text);
 }
 .mode-option__hint {
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   color: var(--muted);
   line-height: 1.2;
   white-space: nowrap;
@@ -603,6 +603,7 @@
 .budget__num {
   width: 3ch;
   min-width: 26px;
+  min-height: 32px; /* cel dotykowy ≥ 24 px (WCAG 2.5.8) */
   padding: 0;
   border: 0;
   background: transparent;

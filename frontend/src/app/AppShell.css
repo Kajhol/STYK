@@ -154,7 +154,7 @@
   color: var(--on-band);
 }
 .account__hint {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--signal);
 }
 .account__select {

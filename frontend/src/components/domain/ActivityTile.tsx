@@ -48,19 +48,27 @@ export function ActivityTile({
       <span className="atile__body">
         <span className="atile__top">
           {badge}
+          <span className="visually-hidden">, </span>
           <span className="atile__time">
             {atPrefix ? <span className="atile__pre">{atPrefix} </span> : null}
             <time dateTime={at}>{time(at)}</time>
           </span>
         </span>
+        <span className="visually-hidden">, </span>
         <span className="atile__title">{title}</span>
         {route && route.length ? (
           <span className="atile__route" title={route.join(' → ')}>
+            <span className="visually-hidden">, </span>
             <Icon name={route.length > 1 ? 'route' : 'place'} size={14} />
             <span className="atile__route-text">{route.join(' → ')}</span>
           </span>
         ) : null}
-        {children ? <span className="atile__answer">{children}</span> : null}
+        {children ? (
+          <span className="atile__answer">
+            <span className="visually-hidden">, </span>
+            {children}
+          </span>
+        ) : null}
       </span>
       <span className="atile__art" aria-hidden="true">
         {src ? (

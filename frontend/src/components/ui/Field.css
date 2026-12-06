@@ -13,11 +13,11 @@
 .field__req {
   font-weight: 400;
   color: var(--c-muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 .field__hint {
   color: var(--c-muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.3;
 }
 .field__control {
@@ -166,6 +166,7 @@
 .stepper__input {
   width: 2.8ch;
   min-width: 24px;
+  min-height: 32px; /* cel dotykowy ≥ 24 px (WCAG 2.5.8) */
   padding: 0;
   border: 0;
   background: transparent;
