@@ -294,3 +294,14 @@
   display: grid;
   scroll-snap-align: start;
 }
+@media (min-width: 640px) {
+  .tshelf--wide .tshelf__rail {
+    grid-auto-columns: 440px;
+  }
+}
+.tshelf--wide .tshelf__rail {
+  align-items: start;
+}
+.tshelf__rail > li > * {
+  min-width: 0;
+}

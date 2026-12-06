@@ -8,6 +8,7 @@ import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { AssignmentCard } from '../components/domain/AssignmentCard.tsx'
 import { MyWindowCard, WindowCard } from '../components/domain/FusionWindow.tsx'
+import { TileShelf } from '../components/domain/TileShelf.tsx'
 import { PresetPair } from '../components/domain/PresetThumb.tsx'
 import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState, Notice, Tabs } from '../components/ui/index.ts'
 import './screens.css'
@@ -147,36 +148,35 @@ export function Fusions({ mode }: { mode: Mode }) {
       {windows.status === 'error' ? <ErrorState onRetry={windows.reload}>{windows.error.message}</ErrorState> : null}
 
       {windows.status === 'success' && windows.data.mine.length ? (
-        <section className="fz-section" aria-labelledby="fz-mine">
-          <div className="fz-section__head">
-            <h2 id="fz-mine">{copy.mine}</h2>
-            <p className="muted">Prośby innych z oceną silnika. Przyjmujesz tylko to, co się zmieści; odmowa bez konsekwencji.</p>
-          </div>
-          <ul role="list" className="fz-grid">
-            {windows.data.mine.map((w) => (
-              <li key={w.plan.id}>
-                <MyWindowCard w={w} onChanged={reload} />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <TileShelf
+          wide
+          title={copy.mine}
+          count={windows.data.mine.length}
+          lead="Prośby innych z oceną silnika. Przyjmujesz tylko to, co się zmieści; odmowa bez konsekwencji."
+        >
+          {windows.data.mine.map((w) => (
+            <li key={w.plan.id}>
+              <MyWindowCard w={w} onChanged={reload} />
+            </li>
+          ))}
+        </TileShelf>
       ) : null}
 
       {windows.status === 'success' ? (
-        <section className="fz-section" aria-labelledby="fz-others">
-          <div className="fz-section__head">
-            <h2 id="fz-others">{copy.others}</h2>
-            <p className="muted">{copy.othersLead}</p>
-          </div>
-          {windows.data.windows.length ? (
-            <ul role="list" className="fz-grid">
-              {windows.data.windows.map((w) => (
-                <li key={w.plan.id}>
-                  <WindowCard w={w} onChanged={reload} />
-                </li>
-              ))}
-            </ul>
-          ) : (
+        windows.data.windows.length ? (
+          <TileShelf wide title={copy.others} count={windows.data.windows.length} lead={copy.othersLead}>
+            {windows.data.windows.map((w) => (
+              <li key={w.plan.id}>
+                <WindowCard w={w} onChanged={reload} />
+              </li>
+            ))}
+          </TileShelf>
+        ) : (
+          <section className="fz-section" aria-labelledby="fz-others">
+            <div className="fz-section__head">
+              <h2 id="fz-others">{copy.others}</h2>
+              <p className="muted">{copy.othersLead}</p>
+            </div>
             <EmptyState
               title={copy.empty}
               level={3}
@@ -185,8 +185,8 @@ export function Fusions({ mode }: { mode: Mode }) {
             >
               {copy.emptyText}
             </EmptyState>
-          )}
-        </section>
+          </section>
+        )
       ) : null}
 
       <section className="fz-section" aria-labelledby="fz-inbox">

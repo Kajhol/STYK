@@ -4,17 +4,17 @@
   --fz-ink: var(--together-ink);
   --fz-soft: var(--together-soft);
   display: grid;
-  gap: var(--s-4);
+  gap: 12px;
   height: 100%;
   align-content: start;
-  padding: var(--s-5);
-  border-radius: var(--r-lg);
+  padding: 18px 20px 20px;
+  border-radius: 22px;
   background: var(--glass-sheet);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  backdrop-filter: blur(28px) saturate(200%);
   box-shadow:
-    inset 0 4px 0 var(--fz),
-    var(--glass-edge),
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
     var(--glass-sheet-shadow);
 }
 .fzw--along {
@@ -28,9 +28,7 @@
 
 .fzw__head {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--s-4);
-  align-items: center;
+  gap: var(--s-1);
 }
 .fzw__titles {
   display: grid;
@@ -49,8 +47,20 @@
   color: var(--ink);
 }
 .fzw__title {
-  font: 650 var(--t-lg) / 1.2 var(--font-sign);
-  letter-spacing: -0.01em;
+  font: 700 1.1rem / 1.25 var(--font-sign);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+/* Tryb jako kropka w kolorze Po drodze / Razem przed tytułem, zamiast paska i miniatury */
+.fzw__title::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 8px 2px 0;
+  border-radius: 50%;
+  background: var(--fz);
+  vertical-align: middle;
 }
 .fzw__meta {
   display: flex;
@@ -85,21 +95,168 @@
 .fzw__room {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2);
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
 }
 .fzw__room > li {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-2);
-  padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-md);
-  background: var(--glass-well);
+  gap: 8px;
   font-size: var(--t-sm);
 }
-.fzw__room-label,
-.fzw__room-of {
+.fzw__room-label {
   font-size: var(--t-xs);
   color: var(--muted);
+}
+
+/*
+ * Panel „okienka”: to, czym jest oferta. Duża godzina, wolne minuty na żółto,
+ * pod spodem pasek czasu (Razem) albo mini trasa (Po drodze) i miejsca jako kropki.
+ */
+.fzw-window {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(255 255 255 / 0.7), transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--fz-soft) 85%, var(--paper)) 0%, color-mix(in srgb, var(--fz-soft) 35%, var(--paper)) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz) 14%, transparent);
+}
+.fzw-window__time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  font: 800 1.6rem / 1 var(--font-sign);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--fz-ink);
+}
+.fzw-window__until {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.fzw-window__free {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font: 400 var(--t-xs) / 1.2 var(--font-text);
+  letter-spacing: 0;
+}
+.fzw-window__free-label {
+  color: var(--muted);
+}
+
+/* Razem: pasek czasu. Czynność gospodarza pełna, otwarte okienko świeci, zajęte w paski. */
+.fzw-strip {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: rgb(15 26 28 / 0.06);
+}
+.fzw-strip__base {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 7px 0 0 7px;
+  background: var(--fz);
+}
+.fzw-strip__open {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-radius: 9px;
+  border: 2px dashed var(--signal);
+  background: color-mix(in srgb, var(--signal) 22%, transparent);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 55%, transparent);
+  animation: fzw-breathe 2800ms ease-in-out 400ms 3;
+}
+.fzw-strip__taken {
+  position: absolute;
+  inset: 0 auto;
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, var(--fz-ink) 0 3px, color-mix(in srgb, var(--fz) 70%, var(--paper)) 3px 6px);
+}
+@keyframes fzw-breathe {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--signal) 0%, transparent);
+    background: color-mix(in srgb, var(--signal) 38%, transparent);
+  }
+}
+
+/* Po drodze: mini trasa, przystanki jak na mapie, nazwy pierwszego i ostatniego punktu */
+.fzw-route {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding-top: 4px;
+}
+.fzw-route__line {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fz);
+}
+.fzw-route__stops {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+.fzw-route__stop {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.fzw-route__stop:first-child,
+.fzw-route__stop:last-child {
+  background: var(--ink);
+  box-shadow: 0 0 0 3px var(--paper);
+}
+.fzw-route__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font: 600 var(--t-xs) / 1.3 var(--font-text);
+  color: var(--ink);
+}
+.fzw-route__ends > span {
+  max-width: 48%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fzw-route__ends > span:last-child {
+  text-align: right;
+}
+
+/* Miejsca jako kropki (zajęte pełne), jak w projektach */
+.fzw-seats {
+  display: inline-flex;
+  gap: 4px;
+}
+.fzw-seats__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--fz-ink);
+}
+.fzw-seats__dot--taken {
+  background: var(--fz-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fzw-strip__open {
+    animation: none;
+  }
 }
 
 /* Odpowiedź silnika jednym zdaniem: tak (okno i minuty), nie (powód), liczę */
@@ -362,4 +519,324 @@
   .fzw-cap {
     transition: none;
   }
+}
+
+/* Oś czasu na żądanie: karta pokazuje tylko to, co potrzebne do decyzji */
+.fzw__more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font: 650 var(--t-sm) / 1.2 var(--font-sign);
+  color: var(--fz-ink);
+  cursor: pointer;
+}
+.fzw__more[open] > summary {
+  margin-bottom: var(--s-2);
+}
+.fzw__more > summary:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.fzw-reqs .muted {
+  font-size: var(--t-sm);
+  line-height: 1.45;
+}
+/* Karta w półce nie może rozpychać kolumny długimi nazwami miejsc */
+.fzw,
+.fzw-window,
+.fzw__titles {
+  min-width: 0;
+}
+
+/* Karta: jasny szklany arkusz; góra to samo okienko (godzina, wolne minuty, pasek / trasa),
+   dół oddzielony cienką linią: okno dołączania, prośby i akcja. */
+.fzw {
+  gap: 0;
+  padding: 0;
+}
+.fzw__top {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px 16px;
+}
+.fzw__body {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 14px 20px 20px;
+  border-top: 1px solid var(--glass-hairline);
+}
+.fzw__top .fzw-window {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* dół: okno dołączania jako cicha linijka, nie żółta pigułka */
+.fzw__body .ttl {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+.fzw__body .ttl[data-open] {
+  background: none;
+  color: var(--ink);
+}
+.fzw__body .ttl[data-open] svg {
+  color: var(--signal-ink, var(--ink));
+}
+.fzw__quiet {
+  margin: 0;
+  font-size: var(--t-sm);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.fzw__radar {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: rgb(15 26 28 / 0.05);
+  color: var(--ink);
+  font: 650 var(--t-sm) / 1 var(--font-sign);
+  text-decoration: none;
+  transition: background-color 160ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fzw__radar:hover {
+    background: rgb(15 26 28 / 0.1);
+  }
+}
+.fzw__radar:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+.fzw__body .btn {
+  width: 100%;
+}
+
+/* Zwijanie: karta pokazuje samo okienko; „Szczegóły” rozwija dół płynnie (grid 0fr → 1fr). */
+.fzw__top {
+  position: relative;
+}
+.fzw__toggle {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: rgb(15 26 28 / 0.05);
+  color: var(--ink);
+  font: 650 var(--t-xs) / 1 var(--font-sign);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease);
+}
+.fzw__toggle svg {
+  transform: rotate(90deg);
+  transition: transform 220ms var(--ease);
+}
+.fzw__toggle[aria-expanded='true'] svg {
+  transform: rotate(-90deg);
+}
+/* cała góra karty klika jak przycisk (rozciągnięty obszar), ale prawdziwym elementem jest button */
+.fzw__toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 22px 22px 0 0;
+}
+.fzw__toggle:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+.fzw__collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ease);
+}
+.fzw__collapse[data-open] {
+  grid-template-rows: 1fr;
+}
+.fzw__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.fzw {
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fzw:has(.fzw__toggle:hover) {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 0 0 1px rgb(255 255 255 / 0.55),
+      0 28px 56px -26px rgb(15 26 28 / 0.4);
+  }
+  .fzw__toggle:hover {
+    background: var(--glass-ink);
+    color: var(--on-color);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fzw,
+  .fzw__collapse,
+  .fzw__toggle svg {
+    transition: none;
+  }
+}
+
+/* Szlif: ostatni rząd okienka = miejsca po lewej, podsumowanie i „Szczegóły” po prawej */
+.fzw-window__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.fzw-window__aside {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.fzw-window__aside .fzw__toggle {
+  justify-self: auto;
+}
+/* rząd godziny: start mocno, koniec ciszej, wolne minuty w osi */
+.fzw-window__time {
+  align-items: center;
+}
+.fzw-window__until {
+  font-weight: 600;
+  color: var(--muted);
+}
+.fzw-window__free {
+  align-self: center;
+}
+/* ostrzejsza krawędź karty na jasnym tle */
+.fzw {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(15 26 28 / 0.06),
+    0 16px 36px -22px rgb(15 26 28 / 0.28);
+}
+.fzw__top {
+  gap: 10px;
+  padding-bottom: 14px;
+}
+.fzw__title {
+  font-size: 1.05rem;
+}
+
+/* =====================================================================
+ * Stonowanie: kolor trybu tylko jako przygaszony akcent, bez ramek, poświat
+ * i animacji. Żółty zostaje wyłącznie przy minutach.
+ * ===================================================================== */
+.fzw {
+  --fz-mute: color-mix(in srgb, var(--fz) 42%, var(--rule));
+}
+.fzw__title::before {
+  width: 7px;
+  height: 7px;
+  background: var(--fz-mute);
+}
+.fzw-window__time {
+  font-size: 1.45rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+.fzw__offers > li {
+  padding: 3px 10px;
+  background: rgb(15 26 28 / 0.05);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* pasek czasu: cienki, spokojny */
+.fzw-strip {
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(15 26 28 / 0.07);
+}
+.fzw-strip__base {
+  border-radius: 3px 0 0 3px;
+  background: var(--fz-mute);
+}
+.fzw-strip__open {
+  top: 0;
+  bottom: 0;
+  border: 0;
+  border-radius: 0 3px 3px 0;
+  background: color-mix(in srgb, var(--signal) 45%, var(--paper));
+  box-shadow: none;
+  animation: none;
+}
+.fzw-strip__taken {
+  background: rgb(15 26 28 / 0.32);
+}
+
+/* mini trasa: cienka linia, małe przystanki */
+.fzw-route__line {
+  top: 8px;
+  height: 2px;
+  background: var(--fz-mute);
+}
+.fzw-route__stop {
+  width: 10px;
+  height: 10px;
+  margin-top: 3px;
+  box-shadow: inset 0 0 0 2px var(--muted);
+}
+.fzw-route__stop:first-child,
+.fzw-route__stop:last-child {
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.fzw-route__ends {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* miejsca */
+.fzw-seats__dot {
+  width: 8px;
+  height: 8px;
+  border-width: 1.5px;
+  border-color: var(--muted);
+}
+.fzw-seats__dot--taken {
+  background: var(--muted);
+}
+.fzw__room strong {
+  font-weight: 600;
+}
+
+/* „Szczegóły” jako cichy przycisk tekstowy */
+.fzw__toggle {
+  min-height: 32px;
+  padding: 0 4px;
+  background: none;
+  color: var(--muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fzw__toggle:hover {
+    background: none;
+    color: var(--ink);
+  }
+}
+.fzw-strip__taken {
+  background: color-mix(in srgb, var(--ink) 28%, var(--paper));
 }

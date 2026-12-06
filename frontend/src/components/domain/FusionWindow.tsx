@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../../api/ApiContext.tsx'
 import { API_ERROR_TITLE, money, range, STATUS_LABEL, STATUS_TONE, time } from '../../api/format.ts'
@@ -19,7 +19,6 @@ import { useSession } from '../../app/session.tsx'
 import { Button, Icon, Notice, SelectField, StepperField, Tag, TextField } from '../ui/index.ts'
 import { shortPlace } from './place.ts'
 import { PersonAvatar, PersonName } from './Polsl.tsx'
-import { PresetThumb } from './PresetThumb.tsx'
 import { RouteView } from './RouteView.tsx'
 import { StatusIcon } from './StatusIcon.tsx'
 import { TimelineView } from './TimelineView.tsx'
@@ -68,58 +67,116 @@ function windowSchedule(plan: Plan, taken: TakenSlot[], extra: ScheduleItem[] = 
 function Head({ plan, mine, headingId }: { plan: Plan; mine?: boolean; headingId: string }) {
   return (
     <header className="fzw__head">
-      <PresetThumb tag={plan.actionTag} mode={plan.mode} />
       <div className="fzw__titles">
-        <p className="fzw__who">
-          {mine ? (
-            <Tag tone={plan.mode === 'ALONG' ? 'green' : 'blue'}>Twoje okienko</Tag>
-          ) : (
-            <>
-              <PersonAvatar name={plan.hostName} />
-              <span>
-                <PersonName strong name={plan.hostName} affiliation={plan.hostAffiliation} /> i tak{' '}
-                {plan.mode === 'ALONG' ? 'idzie' : 'to robi'}
-              </span>
-            </>
-          )}
-        </p>
+        {mine ? null : (
+          <p className="fzw__who">
+            <PersonAvatar name={plan.hostName} />
+            <span>
+              <PersonName strong name={plan.hostName} affiliation={plan.hostAffiliation} /> i tak{' '}
+              {plan.mode === 'ALONG' ? 'idzie' : 'to robi'}
+            </span>
+          </p>
+        )}
         <h3 id={headingId} className="fzw__title">
           {plan.title}
         </h3>
-        <p className="fzw__meta">
-          <span>
-            <Icon name="clock" size={15} />
-            <time dateTime={plan.startAt}>{time(plan.startAt)}</time>–<time dateTime={plan.baseEndAt}>{time(plan.baseEndAt)}</time>
-          </span>
-          <span>
-            <Icon name={plan.mode === 'ALONG' ? 'route' : 'place'} size={15} />
-            {where(plan)}
-          </span>
-        </p>
+        {plan.mode === 'TOGETHER' ? (
+          <p className="fzw__meta">
+            <span>
+              <Icon name="place" size={15} />
+              {where(plan)}
+            </span>
+          </p>
+        ) : null}
       </div>
     </header>
   )
 }
 
-function Room({ plan, freeMinutes, spotsLeft }: { plan: Plan; freeMinutes: number; spotsLeft: number }) {
+const mins = (from: string, to: string) => Math.max(0, (new Date(to).getTime() - new Date(from).getTime()) / 60_000)
+
+/**
+ * Samo „okienko” na karcie, z danych planu: Razem to pasek czasu (czynność gospodarza, zajęte sloty
+ * i otwarte okienko z wolnymi minutami), Po drodze to mini trasa z przystankami. Pod spodem miejsca
+ * jako kropki i limit zakupów. Wolne minuty zawsze żółte, bo to dodatkowy czas gospodarza.
+ */
+function Room({
+  plan,
+  taken,
+  freeMinutes,
+  spotsLeft,
+  aside,
+}: {
+  plan: Plan
+  taken: TakenSlot[]
+  freeMinutes: number
+  spotsLeft: number
+  /** Prawa strona ostatniego rzędu: podsumowanie i przycisk „Szczegóły”. */
+  aside?: ReactNode
+}) {
+  const base = mins(plan.startAt, plan.baseEndAt)
+  const total = base + plan.extraBudgetMinutes || 1
+  const pct = (m: number) => `${Math.min(100, Math.max(0, (m / total) * 100))}%`
+  const usedSpots = Math.max(0, plan.maxRequests - spotsLeft)
+  const stops = plan.places
   return (
-    <ul role="list" className="fzw__room">
-      <li>
-        <span className="fzw__room-label">Wolny limit</span>
-        <span className="delta delta--sm">+{freeMinutes} min</span>
-        <span className="fzw__room-of">z {plan.extraBudgetMinutes}</span>
-      </li>
-      <li>
-        <span className="fzw__room-label">Miejsca</span>
-        <strong>{spotsLeft ? spots(spotsLeft) : 'komplet'}</strong>
-      </li>
-      {plan.maxCostGrosz > 0 ? (
-        <li>
-          <span className="fzw__room-label">Zakupy do</span>
-          <strong>{money(plan.maxCostGrosz)}</strong>
-        </li>
-      ) : null}
-    </ul>
+    <div className="fzw-window">
+      <p className="fzw-window__time">
+        <time dateTime={plan.startAt}>{time(plan.startAt)}</time>
+        <span className="fzw-window__until">
+          – <time dateTime={plan.baseEndAt}>{time(plan.baseEndAt)}</time>
+        </span>
+        <span className="fzw-window__free">
+          <span className="delta delta--sm">+{freeMinutes} min</span>
+          <span className="fzw-window__free-label">wolne z {plan.extraBudgetMinutes}</span>
+        </span>
+      </p>
+      {plan.mode === 'TOGETHER' ? (
+        <div className="fzw-strip" aria-hidden="true">
+          <span className="fzw-strip__base" style={{ width: pct(base) }} />
+          <span className="fzw-strip__open" style={{ left: pct(base), width: pct(plan.extraBudgetMinutes) }} />
+          {taken.map((t) => (
+            <span
+              key={t.startAt}
+              className="fzw-strip__taken"
+              style={{ left: pct(mins(plan.startAt, t.startAt)), width: pct(mins(t.startAt, t.endAt)) }}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="fzw-route" role="img" aria-label={`Trasa: ${stops.map((pl) => pl.label).join(' → ')}`}>
+          <span className="fzw-route__line" />
+          <span className="fzw-route__stops">
+            {stops.map((pl, i) => (
+              <span key={`${pl.id}-${i}`} className="fzw-route__stop" />
+            ))}
+          </span>
+          <span className="fzw-route__ends">
+            <span>{shortPlace(stops[0]?.label ?? '')}</span>
+            {stops.length > 1 ? <span>{shortPlace(stops[stops.length - 1].label)}</span> : null}
+          </span>
+        </div>
+      )}
+      <div className="fzw-window__foot">
+        <ul role="list" className="fzw__room">
+          <li>
+            <span className="fzw-seats" aria-hidden="true">
+              {Array.from({ length: plan.maxRequests }, (_, i) => (
+                <span key={i} className={i < usedSpots ? 'fzw-seats__dot fzw-seats__dot--taken' : 'fzw-seats__dot'} />
+              ))}
+            </span>
+            <strong>{spotsLeft ? `${spots(spotsLeft)} wolne` : 'komplet'}</strong>
+          </li>
+          {plan.maxCostGrosz > 0 ? (
+            <li>
+              <span className="fzw__room-label">zakupy do</span>
+              <strong>{money(plan.maxCostGrosz)}</strong>
+            </li>
+          ) : null}
+        </ul>
+        {aside ? <div className="fzw-window__aside">{aside}</div> : null}
+      </div>
+    </div>
   )
 }
 
@@ -348,6 +405,9 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
   const api = useApi()
   const { userId } = useSession()
   const headingId = useId()
+  const bodyId = useId()
+  // Karty, które czekają na Ciebie, są od razu otwarte; reszta zwinięta do samego okienka.
+  const [expanded, setExpanded] = useState(w.suggestions.length > 0 || Boolean(w.myRequest))
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState<Assignment>()
@@ -371,17 +431,52 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
 
   return (
     <article className={`fzw fzw--${plan.mode.toLowerCase()}`} aria-labelledby={headingId}>
-      <Head plan={plan} headingId={headingId} />
-      {plan.capabilities.length ? (
-        <ul role="list" className="fzw__offers" aria-label="Co udostępnia">
-          {plan.capabilities.map((c) => (
-            <li key={c.tag}>{c.label}</li>
-          ))}
-        </ul>
-      ) : null}
-      <Room plan={plan} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
+      <div className="fzw__top">
+        <Head plan={plan} headingId={headingId} />
+        {plan.capabilities.length ? (
+          <ul role="list" className="fzw__offers" aria-label="Co udostępnia">
+            {plan.capabilities.map((c) => (
+              <li key={c.tag}>{c.label}</li>
+            ))}
+          </ul>
+        ) : null}
+        <Room
+          plan={plan}
+          taken={w.taken}
+          freeMinutes={w.freeMinutes}
+          spotsLeft={w.spotsLeft}
+          aside={
+            <>
+              {!expanded ? (
+                w.myRequest ? (
+                  <Tag tone="green">Twoja prośba wysłana</Tag>
+                ) : w.suggestions.length ? (
+                  <Tag tone="blue">Pasuje Twoja potrzeba</Tag>
+                ) : null
+              ) : null}
+              <button
+                type="button"
+                className="fzw__toggle"
+                aria-expanded={expanded}
+                aria-controls={bodyId}
+                onClick={() => setExpanded((v) => !v)}
+              >
+                <span>{expanded ? 'Zwiń' : 'Szczegóły'}</span>
+                <Icon name="arrow" size={14} />
+                <span className="visually-hidden">: {plan.title}</span>
+              </button>
+            </>
+          }
+        />
+      </div>
+      <div id={bodyId} className="fzw__collapse" data-open={expanded || undefined} inert={!expanded}>
+        <div className="fzw__clip">
+      <div className="fzw__body">
       {plan.mode === 'TOGETHER' && !open ? (
-        <TimelineView schedule={windowSchedule(plan, w.taken)} windowEnd={windowEnd(plan)} />
+        <details className="fzw__more">
+          <summary>Pokaż oś czasu</summary>
+          <TimelineView schedule={windowSchedule(plan, w.taken)} windowEnd={windowEnd(plan)} />
+        </details>
       ) : null}
       <TtlCountdown acceptUntil={plan.acceptUntil} />
 
@@ -448,6 +543,9 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
           )}
         </>
       )}
+      </div>
+        </div>
+      </div>
     </article>
   )
 }
@@ -543,6 +641,9 @@ function RequestRow({ a, check, onDecided }: { a: Assignment; check: WindowCheck
 /** Twoje okienko: kto prosi o dołączenie, czy silnik mówi, że to się zmieści, i kto już jest. */
 export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: () => void }) {
   const headingId = useId()
+  const bodyId = useId()
+  // Karty, które czekają na Ciebie, są od razu otwarte; reszta zwinięta do samego okienka.
+  const [expanded, setExpanded] = useState(w.requests.length > 0)
   const [msg, setMsg] = useState<{ tone: 'success' | 'error' | 'info'; title: string; text: string }>()
   const plan = w.plan
   const confirmed = w.assignments.filter((a) => a.status === 'CONFIRMED' || a.status === 'COMPLETED')
@@ -559,15 +660,50 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
 
   return (
     <article className={`fzw fzw--mine fzw--${plan.mode.toLowerCase()}`} aria-labelledby={headingId}>
-      <Head plan={plan} mine headingId={headingId} />
-      <Room plan={plan} freeMinutes={w.freeMinutes} spotsLeft={w.spotsLeft} />
-      {plan.mode === 'TOGETHER' ? <TimelineView schedule={schedule} windowEnd={windowEnd(plan)} /> : null}
+      <div className="fzw__top">
+        <Head plan={plan} mine headingId={headingId} />
+        <Room
+          plan={plan}
+          taken={w.taken}
+          freeMinutes={w.freeMinutes}
+          spotsLeft={w.spotsLeft}
+          aside={
+            <>
+              {!expanded ? (
+                w.requests.length ? <Tag tone="amber">Prośby: {w.requests.length}</Tag> : null
+              ) : null}
+              <button
+                type="button"
+                className="fzw__toggle"
+                aria-expanded={expanded}
+                aria-controls={bodyId}
+                onClick={() => setExpanded((v) => !v)}
+              >
+                <span>{expanded ? 'Zwiń' : 'Szczegóły'}</span>
+                <Icon name="arrow" size={14} />
+                <span className="visually-hidden">: {plan.title}</span>
+              </button>
+            </>
+          }
+        />
+      </div>
+      <div id={bodyId} className="fzw__collapse" data-open={expanded || undefined} inert={!expanded}>
+        <div className="fzw__clip">
+      <div className="fzw__body">
+      {plan.mode === 'TOGETHER' ? (
+        <details className="fzw__more">
+          <summary>Pokaż oś czasu</summary>
+          <TimelineView schedule={schedule} windowEnd={windowEnd(plan)} />
+        </details>
+      ) : null}
       <TtlCountdown acceptUntil={plan.acceptUntil} />
 
       <section className="fzw-reqs" aria-label={`Prośby o dołączenie: ${plan.title}`}>
-        <h4 className="fzw-reqs__title">
-          Prośby o dołączenie <span className="fzw-reqs__count">{w.requests.length}</span>
-        </h4>
+        {w.requests.length ? (
+          <h4 className="fzw-reqs__title">
+            Prośby o dołączenie <span className="fzw-reqs__count">{w.requests.length}</span>
+          </h4>
+        ) : null}
         <div aria-live="polite">
           {msg ? (
             <Notice tone={msg.tone} title={msg.title}>
@@ -590,7 +726,7 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
             ))}
           </ul>
         ) : (
-          <p className="muted">Nikt jeszcze nie prosi. Inni widzą to okienko w Fuzjach, dopóki trwa dołączanie.</p>
+          <p className="fzw__quiet">Jeszcze nikt nie prosi o dołączenie. Okienko widać w Fuzjach, dopóki trwa dołączanie.</p>
         )}
       </section>
 
@@ -617,9 +753,12 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
         </section>
       ) : null}
 
-      <Link to={`/radar/plan/${plan.id}`} className="fzw__link">
-        Paczka potrzeb od silnika w Radarze <Icon name="arrow" size={14} />
+      <Link to={`/radar/plan/${plan.id}`} className="fzw__radar">
+        Paczka potrzeb w Radarze <Icon name="arrow" size={14} />
       </Link>
+      </div>
+        </div>
+      </div>
     </article>
   )
 }
