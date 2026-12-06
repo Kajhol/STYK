@@ -7,7 +7,7 @@ import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
 import { ProjectThumb } from '../components/domain/ProjectThumb.tsx'
 import { PROJECT_CATEGORIES, PROJECT_LABEL } from '../components/domain/projectArt.ts'
-import { Button, ErrorState, Icon, LoadingState, Notice, SelectField, TextAreaField, TextField } from '../components/ui/index.ts'
+import { Button, ErrorState, Icon, LoadingState, Notice, SegmentedField, SelectField, TextAreaField, TextField } from '../components/ui/index.ts'
 import './screens.css'
 
 /** Umiejętności wpisane po przecinku → lista bez pustych i powtórzeń. */
@@ -49,71 +49,104 @@ function ProjectForm({ places }: { places: Place[] }) {
   }
 
   return (
-    <form className="add-form stack" onSubmit={(e) => void submit(e)} noValidate>
-      <fieldset className="plain-fieldset">
-        <legend className="field__label">Kategoria</legend>
-        <div className="cat-picker">
-          {PROJECT_CATEGORIES.map((c) => (
-            <label key={c} className="cat-picker__option">
-              <input type="radio" name="category" value={c} checked={category === c} onChange={() => setCategory(c)} />
-              <ProjectThumb category={c} />
-              <span>{PROJECT_LABEL[c]}</span>
+    <form className="glass-sheet glass-sheet--solo" onSubmit={(e) => void submit(e)} noValidate>
+      <div className="glass-sheet__body">
+        <fieldset className="plain-fieldset">
+          <legend className="field__label">Kategoria</legend>
+          <div className="cat-picker">
+            {PROJECT_CATEGORIES.map((c) => (
+              <label key={c} className="cat-picker__option">
+                <input type="radio" name="category" value={c} checked={category === c} onChange={() => setCategory(c)} />
+                <ProjectThumb category={c} />
+                <span>{PROJECT_LABEL[c]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <hr className="sheet-sep" />
+
+        <div className="composer-title-wrap" data-invalid={errors?.title ? 'true' : undefined}>
+          <div className="composer-title-field">
+            <label htmlFor="proj-title-input" className="visually-hidden">
+              Tytuł projektu (wymagane)
             </label>
-          ))}
+            <input
+              id="proj-title-input"
+              type="text"
+              className="composer-title"
+              placeholder="np. Uchwyt na telefon do roweru"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              aria-invalid={errors?.title ? true : undefined}
+              aria-describedby={errors?.title ? 'proj-title-err' : undefined}
+              required
+            />
+            {errors?.title ? (
+              <p id="proj-title-err" className="field__error" role="alert">
+                <span aria-hidden="true">! </span>
+                {errors.title}
+              </p>
+            ) : null}
+          </div>
         </div>
-      </fieldset>
-      <TextField label="Tytuł projektu" required value={title} onChange={(e) => setTitle(e.target.value)} error={errors?.title} placeholder="np. Uchwyt na telefon do roweru" />
-      <TextAreaField
-        label="Opis"
-        hint="Co już masz i w czym potrzebujesz pomocy. Bez danych kontaktowych."
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        rows={4}
-        maxLength={600}
-      />
-      <TextField
-        label="Kogo szukasz?"
-        hint="Umiejętności rozdziel przecinkami, np. FreeCAD, druk 3D."
-        required
-        value={skills}
-        onChange={(e) => setSkills(e.target.value)}
-        error={errors?.skills}
-      />
-      {lookingFor.length ? (
-        <p className="pcard__skills" aria-label="Podgląd umiejętności">
-          {lookingFor.map((s) => (
-            <span key={s} className="skill">
-              {s}
-            </span>
-          ))}
-        </p>
-      ) : null}
-      <div className="add-form__row add-form__row--2">
-        <SelectField label="Ile osób szukasz" value={spots} onChange={(e) => setSpots(Number(e.target.value))}>
-          {[1, 2, 3, 4].map((n) => (
-            <option key={n} value={n}>
-              {n}
+
+        <TextAreaField
+          label="Opis"
+          hint="Co już masz i w czym potrzebujesz pomocy. Bez danych kontaktowych."
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={3}
+          maxLength={600}
+        />
+        <TextField
+          label="Kogo szukasz?"
+          hint="Umiejętności rozdziel przecinkami, np. FreeCAD, druk 3D."
+          required
+          value={skills}
+          onChange={(e) => setSkills(e.target.value)}
+          error={errors?.skills}
+        />
+        {lookingFor.length ? (
+          <p className="pcard__skills" aria-label="Podgląd umiejętności">
+            {lookingFor.map((s) => (
+              <span key={s} className="skill">
+                {s}
+              </span>
+            ))}
+          </p>
+        ) : null}
+
+        <hr className="sheet-sep" />
+
+        <div className="sheet-list">
+          <SegmentedField
+            label="Ile osób szukasz"
+            value={spots}
+            onChange={setSpots}
+            options={[1, 2, 3, 4].map((n) => ({ value: n, label: String(n) }))}
+          />
+          <SegmentedField
+            label="Czas w tygodniu (szacunek)"
+            value={hours}
+            onChange={setHours}
+            options={[1, 2, 3, 4, 6, 8].map((n) => ({ value: n, label: `${n}h` }))}
+          />
+        </div>
+
+        <SelectField label="Gdzie się spotykacie" hint="Tylko publiczne punkty kampusu." value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+          {places.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
             </option>
           ))}
         </SelectField>
-        <SelectField label="Czas w tygodniu (szacunek)" value={hours} onChange={(e) => setHours(Number(e.target.value))}>
-          {[1, 2, 3, 4, 6, 8].map((n) => (
-            <option key={n} value={n}>
-              ok. {n} h
-            </option>
-          ))}
-        </SelectField>
+
+        {error ? <Notice tone="error">{error}</Notice> : null}
       </div>
-      <SelectField label="Gdzie się spotykacie" hint="Tylko publiczne punkty kampusu." value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
-        {places.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.label}
-          </option>
-        ))}
-      </SelectField>
-      {error ? <Notice tone="error">{error}</Notice> : null}
-      <div>
-        <Button type="submit" disabled={busy}>
+
+      <div className="glass-sheet__footer">
+        <Button type="submit" block disabled={busy}>
           {busy ? 'Dodaję…' : 'Dodaj projekt'}
         </Button>
       </div>

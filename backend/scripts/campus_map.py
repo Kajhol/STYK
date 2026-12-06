@@ -31,15 +31,15 @@ sys.path.insert(0, str(BACKEND))
 from app.campus.routing import (  # noqa: E402
     Obstacle,
     astar,
-    offset_vertices,
     outward_point,
     point_in_polygon,
+    segment_blocked,
     signed_area,
-    visibility_graph,
 )
 
 SOURCE = BACKEND / "data" / "campus" / "campus_nogo.json"
 HEIGHTS = BACKEND / "data" / "campus" / "heights_gugik.json"  # scripts/campus_heights.py (GUGiK LoD1)
+CONTEXT = BACKEND / "data" / "campus" / "campus_context.json"  # scripts/campus_context.py (OSM teren i drogi)
 OUTPUT = BACKEND / "app" / "campus" / "campus_map.json"
 
 # Piksele Miro -> metry (lokalny układ: x na wschód, y na południe), dopasowanie ICP obrysów Igora
@@ -120,9 +120,11 @@ ADDRESSES = {
     "B41": "ul. Pszczyńska 85",
 }
 
-# Obrysy z boardu, których nie traktujemy jak budynek (zgłoszone przez zespół, 5.12.2026).
+# Obrysy z boardu, których nie traktujemy jak budynek kampusu.
 EXCLUDED = {
     "B22": "Na miejscu jest parking, budynku nie ma; da się tamtędy przejść.",
+    "B01": "Poza granicą kampusu Politechniki Śląskiej (na północny wschód od DTŚ 902).",
+    "B14": "Poza granicą kampusu Politechniki Śląskiej.",
 }
 
 # Punkty STYK (id jak w seedzie). Budynki, wejścia i sklepy są prawdziwe; aktywności w akademikach
@@ -232,8 +234,8 @@ def _centroid(poly: list[tuple[float, float]]) -> tuple[float, float]:
     return (sum(x for x, _ in poly) / len(poly), sum(y for _, y in poly) / len(poly))
 
 
-def attach_heights(buildings: list[dict], shift) -> None:
-    """Bryły GUGiK do budynków Igora: każda bryła do budynku, z którym ma największą część wspólną."""
+def attach_heights(buildings: list[dict], shift) -> list[dict]:
+    """Bryły GUGiK do budynków Igora; zwraca nieprzypisane bryły (do uzupełnienia pełnego kampusu)."""
     parts = [
         {"polygon": [shift((x, y)) for x, y in part["footprint"]], "height_m": part["height_m"]}
         for part in json.loads(HEIGHTS.read_text(encoding="utf-8"))["parts"]
@@ -269,6 +271,47 @@ def attach_heights(buildings: list[dict], shift) -> None:
         b["height_m"] = round(sum(w * h for w, h in weights) / total, 1) if total else None
         b["max_height_m"] = max((h for _, h in weights), default=None)
         b["parts"].sort(key=lambda p: (p["polygon"][0][0], p["polygon"][0][1]))
+    return free
+
+
+def _convex_corners(poly: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Tylko wierzchołki wypukłe (wklęsłe nigdy nie leżą na najkrótszej ścieżce widoczności)."""
+    if len(poly) <= 3:
+        return poly
+    cw = signed_area(poly) > 0
+    out = []
+    n = len(poly)
+    for i in range(n):
+        a, b, c = poly[i - 1], poly[i], poly[(i + 1) % n]
+        cross = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+        if (cross > 0.05) if cw else (cross < -0.05):
+            out.append(b)
+    return out or poly
+
+
+def _simplify_ring(poly: list[tuple[float, float]], eps: float) -> list[tuple[float, float]]:
+    """Uproszczenie wielokąta (np. okrągłej Areny) dla szybkiego grafu widoczności."""
+    if len(poly) <= 4:
+        return poly
+
+    def dp(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
+        if len(pts) <= 2:
+            return pts
+        a, b = pts[0], pts[-1]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        l2 = dx * dx + dy * dy
+        best_i, best_d = 0, -1.0
+        for i in range(1, len(pts) - 1):
+            t = max(0.0, min(1.0, ((pts[i][0] - a[0]) * dx + (pts[i][1] - a[1]) * dy) / l2)) if l2 else 0.0
+            d = math.dist(pts[i], (a[0] + t * dx, a[1] + t * dy))
+            if d > best_d:
+                best_i, best_d = i, d
+        if best_d > eps:
+            return dp(pts[: best_i + 1])[:-1] + dp(pts[best_i:])
+        return [a, b]
+
+    res = dp([*poly, poly[0]])[:-1]
+    return res if len(res) >= 3 else poly
 
 
 def r1(p: tuple[float, float]) -> list[float]:
@@ -284,6 +327,158 @@ def fallback_building_point(building: dict, obstacles: list[Obstacle]) -> tuple[
         if not any(point_in_polygon(candidate, o.polygon) for o in obstacles):
             return candidate
     raise AssertionError(f"Brak zewnętrznego punktu dla budynku {building['id']}")
+
+
+def _build_street_graph(
+    ctx: dict, shift, obstacles: list[Obstacle], place_points: list[tuple[float, float]]
+) -> tuple[list[tuple[float, float]], list[list[tuple[int, float]]]]:
+    """Buduje graf pieszy z prawdziwych ulic, chodników i ścieżek OSM (bez odcinków wchodzących w budynki)."""
+    raw_nodes = [shift(tuple(p)) for p in ctx["walk_nodes"]]
+    inside_bldg = [any(point_in_polygon(p, o.polygon) for o in obstacles) for p in raw_nodes]
+
+    # Filtrujemy krawędzie OSM: zostawiamy tylko przejścia poza obrysami 149 budynków.
+    raw_adj: dict[int, list[tuple[int, float]]] = {}
+    valid_edges: list[tuple[int, int]] = []
+    for u, v in ctx["walk_edges"]:
+        if inside_bldg[u] or inside_bldg[v]:
+            continue
+        pu, pv = raw_nodes[u], raw_nodes[v]
+        if segment_blocked(pu, pv, obstacles):
+            continue
+        d = math.dist(pu, pv)
+        raw_adj.setdefault(u, []).append((v, d))
+        raw_adj.setdefault(v, []).append((u, d))
+        valid_edges.append((u, v))
+
+    # Największa spójna składowa sieci chodników i ulic kampusu.
+    visited: set[int] = set()
+    best_comp: set[int] = set()
+    for nid in raw_adj:
+        if nid in visited:
+            continue
+        comp: set[int] = set()
+        stack = [nid]
+        visited.add(nid)
+        while stack:
+            cur = stack.pop()
+            comp.add(cur)
+            for nxt, _ in raw_adj[cur]:
+                if nxt not in visited:
+                    visited.add(nxt)
+                    stack.append(nxt)
+        if len(comp) > len(best_comp):
+            best_comp = comp
+
+    # Węzły 0..len(place_points)-1 to punkty STYK; potem węzły głównej sieci pieszej OSM.
+    nodes: list[tuple[float, float]] = list(place_points)
+    remap: dict[int, int] = {}
+    for nid in sorted(best_comp):
+        remap[nid] = len(nodes)
+        nodes.append(raw_nodes[nid])
+
+    adj: list[list[tuple[int, float]]] = [[] for _ in nodes]
+    main_edges: list[tuple[int, int]] = []
+    for u, v in valid_edges:
+        if u in remap and v in remap:
+            ru, rv = remap[u], remap[v]
+            d = math.dist(nodes[ru], nodes[rv])
+            adj[ru].append((rv, d))
+            adj[rv].append((ru, d))
+            main_edges.append((ru, rv))
+
+    def _project_to_edge(
+        p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]
+    ) -> tuple[float, float]:
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        l2 = dx * dx + dy * dy
+        if l2 == 0:
+            return a
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
+        return (a[0] + t * dx, a[1] + t * dy)
+
+    # Przypinamy każde z 33 wejść do najbliższego niezasłoniętego punktu na chodniku/ulicy OSM.
+    for pidx, pt in enumerate(place_points):
+        cands: list[tuple[float, tuple[float, float], int, int]] = []
+        for ru, rv in main_edges:
+            proj = _project_to_edge(pt, nodes[ru], nodes[rv])
+            cands.append((math.dist(pt, proj), proj, ru, rv))
+        cands.sort(key=lambda item: item[0])
+        attached = False
+        for dist_p, proj, ru, rv in cands[:60]:
+            if any(point_in_polygon(proj, o.polygon) for o in obstacles):
+                continue
+            if segment_blocked(pt, proj, obstacles):
+                continue
+            if math.dist(proj, nodes[ru]) < 0.5:
+                d = math.dist(pt, nodes[ru])
+                adj[pidx].append((ru, d))
+                adj[ru].append((pidx, d))
+            elif math.dist(proj, nodes[rv]) < 0.5:
+                d = math.dist(pt, nodes[rv])
+                adj[pidx].append((rv, d))
+                adj[rv].append((pidx, d))
+            else:
+                if segment_blocked(proj, nodes[ru], obstacles) or segment_blocked(proj, nodes[rv], obstacles):
+                    continue
+                sidx = len(nodes)
+                nodes.append(proj)
+                adj.append([])
+                du = math.dist(proj, nodes[ru])
+                dv = math.dist(proj, nodes[rv])
+                adj[pidx].append((sidx, dist_p))
+                adj[sidx].append((pidx, dist_p))
+                adj[sidx].append((ru, du))
+                adj[ru].append((sidx, du))
+                adj[sidx].append((rv, dv))
+                adj[rv].append((sidx, dv))
+            attached = True
+            break
+        assert attached, f"Nie udało się przypiąć punktu #{pidx} do sieci ulic OSM"
+
+    # Bezpośrednie krótkie połączenia między sąsiednimi wejściami (np. ksero i wydzial w tym samym holu AEiI).
+    for i in range(len(place_points)):
+        for j in range(i + 1, len(place_points)):
+            d = math.dist(place_points[i], place_points[j])
+            if d < 1.0:
+                adj[i].append((j, d))
+                adj[j].append((i, d))
+
+    return nodes, adj
+
+
+def _simplify_path(
+    pts: list[tuple[float, float]], eps: float, obstacles: list[Obstacle]
+) -> list[tuple[float, float]]:
+    """Usuwa prawie współliniowe punkty pośrednie z trasy OSM, pilnując by nie weszła w budynek."""
+    if len(pts) <= 2:
+        return pts
+    out = [pts[0]]
+    i = 0
+    while i < len(pts) - 1:
+        j = len(pts) - 1
+        while j > i + 1:
+            # Sprawdzamy czy wszystkie punkty pośrednie leżą w pasie <= eps od odcinka i..j.
+            a, b = pts[i], pts[j]
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            l2 = dx * dx + dy * dy
+            max_err = 0.0
+            for k in range(i + 1, j):
+                t = (
+                    max(0.0, min(1.0, ((pts[k][0] - a[0]) * dx + (pts[k][1] - a[1]) * dy) / l2))
+                    if l2
+                    else 0.0
+                )
+                err = math.dist(pts[k], (a[0] + t * dx, a[1] + t * dy))
+                if err > max_err:
+                    max_err = err
+                    if max_err > eps:
+                        break
+            if max_err <= eps and not segment_blocked(a, b, obstacles):
+                break
+            j -= 1
+        out.append(pts[j])
+        i = j
+    return out
 
 
 def build() -> dict:
@@ -305,13 +500,17 @@ def build() -> dict:
         for b in raw
         if b["id"] not in EXCLUDED
     ]
-    xs = [x for b in converted for x, _ in b["polygon"]]
-    ys = [y for b in converted for _, y in b["polygon"]]
+    ctx = json.loads(CONTEXT.read_text(encoding="utf-8"))
+    raw_boundary = [tuple(p) for p in ctx["boundary"]]
+    xs = [x for b in converted for x, _ in b["polygon"]] + [x for x, _ in raw_boundary]
+    ys = [y for b in converted for _, y in b["polygon"]] + [y for _, y in raw_boundary]
     ox, oy = min(xs) - MARGIN_M, min(ys) - MARGIN_M
     width, height = max(xs) - ox + MARGIN_M, max(ys) - oy + MARGIN_M
 
     def shift(p: tuple[float, float]) -> tuple[float, float]:
         return (p[0] - ox, p[1] - oy)
+
+    boundary = [shift(p) for p in raw_boundary]
 
     for b in converted:
         b["polygon"] = [shift(p) for p in b["polygon"]]
@@ -319,7 +518,85 @@ def build() -> dict:
         for e in b["entrances"]:
             e["door"] = [shift(p) for p in e["door"]]
             e["point"] = outward_point(tuple(e["door"]), b["polygon"], NODE_OFFSET_M)
-    attach_heights(converted, shift)
+    free_parts = attach_heights(converted, shift)
+
+    # Pełny kampus: dodajemy wszystkie pozostałe bryły GUGiK LoD1 wewnątrz granicy Politechniki (bez nazw).
+    base_buildings = list(converted)
+    base_entrances = [e["point"] for b in base_buildings for e in b["entrances"] if not e["courtyard"]]
+
+    def _dist_edge(pt: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        l2 = dx * dx + dy * dy
+        t = max(0.0, min(1.0, ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / l2)) if l2 else 0.0
+        return math.dist(pt, (a[0] + t * dx, a[1] + t * dy))
+
+    def _near_base_entrance(poly: list[tuple[float, float]]) -> bool:
+        return any(
+            point_in_polygon(pt, poly)
+            or any(_dist_edge(pt, poly[i], poly[(i + 1) % len(poly)]) < 4.0 for i in range(len(poly)))
+            for pt in base_entrances
+        )
+
+    extra_gugik = []
+    for part in free_parts:
+        poly = part["polygon"]
+        c = _centroid(poly)
+        if not point_in_polygon(c, boundary) or abs(signed_area(poly)) < 25.0:
+            continue
+        if any(
+            point_in_polygon(c, b["polygon"]) or overlap_share(poly, b["polygon"]) >= 0.1
+            for b in base_buildings
+        ):
+            continue
+        if _near_base_entrance(poly):
+            continue
+        extra_gugik.append(part)
+    extra_gugik.sort(key=lambda p: (p["polygon"][0][0], p["polygon"][0][1]))
+    for idx, part in enumerate(extra_gugik, start=1):
+        converted.append(
+            {
+                "id": f"G{idx:03d}",
+                "polygon": part["polygon"],
+                "holes": [],
+                "entrances": [],
+                "parts": [part],
+                "height_m": part["height_m"],
+                "max_height_m": part["height_m"],
+                "height_source": "gugik",
+                "context_only": True,
+            }
+        )
+
+    # Uzupełnienie budynkami OSM spoza prostokąta GUGiK (np. Mała Hala Areny), bez zgadywania wysokości.
+    extra_osm = []
+    for raw_poly in ctx.get("osm_buildings", []):
+        poly = [shift(tuple(p)) for p in raw_poly]
+        c = _centroid(poly)
+        if not point_in_polygon(c, boundary) or abs(signed_area(poly)) < 80.0:
+            continue
+        if any(
+            point_in_polygon(c, b["polygon"]) or overlap_share(poly, b["polygon"]) >= 0.1 for b in converted
+        ):
+            continue
+        if _near_base_entrance(poly):
+            continue
+        extra_osm.append(poly)
+    extra_osm.sort(key=lambda p: (p[0][0], p[0][1]))
+    for idx, poly in enumerate(extra_osm, start=1):
+        converted.append(
+            {
+                "id": f"O{idx:03d}",
+                "polygon": poly,
+                "holes": [],
+                "entrances": [],
+                "parts": [],
+                "height_m": None,
+                "max_height_m": None,
+                "height_source": None,
+                "context_only": True,
+            }
+        )
+
     by_id = {b["id"]: b for b in converted}
     # Dziedziniec (``holes``) jest dostępny tylko przez budynek, więc dla tras budynek to pełna przeszkoda.
     obstacles = [Obstacle.of(b["polygon"]) for b in converted]
@@ -368,24 +645,19 @@ def build() -> dict:
             "point": point,
         }
 
-    corners = [
-        p
-        for b in converted
-        for p in offset_vertices(b["polygon"], NODE_OFFSET_M)
-        if 0 <= p[0] <= width
-        and 0 <= p[1] <= height
-        and not any(point_in_polygon(p, o.polygon) for o in obstacles)
-    ]
     place_ids = list(pins)
-    nodes = [pins[pid]["point"] for pid in place_ids] + corners
-    adjacency = visibility_graph(nodes, obstacles)
+    place_points = [pins[pid]["point"] for pid in place_ids]
+    nodes, adjacency = _build_street_graph(ctx, shift, obstacles, place_points)
 
     routes = []
     for i, j in combinations(range(len(place_ids)), 2):
         found = astar(nodes, adjacency, i, j)
         if found is None:  # nieosiągalne = brak krawędzi, nigdy linia prosta
             continue
-        meters, path = found
+        _, path_idx = found
+        raw_path = [nodes[k] for k in path_idx]
+        clean_path = _simplify_path(raw_path, 0.4, obstacles)
+        meters = sum(math.dist(a, b) for a, b in zip(clean_path, clean_path[1:], strict=False))
         meters_rounded = round(meters)
         routes.append(
             {
@@ -393,7 +665,7 @@ def build() -> dict:
                 "to_place_id": place_ids[j],
                 "meters": meters_rounded,
                 "travel_minutes": max(1, round(meters_rounded / WALK_M_PER_MIN)),
-                "path": [r1(nodes[k]) for k in path],
+                "path": [r1(p) for p in clean_path],
             }
         )
 
@@ -410,7 +682,7 @@ def build() -> dict:
                 "Wysokości: GUGiK, Modele 3D budynków LoD1 (BDOT10k, dachy ze skanowania laserowego); "
                 "height_m = dach - grunt, średnia ważona powierzchnią brył."
             ),
-            "routes": "A* na grafie widoczności wokół budynków (scripts/campus_map.py).",
+            "routes": "A* po sieci ulic, chodników i ścieżek OpenStreetMap (scripts/campus_map.py).",
             "estimate": "Minuty to szacunek: długość trasy / 80 m na minutę.",
         },
         "units": "m",
@@ -430,6 +702,19 @@ def build() -> dict:
             "m_per_deg_lon": round(M_PER_DEG_LON, 1),
         },
         "excluded": [{"id": bid, "reason": reason} for bid, reason in EXCLUDED.items()],
+        "terrain": {
+            "boundary": [r1(p) for p in boundary],
+            "parks": [[r1(shift(tuple(p))) for p in poly] for poly in ctx["parks"]],
+            "pitches": [[r1(shift(tuple(p))) for p in poly] for poly in ctx["pitches"]],
+            "water_polys": [[r1(shift(tuple(p))) for p in poly] for poly in ctx["water_polys"]],
+            "water_lines": [[r1(shift(tuple(p))) for p in line] for line in ctx["water_lines"]],
+            "roads_major": [[r1(shift(tuple(p))) for p in line] for line in ctx["roads_major"]],
+            "roads_minor": [[r1(shift(tuple(p))) for p in line] for line in ctx["roads_minor"]],
+            "street_labels": [
+                {"name": lbl["name"], "a": r1(shift(tuple(lbl["a"]))), "b": r1(shift(tuple(lbl["b"])))}
+                for lbl in ctx.get("street_labels", [])
+            ],
+        },
         "buildings": [
             {
                 "id": b["id"],

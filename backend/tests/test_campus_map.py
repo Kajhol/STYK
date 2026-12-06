@@ -12,6 +12,17 @@ from app.campus.routing import point_in_polygon
 from app.db import seed
 
 BUILDINGS = CAMPUS_MAP["buildings"]
+BUILDING_BOXES = [
+    (
+        b["id"],
+        b["polygon"],
+        min(p[0] for p in b["polygon"]),
+        max(p[0] for p in b["polygon"]),
+        min(p[1] for p in b["polygon"]),
+        max(p[1] for p in b["polygon"]),
+    )
+    for b in BUILDINGS
+]
 PLACES = {p["id"]: p for p in CAMPUS_MAP["places"]}
 ROUTES = CAMPUS_MAP["routes"]
 
@@ -40,10 +51,10 @@ def test_every_pair_of_places_has_a_route():
 def test_no_route_goes_through_a_building(route):
     # Niezależne sprawdzenie co 25 cm, a nie ta sama funkcja, która budowała graf.
     inside = [
-        (b["id"], point)
+        (bid, point)
         for point in walk(route["path"])
-        for b in BUILDINGS
-        if point_in_polygon(point, b["polygon"])
+        for bid, poly, x0, x1, y0, y1 in BUILDING_BOXES
+        if x0 <= point[0] <= x1 and y0 <= point[1] <= y1 and point_in_polygon(point, poly)
     ]
     assert inside == []
 
@@ -89,7 +100,7 @@ def test_places_stand_outside_buildings_next_to_their_building():
 def test_parking_from_the_board_is_not_an_obstacle():
     # B22 na boardzie to dziś parking: nie ma go w budynkach, a powód jest jawny w pliku.
     assert "B22" not in {b["id"] for b in BUILDINGS}
-    assert [e["id"] for e in CAMPUS_MAP["excluded"]] == ["B22"]
+    assert "B22" in {e["id"] for e in CAMPUS_MAP["excluded"]}
 
 
 def test_seed_uses_exactly_the_map_points_and_minutes():
@@ -106,7 +117,9 @@ def test_committed_file_is_what_the_script_builds():
 
 def test_map_endpoint_serves_geometry_and_places_match(demo):
     body = demo.get("/api/map").json()
-    assert body["units"] == "m" and len(body["buildings"]) == 40 and len(body["routes"]) == len(ROUTES)
+    assert body["units"] == "m"
+    assert len(body["buildings"]) == len(BUILDINGS) and len(body["routes"]) == len(ROUTES)
+    assert len(body["buildings"]) >= 100 and "terrain" in body
     assert "OpenStreetMap" in body["source"]["calibration"]
     places = {p["id"]: p for p in demo.get("/api/places").json()["places"]}
     assert {pid: (p["x"], p["y"]) for pid, p in places.items()} == {

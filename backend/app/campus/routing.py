@@ -67,9 +67,7 @@ def segment_blocked(a: Point, b: Point, obstacles: Sequence[Obstacle]) -> bool:
     """Czy odcinek a-b wchodzi do wnętrza któregoś budynku."""
     lo_x, hi_x = min(a[0], b[0]), max(a[0], b[0])
     lo_y, hi_y = min(a[1], b[1]), max(a[1], b[1])
-    length = math.dist(a, b)
-    steps = max(1, int(length / _SAMPLE_STEP))
-    samples = [(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps) for i in range(1, steps)]
+    samples: list[Point] | None = None
     for obstacle in obstacles:
         x0, y0, x1, y1 = obstacle.bbox
         if hi_x < x0 or lo_x > x1 or hi_y < y0 or lo_y > y1:
@@ -78,6 +76,12 @@ def segment_blocked(a: Point, b: Point, obstacles: Sequence[Obstacle]) -> bool:
         if any(segments_cross(a, b, p, q) for p, q in zip(poly, [*poly[1:], poly[0]], strict=True)):
             return True
         # Odcinek przez dwa wierzchołki (bez właściwego przecięcia) też może iść środkiem budynku.
+        if samples is None:
+            length = math.dist(a, b)
+            steps = max(1, int(length / _SAMPLE_STEP))
+            samples = [
+                (a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps) for i in range(1, steps)
+            ]
         if any(x0 <= s[0] <= x1 and y0 <= s[1] <= y1 and point_in_polygon(s, poly) for s in samples):
             return True
     return False

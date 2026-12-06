@@ -47,8 +47,8 @@ def test_t01_need_waits_then_plan_published_later_finds_it(demo):
     created = demo.post("/api/plans", json=NEW_PLAN, headers=TOMEK)
     assert created.status_code == 201
     plan = created.json()["plan"]
-    # Akademik -> Ksero (AEiI) -> hol AEiI: 4 + 1 min z mapy kampusu (A* wokół budynków), nie od użytkownika.
-    assert plan["base_end_at"] == "2026-12-06T10:35:00+01:00"
+    # Akademik -> Ksero (AEiI) -> hol AEiI: 6 + 1 min po ulicach z mapy kampusu, nie od użytkownika.
+    assert plan["base_end_at"] == "2026-12-06T10:37:00+01:00"
     assert plan["accept_until"] == "2026-12-06T10:10:00+01:00"  # min(T + ttl 10, start)
 
     matches = demo.get(f"/api/plans/{plan['id']}/matches", headers=TOMEK).json()
@@ -235,8 +235,9 @@ def test_patch_plan_allowed_detours_enables_previously_outside_need(demo):
     at_8 = demo.get("/api/plans/along_01/matches", headers=TOMEK).json()
     parcel_rej = next(r for r in at_8["rejected"] if r["need"]["id"] == "parcel_01")
     assert parcel_rej["code"] == "OVER_BUDGET"
-    # Po zwiększeniu limitu do 15 min paczkomat staje się wykonalną alternatywą (brak PLACE_NOT_ALLOWED).
-    matches = demo.get("/api/plans/along_01/matches?extra_budget_minutes=15", headers=TOMEK).json()
+    # Odbicie po ulicach to 18 min: przy limicie 20 min paczkomat staje się wykonalną alternatywą
+    # (brak PLACE_NOT_ALLOWED).
+    matches = demo.get("/api/plans/along_01/matches?extra_budget_minutes=20", headers=TOMEK).json()
     alt_ids = [opt["need_ids"][0] for opt in matches["alternatives"]]
     assert "parcel_01" in alt_ids
     assert all(r["code"] != "PLACE_NOT_ALLOWED" for r in matches["rejected"])

@@ -156,3 +156,147 @@ export function CheckboxField({
     </div>
   )
 }
+
+/** Wiersz w stylu iOS z etykietą po lewej i szklanym stepperem (− wartość +) po prawej. */
+export function StepperField({
+  label,
+  hint,
+  error,
+  value,
+  onChangeValue,
+  min = 0,
+  max = 999,
+  step = 1,
+  unit,
+}: {
+  label: string
+  hint?: string
+  error?: string
+  value: number
+  onChangeValue: (next: number) => void
+  min?: number
+  max?: number
+  step?: number
+  unit?: string
+}) {
+  const ids = useFieldIds(hint, error)
+  const safe = Number.isFinite(value) ? value : 0
+  const clamp = (n: number) => Math.min(max, Math.max(min, n))
+
+  return (
+    <div className="field field--row" data-invalid={error ? 'true' : undefined}>
+      <div className="field__row-top">
+        <div className="field__row-copy">
+          <label htmlFor={ids.id} className="field__label">
+            {label}
+          </label>
+          {hint ? (
+            <p id={ids.hintId} className="field__hint">
+              {hint}
+            </p>
+          ) : null}
+        </div>
+        <div className="stepper">
+          <button
+            type="button"
+            className="stepper__btn"
+            aria-label="Zmniejsz"
+            disabled={safe <= min}
+            onClick={() => onChangeValue(clamp(safe - step))}
+          >
+            −
+          </button>
+          <span className="stepper__val">
+            <input
+              id={ids.id}
+              type="number"
+              inputMode="numeric"
+              className="stepper__input"
+              min={min}
+              max={max}
+              step={step}
+              value={Number.isFinite(value) ? value : ''}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={ids.describedBy}
+              onChange={(e) => onChangeValue(e.target.valueAsNumber)}
+            />
+            {unit ? <span className="stepper__unit">{unit}</span> : null}
+          </span>
+          <button
+            type="button"
+            className="stepper__btn"
+            aria-label="Zwiększ"
+            disabled={safe >= max}
+            onClick={() => onChangeValue(clamp(safe + step))}
+          >
+            +
+          </button>
+        </div>
+      </div>
+      {error ? (
+        <p id={ids.errorId} className="field__error" role="alert">
+          <span aria-hidden="true">! </span>
+          {error}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+/** Wiersz w stylu iOS z etykietą po lewej i szklanym przełącznikiem segmentowym po prawej. */
+export function SegmentedField<T extends string | number>({
+  label,
+  hint,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  hint?: string
+  value: T
+  options: { value: T; label: string }[]
+  onChange: (next: T) => void
+}) {
+  const id = useId()
+  return (
+    <div className="field field--row">
+      <div className="field__row-top">
+        <div className="field__row-copy">
+          <label htmlFor={id} className="field__label">
+            {label}
+          </label>
+          {hint ? <p className="field__hint">{hint}</p> : null}
+        </div>
+        <select
+          id={id}
+          className="sr-only"
+          tabIndex={-1}
+          value={String(value)}
+          onChange={(e) => {
+            const match = options.find((opt) => String(opt.value) === e.target.value)
+            if (match) onChange(match.value)
+          }}
+        >
+          {options.map((opt) => (
+            <option key={String(opt.value)} value={String(opt.value)}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+        <div className="seg" role="group">
+          {options.map((opt) => (
+            <button
+              key={String(opt.value)}
+              type="button"
+              className="seg__btn"
+              aria-pressed={opt.value === value}
+              onClick={() => onChange(opt.value)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

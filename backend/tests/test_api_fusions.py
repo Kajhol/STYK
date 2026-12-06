@@ -64,7 +64,7 @@ def test_bundle_delta_is_split_so_whole_plan_budget_adds_up(demo):
     assignments = by_need(propose(demo, "along_01", ["print_01", "battery_01", "handover_01"], TOMEK))
     assert sum(a["extra_minutes"] for a in assignments.values()) == 6
     assert assignments["handover_01"]["proposed_start_at"] == at("10:15")  # odbiór w Akademiku
-    assert assignments["handover_01"]["proposed_end_at"] == at("10:29")  # Wydział: trasa 8 + 6 min
+    assert assignments["handover_01"]["proposed_end_at"] == at("10:33")  # Wydział: trasa 12 + 6 min
 
 
 def test_only_host_chooses_and_only_parties_see(demo):

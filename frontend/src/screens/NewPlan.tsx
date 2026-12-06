@@ -10,7 +10,7 @@ import { ModePicker } from '../components/domain/ModePicker.tsx'
 import { CampusMap } from '../components/domain/CampusMap.tsx'
 import { PresetThumb } from '../components/domain/PresetThumb.tsx'
 import { RouteEditor } from '../components/domain/RouteEditor.tsx'
-import { Button, CheckboxField, ErrorState, Icon, LoadingState, Notice, SelectField, Tag, TextField, ToggleChip } from '../components/ui/index.ts'
+import { Button, CheckboxField, ErrorState, Icon, LoadingState, Notice, SegmentedField, SelectField, StepperField, Tag, TextField, ToggleChip } from '../components/ui/index.ts'
 import { MODE_LABEL, MODE_TONE } from '../api/format.ts'
 import './screens.css'
 
@@ -185,206 +185,9 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
   const spot = byId(placeId)
 
   return (
-    <div className="compose">
-      <form className="add-form stack" onSubmit={submit} noValidate>
-        {error ? (
-          <Notice tone="error" title="Nie udało się opublikować planu">
-            {error}
-          </Notice>
-        ) : null}
-        <SelectField
-          label="Gotowa czynność"
-          hint="Podpowie tryb, trasę i to, czym możesz się podzielić."
-          value={presetId}
-          onChange={(e) => applyPreset(e.target.value as PresetId | '')}
-        >
-          <option value="">Bez szablonu</option>
-          {presets.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label}
-            </option>
-          ))}
-        </SelectField>
-        <ModePicker value={mode} onChange={changeMode} />
-        <TextField label="Co robisz?" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} required />
-        {api.suggestOffers ? (
-          <section className="stack" aria-labelledby="hints-title">
-            <h2 id="hints-title" className="visually-hidden">
-              Podpowiedzi zasobów
-            </h2>
-            <div className="actions">
-              <Button variant="secondary" onClick={askForHints} disabled={hints.busy || !title.trim()}>
-                {hints.busy ? 'Szukam…' : 'Co jeszcze mogę zaoferować?'}
-              </Button>
-            </div>
-            {hints.result && hints.result.hints.length === 0 ? (
-              <Notice tone="info" title="Brak nowych podpowiedzi">
-                Twój plan ma już wszystko, co pasuje do opisu.
-              </Notice>
-            ) : null}
-            {hints.result?.hints.map((h) => (
-              <Notice
-                key={h.tag}
-                tone="info"
-                title={`${h.label} (podpowiedź ${hints.result?.source === 'llm' ? 'AI' : 'z reguł'})`}
-                action={
-                  <div className="cluster">
-                    <Button variant="secondary" onClick={() => decideHint(h.tag, true)} aria-label={`Dodaj: ${h.label}`}>
-                      Dodaj
-                    </Button>
-                    <Button variant="ghost" onClick={() => decideHint(h.tag, false)} aria-label={`Pomiń: ${h.label}`}>
-                      Pomiń
-                    </Button>
-                  </div>
-                }
-              >
-                {h.reason}
-              </Notice>
-            ))}
-            {hints.error ? (
-              <Notice tone="warning" title="Asystent nie odpowiedział">
-                {hints.error}
-              </Notice>
-            ) : null}
-          </section>
-        ) : null}
-
-        {mode === 'ALONG' ? (
-          <>
-            <RouteEditor places={places} value={route} onChange={setRoute} error={errors.route} />
-            {detourChoices.length ? (
-              <fieldset className="plain-fieldset">
-                <legend className="field__label">Dopuszczalne odbicia po drodze (opcjonalnie)</legend>
-                <p className="field__hint">Punkty spoza trasy bazowej, na które możesz zajrzeć w limicie czasu.</p>
-                <div className="cluster">
-                  {detourChoices.map((p) => (
-                    <ToggleChip key={p.id} pressed={detours.includes(p.id)} onClick={() => setDetours(toggle(detours, p.id))}>
-                      {p.label}
-                    </ToggleChip>
-                  ))}
-                </div>
-              </fieldset>
-            ) : null}
-          </>
-        ) : (
-          <SelectField label="Miejsce (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
-            {places.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </SelectField>
-        )}
-
-        {offered.length ? (
-          <fieldset className="plain-fieldset" aria-describedby={errors.caps ? 'caps-error' : undefined}>
-            <legend className="field__label">Czym się dzielisz</legend>
-            {offered.map((c) => (
-              <CheckboxField
-                key={c.tag}
-                label={c.label}
-                hint={c.conditions}
-                checked={caps.includes(c.tag)}
-                onChange={() => setCaps(toggle(caps, c.tag))}
-              />
-            ))}
-            {errors.caps ? (
-              <p id="caps-error" className="field__error" role="alert">
-                <span aria-hidden="true">! </span>
-                {errors.caps}
-              </p>
-            ) : null}
-          </fieldset>
-        ) : null}
-
-        <div className="add-form__row">
-          <TextField
-            label="Start za (min)"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={5}
-            value={inMinutes}
-            onChange={(e) => setInMinutes(e.target.valueAsNumber || 0)}
-          />
-          {mode === 'TOGETHER' ? (
-            <TextField
-              label="Ile potrwa Twoja czynność (min)"
-              hint="Kolejne osoby dołączają po jej końcu, jedna po drugiej."
-              type="number"
-              inputMode="numeric"
-              min={DURATION_MIN}
-              max={DURATION_MAX}
-              step={5}
-              value={duration}
-              error={errors.duration}
-              onChange={(e) => setDuration(e.target.valueAsNumber)}
-            />
-          ) : null}
-          <TextField
-            label="Limit dodatkowego czasu"
-            hint="Twardy limit, w minutach."
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={60}
-            value={budget}
-            error={errors.budget}
-            onChange={(e) => setBudget(e.target.valueAsNumber)}
-          />
-          <TextField
-            label="Dołączanie przez (min)"
-            hint="TTL, domyślnie 15."
-            type="number"
-            inputMode="numeric"
-            min={5}
-            max={240}
-            step={5}
-            value={ttl}
-            onChange={(e) => setTtl(e.target.valueAsNumber || 15)}
-          />
-        </div>
-        <div className="add-form__row add-form__row--2">
-          <SelectField label="Ile osób najwyżej" value={maxRequests} onChange={(e) => setMaxRequests(Number(e.target.value))}>
-            {[1, 2, 3, 4].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </SelectField>
-          <TextField
-            label="Limit wydatków przy okazji (zł)"
-            hint="0, jeśli tylko odbierasz opłacone rzeczy."
-            inputMode="decimal"
-            value={maxCostZl}
-            error={errors.maxCost}
-            onChange={(e) => setMaxCostZl(e.target.value)}
-          />
-        </div>
-
-        <fieldset className="plain-fieldset">
-          <legend className="field__label">Warunki</legend>
-          {CONDITIONS.map((c) => (
-            <CheckboxField key={c} label={c} checked={conditions.includes(c)} onChange={() => setConditions(toggle(conditions, c))} />
-          ))}
-        </fieldset>
-
-        <div className="actions">
-          <Button type="submit" disabled={busy}>
-            {busy ? 'Publikuję…' : 'Opublikuj plan'}
-          </Button>
-        </div>
-      </form>
-
-      <aside className="preview" aria-labelledby="preview-title">
-        <h2 id="preview-title" className="preview__label">
-          Podgląd planu
-        </h2>
-        {presetId ? <PresetThumb tag={presetId} mode={mode} size="lg" /> : null}
-        <div className="preview__head">
-          <Tag tone={MODE_TONE[mode]}>{MODE_LABEL[mode]}</Tag>
-          <p className={`preview__title ${title.trim() ? '' : 'preview__title--empty'}`}>{title.trim() || 'Napisz, co i tak robisz'}</p>
-        </div>
+    <div className="composer-stage">
+      {/* Pełnowymiarowe płótno mapy 3D pod pływającym szklanym arkuszem (prawdziwe załamanie szkła jak w Apple Maps) */}
+      <div className="composer-stage__map">
         <CampusMap
           places={places}
           lines={mode === 'ALONG' && routePlaces.length > 1 ? [{ mode: 'ALONG', stops: routePlaces }] : []}
@@ -401,7 +204,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
           }}
           selectHint={
             mode === 'ALONG'
-              ? 'Kliknij budynek na mapie, aby dodać lub usunąć punkt z trasy.'
+              ? 'Kliknij budynek na mapie, aby dodać lub usunąć punkt.'
               : 'Kliknij budynek na mapie, aby wybrać miejsce.'
           }
           summary={
@@ -409,43 +212,257 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
               ? `Podgląd trasy: ${routePlaces.map((p) => p.label).join(', potem ') || 'brak punktów'}.`
               : `Podgląd miejsca: ${spot?.label ?? 'nie wybrano'}.`
           }
-          emptyHint="Dodaj punkty trasy"
+          emptyHint="Kliknij budynki na mapie, aby ułożyć trasę"
+          desktopPanX={17}
         />
-        <dl className="preview__facts">
-          <div>
-            <dt>Start</dt>
-            <dd>za {inMinutes} min</dd>
-          </div>
-          {mode === 'TOGETHER' ? (
-            <div>
-              <dt>Twoja czynność</dt>
-              <dd>{Number.isFinite(duration) ? duration : 0} min</dd>
-            </div>
+        <div className="map-hud" aria-hidden="true">
+          <Tag tone={MODE_TONE[mode]}>{MODE_LABEL[mode]}</Tag>
+          <span>{mode === 'ALONG' ? `${routePlaces.length} pkt` : `${Number.isFinite(duration) ? duration : 0} min`}</span>
+          <span className="map-hud__dot" />
+          <span className="map-hud__delta">+{Number.isFinite(budget) ? budget : 0} min</span>
+          <span className="map-hud__dot" />
+          <span>za {inMinutes} min</span>
+        </div>
+      </div>
+
+      {/* Jeden pływający szklany arkusz iOS Liquid Glass — bez zagnieżdżonych kart i bez nadtytułów */}
+      <form className="glass-sheet" onSubmit={submit} noValidate>
+        <div className="glass-sheet__grabber" aria-hidden="true" />
+        <div className="glass-sheet__body">
+          {error ? (
+            <Notice tone="error" title="Nie udało się opublikować planu">
+              {error}
+            </Notice>
           ) : null}
-          <div>
-            <dt>Limit</dt>
-            <dd>
-              <span className="delta delta--sm">+{Number.isFinite(budget) ? budget : 0} min</span>
-            </dd>
+
+          <div className="preset-rail" role="group" aria-label="Gotowa czynność">
+            <button type="button" className="preset-pill" aria-pressed={presetId === ''} onClick={() => applyPreset('')}>
+              <span className="preset-pill__dot" aria-hidden="true" />
+              <span>Własny</span>
+            </button>
+            {presets.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="preset-pill"
+                aria-pressed={presetId === p.id}
+                onClick={() => applyPreset(p.id)}
+              >
+                <PresetThumb tag={p.id} mode={p.mode} size="sm" />
+                <span>{p.label}</span>
+              </button>
+            ))}
           </div>
-          <div>
-            <dt>Dołączanie</dt>
-            <dd>przez {ttl} min</dd>
-          </div>
-          <div>
-            <dt>Najwyżej</dt>
-            <dd>
-              {maxRequests} {maxRequests === 1 ? 'osoba' : 'osoby'}
-            </dd>
-          </div>
-          {Number(maxCostZl.replace(',', '.')) > 0 ? (
-            <div>
-              <dt>Limit wydatków</dt>
-              <dd>{maxCostZl} zł</dd>
+
+          <div className="composer-title-wrap" data-invalid={errors.title ? 'true' : undefined}>
+            {presetId ? <PresetThumb tag={presetId} mode={mode} size="sm" /> : null}
+            <div className="composer-title-field">
+              <label htmlFor="plan-title-input" className="visually-hidden">
+                Co robisz? (wymagane)
+              </label>
+              <input
+                id="plan-title-input"
+                type="text"
+                className="composer-title"
+                placeholder="Co i tak dziś robisz?"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                aria-invalid={errors.title ? true : undefined}
+                aria-describedby={errors.title ? 'plan-title-err' : undefined}
+                required
+              />
+              {errors.title ? (
+                <p id="plan-title-err" className="field__error" role="alert">
+                  <span aria-hidden="true">! </span>
+                  {errors.title}
+                </p>
+              ) : null}
             </div>
+          </div>
+
+          <ModePicker value={mode} onChange={changeMode} />
+
+          {api.suggestOffers ? (
+            <section className="stack" aria-labelledby="hints-title">
+              <h2 id="hints-title" className="visually-hidden">
+                Podpowiedzi zasobów
+              </h2>
+              <button
+                type="button"
+                className="inline-assist-btn"
+                onClick={askForHints}
+                disabled={hints.busy || !title.trim()}
+              >
+                <Icon name="potential" size={16} />
+                <span>{hints.busy ? 'Szukam pomysłów…' : 'Co jeszcze mogę zaoferować?'}</span>
+              </button>
+              {hints.result && hints.result.hints.length === 0 ? (
+                <Notice tone="info" title="Brak nowych podpowiedzi">
+                  Twój plan ma już wszystko, co pasuje do opisu.
+                </Notice>
+              ) : null}
+              {hints.result?.hints.map((h) => (
+                <Notice
+                  key={h.tag}
+                  tone="info"
+                  title={`${h.label} (podpowiedź ${hints.result?.source === 'llm' ? 'AI' : 'z reguł'})`}
+                  action={
+                    <div className="cluster">
+                      <Button variant="secondary" onClick={() => decideHint(h.tag, true)} aria-label={`Dodaj: ${h.label}`}>
+                        Dodaj
+                      </Button>
+                      <Button variant="ghost" onClick={() => decideHint(h.tag, false)} aria-label={`Pomiń: ${h.label}`}>
+                        Pomiń
+                      </Button>
+                    </div>
+                  }
+                >
+                  {h.reason}
+                </Notice>
+              ))}
+              {hints.error ? (
+                <Notice tone="warning" title="Asystent nie odpowiedział">
+                  {hints.error}
+                </Notice>
+              ) : null}
+            </section>
           ) : null}
-        </dl>
-      </aside>
+
+          <hr className="sheet-sep" />
+
+          {mode === 'ALONG' ? (
+            <>
+              <RouteEditor places={places} value={route} onChange={setRoute} error={errors.route} />
+              {detourChoices.length ? (
+                <fieldset className="plain-fieldset">
+                  <legend className="field__label">Dopuszczalne odbicia po drodze (opcjonalnie)</legend>
+                  <p className="field__hint">Punkty spoza trasy bazowej, na które możesz zajrzeć w limicie czasu.</p>
+                  <div className="cluster">
+                    {detourChoices.map((p) => (
+                      <ToggleChip key={p.id} pressed={detours.includes(p.id)} onClick={() => setDetours(toggle(detours, p.id))}>
+                        {p.label}
+                      </ToggleChip>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : null}
+            </>
+          ) : (
+            <SelectField label="Miejsce (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+              {places.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </SelectField>
+          )}
+
+          {offered.length ? (
+            <>
+              <hr className="sheet-sep" />
+              <fieldset className="plain-fieldset" aria-describedby={errors.caps ? 'caps-error' : undefined}>
+                <legend className="field__label">Czym się dzielisz</legend>
+                <div className="sheet-list">
+                  {offered.map((c) => (
+                    <CheckboxField
+                      key={c.tag}
+                      label={c.label}
+                      hint={c.conditions}
+                      checked={caps.includes(c.tag)}
+                      onChange={() => setCaps(toggle(caps, c.tag))}
+                    />
+                  ))}
+                </div>
+                {errors.caps ? (
+                  <p id="caps-error" className="field__error" role="alert">
+                    <span aria-hidden="true">! </span>
+                    {errors.caps}
+                  </p>
+                ) : null}
+              </fieldset>
+            </>
+          ) : null}
+
+          <hr className="sheet-sep" />
+
+          <div className="sheet-list">
+            <StepperField
+              label="Start za (min)"
+              value={inMinutes}
+              onChangeValue={(v) => setInMinutes(Number.isFinite(v) ? v : 0)}
+              min={0}
+              max={240}
+              step={5}
+              unit="min"
+            />
+            {mode === 'TOGETHER' ? (
+              <StepperField
+                label="Ile potrwa Twoja czynność (min)"
+                hint="Kolejne osoby dołączają po jej końcu."
+                value={duration}
+                onChangeValue={setDuration}
+                min={DURATION_MIN}
+                max={DURATION_MAX}
+                step={5}
+                unit="min"
+                error={errors.duration}
+              />
+            ) : null}
+            <StepperField
+              label="Limit dodatkowego czasu"
+              hint="Twardy limit, w minutach."
+              value={budget}
+              onChangeValue={setBudget}
+              min={0}
+              max={60}
+              step={2}
+              unit="min"
+              error={errors.budget}
+            />
+            <StepperField
+              label="Dołączanie przez (min)"
+              hint="Okno TTL na zgłoszenia."
+              value={ttl}
+              onChangeValue={(v) => setTtl(Number.isFinite(v) ? v : 15)}
+              min={5}
+              max={240}
+              step={5}
+              unit="min"
+            />
+            <SegmentedField
+              label="Ile osób najwyżej"
+              value={maxRequests}
+              onChange={setMaxRequests}
+              options={[1, 2, 3, 4].map((n) => ({ value: n, label: String(n) }))}
+            />
+            <TextField
+              label="Limit wydatków przy okazji (zł)"
+              hint="0, jeśli tylko odbierasz opłacone rzeczy."
+              inputMode="decimal"
+              value={maxCostZl}
+              error={errors.maxCost}
+              onChange={(e) => setMaxCostZl(e.target.value)}
+            />
+          </div>
+
+          <hr className="sheet-sep" />
+
+          <fieldset className="plain-fieldset">
+            <legend className="field__label">Warunki</legend>
+            <div className="sheet-list">
+              {CONDITIONS.map((c) => (
+                <CheckboxField key={c} label={c} checked={conditions.includes(c)} onChange={() => setConditions(toggle(conditions, c))} />
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div className="glass-sheet__footer">
+          <Button type="submit" block disabled={busy}>
+            {busy ? 'Publikuję…' : 'Opublikuj plan'}
+          </Button>
+        </div>
+      </form>
     </div>
   )
 }

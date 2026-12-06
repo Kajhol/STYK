@@ -1,4 +1,23 @@
-import type { CampusBuilding, MapPoint } from '../../api/types.ts'
+import type { CampusBuilding, CampusTerrain, MapPoint } from '../../api/types.ts'
+
+export type ProjectedStreetLabel = {
+  key: string
+  name: string
+  x: number
+  y: number
+  angleDeg: number
+}
+
+export type TerrainPaths = {
+  boundaryD: string
+  parksD: string
+  pitchesD: string
+  waterPolysD: string
+  waterLinesD: string
+  roadsMajorD: string
+  roadsMinorD: string
+  streetLabels: ProjectedStreetLabel[]
+}
 
 export type WallShade = 'light' | 'mid' | 'dark'
 
@@ -171,6 +190,46 @@ export function buildGroundGrid(widthM: number, heightM: number, stepM: number, 
     segs.push(`M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)}`)
   }
   return segs.join(' ')
+}
+
+function polylineToPath(line: MapPoint[], project: (x: number, y: number, z?: number) => MapPoint): string {
+  if (line.length < 2) return ''
+  return line
+    .map(([x, y], i) => {
+      const [sx, sy] = project(x, y, 0)
+      return `${i ? 'L' : 'M'} ${sx.toFixed(1)} ${sy.toFixed(1)}`
+    })
+    .join(' ')
+}
+
+/** Rzutuje warstwy terenu kampusu (parki, boiska, rzeka Kłodnica, ulice, drobne etykiety ulic, granica) na z=0. */
+export function buildTerrainPaths(terrain: CampusTerrain, proj: Projector3D): TerrainPaths {
+  const streetLabels: ProjectedStreetLabel[] = (terrain.streetLabels ?? []).map((lbl, idx) => {
+    const [ax, ay] = proj.project(lbl.a[0], lbl.a[1], 0)
+    const [bx, by] = proj.project(lbl.b[0], lbl.b[1], 0)
+    let angleDeg = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI
+    // Zawsze czytelnie od lewej do prawej (nigdy do góry nogami po obrocie 3D).
+    if (angleDeg > 90) angleDeg -= 180
+    if (angleDeg < -90) angleDeg += 180
+    return {
+      key: `sl-${idx}`,
+      name: lbl.name,
+      x: (ax + bx) / 2,
+      y: (ay + by) / 2,
+      angleDeg,
+    }
+  })
+
+  return {
+    boundaryD: ringToPath(terrain.boundary, proj.project, 0),
+    parksD: terrain.parks.map((r) => ringToPath(r, proj.project, 0)).join(' '),
+    pitchesD: terrain.pitches.map((r) => ringToPath(r, proj.project, 0)).join(' '),
+    waterPolysD: terrain.waterPolys.map((r) => ringToPath(r, proj.project, 0)).join(' '),
+    waterLinesD: terrain.waterLines.map((l) => polylineToPath(l, proj.project)).join(' '),
+    roadsMajorD: terrain.roadsMajor.map((l) => polylineToPath(l, proj.project)).join(' '),
+    roadsMinorD: terrain.roadsMinor.map((l) => polylineToPath(l, proj.project)).join(' '),
+    streetLabels,
+  }
 }
 
 function ringToPath(ring: MapPoint[], project: (x: number, y: number, z?: number) => MapPoint, z: number): string {

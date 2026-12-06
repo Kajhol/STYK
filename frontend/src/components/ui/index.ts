@@ -1,5 +1,5 @@
 export { Button, ButtonLink } from './Button.tsx'
-export { TextField, TextAreaField, SelectField, CheckboxField } from './Field.tsx'
+export { TextField, TextAreaField, SelectField, CheckboxField, StepperField, SegmentedField } from './Field.tsx'
 export { Card, CardLink } from './Card.tsx'
 export { Tag, ToggleChip } from './Chip.tsx'
 export { Notice } from './Notice.tsx'

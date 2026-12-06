@@ -343,7 +343,7 @@
   font-size: var(--t-sm);
 }
 
-/* ===== Wybór trybu: każda opcja ze swoją linią ===== */
+/* ===== Wybór trybu: kompaktowy szklany przełącznik segmentowy iOS ===== */
 .mode-picker {
   border: 0;
   margin: 0;
@@ -351,41 +351,54 @@
   min-width: 0;
 }
 .mode-picker legend {
-  padding: 0;
-  margin-bottom: var(--s-2);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 .mode-picker__options {
   display: grid;
-  gap: var(--s-2);
-}
-@media (min-width: 480px) {
-  .mode-picker__options {
-    grid-template-columns: 1fr 1fr;
-  }
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 13px;
+  background: rgb(15 26 28 / 0.065);
+  box-shadow: inset 0 1px 2px rgb(15 26 28 / 0.08);
 }
 .mode-option {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--s-3);
-  min-height: 64px;
-  padding: var(--s-3) var(--s-4);
-  border: var(--stroke) solid var(--rule);
-  border-radius: var(--r-lg);
-  background: var(--paper);
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   cursor: pointer;
+  transition:
+    background-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 100ms var(--ease);
 }
 .mode-option[data-checked] {
-  border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
+  background: var(--paper);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 3px 10px -4px rgb(15 26 28 / 0.22);
 }
 .mode-option:has(:focus-visible) {
-  outline: 3px solid var(--ink);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .mode-option:hover {
-    border-color: var(--ink);
+  .mode-option:not([data-checked]):hover {
+    background: rgb(255 255 255 / 0.45);
   }
+}
+.mode-option:active {
+  transform: scale(0.98);
 }
 .mode-option__input {
   position: absolute;
@@ -394,9 +407,15 @@
 }
 .mode-option__line {
   flex: none;
-  width: 28px;
-  height: 6px;
-  border-radius: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  opacity: 0.4;
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+.mode-option[data-checked] .mode-option__line {
+  opacity: 1;
+  transform: scale(1.1);
 }
 .mode-option__line--along {
   background: var(--along);
@@ -406,13 +425,19 @@
 }
 .mode-option__text {
   display: grid;
+  gap: 1px;
+  min-width: 0;
 }
 .mode-option__title {
-  font: 600 var(--t-md) / 1.3 var(--font-sign);
+  font: 650 0.8125rem / 1.15 var(--font-text);
 }
 .mode-option__hint {
-  font-size: var(--t-sm);
+  font-size: 0.69rem;
   color: var(--muted);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ===== Licznik TTL ===== */

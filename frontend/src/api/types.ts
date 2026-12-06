@@ -320,11 +320,23 @@ export type CampusBuilding = {
   heightSource?: string | null
   parts?: BuildingPart[]
 }
+export type StreetLabel = { name: string; a: MapPoint; b: MapPoint }
+export type CampusTerrain = {
+  boundary: MapPoint[]
+  parks: MapPoint[][]
+  pitches: MapPoint[][]
+  waterPolys: MapPoint[][]
+  waterLines: MapPoint[][]
+  roadsMajor: MapPoint[][]
+  roadsMinor: MapPoint[][]
+  streetLabels?: StreetLabel[]
+}
 export type CampusMapData = {
   width: number
   height: number
   /** Atrybucje źródeł (OSM, GUGiK itd.) do pokazania pod mapą. */
   attribution: string
+  terrain?: CampusTerrain
   buildings: CampusBuilding[]
   places: { id: string; label: string; point: MapPoint; buildingId: string | null }[]
   routes: { from: string; to: string; minutes: number; path: MapPoint[] }[]
