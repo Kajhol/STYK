@@ -176,6 +176,12 @@
 .page-head .cluster {
   justify-content: center;
 }
+/* Neutralna tabliczka na ciemnym pasie: jasne szkło, żeby nie znikała na tle aury (kontrast AA) */
+.page-head .chip--neutral {
+  background: rgb(255 255 255 / 0.9);
+  color: var(--ink);
+  border-color: rgb(255 255 255 / 0.6);
+}
 .page-head .ttl {
   justify-self: center;
 }
@@ -2115,4 +2121,173 @@ kbd {
 }
 .quick-needs__chip:active {
   transform: scale(0.97);
+}
+
+/* ===== iOS inset grouped: jedna szklana grupa z wierszami (Radar) ===== */
+.glass-group {
+  position: relative;
+  z-index: 2;
+  gap: 0;
+  padding: 4px 0 6px;
+  border-radius: 22px;
+  background: var(--glass-sheet);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  backdrop-filter: blur(28px) saturate(200%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    var(--glass-sheet-shadow);
+  overflow: hidden;
+}
+/* Pierwsza grupa nachodzi na łuk nagłówka jak arkusz Composera */
+.page--radar-index:has(> .glass-group) > .page-head {
+  padding-bottom: var(--s-8);
+}
+.page--radar-index > .page-head + .glass-group {
+  margin-top: calc(-1 * var(--s-8));
+}
+.section.glass-group + .section.glass-group {
+  padding-top: 4px;
+  border-top: 0;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    var(--glass-sheet-shadow);
+}
+.glass-group > .glass-group__title {
+  padding: 14px 18px 6px;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+.rlist--grouped {
+  gap: 0;
+}
+@media (min-width: 1000px) {
+  .rlist--grouped {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.rlist--grouped > li {
+  position: relative;
+}
+/* Linia podziału zaczyna się za miniaturą, jak w Ustawieniach iOS */
+.rlist--grouped > li + li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(18px + 56px + var(--s-4));
+  right: 18px;
+  height: 1px;
+  background: var(--glass-hairline);
+}
+.rlist--grouped .rcard {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.rlist--grouped .thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+}
+.rlist--grouped .rcard__go {
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  color: var(--muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rlist--grouped .rcard:hover {
+    background: rgb(15 26 28 / 0.035);
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+  .rlist--grouped .rcard:hover .rcard__go {
+    background: var(--glass-ink);
+    color: var(--on-color);
+  }
+}
+.rlist--grouped .rcard:active {
+  transform: none;
+  background: rgb(15 26 28 / 0.06);
+}
+.rlist--grouped .rcard:focus-visible {
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+
+/* ===== Szczegóły jako szklane arkusze (projekt) ===== */
+.detail--sheet .sheet-card {
+  gap: 14px;
+  padding: 18px 20px 20px;
+  background: var(--glass-sheet);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  backdrop-filter: blur(28px) saturate(200%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    var(--glass-sheet-shadow);
+}
+.sheet-card h2 {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+.sheet-card .prose {
+  font-size: var(--t-sm);
+  line-height: 1.55;
+}
+.sheet-group {
+  display: grid;
+  gap: 6px;
+}
+.sheet-group__label {
+  font: 600 var(--t-xs) / 1.3 var(--font-text);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.sheet-card .btn--block {
+  min-height: 44px;
+  border-radius: 13px;
+  font-size: 0.9rem;
+}
+.sheet-card__note {
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--muted);
+}
+/* Fakty jako wiersze listy iOS we wnęce: ikona, etykieta, wartość po prawej */
+.ios-rows {
+  display: grid;
+  margin: 0;
+  padding: 2px 14px;
+  border-radius: 14px;
+  background: var(--glass-well);
+}
+.ios-rows__row {
+  display: grid;
+  grid-template-columns: 18px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding-block: 8px;
+}
+.ios-rows__row + .ios-rows__row {
+  border-top: 1px solid var(--glass-hairline);
+}
+.ios-rows__row svg {
+  color: var(--muted);
+}
+.ios-rows__row dt {
+  font-size: var(--t-sm);
+  color: var(--ink);
+}
+.ios-rows__row dd {
+  margin: 0;
+  text-align: right;
+  font: 600 var(--t-sm) / 1.35 var(--font-sign);
 }

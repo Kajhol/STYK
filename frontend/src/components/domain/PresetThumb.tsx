@@ -1,17 +1,27 @@
 import type { Mode, PresetId } from '../../api/types.ts'
+import { Icon } from '../ui/index.ts'
 import { PRESET_IMAGE, presetImage } from './presetArt.ts'
 import './PresetThumb.css'
 
 /**
  * Mały kafel czynności: odcień trybu i zdjęcie przedmiotu. Zdjęcie tylko wtedy, gdy czynność ma znany preset;
- * potrzeba bez pasującego planu dostaje neutralny znak (nie zgadujemy zdjęcia).
+ * plan bez presetu dostaje znak swojego trybu (trasa albo dwa koła), a potrzeba bez pasującego planu neutralny
+ * przerywany krąg (nie zgadujemy zdjęcia).
  */
 export function PresetThumb({ tag, mode, size = 'md' }: { tag?: string; mode?: Mode; size?: 'sm' | 'md' | 'lg' }) {
   const src = presetImage(tag)
   const tone = mode ? `thumb--${mode.toLowerCase()}` : 'thumb--need'
   return (
     <span className={`thumb thumb--${size} ${tone} ${src ? `tint--${tag}` : ''}`} aria-hidden="true">
-      {src ? <img src={src} alt="" className="thumb__img" decoding="async" /> : <span className={mode ? 'thumb__line' : 'thumb__ring'} />}
+      {src ? (
+        <img src={src} alt="" className="thumb__img" decoding="async" />
+      ) : mode ? (
+        <span className="thumb__mark">
+          <Icon name={mode === 'ALONG' ? 'route' : 'match'} size={24} />
+        </span>
+      ) : (
+        <span className="thumb__ring" />
+      )}
     </span>
   )
 }

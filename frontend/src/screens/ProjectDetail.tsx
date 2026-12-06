@@ -169,37 +169,47 @@ export function ProjectDetail() {
               Autor: <PersonName name={v.project.ownerName} affiliation={v.project.ownerAffiliation} />
               {owner ? ' (Ty)' : ''}
             </p>
+            <p className="muted">
+              {v.project.place.label} · ok. {v.project.weeklyHours} h tygodniowo · wolne miejsca:{' '}
+              {Math.max(0, v.project.spots - v.project.members.length)} z {v.project.spots}
+            </p>
           </header>
           {created ? <Notice tone="success" title="Projekt dodany">Osoby z kampusu zobaczą go w zakładce Projekty.</Notice> : null}
 
-          <div className="detail">
-            <Card className="stack">
+          <div className="detail detail--sheet">
+            <Card className="stack sheet-card">
               <h2>O projekcie</h2>
               <p className="prose">{v.project.description}</p>
-              <h3>Kogo szukamy</h3>
-              <p className="pcard__skills">
-                {v.project.lookingFor.map((s) => (
-                  <span key={s} className="skill">
-                    {s}
-                  </span>
-                ))}
-              </p>
-              <dl className="facts">
-                <div>
+              <div className="sheet-group">
+                <h3 className="sheet-group__label">Kogo szukamy</h3>
+                <p className="pcard__skills">
+                  {v.project.lookingFor.map((s) => (
+                    <span key={s} className="skill">
+                      {s}
+                    </span>
+                  ))}
+                </p>
+              </div>
+              <dl className="ios-rows">
+                <div className="ios-rows__row">
+                  <Icon name="user" size={18} />
                   <dt>Wolne miejsca</dt>
                   <dd>
                     {Math.max(0, v.project.spots - v.project.members.length)} z {v.project.spots}
                   </dd>
                 </div>
-                <div>
+                <div className="ios-rows__row">
+                  <Icon name="clock" size={18} />
                   <dt>Czas</dt>
                   <dd>ok. {v.project.weeklyHours} h tygodniowo (szacunek autora)</dd>
                 </div>
-                <div>
+                <div className="ios-rows__row">
+                  <Icon name="place" size={18} />
                   <dt>Spotkania</dt>
                   <dd>{v.project.place.label}</dd>
                 </div>
-                <div>
+                <div className="ios-rows__row">
+                  <Icon name="match" size={18} />
                   <dt>W zespole</dt>
                   <dd>{v.project.members.length ? v.project.members.map((m) => m.name).join(', ') : `${v.project.ownerName}, szuka: ${peopleCount(v.project.spots)}`}</dd>
                 </div>
@@ -207,7 +217,7 @@ export function ProjectDetail() {
             </Card>
 
             <aside className="stack detail__aside" aria-label={owner ? 'Zgłoszenia' : 'Dołączanie'}>
-              <Card className="stack">
+              <Card className="stack sheet-card">
                 <h2>{owner ? 'Zgłoszenia' : 'Chcesz dołączyć?'}</h2>
                 <div aria-live="polite">{error ? <Notice tone="error">{error}</Notice> : null}</div>
                 {owner ? (
@@ -220,7 +230,7 @@ export function ProjectDetail() {
                     onWithdraw={(rid) => void run(() => api.withdrawRequest(userId, rid))}
                   />
                 )}
-                <p className="muted">Nikt nie musi nikogo przyjmować ani się tłumaczyć. Spotkania tylko w publicznych miejscach.</p>
+                <p className="sheet-card__note">Nikt nie musi nikogo przyjmować ani się tłumaczyć. Spotkania tylko w publicznych miejscach.</p>
               </Card>
             </aside>
           </div>

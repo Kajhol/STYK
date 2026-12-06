@@ -134,9 +134,11 @@ export function Radar() {
         </EmptyState>
       ) : null}
       {home.status === 'success' && plans.length > 0 ? (
-        <section className="section" aria-labelledby="r-plans">
-          <h2 id="r-plans">Twoje plany</h2>
-          <ul role="list" className="rlist">
+        <section className="section glass-group" aria-labelledby="r-plans">
+          <h2 id="r-plans" className="glass-group__title">
+            Twoje plany
+          </h2>
+          <ul role="list" className="rlist rlist--grouped">
             {plans.map((p) => (
               <li key={p.id}>
                 <PlanCard p={p} m={planMatch(p.id)} />
@@ -146,9 +148,11 @@ export function Radar() {
         </section>
       ) : null}
       {home.status === 'success' && home.data.myNeeds.length > 0 ? (
-        <section className="section" aria-labelledby="r-needs">
-          <h2 id="r-needs">Twoje potrzeby</h2>
-          <ul role="list" className="rlist">
+        <section className="section glass-group" aria-labelledby="r-needs">
+          <h2 id="r-needs" className="glass-group__title">
+            Twoje potrzeby
+          </h2>
+          <ul role="list" className="rlist rlist--grouped">
             {home.data.myNeeds.map((n) => (
               <li key={n.id}>
                 <NeedCard n={n} m={needMatch(n.id)} />
