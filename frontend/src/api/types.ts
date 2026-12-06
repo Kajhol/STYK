@@ -155,6 +155,20 @@ export type Habit =
   | { kind: 'need'; count: number; need: Need }
   | { kind: 'plan'; count: number; plan: { title: string; actionTag: string; presetId: string | null } }
 
+/**
+ * Fuzja zainteresowań (GET /ai/interest-fusions): para z jawnej tabeli (np. fotografia + natura), którą silnik uznał
+ * za wykonalną. Nic nie tworzy: propozycja i zgoda obu stron idą zwykłą fuzją Together.
+ */
+export type InterestFusion = {
+  title: string
+  reason: string
+  interests: [string, string]
+  /** host: Twój plan pasuje do czyjejś potrzeby; guest: Twoja potrzeba pasuje do czyjegoś planu. */
+  role: 'host' | 'guest'
+  plan: Plan
+  need: Need
+}
+
 export type NearMiss = { need: Need; missingTags: string[]; similarTags: string[]; reasons: string[] }
 
 /** Krok trasy (Along) albo okno na osi czasu (Together). */

@@ -7,6 +7,7 @@ import type {
   FollowUpConsent,
   FollowUpSuggestion,
   Habit,
+  InterestFusion,
   Home,
   NearMiss,
   Need,
@@ -89,6 +90,8 @@ export interface StykApi {
   listNearMisses?(userId: string, planId: string): Promise<NearMiss[]>
   /** GET /ai/habits — skróty „jak ostatnio” z własnej historii (≥3 podobne wpisy w 7 dni). */
   listHabits?(userId: string): Promise<Habit[]>
+  /** GET /ai/interest-fusions — fuzje zainteresowań aktora z jawnej tabeli par; zgoda obu stron jak w każdej fuzji. */
+  listInterestFusions?(userId: string): Promise<InterestFusion[]>
   /** GET /plans/{id}/matches — opcjonalnie inny budżet (podgląd) i wybór potrzeb gospodarza. */
   getPlanMatches(planId: string, opts?: { budgetMinutes?: number; needIds?: string[]; userId?: string }): Promise<PlanMatches>
   /** GET /needs/{id}/matches */

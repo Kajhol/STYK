@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useApi } from '../api/ApiContext.tsx'
 import { MODE_HINT, MODE_LABEL, MODE_TONE, time } from '../api/format.ts'
-import type { Assignment, Habit, Home, MatchOption, Need, Plan, Preset } from '../api/types.ts'
+import type { Assignment, Habit, Home, InterestFusion, MatchOption, Need, Plan, Preset } from '../api/types.ts'
 import { useAsync, type AsyncState } from '../api/useAsync.ts'
 import { useSession } from '../app/session.tsx'
 import { usePageTitle } from '../app/usePageTitle.ts'
@@ -234,6 +234,51 @@ function PresetRail({ presets }: { presets: AsyncState<Preset[]> & { reload: () 
 }
 
 /**
+ * Fuzje zainteresowań: dwa różne zainteresowania, jedna wspólna aktywność (np. fotografia + natura).
+ * Lista z GET /ai/interest-fusions (jawna tabela par, wykonalność liczy silnik). Kafel prowadzi do zwykłego
+ * przepływu: gospodarz proponuje fuzję w Radarze planu, potrzebujący widzi dopasowanie swojej potrzeby.
+ */
+function InterestShelf({ load }: { load: (userId: string) => Promise<InterestFusion[]> }) {
+  const { userId } = useSession()
+  const res = useAsync(() => load(userId), `interests-${userId}`)
+  if (res.status !== 'success' || res.data.length === 0) return null
+  return (
+    <TileShelf
+      title="Fuzje zainteresowań"
+      count={res.data.length}
+      lead="Dwa różne zainteresowania, jedna wspólna aktywność. Miejsce i czas sprawdził silnik; obie osoby muszą się zgodzić."
+    >
+      {res.data.map((f) => {
+        const host = f.role === 'host'
+        return (
+          <li key={`${f.plan.id}-${f.need.id}`}>
+            <ActivityTile
+              to={host ? `/radar/plan/${f.plan.id}` : `/radar/potrzeba/${f.need.id}`}
+              mode={f.plan.mode}
+              tag={f.plan.actionTag}
+              badge={<Tag tone="blue">{host ? 'Twój plan' : 'Twoja potrzeba'}</Tag>}
+              at={f.plan.startAt}
+              title={f.title}
+              route={f.plan.places.map((pl) => shortPlace(pl.label))}
+            >
+              {host ? (
+                <>
+                  Ty: „{f.plan.title}”, {f.need.requesterName}: „{f.need.title}”
+                </>
+              ) : (
+                <>
+                  {f.plan.hostName}: „{f.plan.title}”, Ty: „{f.need.title}”
+                </>
+              )}
+            </ActivityTile>
+          </li>
+        )
+      })}
+    </TileShelf>
+  )
+}
+
+/**
  * Skróty z nawyków (rada mentora): „znowu wydruk?”, gdy w 7 dni były ≥3 podobne wpisy.
  * Liczy backend z własnej historii osoby; kliknięcie tylko otwiera formularz wypełniony jak ostatnio.
  */
@@ -352,6 +397,8 @@ export function Start() {
       </section>
 
       {api.listHabits ? <HabitShortcuts load={api.listHabits} /> : null}
+
+      {api.listInterestFusions ? <InterestShelf load={api.listInterestFusions} /> : null}
 
       {home.status === 'success' && home.data.assignmentsToDecide.length > 0 ? (
         <TileShelf
