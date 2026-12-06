@@ -2398,20 +2398,27 @@ kbd {
 
 .suggest {
   display: grid;
-  gap: var(--s-5);
+  gap: var(--s-4);
+}
+.suggest > .thumb--lg {
+  width: 120px;
+  height: 120px;
+  aspect-ratio: 1;
+  max-height: none;
+  border-radius: 22px;
 }
 @media (min-width: 900px) {
   .suggest {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-columns: 160px minmax(0, 1fr);
     align-items: start;
   }
   .suggest > .thumb--lg {
-    max-height: none;
-    aspect-ratio: 4 / 3.4;
+    width: 160px;
+    height: 160px;
   }
 }
 .suggest__body h3 {
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   letter-spacing: -0.02em;
 }
 
@@ -2519,4 +2526,33 @@ kbd {
   margin: 0;
   text-align: right;
   font-size: var(--t-sm);
+}
+.suggest__body {
+  gap: var(--s-2);
+}
+.suggest__more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 650 var(--t-sm) / 1.2 var(--font-sign);
+  color: var(--along-ink);
+  cursor: pointer;
+}
+.suggest__more[open] > summary {
+  margin-bottom: var(--s-2);
+}
+
+/* Telefon: decyzja w fuzji (zgody i przyciski) przed mapą i faktami, nie półtora ekranu niżej */
+@media (max-width: 1023px) {
+  .detail--decide > .detail__aside {
+    order: -1;
+  }
+}
+/* Telefon: w Composerze link powrotu i tytuł nie mogą na siebie nachodzić */
+@media (max-width: 767px) {
+  .page:has(.composer-stage) > .back-link + .page-head,
+  .page:has(.glass-sheet--solo) > .back-link + .page-head {
+    margin-top: 0;
+    padding-top: var(--s-2);
+  }
 }
