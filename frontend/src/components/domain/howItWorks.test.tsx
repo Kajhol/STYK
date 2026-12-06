@@ -8,15 +8,15 @@ describe('Jak działa STYK (podpowiedź na Starcie)', () => {
 
   it('pokazuje trzy kroki i zakładki, chowa się po „Rozumiem” i wraca z pigułki', async () => {
     renderApp('/', createFixtureApi({ delayMs: 0 }), 'u-tomek')
-    expect(await screen.findByRole('heading', { name: 'Jak działa STYK' })).toBeInTheDocument()
-    expect(screen.getByText('Silnik łączy potrzeby')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Powtórka: prywatna zgoda/ })).toHaveAttribute('href', '/powtorka')
+    expect(await screen.findByRole('heading', { name: /Idziesz i tak/ })).toBeInTheDocument()
+    expect(screen.getByText('Zabierasz coś po drodze')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Powtórka.*chcę jeszcze raz/ })).toHaveAttribute('href', '/powtorka')
 
     fireEvent.click(screen.getByRole('button', { name: 'Rozumiem' }))
-    expect(screen.queryByRole('heading', { name: 'Jak działa STYK' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /Idziesz i tak/ })).not.toBeInTheDocument()
     expect(window.localStorage.getItem('styk-how-it-works')).toBe('hidden')
 
     fireEvent.click(screen.getByRole('button', { name: /Jak działa STYK\?/ }))
-    expect(screen.getByRole('heading', { name: 'Jak działa STYK' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Idziesz i tak/ })).toBeInTheDocument()
   })
 })
