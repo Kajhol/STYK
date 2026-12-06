@@ -128,46 +128,51 @@ function needRow(n: Need, m?: NeedMatch) {
 /** Co narysować na schemacie: Twoje trasy, miejsca „Razem”, potrzeby i propozycje do decyzji. */
 type NeedMatch = { plan: Plan; option: MatchOption }
 
-function mapOf(h: Home, matched: Map<string, NeedMatch>) {
+/** Jedna pozycja „Dziś” do pokazania na mapie: plan albo potrzeba (z dopasowanym planem, jeśli jest). */
+type MapItem = { id: string; at: string; title: string; plan?: Plan; need?: Need; match?: NeedMatch }
+
+function mapItems(h: Home, matched: Map<string, NeedMatch>): MapItem[] {
+  return [
+    ...h.myPlans.map((p) => ({ id: `p-${p.id}`, at: p.startAt, title: p.title, plan: p })),
+    ...h.myNeeds.map((n) => ({ id: `n-${n.id}`, at: n.deadlineAt, title: n.title, need: n, match: matched.get(n.id) })),
+  ].sort((x, y) => x.at.localeCompare(y.at))
+}
+
+/** „jutro ” dla pozycji z następnego dnia (sama godzina myliłaby kolejność). */
+function dayPrefix(iso: string): string {
+  const d = new Date(iso)
+  const now = new Date()
+  const days = Math.round(
+    (new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) /
+      86_400_000,
+  )
+  return days === 1 ? 'jutro ' : ''
+}
+
+/** Mapa pokazuje jedną pozycję naraz: wszystkie trasy dnia razem dają nieczytelną plątaninę. */
+function mapOf(item: MapItem | undefined) {
   const lines: MapLine[] = []
   const markers: MapMarker[] = []
-  for (const p of h.myPlans) {
+  if (!item) return { lines, markers, summary: 'Schemat kampusu: na dziś nic nie jest zaznaczone.' }
+  if (item.plan) {
+    const p = item.plan
     if (p.mode === 'ALONG') lines.push({ mode: 'ALONG', stops: p.places })
     for (const pl of p.places) markers.push({ place: pl, kind: p.mode === 'ALONG' ? 'stop' : 'together' })
+    const where = p.places.map((pl) => pl.label).join(', potem ')
+    return { lines, markers, summary: `Na mapie: plan „${p.title}”, ${time(p.startAt)}: ${where}.` }
   }
-  for (const a of h.assignmentsToDecide) {
-    if (a.plan.mode === 'ALONG') {
-      lines.push({ mode: 'ALONG', stops: a.plan.places })
-      for (const pl of a.plan.places) markers.push({ place: pl, kind: 'stop' })
-    } else {
-      for (const pl of a.plan.places) markers.push({ place: pl, kind: 'together' })
-    }
-    const at = a.need.handoverPlace ?? a.need.servicePlace
-    if (at) markers.push({ place: at, kind: 'extra' })
+  const n = item.need!
+  const m = item.match
+  const at = n.handoverPlace ?? n.servicePlace
+  if (m && m.plan.mode === 'ALONG') {
+    lines.push({ mode: 'ALONG', stops: m.option.schedule.map((s) => s.place) })
+    for (const s of m.option.schedule) markers.push({ place: s.place, kind: s.kind === 'EXTRA' ? 'extra' : 'stop' })
+  } else if (m) {
+    for (const pl of m.plan.places) markers.push({ place: pl, kind: 'together' })
   }
-  for (const n of h.myNeeds) {
-    const at = n.handoverPlace ?? n.servicePlace
-    const m = matched.get(n.id)
-    if (m && m.plan.mode === 'ALONG') {
-      lines.push({ mode: 'ALONG', stops: m.option.schedule.map((s) => s.place) })
-      for (const s of m.option.schedule) markers.push({ place: s.place, kind: s.kind === 'EXTRA' ? 'extra' : 'stop' })
-    } else if (m) {
-      for (const pl of m.plan.places) markers.push({ place: pl, kind: 'together' })
-    }
-    if (at) markers.push({ place: at, kind: m ? 'extra' : 'need' })
-  }
-  const routes = lines.length
-  const together = markers.filter((m) => m.kind === 'together').length
-  const needs = h.myNeeds.length
-  const parts = [
-    routes ? `${routes} ${routes === 1 ? 'trasa' : 'trasy'} po drodze` : null,
-    together ? `${together} ${together === 1 ? 'miejsce' : 'miejsca'} wspólnej czynności` : null,
-    needs ? `${needs} ${needs === 1 ? 'potrzeba czeka' : 'potrzeby czekają'}` : null,
-  ].filter(Boolean)
-  const summary = parts.length
-    ? `Schemat kampusu na dziś: ${parts.join(', ')}. Szczegóły na liście „Dziś”.`
-    : 'Schemat kampusu: na dziś nic nie jest zaznaczone.'
-  return { lines, markers, summary }
+  if (at) markers.push({ place: at, kind: m ? 'extra' : 'need' })
+  const how = m ? `pasuje plan „${m.plan.title}” (${m.plan.hostName})` : 'czeka na pasujący plan'
+  return { lines, markers, summary: `Na mapie: potrzeba „${n.title}” do ${time(n.deadlineAt)}, ${how}.` }
 }
 
 /** Rząd kafli czynności: jak półka w aplikacji z filmami, przewijany palcem, kółkiem, klawiaturą (Tab) lub strzałkami. */
@@ -284,6 +289,9 @@ export function Start() {
   }
   const count = home.status === 'success' ? home.data.myPlans.length + home.data.myNeeds.length + home.data.assignmentsToDecide.length : 0
   const ownCount = home.status === 'success' ? home.data.myPlans.length + home.data.myNeeds.length : 0
+  const items = home.status === 'success' ? mapItems(home.data, matched) : []
+  const [shownId, setShownId] = useState<string>()
+  const shown = items.find((it) => it.id === shownId) ?? items[0]
 
   return (
     <div className="page start">
@@ -361,8 +369,7 @@ export function Start() {
 
       {home.status === 'success' && ownCount > 0 ? (
         <TileShelf title="Dziś" count={ownCount}>
-          {home.data.myPlans.map(planRow)}
-          {home.data.myNeeds.map((n) => needRow(n, matched.get(n.id)))}
+          {items.map((it) => (it.plan ? planRow(it.plan) : needRow(it.need!, it.match)))}
         </TileShelf>
       ) : null}
 
@@ -393,7 +400,27 @@ export function Start() {
         <div className="start__map">
           {home.status === 'success' && places.status === 'success' ? (
             <>
-              <CampusMap places={places.data} {...mapOf(home.data, matched)} emptyHint="Tu pojawi się Twoja trasa." />
+              {items.length > 1 ? (
+                <div className="map-pick" role="group" aria-label="Co pokazać na mapie">
+                  {items.map((it) => (
+                    <button
+                      key={it.id}
+                      type="button"
+                      className="map-pick__chip"
+                      aria-pressed={it.id === shown?.id}
+                      onClick={() => setShownId(it.id)}
+                    >
+                      <span className="map-pick__time">
+                        {it.need ? 'do ' : ''}
+                        {dayPrefix(it.at)}
+                        {time(it.at)}
+                      </span>{' '}
+                      {it.title}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              <CampusMap places={places.data} {...mapOf(shown)} emptyHint="Tu pojawi się Twoja trasa." />
               <MapLegend
                 items={[
                   { kind: 'along', label: 'Po drodze' },
