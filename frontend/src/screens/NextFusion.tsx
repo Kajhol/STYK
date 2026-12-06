@@ -21,7 +21,7 @@ const plusMinutes = (iso: string, mins: number) => new Date(new Date(iso).getTim
  * Sugestia pochodzi wyłącznie z GET /follow-ups i pojawia się tylko przy obustronnym opt-in i realnym dopasowaniu.
  */
 export function NextFusion() {
-  usePageTitle('Powtórka')
+  usePageTitle('Jeszcze raz')
   const api = useApi()
   const { userId } = useSession()
   const [tick, setTick] = useState(0)
@@ -39,8 +39,8 @@ export function NextFusion() {
       setFeedback({
         tone: 'info',
         text: nextValue
-          ? 'Zapisano prywatną zgodę. Druga osoba nie zobaczy tego wyboru.'
-          : 'Zgoda została wycofana. Możesz ją ponownie zaznaczyć w dowolnej chwili.',
+          ? `Zapisane. ${c.otherName} nie widzi tego wyboru.`
+          : 'Odznaczone. Zmienisz zdanie, to zaznacz znowu.',
       })
       setTick((t) => t + 1)
     } catch (err) {
@@ -53,19 +53,19 @@ export function NextFusion() {
   return (
     <div className="page">
       <header className="page-head">
-        <h1>Powtórka</h1>
+        <h1>Jeszcze raz</h1>
         <p className="page-head__lead">
-          Po wykonanej pomocy możesz prywatnie zaznaczyć, że chętnie spotkasz się ponownie. Druga osoba nie zobaczy Twojej decyzji.
+          Dobrze się Wam razem spędzało czas? Zaznacz to po cichu. Jeśli druga osoba też zaznaczy, podsuniemy Wam kolejną okazję.
         </p>
       </header>
 
       <section className="section" aria-labelledby="suggest-title" aria-live="polite">
         <h2 id="suggest-title">Kolejna okazja</h2>
-        {suggestions.status === 'loading' ? <LoadingState label="Sprawdzam zgodne okazje…" lines={2} /> : null}
+        {suggestions.status === 'loading' ? <LoadingState label="Szukam kolejnej okazji…" lines={2} /> : null}
         {suggestions.status === 'error' ? <ErrorState onRetry={suggestions.reload}>{suggestions.error.message}</ErrorState> : null}
         {suggestions.status === 'success' && suggestions.data.length === 0 ? (
-          <EmptyState title="Na razie brak sugestii" level={3} compact>
-            Sugestia pojawi się tylko wtedy, gdy obie osoby się zgodzą i znajdzie się realna, zgodna okazja. Pomoc pozostaje dostępna niezależnie od tego wyboru.
+          <EmptyState title="Na razie nic" level={3} compact>
+            Pojawi się tutaj, gdy oboje zaznaczycie „chętnie znowu” i znajdzie się coś, co Wam pasuje.
           </EmptyState>
         ) : null}
         {suggestions.status === 'success'
@@ -78,7 +78,7 @@ export function NextFusion() {
                   <div className="cluster">
                     {s.rolesSwapped ? (
                       <Tag tone="green">
-                        <Icon name="swap" size={14} /> Role Switch
+                        <Icon name="swap" size={14} /> Tym razem odwrotnie
                       </Tag>
                     ) : null}
                     <Tag tone={MODE_TONE[s.plan.mode]}>{MODE_LABEL[s.plan.mode]}</Tag>
@@ -88,8 +88,8 @@ export function NextFusion() {
                   </h3>
                   <p>{s.explanation}</p>
                   <p className="muted">
-                    {range(s.plan.startAt, s.plan.baseEndAt)}, {s.plan.places[0].label}. Dodatkowo{' '}
-                    <span className="delta delta--sm">+{minutes(s.option.deltaMinutes)}</span> (szacunek)
+                    {range(s.plan.startAt, s.plan.baseEndAt)}, {s.plan.places[0].label}. {isNewHost ? 'Dołożysz' : `${s.plan.hostName} dołoży`} ok.{' '}
+                    <span className="delta delta--sm">+{minutes(s.option.deltaMinutes)}</span>
                   </p>
                   <details className="suggest__more">
                     <summary>{s.plan.mode === 'ALONG' ? 'Pokaż trasę' : 'Pokaż plan czasu'}</summary>
@@ -105,15 +105,15 @@ export function NextFusion() {
                   <div className="actions">
                     {isNewHost ? (
                       <ButtonLink to={`/radar/plan/${s.plan.id}`} variant="secondary" className="btn--glass-pill">
-                        Otwórz plan w Radarze
+                        Zobacz w Moich sprawach
                       </ButtonLink>
                     ) : (
                       <ButtonLink to={`/radar/potrzeba/${s.need.id}`} variant="secondary" className="btn--glass-pill">
-                        Zobacz dopasowanie potrzeby
+                        Zobacz w Moich sprawach
                       </ButtonLink>
                     )}
                   </div>
-                  <p className="muted">To dobrowolna okazja do kontaktu, nie obowiązek. Odmowa lub wycofanie zgody nie ma żadnych konsekwencji.</p>
+                  <p className="muted">Jak zawsze: dzieje się dopiero, gdy oboje klikniecie „tak”.</p>
                   </div>
                 </Card>
               )
@@ -125,15 +125,15 @@ export function NextFusion() {
       {consents.status === 'loading' ? <LoadingState lines={2} /> : null}
       {consents.status === 'error' ? <ErrorState onRetry={consents.reload}>{consents.error.message}</ErrorState> : null}
       {consents.status === 'success' && consents.data.length === 0 ? (
-        <EmptyState title="Brak wykonanych fuzji" level={3} art={<PresetPair a="szycie" b="gotowanie" />}>
-          Zgoda na kolejny kontakt pojawia się dopiero po tym, jak obie strony potwierdzą wykonanie.
+        <EmptyState title="Na razie pusto" level={3} art={<PresetPair a="zakupy" b="nauka" />}>
+          Tu pojawią się osoby, z którymi coś razem ogarnęliście, gdy oboje potwierdzicie, że się udało.
         </EmptyState>
       ) : null}
       {consents.status === 'success' && consents.data.length > 0 ? (
         <TileShelf
           title="Z kim chętnie ponownie?"
           count={consents.data.length}
-          lead="Twoje zgody są prywatne: druga osoba ich nie widzi, a cofnąć możesz je w każdej chwili."
+          lead="Zaznaczasz po cichu: druga osoba tego nie widzi."
         >
           {consents.data.map((c) => {
             const src = presetImage(c.assignment.plan.actionTag)
@@ -153,7 +153,7 @@ export function NextFusion() {
                   </div>
                   <div className="ctile__switch">
                     <CheckboxField
-                      label={`Chętnie spotkam się ponownie z: ${c.otherName}`}
+                      label={`Chętnie znowu z: ${c.otherName}`}
                       checked={c.myOptIn}
                       disabled={saving === c.assignment.id}
                       onChange={() => void toggle(c)}

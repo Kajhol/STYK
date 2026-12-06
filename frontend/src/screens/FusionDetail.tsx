@@ -48,12 +48,12 @@ function FusionMap({ a, places }: { a: Assignment; places: Place[] }) {
           ...a.plan.places.map((p) => ({ place: p, kind: along ? ('stop' as const) : ('together' as const) })),
           ...points.map((p) => ({ place: p, kind: 'extra' as const })),
         ]}
-        summary={`Schemat: ${along ? `trasa ${a.plan.places.map((p) => p.label).join(', potem ')}` : `miejsce ${a.plan.places[0]?.label}`}${points.length ? `, punkty tej potrzeby: ${points.map((p) => p.label).join(', ')}` : ''}.`}
+        summary={`Schemat: ${along ? `trasa ${a.plan.places.map((p) => p.label).join(', potem ')}` : `miejsce ${a.plan.places[0]?.label}`}${points.length ? `, punkty tej prośby: ${points.map((p) => p.label).join(', ')}` : ''}.`}
       />
       <MapLegend
         items={[
-          along ? { kind: 'along', label: 'Trasa gospodarza' } : { kind: 'together', label: 'Miejsce wspólnej czynności' },
-          { kind: 'extra', label: 'Punkt tej potrzeby' },
+          along ? { kind: 'along', label: `Trasa: ${a.plan.hostName}` } : { kind: 'together', label: 'Gdzie się spotykacie' },
+          { kind: 'extra', label: 'Punkt tej prośby' },
         ]}
       />
     </div>
@@ -83,8 +83,8 @@ function CompletedFollowUp({ assignmentId, otherName }: { assignmentId: string; 
       setNote({
         tone: 'info',
         text: nextValue
-          ? 'Zapisano prywatną zgodę. Druga osoba nie zobaczy tego wyboru.'
-          : 'Zgoda została wycofana.',
+          ? `Zapisane. ${otherName} nie widzi tego wyboru.`
+          : 'Odznaczone.',
       })
       setTick((t) => t + 1)
     } catch (err) {
@@ -98,8 +98,8 @@ function CompletedFollowUp({ assignmentId, otherName }: { assignmentId: string; 
     <div className="stack">
       {current ? (
         <CheckboxField
-          label={`Chętnie spotkam się ponownie z: ${otherName}`}
-          hint="Wybór prywatny: druga strona zobaczy okazję tylko przy wzajemnej zgodzie i pasującym planie."
+          label={`Chętnie znowu z: ${otherName}`}
+          hint="Zaznaczasz po cichu. Kolejną okazję zobaczycie, gdy oboje zaznaczycie."
           checked={current.myOptIn}
           disabled={saving}
           onChange={() => void onToggle()}
@@ -107,12 +107,12 @@ function CompletedFollowUp({ assignmentId, otherName }: { assignmentId: string; 
       ) : null}
       {note ? <Notice tone={note.tone}>{note.text}</Notice> : null}
       {match ? (
-        <Notice tone="success" title={match.rolesSwapped ? 'Nowa okazja: Role Switch' : 'Nowa okazja do kolejnej fuzji'}>
+        <Notice tone="success" title={match.rolesSwapped ? 'Nowa okazja: tym razem odwrotnie' : 'Nowa okazja na jeszcze raz'}>
           {match.explanation}
         </Notice>
       ) : null}
       <ButtonLink to="/powtorka" variant="secondary" className="btn--glass-pill">
-        Przejdź do powtórki
+        Przejdź do „Jeszcze raz”
       </ButtonLink>
     </div>
   )
@@ -227,7 +227,7 @@ export function FusionDetail() {
               ) : null}
               <dl className="facts">
                 <div>
-                  <dt>Gospodarz</dt>
+                  <dt>Pomaga</dt>
                   <dd className="person">
                     <PersonAvatar name={a.plan.hostName} />
                     <span>
@@ -237,7 +237,7 @@ export function FusionDetail() {
                   </dd>
                 </div>
                 <div>
-                  <dt>Potrzebuje</dt>
+                  <dt>Prosi</dt>
                   <dd className="person">
                     <PersonAvatar name={a.need.requesterName} />
                     <span>
@@ -258,17 +258,17 @@ export function FusionDetail() {
                   </dd>
                 </div>
                 <div>
-                  <dt>Dodatkowy czas gospodarza</dt>
-                  <dd>{minutes(a.extraMinutes)} (szacunek)</dd>
+                  <dt>{host ? 'Ile dołożysz' : `Ile dołoży ${a.plan.hostName}`}</dt>
+                  <dd>{minutes(a.extraMinutes)} (szacunkowo)</dd>
                 </div>
                 <div>
                   <dt>Koszt</dt>
-                  <dd>{a.estimatedCostGrosz ? money(a.estimatedCostGrosz) : 'Bez wydatków gospodarza'}</dd>
+                  <dd>{a.estimatedCostGrosz ? money(a.estimatedCostGrosz) : 'Bez zakupów'}</dd>
                 </div>
               </dl>
               {a.plan.conditions.length ? (
                 <>
-                  <h3>Warunki</h3>
+                  <h3>Zasady</h3>
                   <ul className="bullets">
                     {a.plan.conditions.map((c) => (
                       <li key={c}>{c}</li>
@@ -280,7 +280,7 @@ export function FusionDetail() {
 
             <aside className="stack detail__aside" aria-label="Zgody i działania">
               <Card className="stack sheet-card">
-                <h2>Zgody</h2>
+                <h2>Kto już kliknął „tak”</h2>
                 <ul role="list" className="decisions">
                   <li className="decisions__item" data-decision={a.hostDecision}>
                     <Icon name={DECISION_ICON[a.hostDecision]} size={16} />
@@ -297,26 +297,26 @@ export function FusionDetail() {
                 </ul>
 
                 {isPendingStatus ? (
-                  <Notice tone="info" title="Bez rezerwacji do czasu obu zgód">
-                    Jednostronna zgoda niczego nie rezerwuje. Czas i potrzeba zostaną zarezerwowane dopiero po zgodzie obu stron.
+                  <Notice tone="info" title="Rezerwujemy po dwóch „tak”">
+                    Dopóki obie osoby nie klikną „tak”, nic nie jest zarezerwowane.
                   </Notice>
                 ) : null}
 
                 {a.status === 'CONFIRMED' || a.status === 'COMPLETED' ? (
                   <div className="stack">
-                    <h3>Potwierdzenie wykonania</h3>
+                    <h3>Czy się udało?</h3>
                     <ul role="list" className="decisions">
                       <li className="decisions__item">
                         <Icon name={a.hostConfirmedAt ? 'check' : 'hourglass'} size={16} />
                         <span>
-                          <strong>{a.plan.hostName}</strong>: {a.hostConfirmedAt ? 'potwierdzono wykonanie' : 'czeka na potwierdzenie'}
+                          <strong>{a.plan.hostName}</strong>: {a.hostConfirmedAt ? 'potwierdza, że się udało' : 'czeka na potwierdzenie'}
                         </span>
                       </li>
                       <li className="decisions__item">
                         <Icon name={a.requesterConfirmedAt ? 'check' : 'hourglass'} size={16} />
                         <span>
                           <strong>{a.need.requesterName}</strong>:{' '}
-                          {a.requesterConfirmedAt ? 'potwierdzono wykonanie' : 'czeka na potwierdzenie'}
+                          {a.requesterConfirmedAt ? 'potwierdza, że się udało' : 'czeka na potwierdzenie'}
                         </span>
                       </li>
                     </ul>
@@ -331,7 +331,7 @@ export function FusionDetail() {
                       action={
                         msg.refreshable ? (
                           <Button variant="secondary" onClick={refresh}>
-                            Odśwież stan
+                            Odśwież
                           </Button>
                         ) : undefined
                       }
@@ -343,7 +343,7 @@ export function FusionDetail() {
 
                 {!party ? (
                   <div className="stack">
-                    <p className="muted">Ta fuzja nie dotyczy aktywnego konta demo.</p>
+                    <p className="muted">To nie dotyczy wybranego konta demo.</p>
                     <div className="actions">
                       <Button variant="secondary" className="btn--glass-pill" onClick={() => setUserId(a.plan.hostId)}>
                         Przełącz na: {a.plan.hostName}
@@ -362,8 +362,8 @@ export function FusionDetail() {
                       onClick={() =>
                         void run('Akceptacja', () => api.decide(userId, a.id, 'accept', a.version), (x) =>
                           x.status === 'CONFIRMED'
-                            ? 'Obie strony się zgodziły. Fuzja potwierdzona, czas i potrzeba zarezerwowane.'
-                            : 'Twoja zgoda zapisana. Czekamy na drugą stronę.',
+                            ? 'Oboje powiedzieliście „tak”. Wszystko zarezerwowane.'
+                            : 'Twoje „tak” zapisane. Czekamy na drugą osobę.',
                         )
                       }
                     >
@@ -374,7 +374,7 @@ export function FusionDetail() {
                       className="btn--danger-soft"
                       disabled={busy}
                       onClick={() =>
-                        void run('Odmowa', () => api.decide(userId, a.id, 'decline', a.version), () => 'Odmowa zapisana. Bez konsekwencji.')
+                        void run('Odmowa', () => api.decide(userId, a.id, 'decline', a.version), () => 'Zapisane: tym razem nie.')
                       }
                     >
                       Nie tym razem
@@ -385,7 +385,7 @@ export function FusionDetail() {
                 {party && isPendingStatus && myDecision === 'ACCEPTED' ? (
                   <div className="stack">
                     <p className="muted">
-                      Twoja zgoda jest zapisana. Czekamy na odpowiedź: <strong>{host ? a.need.requesterName : a.plan.hostName}</strong>.
+                      Twoje „tak” zapisane. Czekamy na: <strong>{host ? a.need.requesterName : a.plan.hostName}</strong>.
                     </p>
                     <div className="actions">
                       <Button
@@ -396,7 +396,7 @@ export function FusionDetail() {
                           void run(
                             'Anulowanie',
                             () => api.decide(userId, a.id, 'cancel', a.version),
-                            () => 'Propozycja anulowana. Potrzeba wraca do puli.',
+                            () => 'Anulowane. Prośba wraca do puli.',
                           )
                         }
                       >
@@ -413,24 +413,24 @@ export function FusionDetail() {
                         disabled={busy}
                         onClick={() =>
                           void run('Potwierdzenie', () => api.complete(userId, a.id), (x) =>
-                            x.status === 'COMPLETED' ? 'Obie strony potwierdziły wykonanie.' : 'Zapisane. Czekamy na potwierdzenie drugiej strony.',
+                            x.status === 'COMPLETED' ? 'Oboje potwierdziliście, że się udało.' : 'Zapisane. Czekamy na drugą osobę.',
                           )
                         }
                       >
-                        Potwierdzam wykonanie
+                        Udało się
                       </Button>
                     ) : (
-                      <p className="muted">Potwierdzone przez Ciebie. Czekamy na drugą stronę.</p>
+                      <p className="muted">Potwierdzone. Czekamy na drugą osobę.</p>
                     )}
                     <Button
                       variant="ghost"
                       className="btn--danger-soft"
                       disabled={busy}
                       onClick={() =>
-                        void run('Anulowanie', () => api.decide(userId, a.id, 'cancel', a.version), () => 'Fuzja anulowana. Potrzeba wraca do puli.')
+                        void run('Anulowanie', () => api.decide(userId, a.id, 'cancel', a.version), () => 'Anulowane. Prośba wraca do puli.')
                       }
                     >
-                      Anuluj fuzję
+                      Anuluj
                     </Button>
                   </div>
                 ) : null}
@@ -438,7 +438,6 @@ export function FusionDetail() {
                 {party && a.status === 'COMPLETED' ? (
                   <CompletedFollowUp assignmentId={a.id} otherName={host ? a.need.requesterName : a.plan.hostName} />
                 ) : null}
-                <p className="muted">Odmowa i anulowanie nie mają konsekwencji. Nie ma długu przysługi.</p>
               </Card>
             </aside>
           </div>

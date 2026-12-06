@@ -22,7 +22,7 @@ const REQUEST_LABEL: Record<JoinRequest['status'], string> = {
 /** Autor: zgłoszenia do projektu, decyzja przy każdym osobno. */
 function Requests({ v, busy, onDecide }: { v: ProjectView; busy: boolean; onDecide: (id: string, action: 'accept' | 'decline') => void }) {
   const full = v.project.members.length >= v.project.spots
-  if (!v.requests.length) return <p className="muted">Na razie nikt się nie zgłosił. Projekt jest widoczny dla osób z kampusu.</p>
+  if (!v.requests.length) return <p className="muted">Na razie nikt się nie zgłosił. Projekt widzą wszyscy z kampusu.</p>
   return (
     <ul role="list" className="requests">
       {v.requests.map((r) => (
@@ -65,15 +65,15 @@ function Join({ v, busy, onJoin, onWithdraw }: { v: ProjectView; busy: boolean; 
   const r = v.myRequest
   if (r?.status === 'ACCEPTED')
     return (
-      <Notice tone="success" title="Jesteś w projekcie">
-        Umówcie się w publicznym punkcie: {v.project.place.label}. Nie podawaj w aplikacji haseł ani danych prywatnych.
+      <Notice tone="success" title="Jesteś w ekipie!">
+        Umówcie się w publicznym punkcie: {v.project.place.label}. Hasła i prywatne dane zostaw dla siebie.
       </Notice>
     )
   if (r?.status === 'PENDING')
     return (
       <div className="stack">
         <Notice tone="info" title="Zgłoszenie wysłane">
-          {v.project.ownerName} zobaczy je i zdecyduje. Odmowa nie ma żadnych konsekwencji.
+          {v.project.ownerName} zobaczy je tutaj. Odpowiedź pojawi się na tej stronie.
         </Notice>
         <Button variant="ghost" className="btn--danger-soft" disabled={busy} onClick={() => onWithdraw(r.id)}>
           Wycofaj zgłoszenie
@@ -89,7 +89,7 @@ function Join({ v, busy, onJoin, onWithdraw }: { v: ProjectView; busy: boolean; 
         onJoin(msg, skills)
       }}
     >
-      {r?.status === 'DECLINED' ? <p className="muted">Poprzednie zgłoszenie nie zostało przyjęte. Możesz zgłosić się ponownie.</p> : null}
+      {r?.status === 'DECLINED' ? <p className="muted">Tym razem się nie udało, ale możesz zgłosić się jeszcze raz.</p> : null}
       <fieldset className="plain-fieldset">
         <legend className="field__label">Co możesz wnieść?</legend>
         <div className="sheet-list">
@@ -103,7 +103,7 @@ function Join({ v, busy, onJoin, onWithdraw }: { v: ProjectView; busy: boolean; 
           ))}
         </div>
       </fieldset>
-      <TextAreaField label="Kilka słów od Ciebie (opcjonalnie)" hint="Bez danych kontaktowych i haseł." value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} maxLength={280} />
+      <TextAreaField label="Kilka słów od Ciebie (opcjonalnie)" hint="Np. w czym masz doświadczenie. Bez numeru telefonu i haseł." value={msg} onChange={(e) => setMsg(e.target.value)} rows={3} maxLength={280} />
       <Button type="submit" disabled={busy} block>
         {busy ? 'Wysyłam…' : 'Zgłoś się do projektu'}
       </Button>
@@ -232,7 +232,7 @@ export function ProjectDetail() {
                     onWithdraw={(rid) => void run(() => api.withdrawRequest(userId, rid))}
                   />
                 )}
-                <p className="sheet-card__note">Nikt nie musi nikogo przyjmować ani się tłumaczyć. Spotkania tylko w publicznych miejscach.</p>
+                <p className="sheet-card__note">Spotkania tylko w publicznych miejscach kampusu.</p>
               </Card>
             </aside>
           </div>

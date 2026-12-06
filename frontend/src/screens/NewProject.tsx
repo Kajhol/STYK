@@ -127,7 +127,7 @@ function ProjectForm({ places }: { places: Place[] }) {
             options={[1, 2, 3, 4].map((n) => ({ value: n, label: String(n) }))}
           />
           <SegmentedField
-            label="Czas w tygodniu (szacunek)"
+            label="Ile godzin w tygodniu (mniej więcej)"
             value={hours}
             onChange={setHours}
             options={[1, 2, 3, 4, 6, 8].map((n) => ({ value: n, label: `${n}h` }))}
@@ -165,7 +165,7 @@ export function NewProject() {
       </Link>
       <header className="page-head">
         <h1>Szukasz ludzi do projektu?</h1>
-        <p className="page-head__lead">Opisz, co robisz i jakich umiejętności brakuje. Zgłoszenia zobaczysz tylko Ty i sam zdecydujesz, kogo przyjąć.</p>
+        <p className="page-head__lead">Opisz, co robisz i kogo Ci brakuje. Zgłoszenia widzisz tylko Ty i to Ty wybierasz ekipę.</p>
       </header>
       {places.status === 'loading' ? <LoadingState /> : null}
       {places.status === 'error' ? <ErrorState onRetry={places.reload}>{places.error.message}</ErrorState> : null}

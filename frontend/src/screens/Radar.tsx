@@ -12,32 +12,37 @@ import { ButtonLink, EmptyState, ErrorState, Icon, LoadingState, Tag } from '../
 import { PersonName } from '../components/domain/Polsl.tsx'
 import './screens.css'
 
-function plansCount(n: number) {
-  if (n === 1) return '1 plan'
+/** „2–4” w polskim wymaga liczby mnogiej czasownika: pasują 3 prośby, ale pasuje 5 próśb. */
+function few(n: number) {
   const last = n % 10
   const lastTwo = n % 100
-  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? `${n} plany` : `${n} planów`
+  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)
 }
 
-/** Odpowiedź silnika w jednym zdaniu: najlepsza paczka i dodatkowy czas. */
+function peopleCount(n: number) {
+  return few(n) ? `${n} osoby` : `${n} osób`
+}
+
+/** Odpowiedź silnika w jednym zdaniu: ile próśb pasuje i ile minut to kosztuje. */
 function PlanAnswer({ m }: { m?: PlanMatches }) {
-  if (!m) return <span className="rcard__answer rcard__answer--wait">Liczę dopasowania…</span>
-  if (!m.best) return <span className="rcard__answer rcard__answer--none">Na razie żadna potrzeba nie pasuje</span>
+  if (!m) return <span className="rcard__answer rcard__answer--wait">Sprawdzam, kto pasuje…</span>
+  if (!m.best) return <span className="rcard__answer rcard__answer--none">Na razie nikt nie pasuje</span>
   return (
     <span className="rcard__answer">
-      <strong>{needsCount(m.best.needs.length)}</strong> w paczce, <span className="delta delta--sm">+{m.best.deltaMinutes} min</span> przy limicie{' '}
-      {m.budgetMinutes} min
+      {few(m.best.needs.length) ? 'Pasują' : 'Pasuje'} <strong>{needsCount(m.best.needs.length)}</strong>, dołożysz <span className="delta delta--sm">+{m.best.deltaMinutes} min</span> z{' '}
+      {m.budgetMinutes} min zapasu
     </span>
   )
 }
 
 function NeedAnswer({ m }: { m?: NeedMatches }) {
-  if (!m) return <span className="rcard__answer rcard__answer--wait">Liczę dopasowania…</span>
-  if (m.plans.length === 0) return <span className="rcard__answer rcard__answer--none">Czeka na pasujący plan</span>
+  if (!m) return <span className="rcard__answer rcard__answer--wait">Sprawdzam, kto pasuje…</span>
+  if (m.plans.length === 0) return <span className="rcard__answer rcard__answer--none">Na razie nikt nie pasuje</span>
   const best = [...m.plans].sort((a, b) => a.option.deltaMinutes - b.option.deltaMinutes)[0]
   return (
     <span className="rcard__answer">
-      Pasuje <strong>{plansCount(m.plans.length)}</strong>, najbliżej: <PersonName name={best.plan.hostName} affiliation={best.plan.hostAffiliation} />, „{best.plan.title}”
+      {m.plans.length === 1 ? 'Może pomóc' : `${few(m.plans.length) ? 'Mogą' : 'Może'} pomóc ${peopleCount(m.plans.length)}, najszybciej`}{' '}
+      <PersonName strong name={best.plan.hostName} affiliation={best.plan.hostAffiliation} />: „{best.plan.title}”
     </span>
   )
 }
@@ -67,20 +72,20 @@ function NeedCard({ n, m }: { n: Need; m?: NeedMatches }) {
       to={`/radar/potrzeba/${n.id}`}
       mode={best?.mode}
       tag={best?.actionTag}
-      badge={<Tag tone={n.status === 'RESERVED' ? 'green' : 'neutral'}>{n.status === 'RESERVED' ? 'Zarezerwowana' : 'Twoja potrzeba'}</Tag>}
+      badge={<Tag tone={n.status === 'RESERVED' ? 'green' : 'neutral'}>{n.status === 'RESERVED' ? 'Ktoś to bierze' : 'Twoja prośba'}</Tag>}
       at={n.deadlineAt}
       atPrefix="do"
       title={n.title}
       route={[...new Set(where)]}
     >
-      {n.status === 'RESERVED' ? <span className="rcard__answer">Szczegóły w zakładce Fuzje.</span> : <NeedAnswer m={m} />}
+      {n.status === 'RESERVED' ? <span className="rcard__answer">Szczegóły w Fuzjach.</span> : <NeedAnswer m={m} />}
     </ActivityTile>
   )
 }
 
 /** Radar: Twoje plany i potrzeby z odpowiedzią silnika od razu na karcie. */
 export function Radar() {
-  usePageTitle('Radar')
+  usePageTitle('Moje sprawy')
   const api = useApi()
   const { userId } = useSession()
   const home = useAsync(() => api.getHome(userId), `home-${userId}`)
@@ -96,15 +101,15 @@ export function Radar() {
   return (
     <div className="page page--radar-index">
       <header className="page-head">
-        <h1>Radar</h1>
-        <p className="page-head__lead">Co silnik znalazł dla Twoich planów i potrzeb. Otwórz kartę, żeby zobaczyć trasę, czas i wybrać.</p>
+        <h1>Moje sprawy</h1>
+        <p className="page-head__lead">Wszystko, co wrzucasz, w jednym miejscu. Na każdej karcie od razu widać, kto pasuje.</p>
         {hasItems ? (
           <div className="radar-hero-actions">
             <ButtonLink to="/plan/nowy" className="btn--glass-dark-solid">
-              <Icon name="plus" size={15} /> Dodaj plan
+              <Icon name="plus" size={15} /> Dodaj, co robisz
             </ButtonLink>
             <ButtonLink to="/potrzeba/nowa" variant="secondary" className="btn--glass-dark">
-              <Icon name="need" size={15} /> Dodaj potrzebę
+              <Icon name="need" size={15} /> Poproś o coś
             </ButtonLink>
           </div>
         ) : null}
@@ -113,22 +118,22 @@ export function Radar() {
       {home.status === 'error' ? <ErrorState onRetry={home.reload}>{home.error.message}</ErrorState> : null}
       {home.status === 'success' && plans.length + home.data.myNeeds.length === 0 ? (
         <EmptyState
-          title="Radar nie ma jeszcze czego szukać"
-          art={<PresetPair a="ksero" b="szycie" />}
+          title="Na razie nic tu nie ma"
+          art={<PresetPair a="zakupy" b="nauka" />}
           action={
             <div className="cluster">
-              <ButtonLink to="/plan/nowy">Dodaj plan</ButtonLink>
+              <ButtonLink to="/plan/nowy">Dodaj, co robisz</ButtonLink>
               <ButtonLink to="/potrzeba/nowa" variant="secondary">
-                Dodaj potrzebę
+                Poproś o coś
               </ButtonLink>
             </div>
           }
         >
-          Dodaj to, co i tak robisz, albo to, czego potrzebujesz.
+          Wrzuć, co i tak robisz, albo poproś o coś. Pokażemy, kto pasuje.
         </EmptyState>
       ) : null}
       {home.status === 'success' && plans.length > 0 ? (
-        <TileShelf title="Twoje plany" count={plans.length}>
+        <TileShelf title="Co robisz" count={plans.length}>
           {plans.map((p) => (
             <li key={p.id}>
               <PlanCard p={p} m={planMatch(p.id)} />
@@ -137,7 +142,7 @@ export function Radar() {
         </TileShelf>
       ) : null}
       {home.status === 'success' && home.data.myNeeds.length > 0 ? (
-        <TileShelf title="Twoje potrzeby" count={home.data.myNeeds.length}>
+        <TileShelf title="O co prosisz" count={home.data.myNeeds.length}>
           {home.data.myNeeds.map((n) => (
             <li key={n.id}>
               <NeedCard n={n} m={needMatch(n.id)} />

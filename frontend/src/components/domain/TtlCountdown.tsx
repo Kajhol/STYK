@@ -26,14 +26,14 @@ export function TtlCountdown({ acceptUntil, now }: { acceptUntil: IsoDateTime; n
       <Icon name="clock" size={18} />
       {open ? (
         <span>
-          Dołączanie do <strong className="num">{time(acceptUntil)}</strong>, zostało <span className="num">{duration(left)}</span>
+          Zapisy do <strong className="num">{time(acceptUntil)}</strong>, zostało <span className="num">{duration(left)}</span>
         </span>
       ) : (
-        <span>Dołączanie zamknięte o {time(acceptUntil)}</span>
+        <span>Zapisy zamknięte o {time(acceptUntil)}</span>
       )}
     </p>
     <span className="visually-hidden" aria-live="polite">
-      {open ? '' : 'Dołączanie do tego planu jest już zamknięte.'}
+      {open ? '' : 'Zapisy do tego planu są już zamknięte.'}
     </span>
     </>
   )

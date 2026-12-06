@@ -128,7 +128,7 @@ function Room({
         </span>
         <span className="fzw-window__free">
           <span className="delta delta--sm">+{freeMinutes} min</span>
-          <span className="fzw-window__free-label">wolne z {plan.extraBudgetMinutes}</span>
+          <span className="fzw-window__free-label">wolne z {plan.extraBudgetMinutes} min</span>
         </span>
       </p>
       {plan.mode === 'TOGETHER' ? (
@@ -185,7 +185,7 @@ function EngineLine({ check, host, pending }: { check?: WindowCheck; host: strin
   if (!check || pending) {
     return (
       <p className="fzw-engine" data-state="wait">
-        <Icon name="hourglass" size={16} /> Silnik sprawdza, czy się zmieścisz…
+        <Icon name="hourglass" size={16} /> Sprawdzam, czy się zmieścisz…
       </p>
     )
   }
@@ -203,8 +203,8 @@ function EngineLine({ check, host, pending }: { check?: WindowCheck; host: strin
     <p className="fzw-engine" data-state="yes">
       <Icon name="check" size={16} />
       <span>
-        Twoje okno <strong className="num">{time(check.startAt!)}–{time(check.endAt!)}</strong>, dla: {host}{' '}
-        <span className="delta delta--sm">+{check.extraMinutes} min</span> <span className="fzw-engine__est">(szacunek)</span>
+        Twój czas: <strong className="num">{time(check.startAt!)}–{time(check.endAt!)}</strong>. {host} dołoży{' '}
+        <span className="delta delta--sm">+{check.extraMinutes} min</span> <span className="fzw-engine__est">(szacunkowo)</span>
       </span>
     </p>
   )
@@ -302,7 +302,7 @@ function JoinForm({ w, onJoined, onClose }: { w: FusionWindow; onJoined: (a: Ass
       />
       <StepperField
         label={along ? 'Ile to zajmie na miejscu?' : 'Ile minut potrzebujesz?'}
-        hint="Szacunek. Silnik dopasuje okno do wolnego limitu gospodarza."
+        hint="Wystarczy na oko."
         value={mins}
         onChangeValue={setMins}
         min={1}
@@ -330,7 +330,7 @@ function JoinForm({ w, onJoined, onClose }: { w: FusionWindow; onJoined: (a: Ass
       {plan.maxCostGrosz > 0 ? (
         <StepperField
           label="Kwota zakupu"
-          hint={`Jawna kwota, najwyżej ${money(plan.maxCostGrosz)}. Rozliczenie poza aplikacją, bez danych płatniczych.`}
+          hint={`Najwyżej ${money(plan.maxCostGrosz)}. Rozliczacie się sami, poza aplikacją.`}
           value={costZl}
           onChangeValue={setCostZl}
           min={0}
@@ -377,7 +377,7 @@ function JoinForm({ w, onJoined, onClose }: { w: FusionWindow; onJoined: (a: Ass
         </Button>
       </div>
       <p className="fzw__fine">
-        Prośba to Twoja zgoda. {plan.hostName} zdecyduje; odmowa jest bez konsekwencji, a czas rezerwujemy dopiero po obu zgodach.
+        Wysyłając prośbę, mówisz „tak”. Czas rezerwujemy, gdy {plan.hostName} też kliknie „tak”.
       </p>
     </form>
   )
@@ -451,7 +451,7 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
                 w.myRequest ? (
                   <Tag tone="green">Twoja prośba wysłana</Tag>
                 ) : w.suggestions.length ? (
-                  <Tag tone="blue">Pasuje Twoja potrzeba</Tag>
+                  <Tag tone="blue">Pasuje Twoja prośba</Tag>
                 ) : null
               ) : null}
               <button
@@ -484,7 +484,7 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
         <>
           {sent ? (
             <Notice tone="success" title="Prośba wysłana">
-              {plan.hostName} zobaczy ją w Fuzjach. Czas zarezerwujemy dopiero po zgodzie obu stron.
+              {plan.hostName} zobaczy ją w Fuzjach. Czas rezerwujemy, gdy oboje klikniecie „tak”.
             </Notice>
           ) : null}
           <MyRequest a={request} />
@@ -494,7 +494,7 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
           {w.suggestions.map((s) => (
             <div key={s.need.id} className="fzw-suggest">
               <p className="fzw-suggest__kicker">
-                <Icon name="match" size={16} /> Silnik dopasował Twoją potrzebę
+                <Icon name="match" size={16} /> Pasuje Twoja prośba
               </p>
               <p className="fzw-suggest__need">„{s.need.title}”</p>
               <EngineLine
@@ -509,7 +509,7 @@ export function WindowCard({ w, onChanged }: { w: FusionWindow; onChanged: () =>
                   moved: false,
                 }}
               />
-              <Button disabled={busy} onClick={() => void joinWith(s.need.id)} aria-label={`Poproś o dołączenie z potrzebą: ${s.need.title}`}>
+              <Button disabled={busy} onClick={() => void joinWith(s.need.id)} aria-label={`Poproś o dołączenie z prośbą: ${s.need.title}`}>
                 {busy ? 'Wysyłam…' : 'Poproś o dołączenie'}
               </Button>
             </div>
@@ -563,18 +563,18 @@ function RequestRow({ a, check, onDecided }: { a: Assignment; check: WindowCheck
     setBusy(true)
     try {
       const next = await api.decide(userId, a.id, action, a.version)
-      if (action === 'decline') onDecided({ tone: 'info', title: 'Odrzucono', text: `${who} nie dostanie oceny ani powodu. Potrzeba wraca do puli.` })
+      if (action === 'decline') onDecided({ tone: 'info', title: 'Odrzucono', text: `${who} może poszukać kogoś innego. Prośba wraca do puli.` })
       else if (next.status === 'CONFIRMED')
         onDecided({
           tone: 'success',
           title: 'Potwierdzone przez obie strony',
-          text: `${who}: ${range(next.proposedStartAt, next.proposedEndAt)}. Zarezerwowano +${next.extraMinutes} min z Twojego limitu.`,
+          text: `${who}: ${range(next.proposedStartAt, next.proposedEndAt)}. Zarezerwowane: +${next.extraMinutes} min z Twojego zapasu.`,
         })
       else
         onDecided({
           tone: 'info',
           title: 'Nowy termin wysłany',
-          text: `Silnik przesunął okno na ${time(next.proposedStartAt)}–${time(next.proposedEndAt)}. ${who} musi go potwierdzić, zanim cokolwiek zarezerwujemy.`,
+          text: `Przesunęliśmy czas na ${time(next.proposedStartAt)}–${time(next.proposedEndAt)}. ${who} musi go jeszcze potwierdzić.`,
         })
     } catch (err) {
       onDecided({ tone: 'error', ...errorText(err) })
@@ -608,7 +608,7 @@ function RequestRow({ a, check, onDecided }: { a: Assignment; check: WindowCheck
               <Tag tone="amber">
                 <Icon name="hourglass" size={13} /> Nowy termin
               </Tag>{' '}
-              Ktoś zajął wcześniejsze okno: {who} potwierdzi {time(check.startAt!)}–{time(check.endAt!)} jeszcze raz.
+              Wcześniejszy czas ktoś już zajął, więc {who} potwierdzi {time(check.startAt!)}–{time(check.endAt!)} jeszcze raz.
             </>
           ) : (
             <>
@@ -619,7 +619,7 @@ function RequestRow({ a, check, onDecided }: { a: Assignment; check: WindowCheck
               {cheaper ? (
                 <span className="fzw-req__cheaper">
                   {' '}
-                  przy prośbie było +{a.extraMinutes}: po potwierdzonych osobach nie czekasz
+                  przy prośbie było +{a.extraMinutes}; część tego czasu już i tak jest zajęta
                 </span>
               ) : null}
             </>
@@ -726,7 +726,7 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
             ))}
           </ul>
         ) : (
-          <p className="fzw__quiet">Jeszcze nikt nie prosi o dołączenie. Okienko widać w Fuzjach, dopóki trwa dołączanie.</p>
+          <p className="fzw__quiet">Jeszcze nikt nie prosi. Inni widzą to okienko, dopóki trwają zapisy.</p>
         )}
       </section>
 
@@ -754,7 +754,7 @@ export function MyWindowCard({ w, onChanged }: { w: MyFusionWindow; onChanged: (
       ) : null}
 
       <Link to={`/radar/plan/${plan.id}`} className="fzw__radar">
-        Paczka potrzeb w Radarze <Icon name="arrow" size={14} />
+        Pasujące prośby w Moich sprawach <Icon name="arrow" size={14} />
       </Link>
       </div>
         </div>

@@ -35,7 +35,7 @@ const FIELD_LABEL: Record<SuggestionField, string> = {
   placeId: 'miejsce',
   earliestAt: 'od kiedy',
   deadlineAt: 'do kiedy',
-  serviceMinutes: 'czas obsługi',
+  serviceMinutes: 'ile to zajmie',
   maxCostGrosz: 'koszt',
 }
 /** „HH:MM” za `min` minut oraz informacja, czy okno przeszło przez północ na kolejny dzień. */
@@ -84,6 +84,10 @@ export type QuickNeedTemplate = {
   serviceMinutes?: number
 }
 
+/** Najpierw codzienne rodzaje pomocy, niszowe na końcu. */
+const TAG_ORDER = ['zakupy', 'przekazanie', 'odbior', 'nauka', 'gotowanie', 'wydruk']
+const tagRank = (t: string) => (TAG_ORDER.includes(t) ? TAG_ORDER.indexOf(t) : TAG_ORDER.length)
+
 function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   const api = useApi()
   const { userId } = useSession()
@@ -95,7 +99,7 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
   const quickNeed = navState?.quickNeed
   const [title, setTitle] = useState(template?.title ?? quickNeed?.title ?? '')
   const [chosenTags, setChosenTags] = useState<string[]>(template?.requiredTags ?? quickNeed?.requiredTags ?? [])
-  const tags = [...new Set([...presets.flatMap((p) => p.tags), ...chosenTags])]
+  const tags = [...new Set([...presets.flatMap((p) => p.tags), ...chosenTags])].sort((a, b) => tagRank(a) - tagRank(b))
   const [modes, setModes] = useState<Mode[]>(template?.allowedModes ?? quickNeed?.allowedModes ?? ['ALONG', 'TOGETHER'])
   const [placeId, setPlaceId] = useState(
     () =>
@@ -179,8 +183,8 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
     const costZl = Number(cost.replace(',', '.'))
     const next: Errors = {
       title: title.trim() ? undefined : 'Opisz, czego potrzebujesz.',
-      modes: modes.length ? undefined : 'Wybierz co najmniej jeden tryb.',
-      window: from < to ? undefined : 'Koniec okna musi być po jego początku.',
+      modes: modes.length ? undefined : 'Wybierz, jak ktoś może pomóc.',
+      window: from < to ? undefined : '„Najpóźniej” musi być po „Najwcześniej”.',
       cost: Number.isFinite(costZl) && costZl >= 0 && costZl <= 300 ? undefined : 'Podaj kwotę od 0 do 300 zł.',
     }
     setErrors(next)
@@ -249,7 +253,7 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
         <div className="glass-sheet__grabber" aria-hidden="true" />
         <div className="glass-sheet__body">
           {error ? (
-            <Notice tone="error" title="Nie udało się dodać potrzeby">
+            <Notice tone="error" title="Nie udało się wysłać prośby">
               {error}
             </Notice>
           ) : null}
@@ -261,7 +265,7 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
 
           <TextAreaField
             label="Czego potrzebujesz?"
-            hint="Opisz rezultat, np. „Chcę odebrać wydruk z ksero przy AEiI”."
+            hint="Napisz po prostu, np. „Kup mi wodę i bułkę w Żabce”."
             placeholder="Opisz krótko, z czym potrzebujesz pomocy…"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -320,7 +324,7 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
           </fieldset>
 
           <fieldset className="plain-fieldset" aria-describedby={errors.modes ? 'modes-error' : undefined}>
-            <legend className="field__label">Jak może się odbyć</legend>
+            <legend className="field__label">Jak ktoś może pomóc</legend>
             <div className="cluster">
               {(['ALONG', 'TOGETHER'] as Mode[]).map((m) => (
                 <ToggleChip key={m} pressed={modes.includes(m)} invalid={Boolean(errors.modes)} onClick={() => setModes(toggle(modes, m))}>
@@ -338,7 +342,7 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
 
           <hr className="sheet-sep" />
 
-          <SelectField label="Gdzie (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+          <SelectField label="Gdzie? (tylko miejsca publiczne)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
             {places.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
@@ -348,11 +352,11 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
           {modes.includes('ALONG') ? (
             <SelectField
               label="Gdzie przekazać? (opcjonalnie)"
-              hint="Zostaw puste, jeśli przekazanie ma być w punkcie odbioru."
+              hint="Zostaw, jeśli możecie się spotkać tam, gdzie to jest."
               value={handoverPlaceId}
               onChange={(e) => setHandoverPlaceId(e.target.value)}
             >
-              <option value="">W miejscu odbioru (bez przenoszenia)</option>
+              <option value="">Na miejscu, bez noszenia</option>
               {places.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.label}
@@ -381,8 +385,8 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
 
           <div className="sheet-list">
             <StepperField
-              label="Ile to zajmie (min)"
-              hint="Szacunek."
+              label="Ile to komuś zajmie"
+              hint="Na oko, w minutach."
               value={service}
               onChangeValue={(v) => setService(Number.isFinite(v) ? v : 1)}
               min={1}
@@ -400,12 +404,12 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
             />
           </div>
 
-          <p className="field__hint">Miejsce to zawsze publiczny punkt kampusu. Nie wpisuj kodów odbioru, haseł ani danych płatniczych.</p>
+          <p className="field__hint">Spotykacie się tylko w publicznych miejscach kampusu. Nie wpisuj kodów odbioru, haseł ani danych płatniczych.</p>
         </div>
 
         <div className="glass-sheet__footer">
           <Button type="submit" block disabled={busy}>
-            {busy ? 'Dodaję…' : 'Dodaj potrzebę'}
+            {busy ? 'Wysyłam…' : 'Wyślij prośbę'}
           </Button>
         </div>
       </form>
@@ -414,7 +418,7 @@ function NeedForm({ places, presets }: { places: Place[]; presets: Preset[] }) {
 }
 
 export function NewNeed() {
-  usePageTitle('Nowa potrzeba')
+  usePageTitle('Nowa prośba')
   const api = useApi()
   const data = useAsync(() => Promise.all([api.listPlaces(), api.listPresets()]), 'places-presets')
   return (
@@ -424,7 +428,7 @@ export function NewNeed() {
       </Link>
       <header className="page-head">
         <h1>Czego potrzebujesz?</h1>
-        <p className="page-head__lead">Potrzeba może czekać pasywnie. Gdy ktoś opublikuje pasujący plan, zobaczysz to w Radarze.</p>
+        <p className="page-head__lead">Wrzuć i rób swoje. Gdy ktoś będzie miał po drodze, zobaczysz to w Moich sprawach.</p>
       </header>
       {data.status === 'loading' ? <LoadingState /> : null}
       {data.status === 'error' ? <ErrorState onRetry={data.reload}>{data.error.message}</ErrorState> : null}

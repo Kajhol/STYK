@@ -24,43 +24,43 @@ describe('3.6 Kolejna fuzja — Role Switch (T12)', () => {
     renderApp('/powtorka', api, 'u-ola')
 
     // Stan początkowy: brak zgód, brak sugestii, brak zakazanego słownictwa
-    const olaBox = await screen.findByLabelText('Chętnie spotkam się ponownie z: Julia')
+    const olaBox = await screen.findByLabelText('Chętnie znowu z: Julia')
     expect(olaBox).not.toBeChecked()
-    expect(await screen.findByText('Na razie brak sugestii')).toBeInTheDocument()
+    expect(await screen.findByText('Na razie nic')).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/przyjaź|dług|samotn/i)
 
     // Jednostronna zgoda Oli: nadal brak sugestii
     fireEvent.click(olaBox)
-    expect(await screen.findByText(/Zapisano prywatną zgodę/)).toBeInTheDocument()
-    expect(await screen.findByText('Na razie brak sugestii')).toBeInTheDocument()
+    expect(await screen.findByText(/Zapisane\. .* nie widzi tego wyboru/)).toBeInTheDocument()
+    expect(await screen.findByText('Na razie nic')).toBeInTheDocument()
 
     // Przełączamy na Julię: zgoda Oli nie jest ujawniona
     switchAccount('Julia')
-    const juliaBox = await screen.findByLabelText('Chętnie spotkam się ponownie z: Ola')
+    const juliaBox = await screen.findByLabelText('Chętnie znowu z: Ola')
     expect(juliaBox).not.toBeChecked()
-    expect(await screen.findByText('Na razie brak sugestii')).toBeInTheDocument()
+    expect(await screen.findByText('Na razie nic')).toBeInTheDocument()
 
     // Obustronna zgoda: pojawia się Role Switch (Julia gospodarzem gotowania, Ola potrzebująca)
     fireEvent.click(juliaBox)
-    expect(await screen.findByText('Role Switch')).toBeInTheDocument()
-    expect(screen.getByText('Teraz Julia jest gospodarzem, a Ola zgłasza potrzebę.')).toBeInTheDocument()
-    expect(screen.getByText(/To dobrowolna okazja do kontaktu, nie obowiązek/)).toBeInTheDocument()
+    expect(await screen.findByText('Tym razem odwrotnie')).toBeInTheDocument()
+    expect(screen.getByText('Tym razem odwrotnie: Julia pomaga, a Ola o coś prosi.')).toBeInTheDocument()
+    expect(screen.getByText(/dzieje się dopiero, gdy oboje klikniecie/)).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/przyjaź|dług|samotn/i)
 
     // Link prowadzi prosto do planu Julii w Radarze
-    const radarLink = screen.getByRole('link', { name: 'Otwórz plan w Radarze' })
+    const radarLink = screen.getByRole('link', { name: 'Zobacz w Moich sprawach' })
     expect(radarLink).toHaveAttribute('href', '/radar/plan/together_cook_01')
 
     // Wycofanie zgody natychmiast ukrywa sugestię
-    fireEvent.click(screen.getByLabelText('Chętnie spotkam się ponownie z: Ola'))
-    expect(await screen.findByText(/Zgoda została wycofana/)).toBeInTheDocument()
-    expect(await screen.findByText('Na razie brak sugestii')).toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText('Chętnie znowu z: Ola'))
+    expect(await screen.findByText(/Odznaczone/)).toBeInTheDocument()
+    expect(await screen.findByText('Na razie nic')).toBeInTheDocument()
   })
 })
 
 describe('Powtórka: adres', () => {
   it('stary adres /kolejna prowadzi na Powtórkę', async () => {
     renderApp('/kolejna')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Powtórka' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Jeszcze raz' })).toBeInTheDocument()
   })
 })

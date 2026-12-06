@@ -42,10 +42,10 @@ export function RouteView({ schedule, outside = [], mode = 'ALONG' }: { schedule
       {outside.length ? (
         <p className="line-outside">
           <span className="line-outside__dot" aria-hidden="true" />
-          Poza trasą (niedozwolone w planie): {outside.map((p) => p.label).join(', ')}
+          Poza trasą (nie zaznaczone w planie): {outside.map((p) => p.label).join(', ')}
         </p>
       ) : null}
-      <figcaption className="line-caption">Schemat kampusu (punkty publiczne), nie mapa. Czasy są szacunkowe.</figcaption>
+      <figcaption className="line-caption">Same publiczne punkty kampusu. Godziny są szacunkowe.</figcaption>
     </figure>
   )
 }

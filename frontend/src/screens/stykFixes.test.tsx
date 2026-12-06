@@ -14,7 +14,7 @@ describe('Luki P0: przekazanie, koszty, zegar TTL i anulowanie', () => {
     fireEvent.click(screen.getByRole('button', { name: 'zakupy' }))
     fireEvent.change(screen.getByLabelText(/Gdzie przekazać/), { target: { value: 'wydzial' } })
     fireEvent.change(screen.getByLabelText(/Koszt zakupu/), { target: { value: '15,50' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Dodaj potrzebę' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Wyślij prośbę' }))
 
     await waitFor(() => expect(createNeed).toHaveBeenCalledTimes(1))
     const draft = createNeed.mock.calls[0][1]
@@ -28,10 +28,10 @@ describe('Luki P0: przekazanie, koszty, zegar TTL i anulowanie', () => {
     const createPlan = vi.fn(base.createPlan)
     renderApp('/plan/nowy?preset=zakupy', { ...base, createPlan }, 'u-tomek')
 
-    const costInput = await screen.findByLabelText(/Limit wydatków przy okazji/)
+    const costInput = await screen.findByLabelText(/Ile możesz wyłożyć na czyjeś zakupy/)
     expect(costInput).toHaveValue('30')
     fireEvent.click(screen.getByRole('button', { name: /Punkt odbioru paczek/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Opublikuj plan' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Wrzuć plan' }))
 
     await waitFor(() => expect(createPlan).toHaveBeenCalledTimes(1))
     const draft = createPlan.mock.calls[0][1]
@@ -43,7 +43,7 @@ describe('Luki P0: przekazanie, koszty, zegar TTL i anulowanie', () => {
     const fixed = new Date(Date.now() + 48 * 3600_000)
     const api: StykApi = { ...createFixtureApi({ delayMs: 0, now: () => fixed }), now: () => fixed }
     renderApp('/radar/plan/together_01', api, 'u-ola')
-    expect(await screen.findByText(/Dołączanie zamknięte o/)).toBeInTheDocument()
+    expect(await screen.findByText(/Zapisy zamknięte o/)).toBeInTheDocument()
   })
 
   it('NeedRadar pokazuje oś czasu Together i pozwala anulować otwartą potrzebę', async () => {
@@ -52,7 +52,7 @@ describe('Luki P0: przekazanie, koszty, zegar TTL i anulowanie', () => {
     renderApp('/radar/potrzeba/pants_01', { ...base, cancelNeed }, 'u-julia')
 
     expect(await screen.findByRole('list', { name: 'Harmonogram okien czasowych' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Anuluj potrzebę' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Anuluj prośbę' }))
     await waitFor(() => expect(cancelNeed).toHaveBeenCalledWith('u-julia', 'pants_01', 1))
   })
 

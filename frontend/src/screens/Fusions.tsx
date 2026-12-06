@@ -15,30 +15,30 @@ import './screens.css'
 
 const COPY: Record<Mode, { lead: string; others: string; othersLead: string; mine: string; empty: string; emptyText: string; add: string }> = {
   TOGETHER: {
-    lead: 'Ktoś i tak szyje, gotuje albo się uczy. Dołącz do jego okienka: sprzęt i umiejętność są już na miejscu.',
-    others: 'Okienka, do których możesz dołączyć',
-    othersLead: 'Czynności innych osób w publicznych punktach kampusu. Silnik od razu liczy, czy i kiedy się zmieścisz.',
+    lead: 'Ktoś i tak się uczy albo gotuje? Podepnij się. Miejsce i sprzęt już czekają.',
+    others: 'Możesz dołączyć',
+    othersLead: 'Co inni robią teraz na kampusie. Od razu widzisz, czy i kiedy się zmieścisz.',
     mine: 'Twoje okienka',
-    empty: 'Teraz nikt nie udostępnia okienka',
-    emptyText: 'Gdy ktoś opublikuje czynność, którą możecie zrobić razem, pojawi się tutaj. Możesz też sam udostępnić swoją.',
-    add: 'Udostępnij swoje okienko',
+    empty: 'Na razie pusto',
+    emptyText: 'Gdy ktoś wrzuci coś, do czego można dołączyć, zobaczysz to tutaj. Możesz też wrzucić swoje.',
+    add: 'Dodaj, co robisz',
   },
   ALONG: {
-    lead: 'Ktoś i tak idzie do Żabki, na ksero albo na wydział. Poproś o drobiazg po drodze; silnik policzy, ile minut go to kosztuje.',
+    lead: 'Ktoś i tak idzie do Żabki albo na wydział? Poproś o drobiazg po drodze. Od razu widać, ile minut go to kosztuje.',
     others: 'Ktoś i tak idzie',
-    othersLead: 'Wyjścia innych osób po publicznych punktach kampusu. Prośba dotyczy tylko punktów na ich trasie.',
+    othersLead: 'Kto teraz wychodzi i dokąd. Prosić możesz o coś na ich trasie.',
     mine: 'Twoje wyjścia',
-    empty: 'Teraz nikt nie wychodzi',
-    emptyText: 'Gdy ktoś opublikuje wyjście, pojawi się tutaj. Możesz też dodać swoje i pomóc komuś po drodze.',
+    empty: 'Na razie nikt nie wychodzi',
+    emptyText: 'Gdy ktoś wrzuci wyjście, zobaczysz je tutaj. Możesz też dodać swoje i pomóc komuś po drodze.',
     add: 'Dodaj swoje wyjście',
   },
 }
 
 const GROUPS: { id: string; label: string; statuses: AssignmentStatus[]; empty: string }[] = [
-  { id: 'pending', label: 'Do decyzji', statuses: ['PROPOSED', 'PARTIALLY_ACCEPTED'], empty: 'Nic nie czeka na zgodę.' },
-  { id: 'confirmed', label: 'Potwierdzone', statuses: ['CONFIRMED'], empty: 'Brak potwierdzonych fuzji.' },
-  { id: 'done', label: 'Wykonane', statuses: ['COMPLETED'], empty: 'Jeszcze nic nie zostało wykonane.' },
-  { id: 'closed', label: 'Zamknięte', statuses: ['DECLINED', 'CANCELLED', 'EXPIRED'], empty: 'Brak odrzuconych ani anulowanych.' },
+  { id: 'pending', label: 'Do decyzji', statuses: ['PROPOSED', 'PARTIALLY_ACCEPTED'], empty: 'Nic nie czeka.' },
+  { id: 'confirmed', label: 'Potwierdzone', statuses: ['CONFIRMED'], empty: 'Nic potwierdzonego.' },
+  { id: 'done', label: 'Wykonane', statuses: ['COMPLETED'], empty: 'Jeszcze nic zrobionego.' },
+  { id: 'closed', label: 'Zamknięte', statuses: ['DECLINED', 'CANCELLED', 'EXPIRED'], empty: 'Nic tu nie ma.' },
 ]
 
 /** Czy przypisanie czeka na decyzję tej osoby (to samo liczy znaczek w menu). */
@@ -82,7 +82,7 @@ export function FusionsIndex() {
 
 function ModeSwitch({ counts }: { counts: Record<Mode, number> }) {
   return (
-    <nav className="fz-switch" aria-label="Tryb fuzji">
+    <nav className="fz-switch" aria-label="Rodzaj fuzji">
       {(['TOGETHER', 'ALONG'] as Mode[]).map((m) => (
         <NavLink key={m} to={MODE_PATH[m]} className={`fz-switch__item fz-switch__item--${m.toLowerCase()}`}>
           <span className="fz-switch__icon" aria-hidden="true">
@@ -140,11 +140,11 @@ export function Fusions({ mode }: { mode: Mode }) {
 
       {proposed ? (
         <Notice tone="success" title="Propozycja wysłana">
-          {needsCount(proposed)} czeka na zgodę osób potrzebujących. Przełącz konto demo, żeby odpowiedzieć za nie.
+          Teraz te osoby muszą kliknąć „tak” ({needsCount(proposed)}). Przełącz konto demo, żeby odpowiedzieć za nie.
         </Notice>
       ) : null}
 
-      {windows.status === 'loading' ? <LoadingState label="Silnik zbiera okienka…" /> : null}
+      {windows.status === 'loading' ? <LoadingState label="Sprawdzam, co się dzieje…" /> : null}
       {windows.status === 'error' ? <ErrorState onRetry={windows.reload}>{windows.error.message}</ErrorState> : null}
 
       {windows.status === 'success' && windows.data.mine.length ? (
@@ -152,7 +152,7 @@ export function Fusions({ mode }: { mode: Mode }) {
           wide
           title={copy.mine}
           count={windows.data.mine.length}
-          lead="Prośby innych z oceną silnika. Przyjmujesz tylko to, co się zmieści; odmowa bez konsekwencji."
+          lead="Kto chce się podpiąć i czy się zmieści. Przyjmujesz, co Ci pasuje."
         >
           {windows.data.mine.map((w) => (
             <li key={w.plan.id}>
@@ -180,7 +180,7 @@ export function Fusions({ mode }: { mode: Mode }) {
             <EmptyState
               title={copy.empty}
               level={3}
-              art={mode === 'ALONG' ? <PresetPair a="zakupy" b="ksero" /> : <PresetPair a="szycie" b="gotowanie" />}
+              art={mode === 'ALONG' ? <PresetPair a="zakupy" b="wydzial" /> : <PresetPair a="nauka" b="gotowanie" />}
               action={<ButtonLink to="/plan/nowy">{copy.add}</ButtonLink>}
             >
               {copy.emptyText}
@@ -191,14 +191,14 @@ export function Fusions({ mode }: { mode: Mode }) {
 
       <section className="fz-section" aria-labelledby="fz-inbox">
         <div className="fz-section__head">
-          <h2 id="fz-inbox">Twoje fuzje: {MODE_LABEL[mode].toLowerCase()}</h2>
-          <p className="muted">Pomoc, o którą prosisz, propozycje dla Ciebie i to, co już się wydarzyło. Każda potrzeba ma osobną zgodę.</p>
+          <h2 id="fz-inbox">Twoje ustalenia: {MODE_LABEL[mode].toLowerCase()}</h2>
+          <p className="muted">Twoje prośby, propozycje dla Ciebie i to, co już się wydarzyło. Każdą prośbę potwierdza się osobno.</p>
         </div>
         {asg.status === 'loading' ? <LoadingState /> : null}
         {asg.status === 'error' ? <ErrorState onRetry={asg.reload}>{asg.error.message}</ErrorState> : null}
         {ready ? (
           <Tabs
-            label={`Status fuzji: ${MODE_LABEL[mode]}`}
+            label={`Status: ${MODE_LABEL[mode]}`}
             // Domyślnie pierwsza niepusta zakładka, żeby nie otwierać pustej listy.
             selected={tab ?? GROUPS.find((g) => inbox.some((a) => g.statuses.includes(a.status)))?.id ?? 'pending'}
             onSelect={setTab}

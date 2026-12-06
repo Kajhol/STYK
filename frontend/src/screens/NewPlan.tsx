@@ -44,6 +44,10 @@ function offeredCapabilities(presets: Preset[], preset: Preset | undefined, mode
   return [...seen.values()]
 }
 
+/** Najpierw codzienne czynności, niszowe (ksero, szycie) na końcu: przykłady mają pasować większości studentów. */
+const PRESET_ORDER = ['zakupy', 'wydzial', 'nauka', 'gotowanie', 'ksero', 'szycie']
+const presetRank = (id: string) => (PRESET_ORDER.includes(id) ? PRESET_ORDER.indexOf(id) : PRESET_ORDER.length)
+
 const CONDITIONS = [
   'Spotkanie tylko w miejscu publicznym',
   'Bez wykładania pieniędzy (rzeczy opłacone wcześniej)',
@@ -130,7 +134,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
     const costZl = Number(maxCostZl.replace(',', '.'))
     const next: FormErrors = {
       title: title.trim() ? undefined : 'Napisz, co i tak robisz.',
-      budget: budget >= 0 && budget <= 60 ? undefined : 'Limit od 0 do 60 minut.',
+      budget: budget >= 0 && budget <= 60 ? undefined : 'Od 0 do 60 minut.',
       route: mode === 'ALONG' && route.length < 2 ? 'Trasa potrzebuje co najmniej dwóch punktów.' : undefined,
       duration:
         mode === 'TOGETHER' && !(duration >= DURATION_MIN && duration <= DURATION_MAX)
@@ -230,7 +234,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
         <div className="glass-sheet__grabber" aria-hidden="true" />
         <div className="glass-sheet__body">
           {error ? (
-            <Notice tone="error" title="Nie udało się opublikować planu">
+            <Notice tone="error" title="Nie udało się wrzucić planu">
               {error}
             </Notice>
           ) : null}
@@ -238,9 +242,9 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
           <div className="preset-rail" role="group" aria-label="Gotowa czynność">
             <button type="button" className="preset-pill" aria-pressed={presetId === ''} onClick={() => applyPreset('')}>
               <span className="preset-pill__dot" aria-hidden="true" />
-              <span>Własny</span>
+              <span>Coś innego</span>
             </button>
-            {presets.map((p) => (
+            {[...presets].sort((a, b) => presetRank(a.id) - presetRank(b.id)).map((p) => (
               <button
                 key={p.id}
                 type="button"
@@ -280,7 +284,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
             </div>
           </div>
 
-          <ModePicker value={mode} onChange={changeMode} />
+          <ModePicker value={mode} onChange={changeMode} legend="Jak ktoś może się podpiąć?" />
 
           {api.suggestOffers ? (
             <section className="stack" aria-labelledby="hints-title">
@@ -335,8 +339,8 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
               <RouteEditor places={places} value={route} onChange={setRoute} error={errors.route} />
               {detourChoices.length ? (
                 <fieldset className="plain-fieldset">
-                  <legend className="field__label">Dopuszczalne odbicia po drodze (opcjonalnie)</legend>
-                  <p className="field__hint">Punkty spoza trasy bazowej, na które możesz zajrzeć w limicie czasu.</p>
+                  <legend className="field__label">Gdzie jeszcze możesz zajść? (opcjonalnie)</legend>
+                  <p className="field__hint">Miejsca obok trasy, do których skoczysz, jeśli zmieści się to w Twoich minutach.</p>
                   <div className="cluster">
                     {detourChoices.map((p) => (
                       <ToggleChip key={p.id} pressed={detours.includes(p.id)} onClick={() => setDetours(toggle(detours, p.id))}>
@@ -348,7 +352,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
               ) : null}
             </>
           ) : (
-            <SelectField label="Miejsce (publiczny punkt)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+            <SelectField label="Gdzie? (tylko miejsca publiczne)" value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
               {places.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.label}
@@ -361,7 +365,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
             <>
               <hr className="sheet-sep" />
               <fieldset className="plain-fieldset" aria-describedby={errors.caps ? 'caps-error' : undefined}>
-                <legend className="field__label">Czym się dzielisz</legend>
+                <legend className="field__label">W czym możesz pomóc</legend>
                 <div className="sheet-list">
                   {offered.map((c) => (
                     <CheckboxField
@@ -387,7 +391,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
 
           <div className="sheet-list">
             <StepperField
-              label="Start za (min)"
+              label="Startujesz za"
               value={inMinutes}
               onChangeValue={(v) => setInMinutes(Number.isFinite(v) ? v : 0)}
               min={0}
@@ -397,8 +401,8 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
             />
             {mode === 'TOGETHER' ? (
               <StepperField
-                label="Ile potrwa Twoja czynność (min)"
-                hint="Kolejne osoby dołączają po jej końcu."
+                label="Ile Ci to zajmie"
+                hint="Inni dołączają po kolei, gdy skończysz."
                 value={duration}
                 onChangeValue={setDuration}
                 min={DURATION_MIN}
@@ -409,8 +413,8 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
               />
             ) : null}
             <StepperField
-              label="Limit dodatkowego czasu"
-              hint="Twardy limit, w minutach."
+              label="Ile minut możesz dorzucić"
+              hint="Nie przekroczymy tego ani o minutę."
               value={budget}
               onChangeValue={setBudget}
               min={0}
@@ -420,8 +424,8 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
               error={errors.budget}
             />
             <StepperField
-              label="Dołączanie przez (min)"
-              hint="Okno TTL na zgłoszenia."
+              label="Zapisy otwarte przez"
+              hint="Potem nikt nowy już nie dołączy."
               value={ttl}
               onChangeValue={(v) => setTtl(Number.isFinite(v) ? v : 15)}
               min={5}
@@ -436,8 +440,8 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
               options={[1, 2, 3, 4].map((n) => ({ value: n, label: String(n) }))}
             />
             <TextField
-              label="Limit wydatków przy okazji (zł)"
-              hint="0, jeśli tylko odbierasz opłacone rzeczy."
+              label="Ile możesz wyłożyć na czyjeś zakupy (zł)"
+              hint="0, jeśli tylko odbierasz coś już opłaconego."
               inputMode="decimal"
               value={maxCostZl}
               error={errors.maxCost}
@@ -448,7 +452,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
           <hr className="sheet-sep" />
 
           <fieldset className="plain-fieldset">
-            <legend className="field__label">Warunki</legend>
+            <legend className="field__label">Twoje zasady</legend>
             <div className="sheet-list">
               {CONDITIONS.map((c) => (
                 <CheckboxField key={c} label={c} checked={conditions.includes(c)} onChange={() => setConditions(toggle(conditions, c))} />
@@ -459,7 +463,7 @@ function PlanForm({ presets, places, initial }: { presets: Preset[]; places: Pla
 
         <div className="glass-sheet__footer">
           <Button type="submit" block disabled={busy}>
-            {busy ? 'Publikuję…' : 'Opublikuj plan'}
+            {busy ? 'Wrzucam…' : 'Wrzuć plan'}
           </Button>
         </div>
       </form>
@@ -479,7 +483,7 @@ export function NewPlan() {
       </Link>
       <header className="page-head">
         <h1>Co i tak robisz?</h1>
-        <p className="page-head__lead">Opublikuj plan. Pokażemy, kto może dołączyć w Twoim limicie dodatkowego czasu. Nic nie musisz przyjmować.</p>
+        <p className="page-head__lead">Wrzuć to, a pokażemy, komu możesz przy okazji pomóc. Ty decydujesz, ile minut dorzucasz i kogo bierzesz.</p>
       </header>
       {data.status === 'loading' ? <LoadingState /> : null}
       {data.status === 'error' ? <ErrorState onRetry={data.reload}>{data.error.message}</ErrorState> : null}

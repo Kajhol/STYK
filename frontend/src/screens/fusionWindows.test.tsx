@@ -14,7 +14,7 @@ const card = (heading: string) => screen.getByRole('heading', { level: 3, name: 
 describe('Fuzje: dwa ekrany trybów', () => {
   it('przełącznik Razem / Po drodze jest nawigacją z bieżącą stroną', async () => {
     renderApp('/fuzje/razem', createFixtureApi({ delayMs: 0 }), 'u-julia')
-    const modes = screen.getByRole('navigation', { name: 'Tryb fuzji' })
+    const modes = screen.getByRole('navigation', { name: 'Rodzaj fuzji' })
     expect(within(modes).getByRole('link', { name: /Razem/ })).toHaveAttribute('aria-current', 'page')
     fireEvent.click(within(modes).getByRole('link', { name: /Po drodze/ }))
     expect(await screen.findByRole('heading', { level: 2, name: 'Ktoś i tak idzie' })).toBeInTheDocument()
@@ -23,7 +23,7 @@ describe('Fuzje: dwa ekrany trybów', () => {
 
   it('/fuzje otwiera tryb, w którym coś czeka na decyzję, a bez tego Razem', async () => {
     renderApp('/fuzje', createFixtureApi({ delayMs: 0 }), 'u-julia')
-    expect(await screen.findByRole('heading', { level: 2, name: 'Okienka, do których możesz dołączyć' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Możesz dołączyć' })).toBeInTheDocument()
   })
 })
 
@@ -32,10 +32,10 @@ describe('Fuzje → Razem: dołączanie do okienka (scenariusz B od strony ludzi
     renderApp('/fuzje/razem', createFixtureApi({ delayMs: 0 }), 'u-julia')
     await screen.findByRole('heading', { level: 3, name: 'Przerabiam ubrania' })
     const ola = card('Przerabiam ubrania')
-    expect(within(ola).getByText('Silnik dopasował Twoją potrzebę')).toBeInTheDocument()
+    expect(within(ola).getByText('Pasuje Twoja prośba')).toBeInTheDocument()
     expect(within(ola).getByText('„Chcę naprawić spodnie”')).toBeInTheDocument()
 
-    fireEvent.click(within(ola).getByRole('button', { name: 'Poproś o dołączenie z potrzebą: Chcę naprawić spodnie' }))
+    fireEvent.click(within(ola).getByRole('button', { name: 'Poproś o dołączenie z prośbą: Chcę naprawić spodnie' }))
     expect(await within(ola).findByText('Prośba wysłana')).toBeInTheDocument()
     expect(within(ola).getByText('Czeka na zgodę: Ola')).toBeInTheDocument()
 
@@ -46,7 +46,7 @@ describe('Fuzje → Razem: dołączanie do okienka (scenariusz B od strony ludzi
     expect(within(requests).getByText('Mieści się')).toBeInTheDocument()
     fireEvent.click(within(requests).getByRole('button', { name: 'Przyjmij: Julia' }))
     expect(await screen.findByText('Potwierdzone przez obie strony')).toBeInTheDocument()
-    expect(await screen.findByText(/Zarezerwowano \+10 min/)).toBeInTheDocument()
+    expect(await screen.findByText(/Zarezerwowane: \+10 min/)).toBeInTheDocument()
   })
 
   it('„Dołącz” z własnym opisem: żywy podgląd okna, a za długa czynność się nie mieści', async () => {
@@ -57,7 +57,7 @@ describe('Fuzje → Razem: dołączanie do okienka (scenariusz B od strony ludzi
     const form = card('Przerabiam ubrania')
     expect(within(form).getByRole('radio', { name: /Maszyna/ })).toBeChecked()
     fireEvent.change(within(form).getByLabelText('Co chcesz zrobić?'), { target: { value: 'Skrócić nogawki' } })
-    expect(await within(form).findByText(/Twoje okno/, {}, { timeout: 2000 })).toBeInTheDocument()
+    expect(await within(form).findByText(/Twój czas:/, {}, { timeout: 2000 })).toBeInTheDocument()
     expect(within(form).getByRole('button', { name: 'Poproś o dołączenie' })).toBeEnabled()
 
     fireEvent.change(within(form).getByLabelText('Ile minut potrzebujesz?'), { target: { value: '30' } })
@@ -65,7 +65,7 @@ describe('Fuzje → Razem: dołączanie do okienka (scenariusz B od strony ludzi
     expect(within(form).getByRole('button', { name: 'Poproś o dołączenie' })).toBeDisabled()
 
     fireEvent.change(within(form).getByLabelText('Ile minut potrzebujesz?'), { target: { value: '10' } })
-    expect(await within(form).findByText(/Twoje okno/, {}, { timeout: 2000 })).toBeInTheDocument()
+    expect(await within(form).findByText(/Twój czas:/, {}, { timeout: 2000 })).toBeInTheDocument()
     fireEvent.click(within(form).getByRole('button', { name: 'Poproś o dołączenie' }))
     expect(await screen.findByText('Prośba wysłana')).toBeInTheDocument()
   })
@@ -75,7 +75,7 @@ describe('Fuzje → Razem: dołączanie do okienka (scenariusz B od strony ludzi
     await screen.findByRole('heading', { level: 3, name: 'Przerabiam ubrania' })
     fireEvent.click(screen.getByRole('button', { name: 'Dołącz: Ola, Przerabiam ubrania' }))
     const form = card('Przerabiam ubrania')
-    await within(form).findByText(/Twoje okno/, {}, { timeout: 2000 })
+    await within(form).findByText(/Twój czas:/, {}, { timeout: 2000 })
     fireEvent.click(within(form).getByRole('button', { name: 'Poproś o dołączenie' }))
     expect(await within(form).findByText('Napisz, co chcesz zrobić.')).toBeInTheDocument()
   })

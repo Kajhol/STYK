@@ -76,16 +76,16 @@ function write(hidden: boolean) {
 
 /** Trzy przystanki jak na mapie kampusu: przedmiot z półki, numer przystanku, jedno zdanie. */
 const STOPS: { title: string; text: string; art: 'plan' | 'meet' | 'styk' }[] = [
-  { title: 'Idziesz i tak', text: 'Dodajesz plan i ile minut możesz dołożyć.', art: 'plan' },
-  { title: 'Zabierasz coś po drodze', text: 'Silnik dokłada drobne potrzeby innych.', art: 'meet' },
-  { title: 'Styk', text: 'Obie strony mówią „tak”. Odmowa nic nie kosztuje.', art: 'styk' },
+  { title: 'Robisz coś i tak', text: 'Wrzucasz, gdzie idziesz albo co robisz, i ile minut możesz dorzucić.', art: 'plan' },
+  { title: 'Ktoś się podpina', text: 'Dobieramy prośby innych, które zmieszczą się w tych minutach: zakupy, podrzucenie czegoś na wydział, wspólna nauka.', art: 'meet' },
+  { title: 'Styk', text: 'Oboje klikacie „tak” i gotowe.', art: 'styk' },
 ]
 
 const TABS: { to: string; label: string; icon: IconName; text: string }[] = [
-  { to: '/radar', label: 'Radar', icon: 'radar', text: 'co pasuje' },
-  { to: '/fuzje', label: 'Fuzje', icon: 'match', text: 'zgody i spotkania' },
-  { to: '/powtorka', label: 'Powtórka', icon: 'swap', text: 'chcę jeszcze raz' },
-  { to: '/projekty', label: 'Projekty', icon: 'project', text: 'ludzie do projektów' },
+  { to: '/radar', label: 'Moje sprawy', icon: 'radar', text: 'co robisz i o co prosisz' },
+  { to: '/fuzje', label: 'Fuzje', icon: 'match', text: 'dołącz albo potwierdź' },
+  { to: '/powtorka', label: 'Jeszcze raz', icon: 'swap', text: 'z kim chętnie znowu' },
+  { to: '/projekty', label: 'Projekty', icon: 'project', text: 'ekipa do projektu' },
 ]
 
 /**

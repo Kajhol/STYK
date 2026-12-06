@@ -20,9 +20,9 @@ describe('3.5 Szczegóły fuzji i przełącznik kont demo', () => {
 
   it('jednostronna zgoda gospodarza niczego nie rezerwuje; po przełączeniu na potrzebującego obustronna potwierdza, a anulowanie zwalnia', async () => {
     renderApp('/plan/nowy?preset=ksero')
-    fireEvent.click(await screen.findByRole('button', { name: 'Opublikuj plan' }))
-    await screen.findByText('3 potrzeby')
-    fireEvent.click(screen.getByRole('button', { name: 'Zaproponuj fuzję (3 potrzeby)' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Wrzuć plan' }))
+    await screen.findByText('3 prośby')
+    fireEvent.click(screen.getByRole('button', { name: 'Wyślij propozycję (3 prośby)' }))
     await screen.findByText('Propozycja wysłana')
 
     // Gospodarz (Tomek) otwiera propozycję dla Adama
@@ -30,12 +30,12 @@ describe('3.5 Szczegóły fuzji i przełącznik kont demo', () => {
     await screen.findByRole('heading', { level: 1, name: /baterię 9V/ })
 
     expect(screen.getByText('Czeka na drugą zgodę')).toBeInTheDocument()
-    expect(screen.getByText(/Jednostronna zgoda niczego nie rezerwuje/)).toBeInTheDocument()
+    expect(screen.getByText(/nic nie jest zarezerwowane/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Anuluj propozycję' })).toBeInTheDocument()
 
     // Przełączamy na konto postronne (Kasia) — widzi informację i skróty przełączania na strony fuzji
     switchAccount('Kasia')
-    expect(await screen.findByText(/Ta fuzja nie dotyczy aktywnego konta demo/)).toBeInTheDocument()
+    expect(await screen.findByText(/To nie dotyczy wybranego konta demo/)).toBeInTheDocument()
 
     // Jednym kliknięciem przełączamy na Adama
     fireEvent.click(screen.getByRole('button', { name: 'Przełącz na: Adam' }))
@@ -43,12 +43,12 @@ describe('3.5 Szczegóły fuzji i przełącznik kont demo', () => {
     fireEvent.click(acceptBtn)
 
     expect(await screen.findByText('Potwierdzona')).toBeInTheDocument()
-    expect(screen.getByText('Potwierdzenie wykonania')).toBeInTheDocument()
+    expect(screen.getByText('Czy się udało?')).toBeInTheDocument()
 
     // Anulowanie zwalnia potrzebę
-    fireEvent.click(screen.getByRole('button', { name: 'Anuluj fuzję' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Anuluj' }))
     expect(await screen.findByText('Anulowana')).toBeInTheDocument()
-    expect(screen.getByText(/Potrzeba wraca do puli/)).toBeInTheDocument()
+    expect(screen.getByText(/Prośba wraca do puli/)).toBeInTheDocument()
   })
 
   it('błąd 409 z API (NEED_RESERVED) pokazuje zrozumiały tytuł, treść i przycisk odświeżenia stanu', async () => {
@@ -77,8 +77,8 @@ describe('3.5 Szczegóły fuzji i przełącznik kont demo', () => {
     renderApp(`/fuzje/${asg.id}`, api, 'u-adam')
     fireEvent.click(await screen.findByRole('button', { name: 'Akceptuję' }))
 
-    expect(await screen.findByText('Potrzeba jest już zarezerwowana')).toBeInTheDocument()
+    expect(await screen.findByText('Ktoś już to bierze')).toBeInTheDocument()
     expect(screen.getByText('Ta potrzeba ma już potwierdzoną fuzję.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Odśwież stan' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Odśwież' })).toBeInTheDocument()
   })
 })

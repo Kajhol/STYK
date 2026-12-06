@@ -23,17 +23,17 @@ export function money(grosz: number): string {
 }
 
 export function needsCount(n: number): string {
-  if (n === 1) return '1 potrzeba'
+  if (n === 1) return '1 prośba'
   const lastTwo = n % 100
   const last = n % 10
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} potrzeby`
-  return `${n} potrzeb`
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} prośby`
+  return `${n} próśb`
 }
 
 export const MODE_LABEL: Record<Mode, string> = { ALONG: 'Po drodze', TOGETHER: 'Razem' }
 export const MODE_HINT: Record<Mode, string> = {
-  ALONG: 'Pomogę Ci po drodze',
-  TOGETHER: 'Użyjmy tego razem',
+  ALONG: 'Sprawy załatwiane po drodze',
+  TOGETHER: 'Wspólnie, na miejscu',
 }
 
 export const STATUS_LABEL: Record<AssignmentStatus, string> = {
@@ -67,9 +67,9 @@ export const STATUS_ICON: Record<AssignmentStatus, IconName> = {
 }
 
 export const DECISION_LABEL: Record<Decision, string> = {
-  PENDING: 'decyzja jeszcze nie zapadła',
-  ACCEPTED: 'zgoda',
-  DECLINED: 'odmowa',
+  PENDING: 'czeka na odpowiedź',
+  ACCEPTED: '„tak”',
+  DECLINED: '„nie tym razem”',
 }
 
 export const DECISION_ICON: Record<Decision, IconName> = {
@@ -79,25 +79,25 @@ export const DECISION_ICON: Record<Decision, IconName> = {
 }
 
 export const API_ERROR_TITLE: Record<string, string> = {
-  PLAN_EXPIRED: 'Termin dołączania wygasł',
-  NEED_RESERVED: 'Potrzeba jest już zarezerwowana',
+  PLAN_EXPIRED: 'Zapisy już zamknięte',
+  NEED_RESERVED: 'Ktoś już to bierze',
   VERSION_CONFLICT: 'Propozycja się zmieniła',
-  OVER_BUDGET: 'Przekroczony limit czasu',
+  OVER_BUDGET: 'Za dużo minut',
   FORBIDDEN: 'Brak uprawnień',
   NOT_FOUND: 'Nie znaleziono',
   UNAUTHENTICATED: 'Wybierz konto demo',
 }
 
 export const REJECTION_LABEL: Record<RejectionCode, string> = {
-  PLACE_NOT_ALLOWED: 'Punkt spoza planu',
-  OVER_BUDGET: 'Ponad limit czasu',
-  OVER_COST: 'Ponad limit kosztu',
-  TIME_WINDOW: 'Nie mieści się w czasie',
-  MODE_MISMATCH: 'Inny tryb',
+  PLACE_NOT_ALLOWED: 'Poza trasą',
+  OVER_BUDGET: 'Za dużo minut',
+  OVER_COST: 'Za drogie',
+  TIME_WINDOW: 'Nie zgrywa się czasowo',
+  MODE_MISMATCH: 'Nie ten tryb',
   TAG_MISMATCH: 'Inny rodzaj pomocy',
   CAPACITY: 'Brak miejsc',
-  PLAN_EXPIRED: 'Plan już wygasł',
-  NEED_RESERVED: 'Potrzeba ma już fuzję',
+  PLAN_EXPIRED: 'Zapisy zamknięte',
+  NEED_RESERVED: 'Ktoś już to bierze',
   BLOCKED: 'Niedostępne',
 }
 

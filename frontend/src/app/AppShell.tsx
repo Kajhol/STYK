@@ -12,9 +12,9 @@ import './AppShell.css'
 
 const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/', label: 'Twój dzień', icon: 'today', end: true },
-  { to: '/radar', label: 'Radar', icon: 'radar' },
+  { to: '/radar', label: 'Moje sprawy', icon: 'radar' },
   { to: '/fuzje', label: 'Fuzje', icon: 'match' },
-  { to: '/powtorka', label: 'Powtórka', icon: 'swap' },
+  { to: '/powtorka', label: 'Jeszcze raz', icon: 'swap' },
   { to: '/projekty', label: 'Projekty', icon: 'project' },
 ]
 

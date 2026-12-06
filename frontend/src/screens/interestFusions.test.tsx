@@ -20,7 +20,7 @@ describe('Fuzje zainteresowań na Starcie', () => {
     }
     renderApp('/', { ...base, listInterestFusions: async () => [fusion] }, 'u-ola')
 
-    const shelf = (await screen.findByRole('heading', { name: /Fuzje zainteresowań/ })).closest('section')!
+    const shelf = (await screen.findByRole('heading', { name: /Połączcie zajawki/ })).closest('section')!
     const tile = within(shelf).getByRole('link', { name: /Fotografia w naturze/ })
     expect(tile).toHaveAttribute('href', `/radar/plan/${plan.id}`)
     expect(tile).toHaveTextContent('Julia')
@@ -29,6 +29,6 @@ describe('Fuzje zainteresowań na Starcie', () => {
   it('bez endpointu (atrapa) półki nie ma', async () => {
     renderApp('/', createFixtureApi({ delayMs: 0 }), 'u-ola')
     await screen.findByRole('heading', { name: /Co i tak dziś robisz/ })
-    expect(screen.queryByRole('heading', { name: /Fuzje zainteresowań/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /Połączcie zajawki/ })).not.toBeInTheDocument()
   })
 })

@@ -30,7 +30,7 @@ export function projectStatus(v: ProjectView, userId: string): { label: string; 
     return pending ? { label: `Twój projekt, zgłoszenia: ${pending}`, tone: 'amber' } : { label: 'Twój projekt', tone: 'neutral' }
   }
   if (myRequest?.status === 'ACCEPTED') return { label: 'Jesteś w projekcie', tone: 'green' }
-  if (myRequest?.status === 'PENDING') return { label: 'Zgłoszono, czeka na decyzję', tone: 'amber' }
+  if (myRequest?.status === 'PENDING') return { label: 'Zgłoszone, autor decyduje', tone: 'amber' }
   if (p.status !== 'OPEN') return { label: 'Komplet osób', tone: 'neutral' }
   return null
 }

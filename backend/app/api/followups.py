@@ -6,7 +6,7 @@ Zasady:
   przy zgodzie jednej strony wygląda dokładnie tak samo jak przy braku zgód i braku dopasowania;
 - sugestię liczy silnik (``app.engine.role_switch``) na aktualnych planach i potrzebach, z tymi samymi
   ograniczeniami co Fusion Engine; brak okazji = brak sugestii;
-- zgoda to okazja do kontaktu, nie obowiązek: bez długu, rankingów i wymiany jeden za jeden.
+- zgoda to okazja do kontaktu: bez długu, rankingów i wymiany jeden za jeden.
 """
 
 from __future__ import annotations
@@ -120,9 +120,9 @@ def list_follow_ups(actor: Actor, conn: Conn) -> dict:
         host_name = serialize.person(best.plan.host_id, world)["display_name"]
         requester_name = serialize.person(best.need.requester_id, world)["display_name"]
         lead = (
-            f"Teraz {host_name} jest gospodarzem, a {requester_name} zgłasza potrzebę."
+            f"Tym razem odwrotnie: {host_name} pomaga, a {requester_name} o coś prosi."
             if best.roles_swapped
-            else f"{host_name} znów ma plan, w którym zmieści się potrzeba: {requester_name}."
+            else f"{host_name} znowu może pomóc: {requester_name}."
         )
         suggestions.append(
             {
@@ -132,7 +132,7 @@ def list_follow_ups(actor: Actor, conn: Conn) -> dict:
                 "plan": serialize.plan_json(best.plan, world, now),
                 "need": serialize.need_json(best.need, world, now),
                 "option": serialize.option_json(best.option, {best.need.id: best.need}, world, now),
-                "explanation": f"{lead} To okazja do kontaktu, nie obowiązek.",
+                "explanation": lead,
             }
         )
     return {"suggestions": suggestions}
