@@ -25,7 +25,7 @@ export function NeedRadar() {
   const m = res.status === 'success' ? res.data : undefined
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
-  usePageTitle(m ? `Radar: ${m.need.title}` : 'Radar')
+  usePageTitle(m ? `Moje sprawy: ${m.need.title}` : 'Moje sprawy')
 
   async function cancelNeed() {
     if (!m || !api.cancelNeed) return
@@ -43,18 +43,18 @@ export function NeedRadar() {
   return (
     <div className="page">
       <Link to="/radar" className="back-link">
-        <Icon name="back" size={18} /> Radar
+        <Icon name="back" size={18} /> Moje sprawy
       </Link>
       {res.status === 'loading' ? (
         <>
-          <h1 className="visually-hidden">Radar</h1>
-          <LoadingState label="Szukam planów…" />
+          <h1 className="visually-hidden">Moje sprawy</h1>
+          <LoadingState label="Szukam, kto może pomóc…" />
         </>
       ) : null}
       {res.status === 'error' ? (
         <>
           <header className="page-head">
-            <h1>Radar</h1>
+            <h1>Moje sprawy</h1>
           </header>
           <ErrorState onRetry={res.reload}>{res.error.message}</ErrorState>
         </>
@@ -62,24 +62,24 @@ export function NeedRadar() {
       {m ? (
         <>
           <header className="page-head">
-            <Tag tone="blue">Twoja potrzeba</Tag>
+            <Tag tone="blue">Twoja prośba</Tag>
             <h1>{m.need.title}</h1>
             <p className="muted">
-              Do {time(m.need.deadlineAt)}, tryb: {m.need.allowedModes.map((x) => MODE_LABEL[x].toLowerCase()).join(' lub ')}
+              Potrzebne do {time(m.need.deadlineAt)} · {m.need.allowedModes.map((x) => MODE_LABEL[x]).join(' lub ')}
             </p>
             {m.need.status === 'OPEN' && m.need.requesterId === userId && api.cancelNeed ? (
               <div className="radar-hero-actions">
                 <Button variant="secondary" className="btn--glass-dark" disabled={busy} onClick={() => void cancelNeed()}>
                   <Icon name="cancel" size={14} />
-                  {busy ? 'Anuluję…' : 'Anuluj potrzebę'}
+                  {busy ? 'Anuluję…' : 'Anuluj prośbę'}
                 </Button>
               </div>
             ) : null}
           </header>
           {error ? <Notice tone="error">{error}</Notice> : null}
           {m.plans.length === 0 ? (
-            <EmptyState title="Czekamy na pasujący plan" art={<PresetPair a="ksero" b="zakupy" />}>
-              Nie pokazujemy sztucznych dopasowań. Gdy ktoś opublikuje plan, w którym da się Ci pomóc, propozycja pojawi się tutaj i w zakładce Fuzje.
+            <EmptyState title="Na razie nikt nie pasuje" art={<PresetPair a="zakupy" b="wydzial" />}>
+              Nie dopasowujemy na siłę. Gdy ktoś wrzuci coś, przy czym da się Ci pomóc, zobaczysz to tutaj i w Okazjach.
             </EmptyState>
           ) : (
             <ul role="list" className="list list--cols need-radar-list">
@@ -98,7 +98,7 @@ export function NeedRadar() {
                     </h2>
                     <p>{option.explanation}</p>
                     <p className="muted">
-                      Start {time(plan.startAt)}, {plan.places[0].label}. Dla gospodarza dodatkowo <span className="delta delta--sm">+{minutes(option.deltaMinutes)}</span> (szacunek)
+                      Start {time(plan.startAt)}, {plan.places[0].label}. {plan.hostName} dołoży ok. <span className="delta delta--sm">+{minutes(option.deltaMinutes)}</span>
                     </p>
                     {plan.mode === 'ALONG' ? (
                       <>
@@ -124,7 +124,7 @@ export function NeedRadar() {
                         windowEnd={new Date(new Date(plan.baseEndAt).getTime() + plan.extraBudgetMinutes * 60_000).toISOString()}
                       />
                     )}
-                    <p className="muted">Gospodarz wybiera, komu pomoże. Gdy Cię wybierze, potwierdzisz to w zakładce Fuzje.</p>
+                    <p className="muted">{plan.hostName} wybiera, komu pomoże. Jak wybierze Ciebie, potwierdzisz to w Okazjach.</p>
                   </Card>
                 </li>
               ))}

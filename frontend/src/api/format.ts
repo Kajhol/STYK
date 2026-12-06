@@ -23,11 +23,11 @@ export function money(grosz: number): string {
 }
 
 export function needsCount(n: number): string {
-  if (n === 1) return '1 potrzeba'
+  if (n === 1) return '1 prośba'
   const lastTwo = n % 100
   const last = n % 10
-  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} potrzeby`
-  return `${n} potrzeb`
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${n} prośby`
+  return `${n} próśb`
 }
 
 export const MODE_LABEL: Record<Mode, string> = { ALONG: 'Po drodze', TOGETHER: 'Razem' }
@@ -89,15 +89,15 @@ export const API_ERROR_TITLE: Record<string, string> = {
 }
 
 export const REJECTION_LABEL: Record<RejectionCode, string> = {
-  PLACE_NOT_ALLOWED: 'Punkt spoza planu',
-  OVER_BUDGET: 'Ponad limit czasu',
-  OVER_COST: 'Ponad limit kosztu',
-  TIME_WINDOW: 'Nie mieści się w czasie',
-  MODE_MISMATCH: 'Inny tryb',
+  PLACE_NOT_ALLOWED: 'Poza trasą',
+  OVER_BUDGET: 'Za dużo minut',
+  OVER_COST: 'Za drogie',
+  TIME_WINDOW: 'Nie zgrywa się czasowo',
+  MODE_MISMATCH: 'Nie ten tryb',
   TAG_MISMATCH: 'Inny rodzaj pomocy',
   CAPACITY: 'Brak miejsc',
-  PLAN_EXPIRED: 'Plan już wygasł',
-  NEED_RESERVED: 'Potrzeba ma już fuzję',
+  PLAN_EXPIRED: 'Zapisy zamknięte',
+  NEED_RESERVED: 'Ktoś już to bierze',
   BLOCKED: 'Niedostępne',
 }
 

@@ -107,7 +107,7 @@ def test_t12_mutual_consent_gives_role_switch_from_the_engine(demo):
         assert (suggestion["plan"]["id"], suggestion["need"]["id"]) == ("together_cook_01", "cook_need_01")
         assert suggestion["option"] == expected["option"]  # liczy silnik, kontrakt to zapis wyniku
         assert set(suggestion) == set(expected)
-        assert "nie obowiązek" in suggestion["explanation"]
+        assert suggestion["explanation"] == expected["explanation"]
     assert demo.get("/api/follow-ups", headers=KASIA).json() == EMPTY  # osoba trzecia nic nie widzi
 
 

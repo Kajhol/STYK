@@ -20,9 +20,9 @@ describe('3.5 Szczegóły fuzji i przełącznik kont demo', () => {
 
   it('jednostronna zgoda gospodarza niczego nie rezerwuje; po przełączeniu na potrzebującego obustronna potwierdza, a anulowanie zwalnia', async () => {
     renderApp('/plan/nowy?preset=ksero')
-    fireEvent.click(await screen.findByRole('button', { name: 'Opublikuj plan' }))
-    await screen.findByText('3 potrzeby')
-    fireEvent.click(screen.getByRole('button', { name: 'Zaproponuj fuzję (3 potrzeby)' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Wrzuć plan' }))
+    await screen.findByText('3 prośby')
+    fireEvent.click(screen.getByRole('button', { name: 'Wyślij propozycję (3 prośby)' }))
     await screen.findByText('Propozycja wysłana')
 
     // Gospodarz (Tomek) otwiera propozycję dla Adama

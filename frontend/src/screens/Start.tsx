@@ -20,20 +20,9 @@ import './screens.css'
 
 const QUICK_NEEDS: { label: string; template: QuickNeedTemplate }[] = [
   {
-    label: 'Odbiór wydruku',
+    label: 'Coś ze sklepu',
     template: {
-      title: 'Odebrać gotowy wydruk z ksera',
-      requiredTags: ['odbior', 'wydruk'],
-      allowedModes: ['ALONG'],
-      placeId: 'ksero',
-      handoverPlaceId: 'wydzial',
-      serviceMinutes: 2,
-    },
-  },
-  {
-    label: 'Drobny zakup',
-    template: {
-      title: 'Kupić drobiazg po drodze',
+      title: 'Kupić coś w Żabce',
       requiredTags: ['zakupy'],
       allowedModes: ['ALONG'],
       placeId: 'sklep',
@@ -42,19 +31,20 @@ const QUICK_NEEDS: { label: string; template: QuickNeedTemplate }[] = [
     },
   },
   {
-    label: 'Naprawa ubrań',
+    label: 'Podrzucić coś na wydział',
     template: {
-      title: 'Chcę naprawić ubranie',
-      requiredTags: ['naprawa_odziezy'],
-      allowedModes: ['TOGETHER'],
-      placeId: 'pracownia',
-      serviceMinutes: 10,
+      title: 'Podrzucić ładowarkę na wydział',
+      requiredTags: ['przekazanie'],
+      allowedModes: ['ALONG'],
+      placeId: 'akademik',
+      handoverPlaceId: 'wydzial',
+      serviceMinutes: 2,
     },
   },
   {
-    label: 'Wspólna nauka',
+    label: 'Pouczyć się z kimś',
     template: {
-      title: 'Wspólna nauka w pracowni',
+      title: 'Pouczyć się razem do kolokwium',
       requiredTags: ['nauka'],
       allowedModes: ['TOGETHER'],
       placeId: 'pracownia',
@@ -62,6 +52,9 @@ const QUICK_NEEDS: { label: string; template: QuickNeedTemplate }[] = [
     },
   },
 ]
+
+/** Półka na Starcie pokazuje tylko codzienne czynności; niszowe (szycie, ksero) są w formularzu „Dodaj, co robisz”. */
+const HOME_PRESETS = ['zakupy', 'wydzial', 'nauka', 'gotowanie']
 
 function assignmentRow(a: Assignment, userId: string) {
   const host = a.plan.hostId === userId
@@ -71,13 +64,13 @@ function assignmentRow(a: Assignment, userId: string) {
         to={`/fuzje/${a.id}`}
         mode={a.plan.mode}
         tag={a.plan.actionTag}
-        badge={<Tag tone="amber">Do decyzji</Tag>}
+        badge={<Tag tone="amber">Odpowiedz</Tag>}
         at={a.proposedStartAt}
         title={a.need.title}
         route={[shortPlace((a.need.handoverPlace ?? a.need.servicePlace ?? a.plan.places[0]).label)]}
         compact
       >
-        <StatusIcon status={a.status} /> {host ? `Pomagasz osobie ${a.need.requesterName}` : `Pomaga ${a.plan.hostName}`},{' '}
+        <StatusIcon status={a.status} /> {host ? `Pomagasz: ${a.need.requesterName}, dołożysz` : `Pomoże Ci ${a.plan.hostName}, dołoży`}{' '}
         <span className="delta delta--sm">+{a.extraMinutes} min</span>
       </ActivityTile>
     </li>
@@ -97,7 +90,7 @@ function planRow(p: Plan) {
         route={p.places.map((pl) => shortPlace(pl.label))}
         compact
       >
-        Limit <span className="delta delta--sm">+{p.extraBudgetMinutes} min</span>, dołączanie do {time(p.acceptUntil)}
+        Zapas <span className="delta delta--sm">+{p.extraBudgetMinutes} min</span>, zapisy do {time(p.acceptUntil)}
       </ActivityTile>
     </li>
   )
@@ -110,17 +103,17 @@ function needRow(n: Need, m?: NeedMatch) {
         to={`/radar/potrzeba/${n.id}`}
         mode={m?.plan.mode}
         tag={m?.plan.actionTag}
-        badge={<Tag tone={n.status === 'RESERVED' ? 'green' : 'neutral'}>{n.status === 'RESERVED' ? 'Zarezerwowana' : 'Twoja potrzeba'}</Tag>}
+        badge={<Tag tone={n.status === 'RESERVED' ? 'green' : 'neutral'}>{n.status === 'RESERVED' ? 'Ktoś to bierze' : 'Twoja prośba'}</Tag>}
         at={n.deadlineAt}
         atPrefix="do"
         title={n.title}
         compact
       >
         {n.status === 'RESERVED'
-          ? 'Szczegóły w Fuzjach'
+          ? 'Szczegóły w Okazjach'
           : m
-            ? `Pasuje: ${m.plan.hostName}, „${m.plan.title}”`
-            : 'Czeka na pasujący plan'}
+            ? `Może pomóc ${m.plan.hostName}: „${m.plan.title}”`
+            : 'Na razie nikt nie ma tego po drodze'}
       </ActivityTile>
     </li>
   )
@@ -160,7 +153,7 @@ function mapOf(item: MapItem | undefined) {
     if (p.mode === 'ALONG') lines.push({ mode: 'ALONG', stops: p.places })
     for (const pl of p.places) markers.push({ place: pl, kind: p.mode === 'ALONG' ? 'stop' : 'together' })
     const where = p.places.map((pl) => pl.label).join(', potem ')
-    return { lines, markers, summary: `Na mapie: plan „${p.title}”, ${time(p.startAt)}: ${where}.` }
+    return { lines, markers, summary: `Na mapie: „${p.title}”, ${time(p.startAt)}: ${where}.` }
   }
   const n = item.need!
   const m = item.match
@@ -172,8 +165,8 @@ function mapOf(item: MapItem | undefined) {
     for (const pl of m.plan.places) markers.push({ place: pl, kind: 'together' })
   }
   if (at) markers.push({ place: at, kind: m ? 'extra' : 'need' })
-  const how = m ? `pasuje plan „${m.plan.title}” (${m.plan.hostName})` : 'czeka na pasujący plan'
-  return { lines, markers, summary: `Na mapie: potrzeba „${n.title}” do ${time(n.deadlineAt)}, ${how}.` }
+  const how = m ? `może pomóc ${m.plan.hostName} („${m.plan.title}”)` : 'na razie nikt nie ma jej po drodze'
+  return { lines, markers, summary: `Na mapie: Twoja prośba „${n.title}” do ${time(n.deadlineAt)}, ${how}.` }
 }
 
 /** Rząd kafli czynności: jak półka w aplikacji z filmami, przewijany palcem, kółkiem, klawiaturą (Tab) lub strzałkami. */
@@ -190,7 +183,7 @@ function PresetRail({ presets }: { presets: AsyncState<Preset[]> & { reload: () 
       <div className="shelf__head">
         <div className="shelf__titles">
           <h2 id="presets-title">Co i tak dziś robisz?</h2>
-          <p className="muted">Wybierz czynność. Podpowiemy trasę i to, w czym możesz przy okazji pomóc.</p>
+          <p className="muted">Kliknij, co Cię dziś czeka. Podpowiemy trasę i komu możesz przy okazji coś ogarnąć.</p>
         </div>
         <div className="shelf__nav">
           <button type="button" className="round-btn" onClick={() => scroll(-1)} aria-label="Przewiń czynności w lewo">
@@ -205,7 +198,10 @@ function PresetRail({ presets }: { presets: AsyncState<Preset[]> & { reload: () 
       {presets.status === 'error' ? <ErrorState onRetry={presets.reload}>{presets.error.message}</ErrorState> : null}
       {presets.status === 'success' ? (
         <ul role="list" className="shelf__rail" ref={rail}>
-          {presets.data.map((p) => (
+          {presets.data
+            .filter((p) => HOME_PRESETS.includes(p.id))
+            .sort((a, b) => HOME_PRESETS.indexOf(a.id) - HOME_PRESETS.indexOf(b.id))
+            .map((p) => (
             <li key={p.id}>
               <Link to={`/plan/nowy?preset=${p.id}`} className={`tile tint--${p.id} tile--${p.mode.toLowerCase()}`}>
                 <span className="tile__mode">{MODE_LABEL[p.mode]}</span>
@@ -220,9 +216,9 @@ function PresetRail({ presets }: { presets: AsyncState<Preset[]> & { reload: () 
           ))}
           <li>
             <Link to="/plan/nowy" className="tile tile--other">
-              <span className="tile__mode">Dowolny tryb</span>
+              <span className="tile__mode">Cokolwiek</span>
               <span className="tile__title">Coś innego</span>
-              <span className="tile__hint">Opisz inny plan</span>
+              <span className="tile__hint">Opisz po swojemu</span>
               <span className="tile__plus" aria-hidden="true">
                 <Icon name="plus" size={32} />
               </span>
@@ -245,9 +241,9 @@ function InterestShelf({ load }: { load: (userId: string) => Promise<InterestFus
   if (res.status !== 'success' || res.data.length === 0) return null
   return (
     <TileShelf
-      title="Fuzje zainteresowań"
+      title="Połączcie zajawki"
       count={res.data.length}
-      lead="Dwa różne zainteresowania, jedna wspólna aktywność. Miejsce i czas sprawdził silnik; obie osoby muszą się zgodzić."
+      lead="Twoja zajawka i czyjaś inna w jednym wyjściu, np. ktoś i tak idzie pobiegać, a Ty chcesz się ruszyć. Miejsce i godzinę już sprawdziliśmy; dzieje się tylko, gdy oboje się zgodzicie."
     >
       {res.data.map((f) => {
         const host = f.role === 'host'
@@ -257,7 +253,7 @@ function InterestShelf({ load }: { load: (userId: string) => Promise<InterestFus
               to={host ? `/radar/plan/${f.plan.id}` : `/radar/potrzeba/${f.need.id}`}
               mode={f.plan.mode}
               tag={f.plan.actionTag}
-              badge={<Tag tone="blue">{host ? 'Twój plan' : 'Twoja potrzeba'}</Tag>}
+              badge={<Tag tone="blue">{host ? 'Twój plan' : 'Twoja prośba'}</Tag>}
               at={f.plan.startAt}
               title={f.title}
               route={f.plan.places.map((pl) => shortPlace(pl.label))}
@@ -290,7 +286,7 @@ function HabitShortcuts({ load }: { load: (userId: string) => Promise<Habit[]> }
   return (
     <Card className="stack">
       <h2>Znowu to samo?</h2>
-      <p className="muted">Robisz to często w tym tygodniu. Skrót tylko wypełnia formularz jak ostatnio; widzisz go tylko Ty.</p>
+      <p className="muted">Wrzucasz to ostatnio często, więc masz skrót. Wypełni formularz jak poprzednio, a wysyłasz dopiero Ty. Skrót widzisz tylko Ty.</p>
       <div className="cluster">
         {res.data.map((h) =>
           h.kind === 'need' ? (
@@ -344,15 +340,15 @@ export function Start() {
       <header className="page-head start__head">
         <p className="start__date">{todayLabel}</p>
         <h1 className="start__title">Twój dzień</h1>
-        <p className="page-head__lead">Zacznij od tego, co i tak robisz. Silnik podpowie, komu możesz przy okazji pomóc.</p>
+        <p className="page-head__lead">Wrzuć, co i tak dziś robisz, a pokażemy, komu możesz przy okazji pomóc. Albo sam poproś o coś.</p>
         <nav className="quickbar" aria-label="Szybkie akcje">
           <Link to="/plan/nowy" className="quickbar__item">
             <span className="quickbar__icon quickbar__icon--along">
               <Icon name="route" size={22} />
             </span>
             <span className="quickbar__text">
-              <span className="quickbar__title">Dodaj plan</span>
-              <span className="quickbar__hint">To, co i tak dziś robisz</span>
+              <span className="quickbar__title">Dodaj, co robisz</span>
+              <span className="quickbar__hint">Żabka, wydział, nauka, obiad…</span>
             </span>
           </Link>
           <Link to="/potrzeba/nowa" className="quickbar__item">
@@ -360,8 +356,8 @@ export function Start() {
               <Icon name="need" size={22} />
             </span>
             <span className="quickbar__text">
-              <span className="quickbar__title">Dodaj potrzebę</span>
-              <span className="quickbar__hint">Wydruk, zakupy, pożyczona maszyna</span>
+              <span className="quickbar__title">Poproś o coś</span>
+              <span className="quickbar__hint">Coś ze sklepu, podrzucenie czegoś, nauka</span>
             </span>
           </Link>
           <Link to="/radar" className="quickbar__item">
@@ -369,8 +365,8 @@ export function Start() {
               <Icon name="radar" size={22} />
             </span>
             <span className="quickbar__text">
-              <span className="quickbar__title">Otwórz Radar</span>
-              <span className="quickbar__hint">Co pasuje teraz</span>
+              <span className="quickbar__title">Moje sprawy</span>
+              <span className="quickbar__hint">Co robisz, o co prosisz i kto pasuje</span>
             </span>
           </Link>
         </nav>
@@ -383,7 +379,7 @@ export function Start() {
       <section className="quick-needs" aria-labelledby="quick-needs-title">
         <div className="quick-needs__head">
           <h2 id="quick-needs-title">Czego dziś potrzebujesz?</h2>
-          <p className="muted">Zostaw potrzebę pasywnie — bez zobowiązań i bez odwzajemniania.</p>
+          <p className="muted">Wrzuć prośbę i rób swoje. Gdy ktoś będzie miał po drodze, propozycja pojawi się w Okazjach.</p>
         </div>
         <div className="quick-needs__chips">
           {QUICK_NEEDS.map((q) => (
@@ -394,7 +390,7 @@ export function Start() {
           ))}
           <Link to="/potrzeba/nowa" className="quick-needs__chip quick-needs__chip--other">
             <Icon name="plus" size={14} />
-            <span>Własna potrzeba</span>
+            <span>Coś innego</span>
           </Link>
         </div>
       </section>
@@ -405,11 +401,11 @@ export function Start() {
 
       {home.status === 'success' && home.data.assignmentsToDecide.length > 0 ? (
         <TileShelf
-          title="Czeka na Twoją decyzję"
+          title="Czeka na Ciebie"
           count={home.data.assignmentsToDecide.length}
           action={
             <ButtonLink to="/fuzje" variant="secondary" className="btn--glass-pill">
-              Wszystkie fuzje
+              Wszystkie
             </ButtonLink>
           }
         >
@@ -432,16 +428,16 @@ export function Start() {
             {home.status === 'loading' ? <LoadingState lines={2} label="Wczytuję Twój dzień…" /> : null}
             {home.status === 'error' ? <ErrorState onRetry={home.reload}>{home.error.message}</ErrorState> : null}
             {home.status === 'success' && home.data.assignmentsToDecide.length > 0 ? (
-              <p className="day__empty">Twoje własne plany i potrzeby pojawią się tutaj. Pilne decyzje czekają powyżej.</p>
+              <p className="day__empty">Tu zobaczysz, co dziś robisz i o co prosisz. Wyżej coś czeka na Twoją odpowiedź.</p>
             ) : null}
             {home.status === 'success' && count === 0 ? (
               <EmptyState
-                title="Na dziś nic tu nie ma"
+                title="Na dziś pusto"
                 level={3}
                 art={<PresetPair a="wydzial" b="gotowanie" />}
-                action={<ButtonLink to="/plan/nowy">Dodaj plan</ButtonLink>}
+                action={<ButtonLink to="/plan/nowy">Dodaj, co robisz</ButtonLink>}
               >
-                Wybierz czynność z półki albo dodaj własny plan. Pokażemy, komu możesz przy okazji pomóc.
+                Kliknij, co dziś robisz, albo poproś o coś. Pokażemy, z kim się zgracie.
               </EmptyState>
             ) : null}
           </section>
@@ -475,8 +471,8 @@ export function Start() {
                 items={[
                   { kind: 'along', label: 'Po drodze' },
                   { kind: 'together', label: 'Razem' },
-                  { kind: 'extra', label: 'Przystanek z fuzji' },
-                  { kind: 'need', label: 'Twoja potrzeba' },
+                  { kind: 'extra', label: 'Przystanek dla kogoś' },
+                  { kind: 'need', label: 'Twoja prośba' },
                 ]}
               />
             </>

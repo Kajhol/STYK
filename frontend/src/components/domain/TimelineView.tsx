@@ -48,7 +48,7 @@ export function TimelineView({ schedule, windowEnd }: { schedule: ScheduleItem[]
         <span id={descId} className="visually-hidden">
           Oś czasu od {time(new Date(start).toISOString())} do {time(new Date(end).toISOString())}:{' '}
           {schedule.map((s) => `${s.label} (${time(s.startAt)}–${time(s.endAt)})`).join('; ')}.
-          {freeMinutes > 0 ? ` Wolny limit: ${minutes(freeMinutes)}.` : ''} Czasy szacunkowe.
+          {freeMinutes > 0 ? ` Jeszcze wolne: ${minutes(freeMinutes)}.` : ''} Czasy szacunkowe.
         </span>
         {schedule.map((s, i) => {
           const left = pct(new Date(s.startAt).getTime())
@@ -90,20 +90,20 @@ export function TimelineView({ schedule, windowEnd }: { schedule: ScheduleItem[]
         <ul role="list" className="viz-legend" aria-label="Legenda osi czasu">
           <li>
             <span className="viz-swatch viz-swatch--tbase" aria-hidden="true" />
-            Czynność bazowa
+            Główna czynność
           </li>
           <li>
             <span className="viz-swatch viz-swatch--extra" aria-hidden="true" />
-            Dodatkowe okno (fuzja)
+            Czas dla dołączających
           </li>
           {freeMinutes > 0 ? (
             <li>
               <span className="viz-swatch viz-swatch--free" aria-hidden="true" />
-              Wolny limit ({minutes(freeMinutes)})
+              Jeszcze wolne ({minutes(freeMinutes)})
             </li>
           ) : null}
         </ul>
-        <figcaption className="line-caption">Oś czasu (sekwencyjnie, punkt publiczny), czasy szacunkowe.</figcaption>
+        <figcaption className="line-caption">Dołączający są po kolei, po głównej czynności. Godziny są szacunkowe.</figcaption>
       </div>
 
       <StepList schedule={schedule} />

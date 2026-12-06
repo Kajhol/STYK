@@ -29,7 +29,7 @@ function ProjectCard({ v, userId }: { v: ProjectView; userId: string }) {
       <span className="pcard__body">
         <span className="pcard__title">{p.title}</span>
         <span className="pcard__meta">
-          <PersonName name={p.ownerName} affiliation={p.ownerAffiliation} />, ok. {p.weeklyHours} h tygodniowo (szacunek)
+          <PersonName name={p.ownerName} affiliation={p.ownerAffiliation} /> · ok. {p.weeklyHours} h w tygodniu
         </span>
         <span className="pcard__skills">
           {p.lookingFor.map((s) => (
@@ -51,7 +51,7 @@ function ProjectCard({ v, userId }: { v: ProjectView; userId: string }) {
   )
 }
 
-/** Projekty: ludzie szukają osób do projektów technicznych. Autor decyduje, kogo przyjmuje; odmowa bez konsekwencji. */
+/** Projekty: ludzie szukają osób do projektów technicznych. Autor decyduje, kogo przyjmuje (§3.4). */
 export function Projects() {
   usePageTitle('Projekty')
   const api = useApi()
@@ -66,7 +66,7 @@ export function Projects() {
     <div className="page">
       <header className="page-head">
         <h1>Projekty</h1>
-        <p className="page-head__lead">Szukasz ludzi do projektu albo chcesz do jakiegoś dołączyć? Autor sam decyduje, kogo przyjmie, a odmowa nic nie kosztuje.</p>
+        <p className="page-head__lead">Masz projekt i brakuje Ci ludzi? Albo chcesz dołączyć do czyjegoś? Zgłaszasz się jednym kliknięciem, a autor wybiera ekipę.</p>
         <div className="radar-hero-actions">
           <ButtonLink to="/projekty/nowy" className="btn--glass-dark-solid">
             <Icon name="plus" size={15} /> Dodaj projekt
@@ -110,12 +110,12 @@ export function Projects() {
       ) : null}
       {res.status === 'success' && !others.length ? (
         <EmptyState
-          title="Nikt jeszcze nie szuka ludzi w tej kategorii"
+          title="W tej kategorii na razie pusto"
           level={3}
           art={<ProjectThumb category={cat === 'all' ? 'cad' : cat} size="md" />}
           action={<ButtonLink to="/projekty/nowy">Dodaj projekt</ButtonLink>}
         >
-          Opisz swój projekt i napisz, jakich umiejętności szukasz. Pokażemy go innym osobom z kampusu.
+          Masz coś swojego? Dodaj projekt i napisz, kogo szukasz.
         </EmptyState>
       ) : null}
     </div>

@@ -23,14 +23,14 @@ export function BudgetSlider({
     <div className="budget">
       <div className="budget__head">
         <label htmlFor={`${id}-range`} className="field__label">
-          Limit dodatkowego czasu
+          Ile minut możesz dołożyć
         </label>
         <output htmlFor={`${id}-range`} className="delta budget__value">
           +{value} min
         </output>
       </div>
       <p id={`${id}-hint`} className="field__hint">
-        {value === saved ? 'Tyle jest ustawione w planie.' : `Podgląd: w planie jest ${saved} min. Nic się nie zapisze, dopóki nie zaproponujesz fuzji.`}
+        {value === saved ? 'Tyle masz ustawione w planie.' : `Tylko podgląd, w planie masz ${saved} min. Zmieni się dopiero, gdy wyślesz propozycję.`}
       </p>
       <div className="budget__row">
         <input
@@ -47,7 +47,7 @@ export function BudgetSlider({
           style={{ '--slider-pct': `${pct}%` } as React.CSSProperties}
         />
         <label htmlFor={`${id}-num`} className="visually-hidden">
-          Limit dodatkowego czasu w minutach
+          Ile minut możesz dołożyć
         </label>
         <div className="budget__num-wrap">
           <input

@@ -30,9 +30,9 @@ export function RouteEditor({
 
   return (
     <fieldset className="plain-fieldset" aria-describedby={error ? `${id}-err` : `${id}-hint`}>
-      <legend className="field__label">Trasa (kolejne punkty)</legend>
+      <legend className="field__label">Twoja trasa, po kolei</legend>
       <p id={`${id}-hint`} className="field__hint">
-        Tylko publiczne punkty. Silnik zaproponuje potrzeby z punktów na tej trasie.
+        Tylko miejsca publiczne. Pokażemy prośby z punktów na tej trasie.
       </p>
       <ol className="route-editor">
         {value.map((pid, i) => (

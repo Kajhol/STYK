@@ -9,8 +9,8 @@ describe('Jak działa STYK (podpowiedź na Starcie)', () => {
   it('pokazuje trzy kroki i zakładki, chowa się po „Rozumiem” i wraca z pigułki', async () => {
     renderApp('/', createFixtureApi({ delayMs: 0 }), 'u-tomek')
     expect(await screen.findByRole('heading', { name: /Idziesz i tak/ })).toBeInTheDocument()
-    expect(screen.getByText('Zabierasz coś po drodze')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Powtórka.*chcę jeszcze raz/ })).toHaveAttribute('href', '/powtorka')
+    expect(screen.getByText('Ktoś się podpina')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Jeszcze raz.*z kim chętnie znowu/ })).toHaveAttribute('href', '/powtorka')
 
     fireEvent.click(screen.getByRole('button', { name: 'Rozumiem' }))
     expect(screen.queryByRole('heading', { name: /Idziesz i tak/ })).not.toBeInTheDocument()

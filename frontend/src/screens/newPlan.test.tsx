@@ -10,10 +10,10 @@ describe('Formularz planu: Together i zdolności (zgodnie z POST /api/plans)', (
     const createPlan = vi.fn(base.createPlan)
     renderApp('/plan/nowy?preset=szycie', { ...base, createPlan })
 
-    const duration = await screen.findByLabelText(/Ile potrwa Twoja czynność/)
+    const duration = await screen.findByLabelText(/Ile Ci to zajmie/)
     expect(duration).toHaveValue(45)
     fireEvent.change(duration, { target: { value: '60' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Opublikuj plan' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Wrzuć plan' }))
 
     await waitFor(() => expect(createPlan).toHaveBeenCalledTimes(1))
     const draft = createPlan.mock.calls[0][1]
@@ -24,24 +24,24 @@ describe('Formularz planu: Together i zdolności (zgodnie z POST /api/plans)', (
 
   it('pole czasu czynności jest tylko w Together i ma błąd przy wartości spoza 5–720', async () => {
     renderApp('/plan/nowy?preset=ksero')
-    await screen.findByRole('button', { name: 'Opublikuj plan' })
-    expect(screen.queryByLabelText(/Ile potrwa Twoja czynność/)).not.toBeInTheDocument()
+    await screen.findByRole('button', { name: 'Wrzuć plan' })
+    expect(screen.queryByLabelText(/Ile Ci to zajmie/)).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('radio', { name: /Razem/ }))
-    const duration = screen.getByLabelText(/Ile potrwa Twoja czynność/)
+    const duration = screen.getByLabelText(/Ile Ci to zajmie/)
     fireEvent.change(duration, { target: { value: '0' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Opublikuj plan' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Wrzuć plan' }))
     expect(await screen.findByText('Od 5 do 720 minut.')).toBeInTheDocument()
   })
 
   it('bez szablonu pokazuje zdolności z presetów tego trybu; bez wybranej zdolności błąd przy polu', async () => {
     renderApp('/plan/nowy')
-    await screen.findByRole('button', { name: 'Opublikuj plan' })
+    await screen.findByRole('button', { name: 'Wrzuć plan' })
     fireEvent.change(screen.getByLabelText(/Co robisz\?/), { target: { value: 'Idę do biblioteki' } })
 
     expect(screen.getByRole('checkbox', { name: /Odbiór i przekazanie drobnej rzeczy/ })).toBeInTheDocument()
     expect(screen.queryByRole('checkbox', { name: /Maszyna do szycia/ })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Opublikuj plan' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Wrzuć plan' }))
     expect(await screen.findByText('Wybierz, w czym możesz pomóc.')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('radio', { name: /Razem/ }))
@@ -59,8 +59,8 @@ describe('Formularz planu: Together i zdolności (zgodnie z POST /api/plans)', (
       },
     }
     renderApp('/plan/nowy?preset=szycie', api)
-    fireEvent.click(await screen.findByRole('button', { name: 'Opublikuj plan' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Wrzuć plan' }))
     expect(await screen.findByText('Koniec po starcie, najwyżej 12 godz. później.')).toBeInTheDocument()
-    expect(screen.getByLabelText(/Ile potrwa Twoja czynność/)).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText(/Ile Ci to zajmie/)).toHaveAttribute('aria-invalid', 'true')
   })
 })

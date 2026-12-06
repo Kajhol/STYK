@@ -592,7 +592,7 @@ export function createFixtureApi({ delayMs = 250, now = () => new Date() }: { de
             need,
             option: optionCooking(plan),
             rolesSwapped: plan.hostId === a.need.requesterId,
-            explanation: `Teraz ${plan.hostName} jest gospodarzem, a ${need.requesterName} zgłasza potrzebę.`,
+            explanation: `Tym razem odwrotnie: ${plan.hostName} pomaga, a ${need.requesterName} o coś prosi.`,
           },
         ]
       })
